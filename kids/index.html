@@ -98,6 +98,18 @@ body.lock{overflow:hidden}
 .qh button{background:#fff;border-radius:99px;padding:2px 12px;font-size:20px;box-shadow:0 3px 0 #bfe6d6}
 .mt{background:#fff;border-radius:50%;width:38px;height:38px;font-size:20px;display:grid;place-items:center;box-shadow:0 3px 0 #e6dcc6}
 .mt.off{background:#ffe3df;box-shadow:0 3px 0 #f2b5ad}
+.acct{position:relative;margin-left:8px}
+.ab{display:flex;align-items:center;gap:8px;background:#fff;padding:8px 16px;border-radius:99px;font-weight:800;box-shadow:0 4px 0 #e6dcc6;font-size:16px;max-width:190px}
+.ab img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none}
+.ab svg{width:22px;height:22px;flex:none}
+.al{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am{position:absolute;right:0;top:calc(100% + 10px);min-width:230px;background:#fff;border-radius:22px;padding:10px;box-shadow:0 6px 0 #e6dcc6,0 14px 30px rgba(36,33,74,.18);z-index:40}
+.am[hidden]{display:none}
+.ai{padding:6px 10px 10px;border-bottom:2px dashed #eee;margin-bottom:6px}
+.ai b{display:block;font-size:17px}.ai small{opacity:.65;font-size:13px;word-break:break-all}
+.am button{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:transparent;font-weight:800;font-size:16px;text-align:left}
+.am button:hover{background:#f1ecfb}
+@media(max-width:760px){.acct{margin-left:auto}.al{display:none}.ab{padding:8px 10px}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:99px;font-weight:800;opacity:0;transition:opacity .2s;z-index:60;pointer-events:none;max-width:90%;text-align:center}
 footer{text-align:center;padding:30px 0 40px;opacity:.6;font-size:15px}
 @media(max-width:760px){.tv,.lbody{grid-template-columns:1fr}nav{display:none}.chan{grid-template-columns:repeat(4,1fr)}.chan button{font-size:13px}.chan b{font-size:26px}.games{grid-template-columns:1fr 1fr;gap:12px}.g{font-size:18px}.g b{font-size:46px}}
@@ -111,6 +123,18 @@ footer{text-align:center;padding:30px 0 40px;opacity:.6;font-size:15px}
   <div class="logo">🎈</div>
   <h1>কিডস ফান জোন<small>খেলো · শেখো · দেখো</small></h1>
   <nav><a href="#games" data-f>গেমস</a><a href="#learn" data-f>শেখো</a></nav>
+  <div class="acct" id="acct">
+    <button class="ab" data-f id="ab" aria-haspopup="true" aria-expanded="false" title="Google অ্যাকাউন্ট">
+      <img id="aimg" alt="" hidden referrerpolicy="no-referrer">
+      <svg id="ag" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      <span class="al" id="alabel">লগইন</span>
+    </button>
+    <div class="am" id="am" hidden>
+      <div class="ai"><b id="aname"></b><small id="amail"></small></div>
+      <button data-f id="aswitch">🔄 অ্যাকাউন্ট বদলাও</button>
+      <button data-f id="aout">🚪 লগআউট</button>
+    </div>
+  </div>
 </header>
 
 <section class="tv">
@@ -331,6 +355,40 @@ async function gate(){
   onAuthStateChanged(a,u=>{u?document.body.style.visibility='visible':signInWithRedirect(a,new GoogleAuthProvider())});
 }
 show();gate();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+const auth=getAuth(initializeApp({apiKey:"AIzaSyAXZwWx1egnLtdgExUDepoLB6b20CrGwms",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",storageBucket:"family-429c7.firebasestorage.app",messagingSenderId:"982876086618",appId:"1:982876086618:web:97d56fd46148561cf2d363"}));
+const prov=new GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+const g=id=>document.getElementById(id),btn=g('ab'),menu=g('am'),img=g('aimg'),gi=g('ag');
+let user=null;
+async function signIn(){
+  try{await signInWithPopup(auth,prov)}
+  catch(e){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))signInWithRedirect(auth,prov);
+    else if(e.code!=='auth/popup-closed-by-user'){console.error(e);alert('লগইন হয়নি: '+(e.code||e.message))}
+  }
+}
+function closeM(){menu.hidden=true;btn.setAttribute('aria-expanded','false')}
+onAuthStateChanged(auth,u=>{
+  user=u;closeM();
+  if(u){
+    g('alabel').textContent=(u.displayName||u.email||'অ্যাকাউন্ট').split(' ')[0];
+    g('aname').textContent=u.displayName||'Google User';g('amail').textContent=u.email||'';
+    if(u.photoURL){img.src=u.photoURL;img.hidden=false;gi.style.display='none'}else{img.hidden=true;gi.style.display=''}
+  }else{g('alabel').textContent='লগইন';img.hidden=true;gi.style.display=''}
+});
+btn.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(!user)return signIn();
+  menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden));
+  if(!menu.hidden)g('aswitch').focus();
+});
+g('aswitch').addEventListener('click',()=>{closeM();signIn()});
+g('aout').addEventListener('click',async()=>{closeM();await signOut(auth)});
+document.addEventListener('click',e=>{if(!g('acct').contains(e.target))closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeM();btn.focus()}});
 </script>
 </body>
 </html>
