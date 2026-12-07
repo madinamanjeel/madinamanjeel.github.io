@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Entertainment Zone</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 <script>
-/* TV detect: আগেই চালানো হয় যাতে পেইজ লোডের সময় ঝিলিক না দেয়।
-   ম্যানুয়ালি: ?tv=1 (TV মোড) অথবা ?tv=0 (মোবাইল মোড) */
 (function () {
   var tv = false;
   try {
@@ -19,386 +16,230 @@
     if (q === '1') tv = true;
     else if (q === '0') tv = false;
     else {
-      var ua = navigator.userAgent || '';
-      tv = /Android TV|GoogleTV|AFT[A-Z]|BRAVIA|SmartTV|Smart-TV|HbbTV|Tizen|Web0S|WebOS|CrKey|MiBOX|NVIDIA SHIELD|\bTV\b/i.test(ua);
-      if (!tv && window.matchMedia) {
-        // টাচ/মাউস ছাড়া বড় স্ক্রিন = সম্ভবত টিভি
-        tv = innerWidth >= 1200 &&
-             matchMedia('(any-pointer: none)').matches;
-      }
+      tv = /Android TV|GoogleTV|AFT[A-Z]|BRAVIA|SmartTV|Smart-TV|HbbTV|Tizen|Web0S|WebOS|CrKey|MiBOX|SHIELD|\bTV\b/i.test(navigator.userAgent || '');
+      if (!tv && window.matchMedia) tv = innerWidth >= 1200 && matchMedia('(any-pointer: none)').matches;
     }
   } catch (e) {}
-  if (tv) document.documentElement.classList.add('tv-mode');
+  if (tv) document.documentElement.classList.add('tv');
 })();
 </script>
-
 <style>
 :root {
-  --background-tex: url('https://www.transparenttextures.com/patterns/dark-wood.png');
-  --primary-bg: #1a1a1a;
-  --container-bg: #2a2a2a;
-  --card-bg: #333333;
-  --accent-gold: #c5a47e;
-  --accent-gold-hover: #e0bb95;
-  --text-light: #f5f5f5;
-  --border-color: #444;
-  --font-title: 'Cinzel', serif;
-  --font-body: 'Lora', serif;
+  --bg: #1a1a1a;
+  --panel: #2a2a2a;
+  --card: #333;
+  --gold: #c5a47e;
+  --gold-hi: #e0bb95;
+  --text: #f5f5f5;
+  --line: #444;
+  --title: 'Cinzel', serif;
+  --body: 'Lora', serif;
 }
-
-* { -webkit-tap-highlight-color: transparent; }
-
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
-
 body {
-  font-family: var(--font-body);
   margin: 0;
-  padding: 20px 0;
-  padding-top: max(20px, env(safe-area-inset-top));
-  padding-bottom: max(20px, env(safe-area-inset-bottom));
-  background-color: var(--primary-bg);
-  background-image: var(--background-tex);
-  color: var(--text-light);
-  box-sizing: border-box;
+  padding: max(20px, env(safe-area-inset-top)) env(safe-area-inset-right) max(20px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  font-family: var(--body);
+  color: var(--text);
+  background: var(--bg) url('https://www.transparenttextures.com/patterns/dark-wood.png');
   overflow-x: hidden;
 }
-
-/* --- Containers & titles --- */
-.main-container {
-  max-width: 1200px;
+.panel {
   width: calc(100% - 40px);
-  background: var(--container-bg);
-  border: 1px solid var(--border-color);
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 30px;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0,0,0,.6);
-  padding: 30px;
-  text-align: center;
-  margin: 20px auto;
-  box-sizing: border-box;
 }
-
-.page-title {
-  font-family: var(--font-title);
-  font-size: 2.8em;
-  color: var(--accent-gold);
-  text-shadow: 0 0 20px rgba(197,164,126,.6);
-  margin: 0 0 40px;
-  letter-spacing: 3px;
-  animation: fadeInDown 1.5s ease-out;
-}
-.page-title:empty { display: none; }
-
 .section-title {
-  font-family: var(--font-title);
-  font-size: 2em;
-  color: var(--accent-gold);
-  text-align: left;
-  margin: 20px 0 25px;
+  margin: 0 0 25px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-color);
-  animation: fadeInUp 1.5s ease-out;
+  font-family: var(--title);
+  font-size: 2em;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
 }
-
-/* --- Menu cards --- */
-.link-grid {
+.grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 25px;
 }
-
-.entertainment-card {
-  background-color: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  transition: transform .3s cubic-bezier(.25,.8,.25,1), box-shadow .3s, border-color .3s;
-  box-shadow: 0 4px 10px rgba(0,0,0,.4);
-  overflow: hidden;
-}
-
-.entertainment-card a {
-  text-decoration: none;
+.card {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 25px 15px;
   gap: 15px;
-  height: 100%;
-  min-height: 48px;
-  box-sizing: border-box;
+  min-height: 140px;
+  padding: 25px 15px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.4);
   outline: none;
+  transition: transform .25s, box-shadow .25s, border-color .25s, background-color .25s;
 }
-
-.card-icon {
-  font-size: 2.5em;
-  color: var(--accent-gold);
-  transition: transform .3s ease, color .3s ease;
+.card i { font-size: 2.5em; color: var(--gold); }
+.card span { font-size: 1.1em; font-weight: 600; letter-spacing: 1px; overflow-wrap: anywhere; }
+.card:focus,
+.card.active {
+  border-color: var(--gold-hi);
+  background: #3d3830;
+  box-shadow: 0 0 0 4px var(--gold), 0 0 30px rgba(197,164,126,.6);
+  transform: scale(1.05);
 }
-
-.card-text {
-  font-size: 1.1em;
-  font-weight: 600;
-  color: var(--text-light);
-  letter-spacing: 1px;
-  transition: color .3s ease;
-  overflow-wrap: anywhere;
-}
-
-/* hover (মাউস) + focus (রিমোট/কীবোর্ড) + press (টাচ) */
+.card:focus i, .card.active i, .card:focus span, .card.active span { color: var(--gold-hi); }
+.card:active { transform: scale(.97); }
 @media (hover: hover) {
-  .entertainment-card:hover {
-    transform: translateY(-8px) scale(1.03);
+  .card:hover {
+    border-color: var(--gold);
+    transform: translateY(-6px);
     box-shadow: 0 10px 25px rgba(0,0,0,.5), 0 0 25px rgba(197,164,126,.5);
-    border-color: var(--accent-gold);
   }
-  .entertainment-card:hover .card-icon { transform: scale(1.1); color: var(--accent-gold-hover); }
-  .entertainment-card:hover .card-text { color: var(--accent-gold-hover); }
 }
-
-.entertainment-card:focus-within {
-  transform: scale(1.06);
-  border-color: var(--accent-gold-hover);
-  box-shadow: 0 0 0 4px var(--accent-gold), 0 12px 30px rgba(0,0,0,.6), 0 0 35px rgba(197,164,126,.6);
-  position: relative;
-  z-index: 2;
-}
-.entertainment-card:focus-within .card-icon { transform: scale(1.1); color: var(--accent-gold-hover); }
-.entertainment-card:focus-within .card-text { color: var(--accent-gold-hover); }
-
-.entertainment-card:active { transform: scale(.97); border-color: var(--accent-gold); }
-
-/* --- Featured videos --- */
-.video-grid {
+.videos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
   gap: 25px;
 }
-
-.video-container {
+.video {
   position: relative;
-  padding-bottom: 56.25%;
-  height: 0;
-  overflow: hidden;
   width: 100%;
+  padding-bottom: 56.25%;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,.5);
-  background-color: #000;
-  border: 1px solid var(--border-color);
-  transition: border-color .3s, transform .3s;
 }
-@media (hover: hover) {
-  .video-container:hover { border-color: var(--accent-gold); transform: scale(1.02); }
-}
-.video-container iframe {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%; border: 0;
-}
-
-/* --- Phone / tablet --- */
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @media (max-width: 768px) {
-  .main-container { padding: 20px; width: calc(100% - 30px); }
-  .page-title { font-size: 2.2em; margin-bottom: 28px; }
-  .section-title { font-size: 1.8em; }
-  .link-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .panel { width: calc(100% - 30px); padding: 20px; }
+  .section-title { font-size: 1.6em; }
+  .grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 }
 @media (max-width: 480px) {
-  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
-  .main-container { width: calc(100% - 24px); padding: 16px; margin: 12px auto; }
-  .page-title { font-size: 1.8em; }
-  .section-title { font-size: 1.5em; }
-  .link-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .entertainment-card a { padding: 20px 8px; }
-  .card-icon { font-size: 2em; }
-  .card-text { font-size: .95em; letter-spacing: .3px; }
+  .panel { width: calc(100% - 24px); padding: 16px; margin: 12px auto; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card { min-height: 120px; padding: 20px 8px; }
+  .card i { font-size: 2em; }
+  .card span { font-size: .95em; letter-spacing: .3px; }
 }
-
-/* --- Android TV mode --- */
-html.tv-mode { font-size: 22px; }
-html.tv-mode body {
-  padding: 3vh 5vw;               /* overscan safe area */
-  cursor: none;
-}
-html.tv-mode .main-container {
-  width: 100%;
-  max-width: none;
-  margin: 0 auto;
-  padding: 4vh 3vw;
-}
-html.tv-mode .page-title { animation: none; }
-html.tv-mode .link-grid {
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2.2vw;
-  padding: 1vh 1vw;               /* focus scale এর জন্য জায়গা */
-}
-html.tv-mode .entertainment-card { box-shadow: none; }
-html.tv-mode .entertainment-card a { padding: 4vh 1vw; min-height: 24vh; gap: 2vh; }
-html.tv-mode .card-icon { font-size: 3.6em; }
-html.tv-mode .card-text { font-size: 1.25em; }
-html.tv-mode .entertainment-card:focus-within { transform: scale(1.08); }
-
-/* TV তে Featured Videos থাকবে না */
-html.tv-mode .featured-section { display: none !important; }
-
+html.tv { font-size: 22px; }
+html.tv body { padding: 3vh 5vw; cursor: none; }
+html.tv .panel { width: 100%; max-width: none; margin: 0; padding: 4vh 3vw; }
+html.tv .grid { grid-template-columns: repeat(4, 1fr); gap: 2.4vw; padding: 1.5vh 1vw; }
+html.tv .card { min-height: 24vh; transition: none; }
+html.tv .card:hover { transform: none; }
+html.tv .card:focus, html.tv .card.active { transform: scale(1.06); }
+html.tv .card i { font-size: 3.6em; }
+html.tv .card span { font-size: 1.25em; }
+html.tv .featured { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  * { transition: none !important; animation: none !important; }
 }
-
-@keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
-@keyframes fadeInUp   { from { opacity: 0; transform: translateY(30px); }  to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
 
-<div class="main-container">
-  <h1 class="page-title"></h1>
-  <div class="link-grid" id="menu">
-    <div class="entertainment-card">
-      <a href="tv/index.html">
-        <i class="fas fa-tv card-icon"></i>
-        <span class="card-text">TV</span>
-      </a>
-    </div>
-    <div class="entertainment-card">
-      <a href="https://madinamanjeel.github.io/entertainment/movies/index.html">
-        <i class="fas fa-film card-icon"></i>
-        <span class="card-text">Movies</span>
-      </a>
-    </div>
-    <div class="entertainment-card">
-      <a href="https://madinamanjeel.github.io/entertainment/turkish/index.html">
-        <i class="fa-solid fa-masks-theater card-icon"></i>
-        <span class="card-text">Turkish Series</span>
-      </a>
-    </div>
-    <div class="entertainment-card">
-      <a href="https://youtube.com/playlist?list=PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i&feature=shared">
-        <i class="fas fa-music card-icon"></i>
-        <span class="card-text">Music</span>
-      </a>
-    </div>
-    <div class="entertainment-card">
-      <a href="https://youtube.com/@familyentertainmentbd/videos">
-        <i class="fas fa-users card-icon"></i>
-        <span class="card-text">Family Entertainment BD</span>
-      </a>
-    </div>
-    <div class="entertainment-card">
-      <a href="https://youtube.com/@antikmahmud/videos">
-        <i class="fas fa-palette card-icon"></i>
-        <span class="card-text">Antik Mahmud videos</span>
-      </a>
-    </div>
-    <div class="entertainment-card">
-      <a href="https://youtube.com/playlist?list=PLGOghD4_R8mEoCdtYbysczeWAQeKSfRU7&feature=shared">
-        <i class="fa-solid fa-feather-pointed card-icon"></i>
-        <span class="card-text">Humayun Ahmed collections</span>
-      </a>
-    </div>
-  </div>
-</div>
+<main class="panel">
+  <nav class="grid" id="menu">
+    <a class="card" href="tv/index.html"><i class="fas fa-tv"></i><span>TV</span></a>
+    <a class="card" href="https://madinamanjeel.github.io/entertainment/movies/index.html"><i class="fas fa-film"></i><span>Movies</span></a>
+    <a class="card" href="https://madinamanjeel.github.io/entertainment/turkish/index.html"><i class="fa-solid fa-masks-theater"></i><span>Turkish Series</span></a>
+    <a class="card" href="https://youtube.com/playlist?list=PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i&feature=shared"><i class="fas fa-music"></i><span>Music</span></a>
+    <a class="card" href="https://youtube.com/@familyentertainmentbd/videos"><i class="fas fa-users"></i><span>Family Entertainment BD</span></a>
+    <a class="card" href="https://youtube.com/@antikmahmud/videos"><i class="fas fa-palette"></i><span>Antik Mahmud videos</span></a>
+    <a class="card" href="https://youtube.com/playlist?list=PLGOghD4_R8mEoCdtYbysczeWAQeKSfRU7&feature=shared"><i class="fa-solid fa-feather-pointed"></i><span>Humayun Ahmed collections</span></a>
+  </nav>
+</main>
 
-<!-- টিভিতে এই অংশ লোডই হয় না (src শুধু মোবাইল/ডেস্কটপে বসে) -->
-<div class="main-container featured-section" id="featured">
+<section class="panel featured" id="featured">
   <h2 class="section-title">Featured Videos</h2>
-  <div class="video-grid">
-    <div class="video-container">
-      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLaTiyh4Zzeu7KbDV4gBJVi4yBBxVbyfMp&feature=shared" title="Featured video 1" loading="lazy" allowfullscreen></iframe>
-    </div>
-    <div class="video-container">
-      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdglxRypNgJLW-O3yTyR5rBn&feature=shared" title="Featured video 2" loading="lazy" allowfullscreen></iframe>
-    </div>
-    <div class="video-container">
-      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdhFfxvvi_QfLzQ0_ftr8mfA&feature=shared" title="Featured video 3" loading="lazy" allowfullscreen></iframe>
-    </div>
-    <div class="video-container">
-      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PL1wlAgq3XR1rqTxT5urwcDulz2NifPoor&feature=shared" title="Featured video 4" loading="lazy" allowfullscreen></iframe>
-    </div>
+  <div class="videos">
+    <div class="video"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PLaTiyh4Zzeu7KbDV4gBJVi4yBBxVbyfMp&feature=shared" title="Featured video 1" allowfullscreen></iframe></div>
+    <div class="video"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdglxRypNgJLW-O3yTyR5rBn&feature=shared" title="Featured video 2" allowfullscreen></iframe></div>
+    <div class="video"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdhFfxvvi_QfLzQ0_ftr8mfA&feature=shared" title="Featured video 3" allowfullscreen></iframe></div>
+    <div class="video"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PL1wlAgq3XR1rqTxT5urwcDulz2NifPoor&feature=shared" title="Featured video 4" allowfullscreen></iframe></div>
   </div>
-</div>
+</section>
 
 <script>
 (function () {
-  var isTV = document.documentElement.classList.contains('tv-mode');
-
-  /* ভিডিও: টিভিতে সম্পূর্ণ সরিয়ে ফেলা, অন্যথায় লোড করা */
+  var isTV = document.documentElement.classList.contains('tv');
   var featured = document.getElementById('featured');
-  if (isTV) {
-    if (featured) featured.parentNode.removeChild(featured);
-  } else {
-    document.querySelectorAll('iframe[data-src]').forEach(function (f) {
-      f.src = f.getAttribute('data-src');
-    });
-    return; // মোবাইল/ডেস্কটপে D-pad লজিক লাগবে না
+
+  if (!isTV) {
+    var frames = document.querySelectorAll('iframe[data-src]');
+    for (var f = 0; f < frames.length; f++) frames[f].src = frames[f].getAttribute('data-src');
+    return;
   }
 
-  /* ---- D-pad নেভিগেশন (index ভিত্তিক, নির্ভরযোগ্য) ---- */
-  var items = Array.prototype.slice.call(document.querySelectorAll('#menu a'));
-  if (!items.length) return;
-  var idx = 0, lockUntil = 0;
+  featured.parentNode.removeChild(featured);
 
-  function cols() {                       // এক সারিতে কয়টি কার্ড
-    var top = items[0].getBoundingClientRect().top, n = 0;
-    for (var i = 0; i < items.length; i++) {
-      if (Math.abs(items[i].getBoundingClientRect().top - top) < 10) n++; else break;
-    }
-    return Math.max(1, n);
+  var grid = document.getElementById('menu');
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+  var cur = 0;
+
+  function columns() {
+    return getComputedStyle(grid).gridTemplateColumns.split(' ').length;
   }
 
-  function go(i) {
-    idx = i;
-    lockUntil = Date.now() + 150;
-    items[idx].focus({ preventScroll: true });
-    items[idx].scrollIntoView({ block: 'nearest', behavior: 'auto' });
-    // ব্রাউজার নিজের নেভিগেশনে ফোকাস সরালে আবার ঠিক জায়গায় ফেরানো
-    setTimeout(function () { if (document.activeElement !== items[idx]) items[idx].focus({ preventScroll: true }); }, 0);
-    setTimeout(function () { if (document.activeElement !== items[idx]) items[idx].focus({ preventScroll: true }); }, 60);
+  function select(n) {
+    cards[cur].classList.remove('active');
+    cur = n;
+    cards[cur].classList.add('active');
+    cards[cur].focus({ preventScroll: true });
+    cards[cur].scrollIntoView({ block: 'nearest' });
   }
 
-  // মাউস/টাচে ফোকাস হলে idx মিলিয়ে রাখা (কিন্তু কী চাপার মুহূর্তে নয়)
-  items.forEach(function (el, i) {
-    el.addEventListener('focus', function () {
-      if (Date.now() > lockUntil) idx = i;
-    });
-  });
-
-  var keyMap = {
-    ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+  var dirs = {
     37: 'left', 39: 'right', 38: 'up', 40: 'down',
     21: 'left', 22: 'right', 19: 'up', 20: 'down'
   };
 
-  function onKey(e) {
-    // OK / Center
-    if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) {
-      if (e.type === 'keydown') {
-        e.preventDefault(); e.stopPropagation();
-        items[idx].click();
-      }
+  window.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (k === 13 || k === 23) {
+      e.preventDefault();
+      cards[cur].click();
       return;
     }
-    var dir = keyMap[e.key] || keyMap[e.keyCode];
-    if (!dir) return;
-    e.preventDefault(); e.stopPropagation();   // ব্রাউজারের নিজস্ব নেভিগেশন বন্ধ
-    if (e.type !== 'keydown') return;
+    var d = dirs[k];
+    if (!d) return;
+    e.preventDefault();
+    e.stopPropagation();
 
-    var c = cols(), n = items.length, next = idx;
-    if (dir === 'left'  && idx % c > 0) next = idx - 1;
-    if (dir === 'right' && idx % c < c - 1 && idx + 1 < n) next = idx + 1;
-    if (dir === 'up'    && idx - c >= 0) next = idx - c;
-    if (dir === 'down') {
-      if (idx + c < n) next = idx + c;
-      else if (Math.floor(idx / c) < Math.floor((n - 1) / c)) next = n - 1; // নিচের সারি ছোট হলে শেষ কার্ড
+    var c = columns(), n = cards.length, next = cur;
+    if (d === 'left' && cur % c > 0) next = cur - 1;
+    else if (d === 'right' && cur % c < c - 1 && cur + 1 < n) next = cur + 1;
+    else if (d === 'up' && cur - c >= 0) next = cur - c;
+    else if (d === 'down') {
+      if (cur + c < n) next = cur + c;
+      else if (Math.floor(cur / c) < Math.floor((n - 1) / c)) next = n - 1;
     }
-    go(next);
-  }
-  ['keydown', 'keyup', 'keypress'].forEach(function (t) {
-    window.addEventListener(t, onKey, true);   // capture: আগে আমরা ধরি
+    if (next !== cur) select(next);
+  }, true);
+
+  cards.forEach(function (card, i) {
+    card.addEventListener('focus', function () {
+      if (i !== cur) {
+        cards[cur].classList.remove('active');
+        cur = i;
+        card.classList.add('active');
+      }
+    });
   });
 
-  window.addEventListener('load', function () { go(0); });
-  window.addEventListener('pageshow', function () { go(idx); });
+  window.addEventListener('pageshow', function () { select(cur); });
+  select(0);
 })();
 </script>
-
 </body>
 </html>
