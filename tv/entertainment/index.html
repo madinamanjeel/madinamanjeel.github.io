@@ -1,664 +1,400 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Live TV</title>
-<script>window.__tvNav = true; /* অ্যাপের জেনারেল tv_nav.js যেন এই পেইজে না চলে */</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Entertainment Zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<script>
+/* TV detect: আগেই চালানো হয় যাতে পেইজ লোডের সময় ঝিলিক না দেয়।
+   ম্যানুয়ালি: ?tv=1 (TV মোড) অথবা ?tv=0 (মোবাইল মোড) */
+(function () {
+  var tv = false;
+  try {
+    var q = new URLSearchParams(location.search).get('tv');
+    if (q === '1') tv = true;
+    else if (q === '0') tv = false;
+    else {
+      var ua = navigator.userAgent || '';
+      tv = /Android TV|GoogleTV|AFT[A-Z]|BRAVIA|SmartTV|Smart-TV|HbbTV|Tizen|Web0S|WebOS|CrKey|MiBOX|NVIDIA SHIELD|\bTV\b/i.test(ua);
+      if (!tv && window.matchMedia) {
+        // টাচ/মাউস ছাড়া বড় স্ক্রিন = সম্ভবত টিভি
+        tv = innerWidth >= 1200 &&
+             matchMedia('(any-pointer: none)').matches;
+      }
+    }
+  } catch (e) {}
+  if (tv) document.documentElement.classList.add('tv-mode');
+})();
+</script>
+
 <style>
-  :root{
-    --ink:#061c1f;
-    --ink2:#0a2a2e;
-    --line:rgba(255,255,255,.12);
-    --gold:#e8b84a;
-    --cream:#fff4d9;
-    --muted:#8fb0ad;
-    --live:#ff4d4d;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0;overflow:hidden}
-  body{
-    background:var(--ink);color:var(--cream);
-    font-family:"Noto Sans Bengali","Roboto",-apple-system,"Segoe UI",Arial,sans-serif;
-  }
-  body.tv{cursor:none}
+:root {
+  --background-tex: url('https://www.transparenttextures.com/patterns/dark-wood.png');
+  --primary-bg: #1a1a1a;
+  --container-bg: #2a2a2a;
+  --card-bg: #333333;
+  --accent-gold: #c5a47e;
+  --accent-gold-hover: #e0bb95;
+  --text-light: #f5f5f5;
+  --border-color: #444;
+  --font-title: 'Cinzel', serif;
+  --font-body: 'Lora', serif;
+}
 
-  .spinner{
-    width:44px;height:44px;border-radius:50%;
-    border:4px solid rgba(255,255,255,.18);border-top-color:var(--gold);
-    animation:spin 1s linear infinite;
-  }
-  @keyframes spin{to{transform:rotate(360deg)}}
+* { -webkit-tap-highlight-color: transparent; }
 
-  /* ---------- States ---------- */
-  #splash,#login,.main{display:none}
-  body.state-loading #splash{display:flex}
-  body.state-login #login{display:flex}
-  body.state-player .main{display:flex}
+html { -webkit-text-size-adjust: 100%; }
 
-  #splash,#login{
-    position:fixed;inset:0;
-    flex-direction:column;align-items:center;justify-content:center;gap:18px;
-    background:radial-gradient(120% 90% at 50% -10%,#14585a 0%,rgba(20,88,90,0) 60%),var(--ink);
-    padding:20px;text-align:center;
-  }
-  #splash p{margin:0;font-size:18px;color:var(--muted)}
+body {
+  font-family: var(--font-body);
+  margin: 0;
+  padding: 20px 0;
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  background-color: var(--primary-bg);
+  background-image: var(--background-tex);
+  color: var(--text-light);
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
 
-  /* ---------- Login (শুধু অটো-লগিন ব্যর্থ হলে) ---------- */
-  #login-form{
-    width:100%;max-width:420px;padding:28px;border-radius:20px;
-    background:rgba(255,255,255,.07);border:1px solid var(--line);text-align:left;
-  }
-  #login-form h2{margin:0 0 6px;font-size:22px}
-  #login-error{margin:0 0 14px;color:#ff9b9b;font-size:14px;min-height:1.2em}
-  #login-form label{display:block;margin-bottom:12px;font-size:13px;color:var(--muted)}
-  #login-form input{
-    display:block;width:100%;margin-top:5px;padding:12px 14px;font-size:16px;
-    color:var(--cream);background:rgba(255,255,255,.08);
-    border:2px solid var(--line);border-radius:10px;outline:none;
-  }
-  #login-form input:focus{border-color:var(--gold)}
-  #login-form button{
-    width:100%;margin-top:6px;padding:13px;font-size:16px;font-weight:700;
-    color:#2a1c00;background:var(--gold);border:2px solid transparent;border-radius:999px;outline:none;
-  }
-  #login-form button:focus{border-color:#fff}
+/* --- Containers & titles --- */
+.main-container {
+  max-width: 1200px;
+  width: calc(100% - 40px);
+  background: var(--container-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  padding: 30px;
+  text-align: center;
+  margin: 20px auto;
+  box-sizing: border-box;
+}
 
-  /* ---------- Main layout ---------- */
-  .main{position:fixed;inset:0;flex-direction:column}
-  .player{position:relative;flex:none;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
-  video{display:block;width:100%;height:100%;background:#000;object-fit:contain}
+.page-title {
+  font-family: var(--font-title);
+  font-size: 2.8em;
+  color: var(--accent-gold);
+  text-shadow: 0 0 20px rgba(197,164,126,.6);
+  margin: 0 0 40px;
+  letter-spacing: 3px;
+  animation: fadeInDown 1.5s ease-out;
+}
+.page-title:empty { display: none; }
 
-  .buffering,.error{
-    position:absolute;inset:0;display:none;
-    flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    text-align:center;pointer-events:none;
-  }
-  .buffering.show,.error.show{display:flex}
-  .error{background:rgba(0,0,0,.72);padding:20px}
-  .error b{font-size:20px}
-  .error span{color:var(--muted);font-size:14px}
+.section-title {
+  font-family: var(--font-title);
+  font-size: 2em;
+  color: var(--accent-gold);
+  text-align: left;
+  margin: 20px 0 25px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+  animation: fadeInUp 1.5s ease-out;
+}
 
-  /* ---------- Mobile (portrait) ---------- */
-  .panel{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ink)}
-  .now{
-    display:flex;align-items:center;gap:12px;padding:12px 16px;
-    background:var(--ink2);border-bottom:1px solid var(--line);
-  }
-  .now .thumb{width:44px;height:44px}
-  .now-text{min-width:0}
-  .now-name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .now-sub{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:2px}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--live);flex:none}
+/* --- Menu cards --- */
+.link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 25px;
+}
 
-  .search{
-    margin:10px 14px 6px;padding:12px 18px;font-size:16px;
-    color:var(--cream);background:rgba(255,255,255,.07);
-    border:1px solid var(--line);border-radius:999px;outline:none;
-  }
-  .search::placeholder{color:var(--muted)}
-  .search:focus{border-color:var(--gold)}
+.entertainment-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  transition: transform .3s cubic-bezier(.25,.8,.25,1), box-shadow .3s, border-color .3s;
+  box-shadow: 0 4px 10px rgba(0,0,0,.4);
+  overflow: hidden;
+}
 
-  .list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 8px 14px}
-  .row{
-    display:flex;align-items:center;gap:14px;padding:8px 10px;border-radius:14px;cursor:pointer;
-    content-visibility:auto;contain-intrinsic-size:auto 68px;
-  }
-  .row .thumb{width:52px;height:52px}
-  .row-name{font-size:16px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .row.active{background:rgba(232,184,74,.16);box-shadow:inset 3px 0 0 var(--gold)}
-  .row.active .row-name{font-weight:700}
-  .empty{padding:30px;text-align:center;color:var(--muted)}
+.entertainment-card a {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px 15px;
+  gap: 15px;
+  height: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  outline: none;
+}
 
-  .thumb{
-    flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;
-    border-radius:12px;background:#fff;color:#0a2a2e;font-weight:700;font-size:15px;
-  }
-  .thumb img{width:100%;height:100%;object-fit:contain;padding:4px}
+.card-icon {
+  font-size: 2.5em;
+  color: var(--accent-gold);
+  transition: transform .3s ease, color .3s ease;
+}
 
-  /* মোবাইল ল্যান্ডস্কেপে পাশাপাশি */
-  @media (orientation:landscape) and (min-width:640px){
-    body.mobile .main{flex-direction:row}
-    body.mobile .player{width:60%;height:100%;aspect-ratio:auto}
-  }
+.card-text {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: var(--text-light);
+  letter-spacing: 1px;
+  transition: color .3s ease;
+  overflow-wrap: anywhere;
+}
 
-  /* ---------- TV ---------- */
-  body.mobile .osd,body.mobile .drawer,body.mobile .hint{display:none}
-  body.tv .panel{display:none}
-  body.tv .player{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto}
+/* hover (মাউস) + focus (রিমোট/কীবোর্ড) + press (টাচ) */
+@media (hover: hover) {
+  .entertainment-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 10px 25px rgba(0,0,0,.5), 0 0 25px rgba(197,164,126,.5);
+    border-color: var(--accent-gold);
+  }
+  .entertainment-card:hover .card-icon { transform: scale(1.1); color: var(--accent-gold-hover); }
+  .entertainment-card:hover .card-text { color: var(--accent-gold-hover); }
+}
 
-  .osd{
-    position:absolute;top:4.5vh;left:3.5vw;
-    display:flex;align-items:center;gap:1.8vw;
-    padding:1.6vh 2.4vw 1.6vh 1.6vh;border-radius:2.4vh;
-    background:linear-gradient(90deg,rgba(6,28,31,.94),rgba(6,28,31,.62));
-    border:1px solid var(--line);
-    opacity:0;transform:translateY(-1.5vh);transition:opacity .25s,transform .25s;
-    pointer-events:none;
-  }
-  .osd.show{opacity:1;transform:none}
-  .osd .thumb{width:9.5vh;height:9.5vh;border-radius:1.8vh}
-  .osd-num{font-size:2.5vh;font-weight:700;color:var(--gold)}
-  .osd-name{font-size:4.2vh;font-weight:700;line-height:1.15;max-width:48vw;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .live{display:flex;align-items:center;gap:.8vh;margin-top:.6vh;font-size:2.1vh;color:var(--muted)}
-  .live .dot{width:1.3vh;height:1.3vh}
+.entertainment-card:focus-within {
+  transform: scale(1.06);
+  border-color: var(--accent-gold-hover);
+  box-shadow: 0 0 0 4px var(--accent-gold), 0 12px 30px rgba(0,0,0,.6), 0 0 35px rgba(197,164,126,.6);
+  position: relative;
+  z-index: 2;
+}
+.entertainment-card:focus-within .card-icon { transform: scale(1.1); color: var(--accent-gold-hover); }
+.entertainment-card:focus-within .card-text { color: var(--accent-gold-hover); }
 
-  .hint{
-    position:absolute;left:50%;bottom:4vh;transform:translate(-50%,2vh);
-    padding:1.4vh 2.6vw;border-radius:999px;font-size:2.4vh;
-    background:rgba(6,28,31,.88);border:1px solid var(--line);color:var(--cream);
-    opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;
-  }
-  .hint.show{opacity:1;transform:translate(-50%,0)}
-  .hint b{color:var(--gold);margin:0 .5vw 0 1.4vw}
-  .hint b:first-child{margin-left:0}
+.entertainment-card:active { transform: scale(.97); border-color: var(--accent-gold); }
 
-  body.tv .buffering .spinner{width:9vh;height:9vh;border-width:6px}
-  body.tv .error b{font-size:4vh}
-  body.tv .error span{font-size:2.6vh}
+/* --- Featured videos --- */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: 25px;
+}
 
-  .drawer{
-    position:absolute;left:0;right:0;bottom:0;
-    padding:6vh 0 3vh;
-    background:linear-gradient(0deg,rgba(4,18,20,.98) 62%,rgba(4,18,20,0));
-    transform:translateY(105%);transition:transform .28s ease;
-  }
-  .drawer.open{transform:none}
-  .drawer-head{
-    display:flex;justify-content:space-between;align-items:baseline;
-    padding:0 3.5vw;font-size:3vh;font-weight:700;
-  }
-  .drawer-head small{font-size:2.2vh;font-weight:400;color:var(--muted)}
-  .drawer-head small b{color:var(--gold)}
-  .rail{
-    position:relative;display:flex;gap:1.6vw;overflow:hidden;
-    padding:2.4vh 3.5vw 2vh;
-  }
-  .card{
-    flex:none;width:16vw;padding:1.2vh;border-radius:2vh;
-    background:rgba(255,255,255,.08);border:3px solid transparent;
-    transition:transform .15s,background .15s,border-color .15s,box-shadow .15s;
-    position:relative;
-  }
-  .card .thumb{width:100%;height:12vh;border-radius:1.5vh}
-  .card-name{
-    margin-top:1vh;height:2.4em;line-height:1.2;font-size:2.5vh;font-weight:700;
-    overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  }
-  .card.active::before{
-    content:"Playing";position:absolute;top:-1.2vh;left:1.2vh;z-index:2;
-    padding:.3vh 1vw;border-radius:999px;background:var(--gold);color:#2a1c00;
-    font-size:1.9vh;font-weight:700;
-  }
-  .card.sel{
-    transform:scale(1.08);z-index:3;
-    border-color:var(--gold);background:rgba(255,255,255,.2);
-    box-shadow:0 0 0 .5vh rgba(232,184,74,.4),0 2vh 4vh rgba(0,0,0,.55);
-  }
+.video-container {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.5);
+  background-color: #000;
+  border: 1px solid var(--border-color);
+  transition: border-color .3s, transform .3s;
+}
+@media (hover: hover) {
+  .video-container:hover { border-color: var(--accent-gold); transform: scale(1.02); }
+}
+.video-container iframe {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; border: 0;
+}
 
-  @media (prefers-reduced-motion:reduce){
-    .osd,.hint,.drawer,.card{transition:none}
-  }
+/* --- Phone / tablet --- */
+@media (max-width: 768px) {
+  .main-container { padding: 20px; width: calc(100% - 30px); }
+  .page-title { font-size: 2.2em; margin-bottom: 28px; }
+  .section-title { font-size: 1.8em; }
+  .link-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (max-width: 480px) {
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .main-container { width: calc(100% - 24px); padding: 16px; margin: 12px auto; }
+  .page-title { font-size: 1.8em; }
+  .section-title { font-size: 1.5em; }
+  .link-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .entertainment-card a { padding: 20px 8px; }
+  .card-icon { font-size: 2em; }
+  .card-text { font-size: .95em; letter-spacing: .3px; }
+}
+
+/* --- Android TV mode --- */
+html.tv-mode { font-size: 22px; }
+html.tv-mode body {
+  padding: 3vh 5vw;               /* overscan safe area */
+  cursor: none;
+}
+html.tv-mode .main-container {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 4vh 3vw;
+}
+html.tv-mode .page-title { animation: none; }
+html.tv-mode .link-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.2vw;
+  padding: 1vh 1vw;               /* focus scale এর জন্য জায়গা */
+}
+html.tv-mode .entertainment-card { box-shadow: none; }
+html.tv-mode .entertainment-card a { padding: 4vh 1vw; min-height: 24vh; gap: 2vh; }
+html.tv-mode .card-icon { font-size: 3.6em; }
+html.tv-mode .card-text { font-size: 1.25em; }
+html.tv-mode .entertainment-card:focus-within { transform: scale(1.08); }
+
+/* TV তে Featured Videos থাকবে না */
+html.tv-mode .featured-section { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+@keyframes fadeInUp   { from { opacity: 0; transform: translateY(30px); }  to { opacity: 1; transform: none; } }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
-<body class="state-loading">
+<body>
 
-  <div id="splash">
-    <div class="spinner"></div>
-    <p id="splash-text">Loading channels…</p>
+<div class="main-container">
+  <h1 class="page-title"></h1>
+  <div class="link-grid" id="menu">
+    <div class="entertainment-card">
+      <a href="tv/index.html">
+        <i class="fas fa-tv card-icon"></i>
+        <span class="card-text">TV</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://madinamanjeel.github.io/entertainment/movies/index.html">
+        <i class="fas fa-film card-icon"></i>
+        <span class="card-text">Movies</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://madinamanjeel.github.io/entertainment/turkish/index.html">
+        <i class="fa-solid fa-masks-theater card-icon"></i>
+        <span class="card-text">Turkish Series</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://youtube.com/playlist?list=PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i&feature=shared">
+        <i class="fas fa-music card-icon"></i>
+        <span class="card-text">Music</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://youtube.com/@familyentertainmentbd/videos">
+        <i class="fas fa-users card-icon"></i>
+        <span class="card-text">Family Entertainment BD</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://youtube.com/@antikmahmud/videos">
+        <i class="fas fa-palette card-icon"></i>
+        <span class="card-text">Antik Mahmud videos</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://youtube.com/playlist?list=PLGOghD4_R8mEoCdtYbysczeWAQeKSfRU7&feature=shared">
+        <i class="fa-solid fa-feather-pointed card-icon"></i>
+        <span class="card-text">Humayun Ahmed collections</span>
+      </a>
+    </div>
   </div>
+</div>
 
-  <div id="login">
-    <form id="login-form">
-      <h2>IPTV Login</h2>
-      <p id="login-error"></p>
-      <label>Server URL<input type="text" id="server-url" required></label>
-      <label>Username<input type="text" id="username" required></label>
-      <label>Password<input type="password" id="password" required></label>
-      <button type="submit">Load channels</button>
-    </form>
+<!-- টিভিতে এই অংশ লোডই হয় না (src শুধু মোবাইল/ডেস্কটপে বসে) -->
+<div class="main-container featured-section" id="featured">
+  <h2 class="section-title">Featured Videos</h2>
+  <div class="video-grid">
+    <div class="video-container">
+      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLaTiyh4Zzeu7KbDV4gBJVi4yBBxVbyfMp&feature=shared" title="Featured video 1" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="video-container">
+      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdglxRypNgJLW-O3yTyR5rBn&feature=shared" title="Featured video 2" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="video-container">
+      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdhFfxvvi_QfLzQ0_ftr8mfA&feature=shared" title="Featured video 3" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="video-container">
+      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PL1wlAgq3XR1rqTxT5urwcDulz2NifPoor&feature=shared" title="Featured video 4" loading="lazy" allowfullscreen></iframe>
+    </div>
   </div>
-
-  <div class="main">
-    <section class="player" id="player">
-      <video id="video" playsinline></video>
-
-      <div class="buffering" id="buffering"><div class="spinner"></div></div>
-      <div class="error" id="error">
-        <b>This channel isn’t playing right now</b>
-        <span id="error-hint">Try another channel.</span>
-      </div>
-
-      <div class="osd" id="osd">
-        <div id="osd-logo"></div>
-        <div>
-          <div class="osd-num" id="osd-num"></div>
-          <div class="osd-name" id="osd-name"></div>
-          <div class="live"><span class="dot"></span>Live</div>
-        </div>
-      </div>
-
-      <div class="hint" id="hint"><b>▼</b>Channel list<b>◀ ▶</b>Switch channel</div>
-
-      <div class="drawer" id="drawer">
-        <div class="drawer-head">
-          <span>Channels <small id="drawer-count"></small></span>
-          <small><b>◀ ▶</b> browse &nbsp; <b>OK</b> play &nbsp; <b>▲</b> close</small>
-        </div>
-        <div class="rail" id="rail"></div>
-      </div>
-    </section>
-
-    <section class="panel" id="panel">
-      <div class="now">
-        <div id="now-logo"></div>
-        <div class="now-text">
-          <div class="now-name" id="now-name"></div>
-          <div class="now-sub"><span class="dot"></span><span id="now-sub"></span></div>
-        </div>
-      </div>
-      <input type="text" class="search" id="search" placeholder="Search channels…" autocomplete="off">
-      <div class="list" id="list"></div>
-    </section>
-  </div>
+</div>
 
 <script>
 (function () {
-  'use strict';
-  window.__tvNav = true;
+  var isTV = document.documentElement.classList.contains('tv-mode');
 
-  /* ====== সেটিংস (ছবির সেটআপ অনুযায়ী) ====== */
-  var CONFIG = {
-    server: 'http://tv.dgtv.xyz:8080',
-    username: 'ahmed9037',
-    password: '01601469037',
-    defaultChannel: 'BD | BTV National'
-  };
-
-  function $(id) { return document.getElementById(id); }
-  var body = document.body;
-  var video = $('video');
-
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-
-  /* ====== TV শনাক্ত ====== */
-  function detectTv() {
-    try {
-      if (window.AndroidDownloader && typeof AndroidDownloader.isTv === 'function') {
-        return !!AndroidDownloader.isTv();
-      }
-    } catch (e) {}
-    if (/[?&]tv=1/.test(location.search)) return true;
-    if (/[?&]tv=0/.test(location.search)) return false;
-    return /Android TV|SMART-TV|SmartTV|AFT[A-Z]|BRAVIA|GoogleTV|Tizen|Web0S/i.test(navigator.userAgent);
-  }
-  var IS_TV = detectTv();
-  body.classList.add(IS_TV ? 'tv' : 'mobile');
-  if (!IS_TV) video.controls = true;
-
-  /* ====== স্টেট ====== */
-  var cred = {
-    server: lsGet('iptvServer') || CONFIG.server,
-    username: lsGet('iptvUsername') || CONFIG.username,
-    password: lsGet('iptvPassword') || CONFIG.password
-  };
-  var channels = [];
-  var idx = 0;
-  var hls = null;
-  var playTimer = null, osdTimer = null, hintTimer = null, drawerTimer = null;
-  var rowEls = {}, railCards = [], railBuilt = false;
-  var drawerOpen = false, sel = 0;
-
-  function setState(s) {
-    body.classList.remove('state-loading', 'state-login', 'state-player');
-    body.classList.add('state-' + s);
-  }
-
-  function nativeFullscreen(on) {
-    try {
-      if (window.AndroidDownloader && typeof AndroidDownloader.setFullscreen === 'function') {
-        AndroidDownloader.setFullscreen(!!on);
-      }
-    } catch (e) {}
-  }
-  window.addEventListener('pagehide', function () { nativeFullscreen(false); });
-
-  /* ====== চ্যানেল লোড (অটো লগিন) ====== */
-  function loadChannels() {
-    setState('loading');
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
-
-    var url = cred.server + '/player_api.php?username=' + encodeURIComponent(cred.username) +
-              '&password=' + encodeURIComponent(cred.password) + '&action=get_live_streams';
-
-    fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
-      .then(function (res) {
-        if (!res.ok) throw new Error('Server error (' + res.status + ')');
-        return res.json();
-      })
-      .then(function (data) {
-        if (!Array.isArray(data) || !data.length) {
-          throw new Error('No channels found. Check the username and password.');
-        }
-        prepare(data);
-        lsSet('iptvServer', cred.server);
-        lsSet('iptvUsername', cred.username);
-        lsSet('iptvPassword', cred.password);
-        startPlayer();
-      })
-      .catch(function (err) {
-        var msg = (err && err.name === 'AbortError') ? 'The server took too long to respond.' :
-                  (err && err.message) || 'Could not load channels.';
-        showLogin(msg);
-      })
-      .then(function () { clearTimeout(timer); });
-  }
-
-  function isBD(c) { return /^\s*BD\s*\|/i.test(c.name || ''); }
-
-  function prepare(data) {
-    var all = data.filter(function (c) { return c && c.stream_id != null && c.name; });
-    var bd = all.filter(isBD);
-    var rest = all.filter(function (c) { return !isBD(c); });
-    channels = bd.concat(rest);     // BD | চ্যানেল আগে
-  }
-
-  function showLogin(msg) {
-    $('login-error').textContent = msg || '';
-    $('server-url').value = cred.server;
-    $('username').value = cred.username;
-    $('password').value = cred.password;
-    setState('login');
-  }
-
-  $('login-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    cred.server = $('server-url').value.trim().replace(/\/+$/, '');
-    cred.username = $('username').value.trim();
-    cred.password = $('password').value;
-    loadChannels();
-  });
-
-  /* ====== শুরুর চ্যানেল: শেষ দেখা → BTV → প্রথমটা ====== */
-  function pickStart() {
-    var last = lsGet('iptvLastStream');
-    var i, want = CONFIG.defaultChannel.toLowerCase();
-    if (last) {
-      for (i = 0; i < channels.length; i++) if (String(channels[i].stream_id) === last) return i;
-    }
-    for (i = 0; i < channels.length; i++) if (channels[i].name.toLowerCase() === want) return i;
-    for (i = 0; i < channels.length; i++) if (/btv/i.test(channels[i].name)) return i;
-    return 0;
-  }
-
-  function startPlayer() {
-    setState('player');
-    if (IS_TV) {
-      nativeFullscreen(true);
-    } else {
-      renderList('');
-    }
-    playIndex(pickStart(), true);
-    if (IS_TV) showHint();
-  }
-
-  /* ====== থাম্বনেইল ====== */
-  function makeThumb(ch) {
-    var d = document.createElement('div');
-    d.className = 'thumb';
-    function initials() {
-      d.textContent = (ch.name || '?').replace(/^\s*[A-Za-z]{2,3}\s*\|\s*/, '').trim().slice(0, 2).toUpperCase();
-    }
-    if (ch.stream_icon && /^https?:/i.test(ch.stream_icon)) {
-      var img = new Image();
-      img.loading = 'lazy';
-      img.alt = '';
-      img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); initials(); };
-      img.src = ch.stream_icon;
-      d.appendChild(img);
-    } else {
-      initials();
-    }
-    return d;
-  }
-
-  function setLogo(holderId, ch) {
-    var h = $(holderId);
-    h.innerHTML = '';
-    h.appendChild(makeThumb(ch));
-  }
-
-  /* ====== চ্যানেল চালানো ====== */
-  function playIndex(i, instant) {
-    if (!channels.length) return;
-    idx = (i + channels.length) % channels.length;
-    var ch = channels[idx];
-    lsSet('iptvLastStream', String(ch.stream_id));
-
-    setLogo('now-logo', ch);
-    $('now-name').textContent = ch.name;
-    $('now-sub').textContent = 'Live  •  Channel ' + (idx + 1);
-    setLogo('osd-logo', ch);
-    $('osd-num').textContent = 'Channel ' + (idx + 1);
-    $('osd-name').textContent = ch.name;
-
-    markActive();
-    $('error').classList.remove('show');
-    $('buffering').classList.add('show');
-    if (IS_TV) showOsd();
-
-    clearTimeout(playTimer);
-    playTimer = setTimeout(function () { startStream(ch); }, instant ? 0 : 350);
-  }
-
-  function destroyHls() {
-    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
-  }
-
-  function startStream(ch) {
-    var url = cred.server + '/live/' + encodeURIComponent(cred.username) + '/' +
-              encodeURIComponent(cred.password) + '/' + ch.stream_id + '.m3u8';
-    destroyHls();
-
-    if (window.Hls && Hls.isSupported()) {
-      var h = new Hls({ maxBufferLength: 20, enableWorker: true });
-      hls = h;
-      var tries = 0;
-      h.loadSource(url);
-      h.attachMedia(video);
-      h.on(Hls.Events.MANIFEST_PARSED, function () {
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      });
-      h.on(Hls.Events.ERROR, function (ev, data) {
-        if (!data.fatal) return;
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && tries < 2) { tries++; h.startLoad(); }
-        else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && tries < 3) { tries++; h.recoverMediaError(); }
-        else showError();
-      });
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = url;
-      var p2 = video.play();
-      if (p2 && p2.catch) p2.catch(function () {});
-    } else {
-      showError();
-    }
-  }
-
-  function showError() {
-    $('buffering').classList.remove('show');
-    $('error-hint').textContent = IS_TV ? 'Press ◀ or ▶ for another channel.' : 'Try another channel.';
-    $('error').classList.add('show');
-  }
-
-  video.addEventListener('waiting', function () { $('buffering').classList.add('show'); });
-  video.addEventListener('playing', function () {
-    $('buffering').classList.remove('show');
-    $('error').classList.remove('show');
-  });
-  video.addEventListener('error', showError);
-
-  /* ====== OSD ও হিন্ট (টিভি) ====== */
-  function showOsd() {
-    $('osd').classList.add('show');
-    clearTimeout(osdTimer);
-    osdTimer = setTimeout(function () { $('osd').classList.remove('show'); }, 4500);
-  }
-  function showHint() {
-    $('hint').classList.add('show');
-    clearTimeout(hintTimer);
-    hintTimer = setTimeout(function () { $('hint').classList.remove('show'); }, 8000);
-  }
-
-  /* ====== মোবাইল: চ্যানেল লিস্ট ====== */
-  function renderList(term) {
-    var list = $('list');
-    list.innerHTML = '';
-    rowEls = {};
-    var t = (term || '').toLowerCase();
-    var frag = document.createDocumentFragment();
-    var shown = 0;
-
-    channels.forEach(function (ch, i) {
-      if (t && ch.name.toLowerCase().indexOf(t) === -1) return;
-      var row = document.createElement('div');
-      row.className = 'row';
-      var name = document.createElement('div');
-      name.className = 'row-name';
-      name.textContent = ch.name;
-      row.appendChild(makeThumb(ch));
-      row.appendChild(name);
-      row.addEventListener('click', function () { playIndex(i, true); });
-      rowEls[i] = row;
-      frag.appendChild(row);
-      shown++;
+  /* ভিডিও: টিভিতে সম্পূর্ণ সরিয়ে ফেলা, অন্যথায় লোড করা */
+  var featured = document.getElementById('featured');
+  if (isTV) {
+    if (featured) featured.parentNode.removeChild(featured);
+  } else {
+    document.querySelectorAll('iframe[data-src]').forEach(function (f) {
+      f.src = f.getAttribute('data-src');
     });
-
-    if (!shown) {
-      var e = document.createElement('div');
-      e.className = 'empty';
-      e.textContent = 'No channels found';
-      frag.appendChild(e);
-    }
-    list.appendChild(frag);
-    markActive(true);
+    return; // মোবাইল/ডেস্কটপে D-pad লজিক লাগবে না
   }
 
-  $('search').addEventListener('input', function () { renderList(this.value); });
+  /* ---- D-pad স্পেশিয়াল নেভিগেশন ---- */
+  var items = Array.prototype.slice.call(document.querySelectorAll('#menu a'));
+  if (!items.length) return;
 
-  function markActive(scroll) {
-    var k;
-    for (k in rowEls) rowEls[k].classList.remove('active');
-    var row = rowEls[idx];
-    if (row) {
-      row.classList.add('active');
-      if (scroll) row.scrollIntoView({ block: 'center' });
-    }
-    if (railBuilt) {
-      railCards.forEach(function (c) { c.classList.remove('active'); });
-      if (railCards[idx]) railCards[idx].classList.add('active');
-    }
+  function center(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
-  /* ====== টিভি: চ্যানেল ড্রয়ার ====== */
-  function buildRail() {
-    if (railBuilt) return;
-    var rail = $('rail');
-    var frag = document.createDocumentFragment();
-    channels.forEach(function (ch) {
-      var card = document.createElement('div');
-      card.className = 'card';
-      var name = document.createElement('div');
-      name.className = 'card-name';
-      name.textContent = ch.name;
-      card.appendChild(makeThumb(ch));
-      card.appendChild(name);
-      frag.appendChild(card);
-      railCards.push(card);
+  function nearest(from, dir) {
+    var c = center(from), best = null, bestScore = Infinity;
+    items.forEach(function (el) {
+      if (el === from) return;
+      var p = center(el), dx = p.x - c.x, dy = p.y - c.y, main, cross;
+      if (dir === 'left')  { if (dx >= -5) return; main = -dx; cross = Math.abs(dy); }
+      if (dir === 'right') { if (dx <=  5) return; main =  dx; cross = Math.abs(dy); }
+      if (dir === 'up')    { if (dy >= -5) return; main = -dy; cross = Math.abs(dx); }
+      if (dir === 'down')  { if (dy <=  5) return; main =  dy; cross = Math.abs(dx); }
+      var score = main + cross * 2.5;
+      if (score < bestScore) { bestScore = score; best = el; }
     });
-    rail.appendChild(frag);
-    $('drawer-count').textContent = channels.length + ' live';
-    railBuilt = true;
+    return best;
   }
 
-  function updateSel() {
-    railCards.forEach(function (c) { c.classList.remove('sel'); });
-    var card = railCards[sel];
-    if (!card) return;
-    card.classList.add('sel');
-    var rail = $('rail');
-    rail.scrollLeft = card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
+  function focusEl(el) {
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
-  function resetDrawerTimer() {
-    clearTimeout(drawerTimer);
-    drawerTimer = setTimeout(closeDrawer, 15000);
-  }
-
-  function openDrawer() {
-    buildRail();
-    sel = idx;
-    drawerOpen = true;
-    $('drawer').classList.add('open');
-    $('hint').classList.remove('show');
-    markActive();
-    updateSel();
-    resetDrawerTimer();
-  }
-
-  function closeDrawer() {
-    drawerOpen = false;
-    clearTimeout(drawerTimer);
-    $('drawer').classList.remove('open');
-  }
-
-  /* ====== রিমোট কী ====== */
-  var KEYS = {
-    ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down',
-    37: 'left', 38: 'up', 39: 'right', 40: 'down',
-    21: 'left', 19: 'up', 22: 'right', 20: 'down'
+  var keyMap = {
+    ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+    37: 'left', 39: 'right', 38: 'up', 40: 'down',
+    21: 'left', 22: 'right', 19: 'up', 20: 'down' // Android keycodes
   };
 
-  window.addEventListener('keydown', function (e) {
-    if (!IS_TV || !body.classList.contains('state-player')) return;
+  document.addEventListener('keydown', function (e) {
+    var cur = document.activeElement;
+    var onItem = items.indexOf(cur) !== -1;
 
-    var k = KEYS[e.key] || KEYS[e.keyCode];
-    var enter = e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23;
-    var chUp = e.keyCode === 166, chDown = e.keyCode === 167;
-    if (!k && !enter && !chUp && !chDown) return;
-
-    if (drawerOpen) {
-      if (k === 'left') { sel = Math.max(0, sel - 1); updateSel(); }
-      else if (k === 'right') { sel = Math.min(channels.length - 1, sel + 1); updateSel(); }
-      else if (k === 'up') { closeDrawer(); }
-      else if (enter) { closeDrawer(); playIndex(sel, true); }
-      resetDrawerTimer();
-      e.preventDefault();
+    // OK / Center বাটন
+    if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) {
+      if (onItem) { e.preventDefault(); cur.click(); }
       return;
     }
 
-    if (k === 'left' || chDown) playIndex(idx - 1);
-    else if (k === 'right' || chUp) playIndex(idx + 1);
-    else if (k === 'down') openDrawer();
-    else showOsd();               // OK বা ▲ চাপলে চ্যানেলের তথ্য
+    var dir = keyMap[e.key] || keyMap[e.keyCode];
+    if (!dir) return;
     e.preventDefault();
-  }, true);
 
-  /* ====== মোবাইল: ফুলস্ক্রিনে ল্যান্ডস্কেপ ====== */
-  video.addEventListener('fullscreenchange', function () {
-    try {
-      if (document.fullscreenElement) screen.orientation.lock('landscape').catch(function () {});
-      else screen.orientation.unlock();
-    } catch (e) {}
+    if (!onItem) { focusEl(items[0]); return; }
+    focusEl(nearest(cur, dir));
   });
 
-  /* ====== শুরু ====== */
-  loadChannels();
+  /* শুরুতেই প্রথম কার্ডে ফোকাস, আর ফোকাস হারালে ফিরিয়ে আনা */
+  window.addEventListener('load', function () { focusEl(items[0]); });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (items.indexOf(document.activeElement) === -1) items[0].focus({ preventScroll: true });
+    }, 0);
+  });
+  window.addEventListener('pageshow', function () { focusEl(items[0]); }); // Back চাপলে ফিরে এলে
 })();
 </script>
+
 </body>
 </html>
