@@ -1,270 +1,400 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Entertainment Zone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <style>
-        :root {
-            --background-tex: url('https://www.transparenttextures.com/patterns/dark-wood.png');
-            --primary-bg: #1a1a1a;
-            --container-bg: #2a2a2a;
-            --card-bg: #333333;
-            --accent-gold: #c5a47e;
-            --accent-gold-hover: #e0bb95;
-            --text-light: #f5f5f5;
-            --border-color: #444;
-            --font-title: 'Cinzel', serif;
-            --font-body: 'Lora', serif;
-        }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Entertainment Zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-        body {
-            font-family: var(--font-body);
-            margin: 0;
-            padding: 20px 0;
-            background-color: var(--primary-bg);
-            background-image: var(--background-tex);
-            color: var(--text-light);
-            box-sizing: border-box;
-            overflow-x: hidden;
-        }
+<script>
+/* TV detect: আগেই চালানো হয় যাতে পেইজ লোডের সময় ঝিলিক না দেয়।
+   ম্যানুয়ালি: ?tv=1 (TV মোড) অথবা ?tv=0 (মোবাইল মোড) */
+(function () {
+  var tv = false;
+  try {
+    var q = new URLSearchParams(location.search).get('tv');
+    if (q === '1') tv = true;
+    else if (q === '0') tv = false;
+    else {
+      var ua = navigator.userAgent || '';
+      tv = /Android TV|GoogleTV|AFT[A-Z]|BRAVIA|SmartTV|Smart-TV|HbbTV|Tizen|Web0S|WebOS|CrKey|MiBOX|NVIDIA SHIELD|\bTV\b/i.test(ua);
+      if (!tv && window.matchMedia) {
+        // টাচ/মাউস ছাড়া বড় স্ক্রিন = সম্ভবত টিভি
+        tv = innerWidth >= 1200 &&
+             matchMedia('(any-pointer: none)').matches;
+      }
+    }
+  } catch (e) {}
+  if (tv) document.documentElement.classList.add('tv-mode');
+})();
+</script>
 
-        /* --- Main Container & Titles --- */
-        .main-container {
-            max-width: 1200px;
-            width: calc(100% - 40px);
-            background: var(--container-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-            padding: 30px;
-            text-align: center;
-            margin: 20px auto;
-            box-sizing: border-box;
-        }
+<style>
+:root {
+  --background-tex: url('https://www.transparenttextures.com/patterns/dark-wood.png');
+  --primary-bg: #1a1a1a;
+  --container-bg: #2a2a2a;
+  --card-bg: #333333;
+  --accent-gold: #c5a47e;
+  --accent-gold-hover: #e0bb95;
+  --text-light: #f5f5f5;
+  --border-color: #444;
+  --font-title: 'Cinzel', serif;
+  --font-body: 'Lora', serif;
+}
 
-        .page-title {
-            font-family: var(--font-title);
-            font-size: 2.8em;
-            color: var(--accent-gold);
-            text-shadow: 0 0 20px rgba(197, 164, 126, 0.6);
-            margin-bottom: 40px;
-            letter-spacing: 3px;
-            animation: fadeInDown 1.5s ease-out;
-        }
+* { -webkit-tap-highlight-color: transparent; }
 
-        .section-title {
-            font-family: var(--font-title);
-            font-size: 2em;
-            color: var(--accent-gold);
-            text-align: left;
-            margin-top: 20px;
-            margin-bottom: 25px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border-color);
-            animation: fadeInUp 1.5s ease-out;
-        }
+html { -webkit-text-size-adjust: 100%; }
 
-        /* --- Grid Menu Card Design --- */
-        .link-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 25px;
-        }
+body {
+  font-family: var(--font-body);
+  margin: 0;
+  padding: 20px 0;
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  background-color: var(--primary-bg);
+  background-image: var(--background-tex);
+  color: var(--text-light);
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
 
-        .entertainment-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-            overflow: hidden;
-        }
+/* --- Containers & titles --- */
+.main-container {
+  max-width: 1200px;
+  width: calc(100% - 40px);
+  background: var(--container-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  padding: 30px;
+  text-align: center;
+  margin: 20px auto;
+  box-sizing: border-box;
+}
 
-        .entertainment-card:hover {
-            transform: translateY(-8px) scale(1.03);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 25px rgba(197, 164, 126, 0.5);
-            border-color: var(--accent-gold);
-        }
+.page-title {
+  font-family: var(--font-title);
+  font-size: 2.8em;
+  color: var(--accent-gold);
+  text-shadow: 0 0 20px rgba(197,164,126,.6);
+  margin: 0 0 40px;
+  letter-spacing: 3px;
+  animation: fadeInDown 1.5s ease-out;
+}
+.page-title:empty { display: none; }
 
-        .entertainment-card a {
-            text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 25px 15px;
-            gap: 15px;
-            height: 100%;
-            box-sizing: border-box;
-        }
+.section-title {
+  font-family: var(--font-title);
+  font-size: 2em;
+  color: var(--accent-gold);
+  text-align: left;
+  margin: 20px 0 25px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+  animation: fadeInUp 1.5s ease-out;
+}
 
-        .card-icon {
-            font-size: 2.5em;
-            color: var(--accent-gold);
-            transition: all 0.3s ease;
-        }
+/* --- Menu cards --- */
+.link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 25px;
+}
 
-        .card-text {
-            font-size: 1.1em;
-            font-weight: 600;
-            color: var(--text-light);
-            font-family: var(--font-body);
-            letter-spacing: 1px;
-            transition: color 0.3s ease;
-        }
+.entertainment-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  transition: transform .3s cubic-bezier(.25,.8,.25,1), box-shadow .3s, border-color .3s;
+  box-shadow: 0 4px 10px rgba(0,0,0,.4);
+  overflow: hidden;
+}
 
-        .entertainment-card:hover .card-icon {
-            transform: scale(1.1);
-            color: var(--accent-gold-hover);
-        }
+.entertainment-card a {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px 15px;
+  gap: 15px;
+  height: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  outline: none;
+}
 
-        .entertainment-card:hover .card-text {
-            color: var(--accent-gold-hover);
-        }
+.card-icon {
+  font-size: 2.5em;
+  color: var(--accent-gold);
+  transition: transform .3s ease, color .3s ease;
+}
 
-        /* --- Video Section --- */
-        .video-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 25px;
-        }
+.card-text {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: var(--text-light);
+  letter-spacing: 1px;
+  transition: color .3s ease;
+  overflow-wrap: anywhere;
+}
 
-        .video-container {
-            position: relative;
-            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-            height: 0;
-            overflow: hidden;
-            width: 100%;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-            background-color: #000;
-            border: 1px solid var(--border-color);
-            transition: all 0.3s ease;
-        }
-        
-        .video-container:hover {
-             border-color: var(--accent-gold);
-             transform: scale(1.02);
-        }
+/* hover (মাউস) + focus (রিমোট/কীবোর্ড) + press (টাচ) */
+@media (hover: hover) {
+  .entertainment-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 10px 25px rgba(0,0,0,.5), 0 0 25px rgba(197,164,126,.5);
+    border-color: var(--accent-gold);
+  }
+  .entertainment-card:hover .card-icon { transform: scale(1.1); color: var(--accent-gold-hover); }
+  .entertainment-card:hover .card-text { color: var(--accent-gold-hover); }
+}
 
-        .video-container iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
+.entertainment-card:focus-within {
+  transform: scale(1.06);
+  border-color: var(--accent-gold-hover);
+  box-shadow: 0 0 0 4px var(--accent-gold), 0 12px 30px rgba(0,0,0,.6), 0 0 35px rgba(197,164,126,.6);
+  position: relative;
+  z-index: 2;
+}
+.entertainment-card:focus-within .card-icon { transform: scale(1.1); color: var(--accent-gold-hover); }
+.entertainment-card:focus-within .card-text { color: var(--accent-gold-hover); }
 
-        /* --- Responsive Design --- */
-        @media (max-width: 768px) {
-            .main-container {
-                padding: 20px;
-                width: calc(100% - 30px);
-            }
-            .page-title { font-size: 2.2em; }
-            .section-title { font-size: 1.8em; }
-            .link-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-            .video-grid { grid-template-columns: 1fr; }
-        }
+.entertainment-card:active { transform: scale(.97); border-color: var(--accent-gold); }
 
-        @media (max-width: 480px) {
-            .page-title { font-size: 1.8em; }
-            .section-title { font-size: 1.5em; }
-            .link-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 15px;
-            }
-            .entertainment-card a { padding: 20px 10px; }
-            .card-icon { font-size: 2em; }
-            .card-text { font-size: 1em; }
-        }
+/* --- Featured videos --- */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: 25px;
+}
 
-        /* --- Animations --- */
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+.video-container {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.5);
+  background-color: #000;
+  border: 1px solid var(--border-color);
+  transition: border-color .3s, transform .3s;
+}
+@media (hover: hover) {
+  .video-container:hover { border-color: var(--accent-gold); transform: scale(1.02); }
+}
+.video-container iframe {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; border: 0;
+}
 
-    </style>
+/* --- Phone / tablet --- */
+@media (max-width: 768px) {
+  .main-container { padding: 20px; width: calc(100% - 30px); }
+  .page-title { font-size: 2.2em; margin-bottom: 28px; }
+  .section-title { font-size: 1.8em; }
+  .link-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (max-width: 480px) {
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .main-container { width: calc(100% - 24px); padding: 16px; margin: 12px auto; }
+  .page-title { font-size: 1.8em; }
+  .section-title { font-size: 1.5em; }
+  .link-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .entertainment-card a { padding: 20px 8px; }
+  .card-icon { font-size: 2em; }
+  .card-text { font-size: .95em; letter-spacing: .3px; }
+}
+
+/* --- Android TV mode --- */
+html.tv-mode { font-size: 22px; }
+html.tv-mode body {
+  padding: 3vh 5vw;               /* overscan safe area */
+  cursor: none;
+}
+html.tv-mode .main-container {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 4vh 3vw;
+}
+html.tv-mode .page-title { animation: none; }
+html.tv-mode .link-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.2vw;
+  padding: 1vh 1vw;               /* focus scale এর জন্য জায়গা */
+}
+html.tv-mode .entertainment-card { box-shadow: none; }
+html.tv-mode .entertainment-card a { padding: 4vh 1vw; min-height: 24vh; gap: 2vh; }
+html.tv-mode .card-icon { font-size: 3.6em; }
+html.tv-mode .card-text { font-size: 1.25em; }
+html.tv-mode .entertainment-card:focus-within { transform: scale(1.08); }
+
+/* TV তে Featured Videos থাকবে না */
+html.tv-mode .featured-section { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+@keyframes fadeInUp   { from { opacity: 0; transform: translateY(30px); }  to { opacity: 1; transform: none; } }
+</style>
 </head>
 <body>
 
 <div class="main-container">
-    <h1 class="page-title"></h1>
-    <div class="link-grid">
-        <div class="entertainment-card">
-            <a href="tv/index.html">
-                <i class="fas fa-tv card-icon"></i>
-                <span class="card-text">TV</span>
-            </a>
-        </div>
-        <div class="entertainment-card">
-            <a href="https://madinamanjeel.github.io/entertainment/movies/index.html">
-                <i class="fas fa-film card-icon"></i>
-                <span class="card-text">Movies</span>
-            </a>
-        </div>
-        <div class="entertainment-card">
-            <a href="https://madinamanjeel.github.io/entertainment/turkish/index.html">
-                <i class="fa-solid fa-masks-theater card-icon"></i>
-                <span class="card-text">Turkish Series</span>
-            </a>
-        </div>
-        <div class="entertainment-card">
-            <a href="https://youtube.com/playlist?list=PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i&feature=shared">
-                <i class="fas fa-music card-icon"></i>
-                <span class="card-text">Music</span>
-            </a>
-        </div>
-        <div class="entertainment-card">
-            <a href="https://youtube.com/@familyentertainmentbd/videos">
-                <i class="fas fa-users card-icon"></i>
-                <span class="card-text">Family Entertainment BD</span>
-            </a>
-        </div>
-        <div class="entertainment-card">
-            <a href="https://youtube.com/@antikmahmud/videos">
-                <i class="fas fa-palette card-icon"></i>
-                <span class="card-text">Antik Mahmud videos</span>
-            </a>
-        </div>
-        <div class="entertainment-card">
-            <a href="https://youtube.com/playlist?list=PLGOghD4_R8mEoCdtYbysczeWAQeKSfRU7&feature=shared">
-                 <i class="fa-solid fa-feather-pointed card-icon"></i>
-                <span class="card-text">Humayun Ahmed collections</span>
-            </a>
-        </div>
+  <h1 class="page-title"></h1>
+  <div class="link-grid" id="menu">
+    <div class="entertainment-card">
+      <a href="tv/index.html">
+        <i class="fas fa-tv card-icon"></i>
+        <span class="card-text">TV</span>
+      </a>
     </div>
+    <div class="entertainment-card">
+      <a href="https://madinamanjeel.github.io/entertainment/movies/index.html">
+        <i class="fas fa-film card-icon"></i>
+        <span class="card-text">Movies</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://madinamanjeel.github.io/entertainment/turkish/index.html">
+        <i class="fa-solid fa-masks-theater card-icon"></i>
+        <span class="card-text">Turkish Series</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://youtube.com/playlist?list=PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i&feature=shared">
+        <i class="fas fa-music card-icon"></i>
+        <span class="card-text">Music</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://youtube.com/@familyentertainmentbd/videos">
+        <i class="fas fa-users card-icon"></i>
+        <span class="card-text">Family Entertainment BD</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://youtube.com/@antikmahmud/videos">
+        <i class="fas fa-palette card-icon"></i>
+        <span class="card-text">Antik Mahmud videos</span>
+      </a>
+    </div>
+    <div class="entertainment-card">
+      <a href="https://youtube.com/playlist?list=PLGOghD4_R8mEoCdtYbysczeWAQeKSfRU7&feature=shared">
+        <i class="fa-solid fa-feather-pointed card-icon"></i>
+        <span class="card-text">Humayun Ahmed collections</span>
+      </a>
+    </div>
+  </div>
 </div>
 
-<div class="main-container">
-    <h2 class="section-title">Featured Videos</h2>
-    <div class="video-grid">
-        <div class="video-container">
-            <iframe src="https://www.youtube.com/embed/videoseries?list=PLaTiyh4Zzeu7KbDV4gBJVi4yBBxVbyfMp&feature=shared" allowfullscreen></iframe>
-        </div>
-        <div class="video-container">
-            <iframe src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdglxRypNgJLW-O3yTyR5rBn&feature=shared" allowfullscreen></iframe>
-        </div>
-        <div class="video-container">
-            <iframe src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdhFfxvvi_QfLzQ0_ftr8mfA&feature=shared" allowfullscreen></iframe>
-        </div>
-        <div class="video-container">
-            <iframe src="https://www.youtube.com/embed/videoseries?list=PL1wlAgq3XR1rqTxT5urwcDulz2NifPoor&feature=shared" allowfullscreen></iframe>
-        </div>
+<!-- টিভিতে এই অংশ লোডই হয় না (src শুধু মোবাইল/ডেস্কটপে বসে) -->
+<div class="main-container featured-section" id="featured">
+  <h2 class="section-title">Featured Videos</h2>
+  <div class="video-grid">
+    <div class="video-container">
+      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLaTiyh4Zzeu7KbDV4gBJVi4yBBxVbyfMp&feature=shared" title="Featured video 1" loading="lazy" allowfullscreen></iframe>
     </div>
+    <div class="video-container">
+      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdglxRypNgJLW-O3yTyR5rBn&feature=shared" title="Featured video 2" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="video-container">
+      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdhFfxvvi_QfLzQ0_ftr8mfA&feature=shared" title="Featured video 3" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="video-container">
+      <iframe data-src="https://www.youtube.com/embed/videoseries?list=PL1wlAgq3XR1rqTxT5urwcDulz2NifPoor&feature=shared" title="Featured video 4" loading="lazy" allowfullscreen></iframe>
+    </div>
+  </div>
 </div>
+
+<script>
+(function () {
+  var isTV = document.documentElement.classList.contains('tv-mode');
+
+  /* ভিডিও: টিভিতে সম্পূর্ণ সরিয়ে ফেলা, অন্যথায় লোড করা */
+  var featured = document.getElementById('featured');
+  if (isTV) {
+    if (featured) featured.parentNode.removeChild(featured);
+  } else {
+    document.querySelectorAll('iframe[data-src]').forEach(function (f) {
+      f.src = f.getAttribute('data-src');
+    });
+    return; // মোবাইল/ডেস্কটপে D-pad লজিক লাগবে না
+  }
+
+  /* ---- D-pad স্পেশিয়াল নেভিগেশন ---- */
+  var items = Array.prototype.slice.call(document.querySelectorAll('#menu a'));
+  if (!items.length) return;
+
+  function center(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function nearest(from, dir) {
+    var c = center(from), best = null, bestScore = Infinity;
+    items.forEach(function (el) {
+      if (el === from) return;
+      var p = center(el), dx = p.x - c.x, dy = p.y - c.y, main, cross;
+      if (dir === 'left')  { if (dx >= -5) return; main = -dx; cross = Math.abs(dy); }
+      if (dir === 'right') { if (dx <=  5) return; main =  dx; cross = Math.abs(dy); }
+      if (dir === 'up')    { if (dy >= -5) return; main = -dy; cross = Math.abs(dx); }
+      if (dir === 'down')  { if (dy <=  5) return; main =  dy; cross = Math.abs(dx); }
+      var score = main + cross * 2.5;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    return best;
+  }
+
+  function focusEl(el) {
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  var keyMap = {
+    ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+    37: 'left', 39: 'right', 38: 'up', 40: 'down',
+    21: 'left', 22: 'right', 19: 'up', 20: 'down' // Android keycodes
+  };
+
+  document.addEventListener('keydown', function (e) {
+    var cur = document.activeElement;
+    var onItem = items.indexOf(cur) !== -1;
+
+    // OK / Center বাটন
+    if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) {
+      if (onItem) { e.preventDefault(); cur.click(); }
+      return;
+    }
+
+    var dir = keyMap[e.key] || keyMap[e.keyCode];
+    if (!dir) return;
+    e.preventDefault();
+
+    if (!onItem) { focusEl(items[0]); return; }
+    focusEl(nearest(cur, dir));
+  });
+
+  /* শুরুতেই প্রথম কার্ডে ফোকাস, আর ফোকাস হারালে ফিরিয়ে আনা */
+  window.addEventListener('load', function () { focusEl(items[0]); });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (items.indexOf(document.activeElement) === -1) items[0].focus({ preventScroll: true });
+    }, 0);
+  });
+  window.addEventListener('pageshow', function () { focusEl(items[0]); }); // Back চাপলে ফিরে এলে
+})();
+</script>
 
 </body>
 </html>
-
