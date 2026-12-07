@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Live TV</title>
-<script>window.__tvNav = true; /* অ্যাপের জেনারেল tv_nav.js যেন এই পেইজে না চলে */</script>
+<script>window.__tvNav = true;</script>
 <style>
   :root{
     --ink:#061c1f;
@@ -30,21 +30,79 @@
   }
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  /* ---------- States ---------- */
   #splash,#login,.main{display:none}
   body.state-loading #splash{display:flex}
   body.state-login #login{display:flex}
   body.state-player .main{display:flex}
 
-  #splash,#login{
+  #login{
     position:fixed;inset:0;
     flex-direction:column;align-items:center;justify-content:center;gap:18px;
     background:radial-gradient(120% 90% at 50% -10%,#14585a 0%,rgba(20,88,90,0) 60%),var(--ink);
     padding:20px;text-align:center;
   }
-  #splash p{margin:0;font-size:18px;color:var(--muted)}
 
-  /* ---------- Login (শুধু অটো-লগিন ব্যর্থ হলে) ---------- */
+  #splash{
+    position:fixed;inset:0;overflow:hidden;
+    align-items:center;justify-content:center;
+    background:
+      radial-gradient(60% 50% at 50% 42%,rgba(20,88,90,.55) 0%,rgba(20,88,90,0) 70%),
+      linear-gradient(180deg,#041416 0%,#061c1f 55%,#030f11 100%);
+  }
+  #splash::before,#splash::after{
+    content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;
+  }
+  #splash::before{
+    width:48vmax;height:48vmax;left:-14vmax;top:-18vmax;
+    background:rgba(232,184,74,.22);animation:drift 9s ease-in-out infinite alternate;
+  }
+  #splash::after{
+    width:44vmax;height:44vmax;right:-14vmax;bottom:-18vmax;
+    background:rgba(24,120,124,.35);animation:drift 11s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes drift{to{transform:translate(6vmax,4vmax)}}
+
+  .brand{
+    position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
+    gap:clamp(12px,2.6vh,26px);text-align:center;padding:20px;
+    animation:rise .7s ease-out both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .mark{position:relative;width:clamp(96px,19vh,190px);height:clamp(96px,19vh,190px)}
+  .mark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .mark .halo{
+    position:absolute;inset:-14%;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,184,74,.35) 0%,rgba(232,184,74,0) 65%);
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.08);opacity:1}}
+  .ring-track{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4}
+  .ring-arc{
+    fill:none;stroke:url(#goldGrad);stroke-width:4;stroke-linecap:round;
+    stroke-dasharray:90 190;transform-origin:50% 50%;animation:spin 1.4s linear infinite;
+  }
+  .ring-arc.slow{stroke-dasharray:36 244;stroke-width:3;opacity:.6;animation-duration:2.6s;animation-direction:reverse}
+  .play{fill:var(--gold);transform-origin:50% 50%;animation:beat 2.2s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(.94)}50%{transform:scale(1.04)}}
+
+  .brand h1{
+    margin:0;font-size:clamp(26px,6vh,60px);font-weight:800;letter-spacing:.04em;color:var(--cream);
+  }
+  .brand h1 span{color:var(--gold)}
+  #splash-text{margin:0;font-size:clamp(14px,2.6vh,26px);color:var(--muted);min-height:1.3em}
+
+  .bar{
+    position:relative;width:min(62vw,clamp(200px,34vh,420px));height:clamp(4px,.7vh,8px);
+    border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;
+  }
+  .bar i{
+    position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:999px;
+    background:linear-gradient(90deg,rgba(232,184,74,0),var(--gold),rgba(255,244,217,.95));
+    animation:sweep 1.5s ease-in-out infinite;
+  }
+  @keyframes sweep{from{transform:translateX(-110%)}to{transform:translateX(290%)}}
+
   #login-form{
     width:100%;max-width:420px;padding:28px;border-radius:20px;
     background:rgba(255,255,255,.07);border:1px solid var(--line);text-align:left;
@@ -64,7 +122,6 @@
   }
   #login-form button:focus{border-color:#fff}
 
-  /* ---------- Main layout ---------- */
   .main{position:fixed;inset:0;flex-direction:column}
   .player{position:relative;flex:none;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
   video{display:block;width:100%;height:100%;background:#000;object-fit:contain}
@@ -79,7 +136,6 @@
   .error b{font-size:20px}
   .error span{color:var(--muted);font-size:14px}
 
-  /* ---------- Mobile (portrait) ---------- */
   .panel{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ink)}
   .now{
     display:flex;align-items:center;gap:12px;padding:12px 16px;
@@ -116,15 +172,14 @@
   }
   .thumb img{width:100%;height:100%;object-fit:contain;padding:4px}
 
-  /* মোবাইল ল্যান্ডস্কেপে পাশাপাশি */
   @media (orientation:landscape) and (min-width:640px){
     body.mobile .main{flex-direction:row}
     body.mobile .player{width:60%;height:100%;aspect-ratio:auto}
   }
 
-  /* ---------- TV ---------- */
   body.mobile .osd,body.mobile .drawer,body.mobile .hint{display:none}
   body.tv .panel{display:none}
+  body.tv .main{width:100vw;height:100vh}
   body.tv .player{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto}
 
   .osd{
@@ -199,6 +254,7 @@
 
   @media (prefers-reduced-motion:reduce){
     .osd,.hint,.drawer,.card{transition:none}
+    #splash::before,#splash::after,.mark .halo,.play,.brand{animation:none}
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
@@ -206,8 +262,26 @@
 <body class="state-loading">
 
   <div id="splash">
-    <div class="spinner"></div>
-    <p id="splash-text">Loading channels…</p>
+    <div class="brand">
+      <div class="mark">
+        <div class="halo"></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff4d9"/>
+              <stop offset="1" stop-color="#e8b84a"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="50" cy="50" r="45"/>
+          <circle class="ring-arc" cx="50" cy="50" r="45" pathLength="282"/>
+          <circle class="ring-arc slow" cx="50" cy="50" r="36" pathLength="282"/>
+          <path class="play" d="M41 33 L69 50 L41 67 Z"/>
+        </svg>
+      </div>
+      <h1>Live <span>TV</span></h1>
+      <p id="splash-text">Connecting to server…</p>
+      <div class="bar"><i></i></div>
+    </div>
   </div>
 
   <div id="login">
@@ -269,7 +343,6 @@
   'use strict';
   window.__tvNav = true;
 
-  /* ====== সেটিংস (ছবির সেটআপ অনুযায়ী) ====== */
   var CONFIG = {
     server: 'http://tv.dgtv.xyz:8080',
     username: 'ahmed9037',
@@ -284,7 +357,6 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  /* ====== TV শনাক্ত ====== */
   function detectTv() {
     try {
       if (window.AndroidDownloader && typeof AndroidDownloader.isTv === 'function') {
@@ -299,7 +371,6 @@
   body.classList.add(IS_TV ? 'tv' : 'mobile');
   if (!IS_TV) video.controls = true;
 
-  /* ====== স্টেট ====== */
   var cred = {
     server: lsGet('iptvServer') || CONFIG.server,
     username: lsGet('iptvUsername') || CONFIG.username,
@@ -317,6 +388,8 @@
     body.classList.add('state-' + s);
   }
 
+  function setSplash(text) { $('splash-text').textContent = text; }
+
   function nativeFullscreen(on) {
     try {
       if (window.AndroidDownloader && typeof AndroidDownloader.setFullscreen === 'function') {
@@ -324,11 +397,44 @@
       }
     } catch (e) {}
   }
+
+  function webFullscreen() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    var fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn) return;
+    try {
+      var r = fn.call(el);
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  }
+
+  function goFullscreen() {
+    if (!IS_TV) return;
+    nativeFullscreen(true);
+    webFullscreen();
+  }
+
+  if (IS_TV) {
+    goFullscreen();
+    setInterval(function () { nativeFullscreen(true); }, 2500);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) goFullscreen(); });
+    window.addEventListener('pageshow', goFullscreen);
+    window.addEventListener('focus', goFullscreen);
+    window.addEventListener('keydown', goFullscreen, true);
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement) setTimeout(goFullscreen, 300);
+    });
+    document.addEventListener('webkitfullscreenchange', function () {
+      if (!document.webkitFullscreenElement) setTimeout(goFullscreen, 300);
+    });
+  }
+
   window.addEventListener('pagehide', function () { nativeFullscreen(false); });
 
-  /* ====== চ্যানেল লোড (অটো লগিন) ====== */
   function loadChannels() {
     setState('loading');
+    setSplash('Connecting to server…');
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
 
@@ -338,12 +444,14 @@
     fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
       .then(function (res) {
         if (!res.ok) throw new Error('Server error (' + res.status + ')');
+        setSplash('Loading channels…');
         return res.json();
       })
       .then(function (data) {
         if (!Array.isArray(data) || !data.length) {
           throw new Error('No channels found. Check the username and password.');
         }
+        setSplash('Getting ' + data.length + ' channels ready…');
         prepare(data);
         lsSet('iptvServer', cred.server);
         lsSet('iptvUsername', cred.username);
@@ -364,7 +472,7 @@
     var all = data.filter(function (c) { return c && c.stream_id != null && c.name; });
     var bd = all.filter(isBD);
     var rest = all.filter(function (c) { return !isBD(c); });
-    channels = bd.concat(rest);     // BD | চ্যানেল আগে
+    channels = bd.concat(rest);
   }
 
   function showLogin(msg) {
@@ -383,7 +491,6 @@
     loadChannels();
   });
 
-  /* ====== শুরুর চ্যানেল: শেষ দেখা → BTV → প্রথমটা ====== */
   function pickStart() {
     var last = lsGet('iptvLastStream');
     var i, want = CONFIG.defaultChannel.toLowerCase();
@@ -397,16 +504,12 @@
 
   function startPlayer() {
     setState('player');
-    if (IS_TV) {
-      nativeFullscreen(true);
-    } else {
-      renderList('');
-    }
+    if (IS_TV) goFullscreen();
+    else renderList('');
     playIndex(pickStart(), true);
     if (IS_TV) showHint();
   }
 
-  /* ====== থাম্বনেইল ====== */
   function makeThumb(ch) {
     var d = document.createElement('div');
     d.className = 'thumb';
@@ -432,7 +535,6 @@
     h.appendChild(makeThumb(ch));
   }
 
-  /* ====== চ্যানেল চালানো ====== */
   function playIndex(i, instant) {
     if (!channels.length) return;
     idx = (i + channels.length) % channels.length;
@@ -499,10 +601,10 @@
   video.addEventListener('playing', function () {
     $('buffering').classList.remove('show');
     $('error').classList.remove('show');
+    goFullscreen();
   });
   video.addEventListener('error', showError);
 
-  /* ====== OSD ও হিন্ট (টিভি) ====== */
   function showOsd() {
     $('osd').classList.add('show');
     clearTimeout(osdTimer);
@@ -514,7 +616,6 @@
     hintTimer = setTimeout(function () { $('hint').classList.remove('show'); }, 8000);
   }
 
-  /* ====== মোবাইল: চ্যানেল লিস্ট ====== */
   function renderList(term) {
     var list = $('list');
     list.innerHTML = '';
@@ -564,7 +665,6 @@
     }
   }
 
-  /* ====== টিভি: চ্যানেল ড্রয়ার ====== */
   function buildRail() {
     if (railBuilt) return;
     var rail = $('rail');
@@ -616,7 +716,6 @@
     $('drawer').classList.remove('open');
   }
 
-  /* ====== রিমোট কী ====== */
   var KEYS = {
     ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down',
     37: 'left', 38: 'up', 39: 'right', 40: 'down',
@@ -644,19 +743,18 @@
     if (k === 'left' || chDown) playIndex(idx - 1);
     else if (k === 'right' || chUp) playIndex(idx + 1);
     else if (k === 'down') openDrawer();
-    else showOsd();               // OK বা ▲ চাপলে চ্যানেলের তথ্য
+    else showOsd();
     e.preventDefault();
   }, true);
 
-  /* ====== মোবাইল: ফুলস্ক্রিনে ল্যান্ডস্কেপ ====== */
   video.addEventListener('fullscreenchange', function () {
+    if (IS_TV) return;
     try {
       if (document.fullscreenElement) screen.orientation.lock('landscape').catch(function () {});
       else screen.orientation.unlock();
     } catch (e) {}
   });
 
-  /* ====== শুরু ====== */
   loadChannels();
 })();
 </script>
