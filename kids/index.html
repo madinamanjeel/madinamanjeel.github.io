@@ -110,6 +110,7 @@ body.lock{overflow:hidden}
 .am button{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:transparent;font-weight:800;font-size:16px;text-align:left}
 .am button:hover{background:#f1ecfb}
 @media(max-width:760px){.acct{margin-left:auto}.al{display:none}.ab{padding:8px 10px}}
+.opts button:disabled{opacity:.55}
 .qgo{background:var(--mint);color:#fff;border-radius:99px;padding:10px 30px;font-weight:800;font-size:22px;box-shadow:0 5px 0 #1fa77c;margin-top:10px}
 .qsub{opacity:.7;font-weight:700;margin-top:4px}
 .qtop{display:flex;justify-content:space-between;font-weight:800;font-size:20px}
@@ -329,26 +330,26 @@ function resetQuiz(){
 }
 function startQuiz(){
   resetQuiz();Object.assign(qs,{on:true,end:Date.now()+QSEC*1000,score:0,right:0,wrong:0});
-  $('qsc').textContent='⭐ 0';qView('run');qTick();qs.iv=setInterval(qTick,250);nextQ();
+  $('qsc').textContent='⭐ 0';qView('run');qTick();qs.iv=setInterval(qTick,250);timerOn();nextQ();
 }
 async function nextQ(){
   if(!qs.on)return;
   const id=++qs.id;qs.answered=false;quiz();
-  await speakQ();                                   // প্রশ্ন বলা শেষ হলে টাইমার বাজবে
-  if(qs.on&&qs.id===id&&!qs.answered)timerOn();     // কিছু চাপার আগ পর্যন্ত বাজতে থাকবে
+  speakQ();
 }
 function pick(b){
-  if(!qs.on||qs.answered)return;
-  qs.answered=true;timerOff();stopVoice();
+  if(!qs.on||qs.answered||b.disabled)return;
+  stopVoice();                                      // প্রশ্নের ভয়েস চললে থামবে (timer.mp3 চলতেই থাকবে)
   const ok=+b.dataset.o===ans,my=qs.id;
-  if(ok){qs.score+=PLUS;qs.right++;b.classList.add('ok');fx(rnd(['success1.mp3','success2.mp3','success3.mp3']))}
-  else{
-    qs.score-=MINUS;qs.wrong++;b.classList.add('no');
-    document.querySelectorAll('#qo button').forEach(x=>{if(+x.dataset.o===ans)x.classList.add('ok')});
+  if(ok){
+    qs.answered=true;qs.score+=PLUS;qs.right++;b.classList.add('ok');
+    fx(rnd(['success1.mp3','success2.mp3','success3.mp3']));
+    setTimeout(()=>{if(qs.on&&qs.id===my)nextQ()},1500);   // সঠিক হলে পরের ধাপ
+  }else{
+    qs.score-=MINUS;qs.wrong++;b.classList.add('no');b.disabled=true;  // ভুল হলে একই প্রশ্নে আবার চেষ্টা
     fx(rnd(['wrong1.wav','wrong2.mp3','wrong3.mp3']));
   }
   $('qsc').textContent='⭐ '+qs.score;
-  setTimeout(()=>{if(qs.on&&qs.id===my)nextQ()},1600);
 }
 async function endQuiz(){
   if(!qs.on)return;
