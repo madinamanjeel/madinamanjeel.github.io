@@ -331,68 +331,72 @@ html.tv-mode .featured-section { display: none !important; }
     return; // মোবাইল/ডেস্কটপে D-pad লজিক লাগবে না
   }
 
-  /* ---- D-pad স্পেশিয়াল নেভিগেশন ---- */
+  /* ---- D-pad নেভিগেশন (index ভিত্তিক, নির্ভরযোগ্য) ---- */
   var items = Array.prototype.slice.call(document.querySelectorAll('#menu a'));
   if (!items.length) return;
+  var idx = 0, lockUntil = 0;
 
-  function center(el) {
-    var r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  function cols() {                       // এক সারিতে কয়টি কার্ড
+    var top = items[0].getBoundingClientRect().top, n = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (Math.abs(items[i].getBoundingClientRect().top - top) < 10) n++; else break;
+    }
+    return Math.max(1, n);
   }
 
-  function nearest(from, dir) {
-    var c = center(from), best = null, bestScore = Infinity;
-    items.forEach(function (el) {
-      if (el === from) return;
-      var p = center(el), dx = p.x - c.x, dy = p.y - c.y, main, cross;
-      if (dir === 'left')  { if (dx >= -5) return; main = -dx; cross = Math.abs(dy); }
-      if (dir === 'right') { if (dx <=  5) return; main =  dx; cross = Math.abs(dy); }
-      if (dir === 'up')    { if (dy >= -5) return; main = -dy; cross = Math.abs(dx); }
-      if (dir === 'down')  { if (dy <=  5) return; main =  dy; cross = Math.abs(dx); }
-      var score = main + cross * 2.5;
-      if (score < bestScore) { bestScore = score; best = el; }
+  function go(i) {
+    idx = i;
+    lockUntil = Date.now() + 150;
+    items[idx].focus({ preventScroll: true });
+    items[idx].scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    // ব্রাউজার নিজের নেভিগেশনে ফোকাস সরালে আবার ঠিক জায়গায় ফেরানো
+    setTimeout(function () { if (document.activeElement !== items[idx]) items[idx].focus({ preventScroll: true }); }, 0);
+    setTimeout(function () { if (document.activeElement !== items[idx]) items[idx].focus({ preventScroll: true }); }, 60);
+  }
+
+  // মাউস/টাচে ফোকাস হলে idx মিলিয়ে রাখা (কিন্তু কী চাপার মুহূর্তে নয়)
+  items.forEach(function (el, i) {
+    el.addEventListener('focus', function () {
+      if (Date.now() > lockUntil) idx = i;
     });
-    return best;
-  }
-
-  function focusEl(el) {
-    if (!el) return;
-    el.focus({ preventScroll: true });
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }
+  });
 
   var keyMap = {
     ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
     37: 'left', 39: 'right', 38: 'up', 40: 'down',
-    21: 'left', 22: 'right', 19: 'up', 20: 'down' // Android keycodes
+    21: 'left', 22: 'right', 19: 'up', 20: 'down'
   };
 
-  document.addEventListener('keydown', function (e) {
-    var cur = document.activeElement;
-    var onItem = items.indexOf(cur) !== -1;
-
-    // OK / Center বাটন
+  function onKey(e) {
+    // OK / Center
     if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) {
-      if (onItem) { e.preventDefault(); cur.click(); }
+      if (e.type === 'keydown') {
+        e.preventDefault(); e.stopPropagation();
+        items[idx].click();
+      }
       return;
     }
-
     var dir = keyMap[e.key] || keyMap[e.keyCode];
     if (!dir) return;
-    e.preventDefault();
+    e.preventDefault(); e.stopPropagation();   // ব্রাউজারের নিজস্ব নেভিগেশন বন্ধ
+    if (e.type !== 'keydown') return;
 
-    if (!onItem) { focusEl(items[0]); return; }
-    focusEl(nearest(cur, dir));
+    var c = cols(), n = items.length, next = idx;
+    if (dir === 'left'  && idx % c > 0) next = idx - 1;
+    if (dir === 'right' && idx % c < c - 1 && idx + 1 < n) next = idx + 1;
+    if (dir === 'up'    && idx - c >= 0) next = idx - c;
+    if (dir === 'down') {
+      if (idx + c < n) next = idx + c;
+      else if (Math.floor(idx / c) < Math.floor((n - 1) / c)) next = n - 1; // নিচের সারি ছোট হলে শেষ কার্ড
+    }
+    go(next);
+  }
+  ['keydown', 'keyup', 'keypress'].forEach(function (t) {
+    window.addEventListener(t, onKey, true);   // capture: আগে আমরা ধরি
   });
 
-  /* শুরুতেই প্রথম কার্ডে ফোকাস, আর ফোকাস হারালে ফিরিয়ে আনা */
-  window.addEventListener('load', function () { focusEl(items[0]); });
-  document.addEventListener('focusout', function () {
-    setTimeout(function () {
-      if (items.indexOf(document.activeElement) === -1) items[0].focus({ preventScroll: true });
-    }, 0);
-  });
-  window.addEventListener('pageshow', function () { focusEl(items[0]); }); // Back চাপলে ফিরে এলে
+  window.addEventListener('load', function () { go(0); });
+  window.addEventListener('pageshow', function () { go(idx); });
 })();
 </script>
 
