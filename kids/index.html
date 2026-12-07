@@ -110,6 +110,13 @@ body.lock{overflow:hidden}
 .am button{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:transparent;font-weight:800;font-size:16px;text-align:left}
 .am button:hover{background:#f1ecfb}
 @media(max-width:760px){.acct{margin-left:auto}.al{display:none}.ab{padding:8px 10px}}
+.qgo{background:var(--mint);color:#fff;border-radius:99px;padding:10px 30px;font-weight:800;font-size:22px;box-shadow:0 5px 0 #1fa77c;margin-top:10px}
+.qsub{opacity:.7;font-weight:700;margin-top:4px}
+.qtop{display:flex;justify-content:space-between;font-weight:800;font-size:20px}
+.qbar{height:10px;background:#d9efe6;border-radius:99px;overflow:hidden;margin:6px 0 10px}
+.qbar i{display:block;height:100%;width:100%;background:var(--mint);transition:width .25s linear}
+.qbig{font-size:56px;font-weight:800;font-family:'Fredoka','Baloo Da 2',sans-serif;margin:6px 0}
+[hidden]{display:none!important}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:99px;font-weight:800;opacity:0;transition:opacity .2s;z-index:60;pointer-events:none;max-width:90%;text-align:center}
 footer{text-align:center;padding:30px 0 40px;opacity:.6;font-size:15px}
 @media(max-width:760px){.tv,.lbody{grid-template-columns:1fr}nav{display:none}.chan{grid-template-columns:repeat(4,1fr)}.chan button{font-size:13px}.chan b{font-size:26px}.games{grid-template-columns:1fr 1fr;gap:12px}.g{font-size:18px}.g b{font-size:46px}}
@@ -161,10 +168,15 @@ footer{text-align:center;padding:30px 0 40px;opacity:.6;font-size:15px}
   <div class="ls" id="ls">
     <div class="lg" id="grid"></div>
     <div class="quiz" id="qz">
-      <div class="qh"><div class="q" id="qq"></div></div>
-      <div class="shape" id="qs"></div>
-      <div class="opts" id="qo"></div>
-      <div class="stars" id="st">⭐ 0</div>
+      <div id="qIdle"><div class="q">🎯 ২ মিনিটের কুইজ</div><div class="qsub">সঠিক +১০ · ভুল −৩</div><button class="qgo" data-f id="qgo">▶ শুরু করো</button></div>
+      <div id="qRun" hidden>
+        <div class="qtop"><span id="qtime">২:০০</span><span id="qsc">⭐ 0</span></div>
+        <div class="qbar"><i id="qbarI"></i></div>
+        <div class="qh"><div class="q" id="qq"></div></div>
+        <div class="shape" id="qs"></div>
+        <div class="opts" id="qo"></div>
+      </div>
+      <div id="qEnd" hidden><div class="q">🏁 কুইজ শেষ!</div><div class="qbig" id="qfinal"></div><div class="qsub" id="qdet"></div><button class="qgo" data-f id="qagain">🔁 আবার খেলো</button></div>
     </div>
   </div>
 </div>
@@ -277,28 +289,78 @@ function show(){
 }
 function speak(){const d=DATA[cur];speakSeq(d.parts(d.items[idx],mode!=='only'))}
 // ===== শেখার ঘর (আলাদা ফুল স্ক্রিন) =====
-function openL(){$('lp').classList.add('show');document.body.classList.add('lock');history.pushState({lp:1},'');show();quiz();$('say').focus()}
-function hideL(){$('lp').classList.remove('show');document.body.classList.remove('lock');tk++;try{speechSynthesis.cancel()}catch(e){}if(au){try{au.pause()}catch(e){}}if(lastOp)lastOp.focus({preventScroll:true})}
+function openL(){$('lp').classList.add('show');document.body.classList.add('lock');history.pushState({lp:1},'');show();quiz();resetQuiz();$('say').focus()}
+function hideL(){$('lp').classList.remove('show');document.body.classList.remove('lock');resetQuiz();tk++;try{speechSynthesis.cancel()}catch(e){}if(au){try{au.pause()}catch(e){}}if(lastOp)lastOp.focus({preventScroll:true})}
 function closeL(){if(history.state&&history.state.lp)history.back();else hideL()}
 addEventListener('popstate',()=>{if($('lp').classList.contains('show'))hideL()});
-function speakQ(){const d=DATA[cur];speakSeq([P(d.q,d.ql,0)])}
+function speakQ(){const d=DATA[cur];return speakSeq([P(d.q,d.ql,0)])}
+// ===== কুইজ: মোট ২ মিনিট, টাইমার ও সাউন্ড =====
+const QSEC=120,PLUS=10,MINUS=3;
+const qs={on:false,end:0,score:0,right:0,wrong:0,id:0,answered:true,iv:null};
+let timerA=null,fxA=null;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function timerOn(){timerOff();timerA=new Audio('/kids/timer.mp3');timerA.loop=true;if(qVis)timerA.play().catch(()=>{})}
+function timerOff(){if(timerA){try{timerA.pause()}catch(e){}timerA=null}}
+function fx(f){if(fxA){try{fxA.pause()}catch(e){}}fxA=new Audio('/kids/'+f);fxA.play().catch(()=>{});return fxA}
+function stopVoice(){tk++;try{speechSynthesis.cancel()}catch(e){}if(au){try{au.pause()}catch(e){}}}
 new IntersectionObserver(es=>{
   qVis=es[0].isIntersecting;
-  if(qVis&&!qSpoken&&$('lp').classList.contains('show')){qSpoken=true;speakQ()}
-},{root:$('ls'),threshold:0.6}).observe($('qz'));
+  if(timerA){if(qVis)timerA.play().catch(()=>{});else timerA.pause()}
+},{root:$('ls'),threshold:0.3}).observe($('qz'));
+const qView=v=>{$('qIdle').hidden=v!=='idle';$('qRun').hidden=v!=='run';$('qEnd').hidden=v!=='end'};
 function quiz(){
   const d=DATA[cur],n=d.items.length,a=Math.floor(Math.random()*n);ans=a;
   const set=new Set([a]);while(set.size<Math.min(3,n))set.add(Math.floor(Math.random()*n));
-  const o=[...set].sort(()=>Math.random()-.5),num=cur==='n1'||cur==='n2';
-  $('qq').textContent=d.q;qSpoken=false;
+  const o=[...set].sort(()=>Math.random()-.5);
+  $('qq').textContent=d.q;
   $('qs').textContent=d.items[a][1];
   $('qo').innerHTML=o.map(i=>`<button data-f data-o="${i}">${d.items[i][0]}</button>`).join('');
-  if(qVis&&$('lp').classList.contains('show')){qSpoken=true;speakQ()}
+}
+function qTick(){
+  const left=Math.max(0,qs.end-Date.now()),s=Math.ceil(left/1000);
+  $('qtime').textContent=bnN(Math.floor(s/60))+':'+bnN(String(s%60).padStart(2,'0'));
+  $('qbarI').style.width=(left/(QSEC*1000)*100)+'%';
+  if(left<=0)endQuiz();
+}
+function resetQuiz(){
+  clearInterval(qs.iv);qs.on=false;qs.id++;timerOff();
+  if(fxA){try{fxA.pause()}catch(e){}}
+  stopVoice();qView('idle');
+}
+function startQuiz(){
+  resetQuiz();Object.assign(qs,{on:true,end:Date.now()+QSEC*1000,score:0,right:0,wrong:0});
+  $('qsc').textContent='⭐ 0';qView('run');qTick();qs.iv=setInterval(qTick,250);nextQ();
+}
+async function nextQ(){
+  if(!qs.on)return;
+  const id=++qs.id;qs.answered=false;quiz();
+  await speakQ();                                   // প্রশ্ন বলা শেষ হলে টাইমার বাজবে
+  if(qs.on&&qs.id===id&&!qs.answered)timerOn();     // কিছু চাপার আগ পর্যন্ত বাজতে থাকবে
 }
 function pick(b){
-  const bn=DATA[cur].parts({0:'',1:'',2:''},false)[0].l==='bn';
-  if(+b.dataset.o===ans){b.classList.add('ok');stars++;$('st').textContent='⭐ '+stars;setTimeout(quiz,1400)}
-  else{b.classList.add('no');0}
+  if(!qs.on||qs.answered)return;
+  qs.answered=true;timerOff();stopVoice();
+  const ok=+b.dataset.o===ans,my=qs.id;
+  if(ok){qs.score+=PLUS;qs.right++;b.classList.add('ok');fx(rnd(['success1.mp3','success2.mp3','success3.mp3']))}
+  else{
+    qs.score-=MINUS;qs.wrong++;b.classList.add('no');
+    document.querySelectorAll('#qo button').forEach(x=>{if(+x.dataset.o===ans)x.classList.add('ok')});
+    fx(rnd(['wrong1.wav','wrong2.mp3','wrong3.mp3']));
+  }
+  $('qsc').textContent='⭐ '+qs.score;
+  setTimeout(()=>{if(qs.on&&qs.id===my)nextQ()},1600);
+}
+async function endQuiz(){
+  if(!qs.on)return;
+  qs.on=false;clearInterval(qs.iv);qs.id++;timerOff();stopVoice();
+  const sc=qs.score,my=qs.id,neg=sc<0,a=Math.abs(sc);
+  $('qfinal').textContent='⭐ '+sc;
+  $('qdet').textContent='✅ '+qs.right+'   ❌ '+qs.wrong;
+  qView('end');
+  const l=fx('croudlaugh.mp3');
+  await new Promise(r=>{l.onended=r;l.onerror=r;setTimeout(r,8000)});
+  if(qs.id!==my||qs.on)return;
+  await speakSeq([P('তোমার স্কোর '+(neg?'মাইনাস ':'')+bnN(a),'bn',400),P('Your score is '+(neg?'minus ':'')+a,'en',0)]);
 }
 
 // ===== ক্লিক হ্যান্ডলার =====
@@ -312,6 +374,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.i){idx=+b.dataset.i;show();if(on)speak()}
   else if(b.dataset.m){mode=b.dataset.m;show()}
   else if(b.id==='mute'){muted=!muted;b.textContent=muted?'🔇':'🔊';b.classList.toggle('off',muted);if(muted){tk++;try{speechSynthesis.cancel()}catch(e){}if(au){try{au.pause()}catch(e){}}}}
+  else if(b.id==='qgo'||b.id==='qagain')startQuiz();
   else if(b.dataset.o)pick(b);
   else if(b.id==='next'){idx=(idx+1)%DATA[cur].items.length;show();if(on)speak()}
   else if(b.id==='prev'){idx=(idx-1+DATA[cur].items.length)%DATA[cur].items.length;show();if(on)speak()}
