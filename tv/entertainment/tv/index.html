@@ -16,7 +16,7 @@
     --live:#ff4d4d;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0;overflow:hidden}
+  html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overflow:hidden;background:#000}
   body{
     background:var(--ink);color:var(--cream);
     font-family:"Noto Sans Bengali","Roboto",-apple-system,"Segoe UI",Arial,sans-serif;
@@ -45,22 +45,13 @@
   #splash{
     position:fixed;inset:0;overflow:hidden;
     align-items:center;justify-content:center;
-    background:
-      radial-gradient(60% 50% at 50% 42%,rgba(20,88,90,.55) 0%,rgba(20,88,90,0) 70%),
-      linear-gradient(180deg,#041416 0%,#061c1f 55%,#030f11 100%);
-  }
-  #splash::before,#splash::after{
-    content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;
+    background:radial-gradient(70% 60% at 50% 44%,#0f4d50 0%,#061c1f 62%,#030f11 100%);
   }
   #splash::before{
-    width:48vmax;height:48vmax;left:-14vmax;top:-18vmax;
-    background:rgba(232,184,74,.22);animation:drift 9s ease-in-out infinite alternate;
+    content:"";position:absolute;inset:-30%;pointer-events:none;
+    background:conic-gradient(from 0deg,transparent 0 72%,rgba(232,184,74,.14) 88%,transparent 100%);
+    animation:spin 9s linear infinite;
   }
-  #splash::after{
-    width:44vmax;height:44vmax;right:-14vmax;bottom:-18vmax;
-    background:rgba(24,120,124,.35);animation:drift 11s ease-in-out infinite alternate-reverse;
-  }
-  @keyframes drift{to{transform:translate(6vmax,4vmax)}}
 
   .brand{
     position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
@@ -69,32 +60,29 @@
   }
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-  .mark{position:relative;width:clamp(96px,19vh,190px);height:clamp(96px,19vh,190px)}
+  .mark{position:relative;width:clamp(110px,24vh,240px);height:clamp(110px,24vh,240px)}
   .mark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .mark .halo{
-    position:absolute;inset:-14%;border-radius:50%;
-    background:radial-gradient(circle,rgba(232,184,74,.35) 0%,rgba(232,184,74,0) 65%);
-    animation:pulse 2.2s ease-in-out infinite;
+  .mark .glow{
+    position:absolute;inset:6%;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,184,74,.4) 0%,rgba(232,184,74,0) 68%);
+    animation:pulse 1.8s ease-in-out infinite;
   }
-  @keyframes pulse{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.08);opacity:1}}
-  .ring-track{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4}
-  .ring-arc{
-    fill:none;stroke:url(#goldGrad);stroke-width:4;stroke-linecap:round;
-    stroke-dasharray:90 190;transform-origin:50% 50%;animation:spin 1.4s linear infinite;
-  }
-  .ring-arc.slow{stroke-dasharray:36 244;stroke-width:3;opacity:.6;animation-duration:2.6s;animation-direction:reverse}
-  .play{fill:var(--gold);transform-origin:50% 50%;animation:beat 2.2s ease-in-out infinite}
-  @keyframes beat{0%,100%{transform:scale(.94)}50%{transform:scale(1.04)}}
+  @keyframes pulse{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.08);opacity:1}}
+  .ring{fill:none;stroke-linecap:round;transform-origin:50% 50%}
+  .ring.a{stroke:url(#goldGrad);stroke-width:3.2;stroke-dasharray:150 132;animation:spin 1.6s linear infinite}
+  .ring.b{stroke:#2fb3b0;stroke-width:2;stroke-dasharray:60 160;opacity:.85;animation:spin 2.6s linear infinite reverse}
+  .play{fill:url(#goldGrad);transform-origin:50% 50%;animation:beat 1.8s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(.93)}50%{transform:scale(1.05)}}
 
   .brand h1{
-    margin:0;font-size:clamp(26px,6vh,60px);font-weight:800;letter-spacing:.04em;color:var(--cream);
+    margin:0;font-size:clamp(26px,6vh,60px);font-weight:800;letter-spacing:.1em;color:var(--cream);
   }
   .brand h1 span{color:var(--gold)}
   #splash-text{margin:0;font-size:clamp(14px,2.6vh,26px);color:var(--muted);min-height:1.3em}
 
   .bar{
     position:relative;width:min(62vw,clamp(200px,34vh,420px));height:clamp(4px,.7vh,8px);
-    border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;
+    border-radius:999px;background:rgba(232,184,74,.16);overflow:hidden;
   }
   .bar i{
     position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:999px;
@@ -254,7 +242,7 @@
 
   @media (prefers-reduced-motion:reduce){
     .osd,.hint,.drawer,.card{transition:none}
-    #splash::before,#splash::after,.mark .halo,.play,.brand{animation:none}
+    #splash::before,.mark .glow,.play,.brand{animation:none}
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
@@ -264,7 +252,7 @@
   <div id="splash">
     <div class="brand">
       <div class="mark">
-        <div class="halo"></div>
+        <div class="glow"></div>
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <defs>
             <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
@@ -272,10 +260,9 @@
               <stop offset="1" stop-color="#e8b84a"/>
             </linearGradient>
           </defs>
-          <circle class="ring-track" cx="50" cy="50" r="45"/>
-          <circle class="ring-arc" cx="50" cy="50" r="45" pathLength="282"/>
-          <circle class="ring-arc slow" cx="50" cy="50" r="36" pathLength="282"/>
-          <path class="play" d="M41 33 L69 50 L41 67 Z"/>
+          <circle class="ring a" cx="50" cy="50" r="45" pathLength="282"/>
+          <circle class="ring b" cx="50" cy="50" r="35" pathLength="220"/>
+          <path class="play" d="M42 33 L68 50 L42 67 Z"/>
         </svg>
       </div>
       <h1>Live <span>TV</span></h1>
@@ -390,10 +377,17 @@
 
   function setSplash(text) { $('splash-text').textContent = text; }
 
+  var HIDE_BARS = ['hideBottomBar', 'hideBottomNav', 'hideBottomMenu', 'hideNavigation', 'hideSystemUi', 'enterImmersive'];
+
   function nativeFullscreen(on) {
     try {
-      if (window.AndroidDownloader && typeof AndroidDownloader.setFullscreen === 'function') {
-        AndroidDownloader.setFullscreen(!!on);
+      var a = window.AndroidDownloader;
+      if (a && typeof a.setFullscreen === 'function') a.setFullscreen(!!on);
+      if (a && on) HIDE_BARS.forEach(function (n) { if (typeof a[n] === 'function') a[n](); });
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'fullscreen', fullscreen: !!on, hideNav: !!on }, '*');
       }
     } catch (e) {}
   }
@@ -417,16 +411,15 @@
 
   if (IS_TV) {
     goFullscreen();
-    setInterval(function () { nativeFullscreen(true); }, 2500);
+    setInterval(goFullscreen, 1500);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) goFullscreen(); });
-    window.addEventListener('pageshow', goFullscreen);
-    window.addEventListener('focus', goFullscreen);
+    ['pageshow', 'focus', 'resize', 'click'].forEach(function (ev) { window.addEventListener(ev, goFullscreen); });
     window.addEventListener('keydown', goFullscreen, true);
     document.addEventListener('fullscreenchange', function () {
-      if (!document.fullscreenElement) setTimeout(goFullscreen, 300);
+      if (!document.fullscreenElement) setTimeout(goFullscreen, 200);
     });
     document.addEventListener('webkitfullscreenchange', function () {
-      if (!document.webkitFullscreenElement) setTimeout(goFullscreen, 300);
+      if (!document.webkitFullscreenElement) setTimeout(goFullscreen, 200);
     });
   }
 
