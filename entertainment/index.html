@@ -55,14 +55,6 @@ body {
   border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0,0,0,.6);
 }
-.section-title {
-  margin: 0 0 25px;
-  padding-bottom: 10px;
-  font-family: var(--title);
-  font-size: 2em;
-  color: var(--gold);
-  border-bottom: 1px solid var(--line);
-}
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -104,24 +96,8 @@ body {
     box-shadow: 0 10px 25px rgba(0,0,0,.5), 0 0 25px rgba(197,164,126,.5);
   }
 }
-.videos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
-  gap: 25px;
-}
-.video {
-  position: relative;
-  width: 100%;
-  padding-bottom: 56.25%;
-  overflow: hidden;
-  background: #000;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @media (max-width: 768px) {
   .panel { width: calc(100% - 30px); padding: 20px; }
-  .section-title { font-size: 1.6em; }
   .grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 }
 @media (max-width: 480px) {
@@ -140,7 +116,6 @@ html.tv .card:hover { transform: none; }
 html.tv .card:focus, html.tv .card.active { transform: scale(1.06); }
 html.tv .card i { font-size: 3.6em; }
 html.tv .card span { font-size: 1.25em; }
-html.tv .featured { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
@@ -154,34 +129,13 @@ html.tv .featured { display: none !important; }
     <a class="card" href="https://madinamanjeel.github.io/entertainment/movies/index.html"><i class="fas fa-film"></i><span>Movies</span></a>
     <a class="card" href="https://madinamanjeel.github.io/entertainment/turkish/index.html"><i class="fa-solid fa-masks-theater"></i><span>Turkish Series</span></a>
     <a class="card" href="https://youtube.com/playlist?list=PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i&feature=shared"><i class="fas fa-music"></i><span>Music</span></a>
-    <a class="card" href="https://youtube.com/@familyentertainmentbd/videos"><i class="fas fa-users"></i><span>Family Entertainment BD</span></a>
-    <a class="card" href="https://youtube.com/@antikmahmud/videos"><i class="fas fa-palette"></i><span>Antik Mahmud videos</span></a>
     <a class="card" href="https://youtube.com/playlist?list=PLGOghD4_R8mEoCdtYbysczeWAQeKSfRU7&feature=shared"><i class="fa-solid fa-feather-pointed"></i><span>Humayun Ahmed collections</span></a>
   </nav>
 </main>
 
-<section class="panel featured" id="featured">
-  <h2 class="section-title">Featured Videos</h2>
-  <div class="videos">
-    <div class="video"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PLaTiyh4Zzeu7KbDV4gBJVi4yBBxVbyfMp&feature=shared" title="Featured video 1" allowfullscreen></iframe></div>
-    <div class="video"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdglxRypNgJLW-O3yTyR5rBn&feature=shared" title="Featured video 2" allowfullscreen></iframe></div>
-    <div class="video"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PLtETw_ijdrdhFfxvvi_QfLzQ0_ftr8mfA&feature=shared" title="Featured video 3" allowfullscreen></iframe></div>
-    <div class="video"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PL1wlAgq3XR1rqTxT5urwcDulz2NifPoor&feature=shared" title="Featured video 4" allowfullscreen></iframe></div>
-  </div>
-</section>
-
 <script>
 (function () {
-  var isTV = document.documentElement.classList.contains('tv');
-  var featured = document.getElementById('featured');
-
-  if (!isTV) {
-    var frames = document.querySelectorAll('iframe[data-src]');
-    for (var f = 0; f < frames.length; f++) frames[f].src = frames[f].getAttribute('data-src');
-    return;
-  }
-
-  featured.parentNode.removeChild(featured);
+  if (!document.documentElement.classList.contains('tv')) return;
 
   var grid = document.getElementById('menu');
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
