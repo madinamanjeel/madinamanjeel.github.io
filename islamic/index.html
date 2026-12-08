@@ -154,6 +154,7 @@
       $("tvmTitle").textContent=s.displayTitle;
       $("tvmFav").textContent=inFav?"💔 Remove from Favorites":"⭐ Add to Favorites";
       menu.classList.add("show");menuOpen=true;$("tvmFav").focus();
+      needRelease=true;clearTimeout(relT);relT=setTimeout(function(){needRelease=false},1200);
     }
     function closeMenu(){
       menu.classList.remove("show");menuOpen=false;
@@ -172,7 +173,7 @@
     };
 
     /* ---------- কী হ্যান্ডলিং ---------- */
-    var pressCard=null,pressTimer=null,pressFired=false,lastKeyT=0;
+    var pressCard=null,pressTimer=null,pressFired=false,lastKeyT=0,pressStart=0,needRelease=false,relT=null;
     function isOK(e){return e.key==="Enter"||e.keyCode===13||e.keyCode===23}
 
     document.addEventListener("keydown",function(e){
@@ -193,8 +194,13 @@
         e.preventDefault();e.stopImmediatePropagation();
         if(k==="Escape"||k==="GoBack"||k==="BrowserBack"){closeMenu();return}
         if(k==="ArrowUp"||k==="ArrowDown"){($("tvmFav")===a?$("tvmCancel"):$("tvmFav")).focus();return}
-        if(ok&&!e.repeat){a.click()}
+        if(ok&&!e.repeat&&!needRelease){a.click()}
         return;
+      }
+
+      // রিমোটের মেনু বাটন: ফোকাসড সূরায় সরাসরি ফেভারিট মেনু
+      if((k==="ContextMenu"||k==="Menu"||e.keyCode===82||e.keyCode===93)&&a&&a.classList&&a.classList.contains("surah-card")){
+        e.preventDefault();e.stopImmediatePropagation();openMenu(a);return;
       }
 
       var arrow=k.indexOf("Arrow")===0;
@@ -214,10 +220,17 @@
       if(z==="l"){
         i=cards.indexOf(a);
         if(ok){
-          if(e.repeat)return;
-          pressCard=a;pressFired=false;clearTimeout(pressTimer);
-          pressTimer=setTimeout(function(){pressFired=true;openMenu(pressCard)},600);
+          // হারানো keyup থেকে আটকে থাকা অবস্থা পরিষ্কার
+          if(pressCard&&Date.now()-pressStart>3000){pressCard=null;pressFired=false}
+          // হোল্ড করলে কিছু টিভিতে বারবার keydown আসে (repeat=false): টাইমার রিসেট না করে সময় মাপি
+          if(pressCard===a){
+            if(!pressFired&&Date.now()-pressStart>=600){clearTimeout(pressTimer);pressFired=true;openMenu(a)}
+            return;
+          }
+          pressCard=a;pressFired=false;pressStart=Date.now();clearTimeout(pressTimer);
+          pressTimer=setTimeout(function(){if(pressCard&&!pressFired){pressFired=true;openMenu(pressCard)}},600);
         }
+        else if(k==="ArrowRight")openMenu(a);
         else if(k==="ArrowDown")go(cards[i+1]);
         else if(k==="ArrowUp")go(cards[i-1]);
         else if(k==="ArrowLeft")go(btns[1]);
@@ -247,11 +260,17 @@
     },true);
 
     document.addEventListener("keyup",function(e){
-      if(!isOK(e)||!pressCard)return;
+      if(!isOK(e))return;
+      if(menuOpen){
+        e.preventDefault();e.stopImmediatePropagation();
+        needRelease=false;clearTimeout(pressTimer);pressCard=null;pressFired=false;
+        return;
+      }
+      if(!pressCard)return;
       e.preventDefault();e.stopImmediatePropagation();
       clearTimeout(pressTimer);
       var c=pressCard;pressCard=null;
-      if(!pressFired&&!menuOpen)shortAction(c);
+      if(!pressFired)shortAction(c);
       pressFired=false;
     },true);
   });
