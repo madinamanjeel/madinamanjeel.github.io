@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Islamic Hub - Quran, Qiblah & Lectures</title>
-<!-- ===== TV MODE (শুধু টিভিতে চালু হয়, মোবাইল অপরিবর্তিত) =====
-     এই পুরো ব্লকটি আপনার ফাইলের </head> ট্যাগের ঠিক আগে পেস্ট করুন। -->
+<!-- ===== TV MODE v2 (শুধু টিভিতে চালু হয়, মোবাইল অপরিবর্তিত) ===== -->
 <script>
 (function(){
   var ua=navigator.userAgent||"",q=location.search,forced=null;
@@ -19,6 +18,7 @@
   try{navigator.geolocation.getCurrentPosition=function(){}}catch(e){}
 
   var css=`
+  html.tv,html.tv *{scroll-behavior:auto!important}
   html.tv{--bg:#0b1f1a;--card-bg:#13322a;--text-main:#f0fdf4;--text-muted:#a7c4b8;--primary-light:#134e3f}
   html.tv body{height:100vh;overflow:hidden;padding:3vh 3vw;display:grid;grid-template-columns:40% 1fr;grid-template-rows:auto 1fr;column-gap:3vw;background:#0b1f1a;color:var(--text-main)}
   html.tv .app-tabs,html.tv .create-pl-btn,html.tv .pl-manage-btn,html.tv .add-to-pl-btn,html.tv #tab-qiblah,html.tv #tab-lectures,html.tv .player-top-row button,html.tv .modal,html.tv #quran-player-bar audio{display:none!important}
@@ -30,33 +30,44 @@
   html.tv #quran-player-bar{position:static!important;display:flex!important;grid-column:1;grid-row:2;align-self:end;background:var(--card-bg);border:1px solid rgba(255,255,255,.12);border-radius:2vh;padding:2vh 1.5vw;box-shadow:none;backdrop-filter:none;transform:none}
   html.tv .playlist-nav-container{background:var(--card-bg);padding:1.6vh 1.2vw}
   html.tv .playlist-header-row h3{color:var(--text-main);font-size:clamp(18px,1.8vw,30px)}
-  html.tv .playlist-tab{font-size:clamp(16px,1.6vw,28px);padding:1vh 1.4vw;background:#1c4a3d;color:#e6f4ee;border-color:transparent}
+  html.tv .playlist-tab{font-size:clamp(16px,1.6vw,28px);padding:1vh 1.4vw;background:#1c4a3d;color:#e6f4ee;border-color:transparent;outline:0;transition:none}
   html.tv .playlist-tab.active{background:var(--primary)}
   html.tv .search-box{font-size:clamp(16px,1.6vw,28px);padding:1.4vh 1.6vw;background:var(--card-bg);color:var(--text-main);border-color:#1c4a3d;margin-top:1.5vh}
-  html.tv .surah-card{padding:1.6vh 1.4vw;border-radius:1.6vh;background:var(--card-bg);border:2px solid transparent;outline:0}
+  html.tv .surah-card,html.tv .surah-card:hover{padding:1.6vh 1.4vw;border-radius:1.6vh;background:var(--card-bg);border:2px solid transparent;outline:0;transform:none;transition:none;box-shadow:none}
   html.tv .surah-card.active{background:#0f5c46;border-color:var(--primary)}
   html.tv .surah-title{font-size:clamp(18px,1.9vw,32px);color:var(--text-main)}
   html.tv .surah-number{width:clamp(40px,3.4vw,60px);height:clamp(40px,3.4vw,60px);font-size:clamp(16px,1.5vw,26px)}
   html.tv .section-title{font-size:clamp(20px,2vw,34px)}
   html.tv .current-surah-title{font-size:clamp(18px,1.8vw,30px);white-space:normal;color:#6ee7b7}
   html.tv .player-top-row{justify-content:center}
-  html.tv .surah-card:focus,html.tv .playlist-tab:focus,html.tv .search-box:focus,html.tv .tvb:focus,html.tv #tvSeek:focus{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px rgba(16,185,129,.55),0 0 30px rgba(16,185,129,.8);transform:scale(1.03);position:relative;z-index:3}
+  html.tv .surah-card:focus,html.tv .playlist-tab:focus,html.tv .search-box:focus,html.tv .tvb:focus{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px rgba(16,185,129,.55),0 0 30px rgba(16,185,129,.8);position:relative;z-index:3}
   #tvCtl{display:none}
   html.tv #tvCtl{display:block;width:100%}
   .tvt{display:flex;justify-content:space-between;font-size:clamp(14px,1.4vw,22px);color:var(--text-muted)}
   #tvSeek{width:100%;height:30px;accent-color:#10b981;border-radius:15px}
   .tvbtns{display:flex;justify-content:center;align-items:center;gap:1.6vw;margin-top:1.5vh}
-  .tvb{border:2px solid transparent;border-radius:50%;background:#1c4a3d;color:#fff;width:clamp(56px,5vw,84px);height:clamp(56px,5vw,84px);font-size:clamp(24px,2.4vw,40px);cursor:pointer;outline:0}
+  .tvb{border:2px solid transparent;border-radius:50%;background:#1c4a3d;color:#fff;width:clamp(56px,5vw,84px);height:clamp(56px,5vw,84px);font-size:clamp(24px,2.4vw,40px);cursor:pointer;outline:0;transition:none}
   .tvb.big{background:var(--primary);width:clamp(68px,6.4vw,104px);height:clamp(68px,6.4vw,104px)}
   .tvb.rep{border-radius:99px;width:auto;padding:0 1.4vw;font-size:clamp(16px,1.6vw,26px)}
+  /* লং-প্রেস মেনু ও টোস্ট */
+  #tvMenu{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;justify-content:center;align-items:center}
+  #tvMenu.show{display:flex}
+  .tvm-box{background:#13322a;border:2px solid #10b981;border-radius:2vh;padding:3vh 3vw;min-width:30vw;display:flex;flex-direction:column;gap:2vh}
+  .tvm-title{color:#6ee7b7;font-size:clamp(18px,1.8vw,30px);font-weight:700;text-align:center}
+  .tvm-b{font-size:clamp(18px,1.8vw,30px);padding:1.8vh 2vw;border-radius:1.4vh;border:2px solid transparent;background:#1c4a3d;color:#fff;cursor:pointer;outline:0}
+  .tvm-b:focus{outline:4px solid #fff;outline-offset:3px;background:#059669}
+  #tvToast{display:none;position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);background:#059669;color:#fff;padding:1.6vh 2.4vw;border-radius:99px;font-size:clamp(18px,1.8vw,30px);z-index:10000}
   `;
   var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
   document.addEventListener("DOMContentLoaded",function(){
     var $=function(i){return document.getElementById(i)};
     ["tab-qiblah","tab-lectures"].forEach(function(id){var e=$(id);if(e)e.remove()});
-    var bar=$("quran-player-bar"),au=$("audioPlayer");
-    bar.insertAdjacentHTML("beforeend",'<div id="tvCtl"><input type="range" id="tvSeek" min="0" max="100" value="0" step="1"><div class="tvt"><span id="tvCur">0:00</span><span id="tvDur">0:00</span></div><div class="tvbtns"><button class="tvb" id="tvPrev">⏮</button><button class="tvb big" id="tvPlay">▶</button><button class="tvb" id="tvNext">⏭</button><button class="tvb rep" id="tvRep">🔁 Off</button></div></div>');
+    var bar=$("quran-player-bar"),au=$("audioPlayer"),search=$("searchInput"),
+        sc=document.querySelector("#tab-quran .main-container");
+
+    /* ---------- প্লেয়ার কন্ট্রোল ---------- */
+    bar.insertAdjacentHTML("beforeend",'<div id="tvCtl"><input type="range" id="tvSeek" tabindex="-1" min="0" max="100" value="0" step="1"><div class="tvt"><span id="tvCur">0:00</span><span id="tvDur">0:00</span></div><div class="tvbtns"><button class="tvb" id="tvPrev">⏮</button><button class="tvb big" id="tvPlay">▶</button><button class="tvb" id="tvNext">⏭</button><button class="tvb rep" id="tvRep">🔁 Off</button></div></div>');
     var fm=function(s){s=isFinite(s)?s:0;return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")};
     function list(){var l=surahData;if(activePlaylist!=="All Surahs"){var ids=playlists[activePlaylist]||[];l=surahData.filter(function(s){return ids.indexOf(s.id)>-1})}return l}
     function step(d){var l=list();if(!l.length)return;var i=l.findIndex(function(s){return s.index===currentPlayingIndex});
@@ -70,38 +81,178 @@
     au.addEventListener("pause",function(){$("tvPlay").textContent="▶"});
     au.addEventListener("timeupdate",function(){if(au.duration){$("tvSeek").value=au.currentTime/au.duration*100;$("tvCur").textContent=fm(au.currentTime);$("tvDur").textContent=fm(au.duration)}});
 
-    function prep(){document.querySelectorAll(".surah-card,.playlist-tab").forEach(function(e){e.tabIndex=0})}
+    /* ---------- স্মুথ স্ক্রল (নিজস্ব, দ্বিগুণ স্ক্রল বন্ধ) ---------- */
+    var anim=null;
+    function smoothTo(y){
+      var max=sc.scrollHeight-sc.clientHeight;y=Math.max(0,Math.min(max,y));
+      if(anim)cancelAnimationFrame(anim);
+      var from=sc.scrollTop,t0=performance.now(),d=130;
+      (function f(t){var p=Math.min(1,(t-t0)/d);sc.scrollTop=from+(y-from)*(1-Math.pow(1-p,3));if(p<1)anim=requestAnimationFrame(f)})(t0);
+    }
+    function reveal(el){
+      var cr=sc.getBoundingClientRect(),r=el.getBoundingClientRect();
+      smoothTo(sc.scrollTop+(r.top-cr.top)-(sc.clientHeight/2-r.height/2));
+    }
+
+    /* ---------- ফোকাস সহায়ক ---------- */
+    var lastCard=null;
+    function cardsEl(){return [].slice.call(document.querySelectorAll(".surah-card"))}
+    function chipsEl(){return [].slice.call($("playlistTabs").children)}
+    function btnsEl(){return ["tvPrev","tvPlay","tvNext","tvRep"].map($)}
+    function go(el){
+      if(!el)return;
+      el.focus({preventScroll:true});
+      if(el.classList&&el.classList.contains("surah-card")){lastCard=el;reveal(el)}
+    }
+    function enterList(){
+      var cs=cardsEl();if(!cs.length)return;
+      var t=(lastCard&&document.body.contains(lastCard))?lastCard:(document.querySelector(".surah-card.active")||cs[0]);
+      go(t);
+    }
+    function prep(){document.querySelectorAll(".surah-card,.playlist-tab").forEach(function(e){e.tabIndex=-1})}
     new MutationObserver(prep).observe($("surahContainer"),{childList:true});
-    new MutationObserver(function(){prep();var a=$("playlistTabs").querySelector(".active");if(a&&(document.activeElement===document.body||!document.activeElement))a.focus()}).observe($("playlistTabs"),{childList:true});
+    new MutationObserver(function(){
+      prep();
+      var a=$("playlistTabs").querySelector(".active");
+      if(a&&(!document.activeElement||document.activeElement===document.body))go(a);
+    }).observe($("playlistTabs"),{childList:true});
     prep();
-    setTimeout(function(){var c=document.querySelector(".surah-card.active")||document.querySelector(".surah-card");if(c)c.focus()},300);
+    setTimeout(function(){var c=document.querySelector(".surah-card.active")||document.querySelector(".surah-card");if(c)go(c)},300);
+
+    /* ---------- সার্চ: ওকে চাপলে তবেই কিবোর্ড ---------- */
+    var editing=false,reopening=false;
+    search.readOnly=true;
+    search.addEventListener("blur",function(){
+      if(reopening)return;
+      editing=false;search.readOnly=true;
+      setTimeout(function(){var a=document.activeElement;if(!a||a===document.body)go(search)},60);
+    });
+    function startEdit(){
+      editing=true;reopening=true;search.readOnly=false;
+      search.blur();search.focus();reopening=false;
+    }
+
+    /* ---------- সূরায় ওকে: প্লে / পজ ---------- */
+    function surahOf(card){var id=parseInt(card.id.replace("surah-",""));return surahData.find(function(s){return s.id===id})}
+    function shortAction(card){
+      var s=surahOf(card);if(!s)return;
+      if(s.index===currentPlayingIndex&&au.src){au.paused?au.play():au.pause()}
+      else playSurah(s.fullUrl,s.index,s.id,s.displayTitle);
+    }
+
+    /* ---------- লং-প্রেস মেনু (Add to Favorites) ---------- */
+    var menu=document.createElement("div");menu.id="tvMenu";
+    menu.innerHTML='<div class="tvm-box"><div class="tvm-title" id="tvmTitle"></div><button class="tvm-b" id="tvmFav"></button><button class="tvm-b" id="tvmCancel">✖ Cancel</button></div>';
+    document.body.appendChild(menu);
+    var toastEl=document.createElement("div");toastEl.id="tvToast";document.body.appendChild(toastEl);
+    var toastT;function toast(m){toastEl.textContent=m;toastEl.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){toastEl.style.display="none"},1600)}
+    var menuOpen=false,menuId=null;
+    function openMenu(card){
+      var s=surahOf(card);if(!s)return;
+      menuId=s.id;
+      var inFav=(playlists["Favorites"]||[]).indexOf(s.id)>-1;
+      $("tvmTitle").textContent=s.displayTitle;
+      $("tvmFav").textContent=inFav?"💔 Remove from Favorites":"⭐ Add to Favorites";
+      menu.classList.add("show");menuOpen=true;$("tvmFav").focus();
+    }
+    function closeMenu(){
+      menu.classList.remove("show");menuOpen=false;
+      var c=$("surah-"+menuId);if(c)go(c);else enterList();
+    }
+    $("tvmCancel").onclick=closeMenu;
+    $("tvmFav").onclick=function(){
+      var id=menuId,cs=cardsEl(),idx=cs.indexOf($("surah-"+id));
+      var l=playlists["Favorites"]||(playlists["Favorites"]=[]),i=l.indexOf(id);
+      if(i>-1){l.splice(i,1);toast("Removed from Favorites")}else{l.push(id);toast("Added to Favorites ⭐")}
+      localStorage.setItem("quran_playlists",JSON.stringify(playlists));
+      menu.classList.remove("show");menuOpen=false;
+      triggerSearch();
+      var ns=cardsEl(),t=$("surah-"+id)||ns[Math.min(idx,ns.length-1)];
+      if(t)go(t);else go(chipsEl()[0]);
+    };
+
+    /* ---------- কী হ্যান্ডলিং ---------- */
+    var pressCard=null,pressTimer=null,pressFired=false,lastKeyT=0;
+    function isOK(e){return e.key==="Enter"||e.keyCode===13||e.keyCode===23}
 
     document.addEventListener("keydown",function(e){
-      var k=e.key,a=document.activeElement;
-      var mk={MediaPlayPause:function(){$("tvPlay").click()},MediaPlay:function(){au.play()},MediaPause:function(){au.pause()},MediaTrackNext:function(){step(1)},MediaTrackPrevious:function(){step(-1)},MediaStop:function(){au.pause()}};
+      var k=e.key,a=document.activeElement,ok=isOK(e);
+
+      // সার্চ এডিট মোড: কিবোর্ডকে নিজের মতো চলতে দাও
+      if(editing&&a===search){if(ok){e.preventDefault();search.blur()}return}
+
+      // মিডিয়া কী
+      var mk={MediaPlayPause:function(){$("tvPlay").click()},MediaPlay:function(){au.play()},MediaPause:function(){au.pause()},
+        MediaTrackNext:function(){step(1)},MediaTrackPrevious:function(){step(-1)},MediaStop:function(){au.pause()},
+        MediaFastForward:function(){au.currentTime=Math.min(au.duration||0,au.currentTime+10)},
+        MediaRewind:function(){au.currentTime=Math.max(0,au.currentTime-10)}};
       if(mk[k]){e.preventDefault();return mk[k]()}
-      if(k.indexOf("Arrow")!==0&&k!=="Enter")return;
-      var chips=[].slice.call($("playlistTabs").children),search=$("searchInput"),seek=$("tvSeek"),
-          btns=["tvPrev","tvPlay","tvNext","tvRep"].map($),cards=[].slice.call(document.querySelectorAll(".surah-card"));
-      function go(el){e.preventDefault();if(el){el.focus();if(el.classList.contains("surah-card"))el.scrollIntoView({block:"center"})}}
-      var z=chips.indexOf(a)>-1?"c":a===search?"s":a===seek?"k":btns.indexOf(a)>-1?"b":cards.indexOf(a)>-1?"l":"";
-      var actChip=$("playlistTabs").querySelector(".active")||chips[0],actCard=document.querySelector(".surah-card.active")||cards[0];
-      if(!z){if(k!=="Enter")go(actCard||btns[1]);return}
+
+      // লং-প্রেস মেনু খোলা থাকলে
+      if(menuOpen){
+        e.preventDefault();e.stopImmediatePropagation();
+        if(k==="Escape"||k==="GoBack"||k==="BrowserBack"){closeMenu();return}
+        if(k==="ArrowUp"||k==="ArrowDown"){($("tvmFav")===a?$("tvmCancel"):$("tvmFav")).focus();return}
+        if(ok&&!e.repeat){a.click()}
+        return;
+      }
+
+      var arrow=k.indexOf("Arrow")===0;
+      if(!arrow&&!ok)return;
+      e.preventDefault();e.stopImmediatePropagation(); // ব্রাউজারের নিজস্ব ফোকাস জাম্প বন্ধ
+
+      // দ্রুত হোল্ড করলে স্কিপ ঠেকাতে থ্রটল
+      if(arrow){var n=Date.now();if(e.repeat&&n-lastKeyT<75)return;lastKeyT=n}
+
+      var chips=chipsEl(),btns=btnsEl(),cards=cardsEl();
+      var z=chips.indexOf(a)>-1?"c":a===search?"s":btns.indexOf(a)>-1?"b":(a&&a.classList&&a.classList.contains("surah-card"))?"l":"";
+      var actChip=$("playlistTabs").querySelector(".active")||chips[0];
+
+      if(!z){ if(arrow||ok)enterList(); return }
       var i;
-      if(z==="l"){i=cards.indexOf(a);
-        if(k==="Enter"){e.preventDefault();a.click()}
-        else if(k==="ArrowDown")go(cards[i+1]);else if(k==="ArrowUp")go(cards[i-1]);else if(k==="ArrowLeft")go(btns[1]);else go()}
-      else if(z==="b"){i=btns.indexOf(a);
-        if(k==="ArrowLeft")go(btns[i-1]);else if(k==="ArrowRight")i<3?go(btns[i+1]):go(actCard);else if(k==="ArrowUp")go(seek);else if(k==="ArrowDown")go()}
-      else if(z==="k"){
-        if(k==="ArrowLeft"){e.preventDefault();au.currentTime=Math.max(0,au.currentTime-10)}
-        else if(k==="ArrowRight"){e.preventDefault();au.currentTime=Math.min(au.duration||0,au.currentTime+10)}
-        else if(k==="ArrowUp")go(search);else if(k==="ArrowDown")go(btns[1])}
+
+      if(z==="l"){
+        i=cards.indexOf(a);
+        if(ok){
+          if(e.repeat)return;
+          pressCard=a;pressFired=false;clearTimeout(pressTimer);
+          pressTimer=setTimeout(function(){pressFired=true;openMenu(pressCard)},600);
+        }
+        else if(k==="ArrowDown")go(cards[i+1]);
+        else if(k==="ArrowUp")go(cards[i-1]);
+        else if(k==="ArrowLeft")go(btns[1]);
+      }
+      else if(z==="b"){
+        i=btns.indexOf(a);
+        if(ok){if(!e.repeat)a.click()}
+        else if(k==="ArrowLeft")go(btns[i-1]);
+        else if(k==="ArrowRight"){i<3?go(btns[i+1]):enterList()}
+        else if(k==="ArrowUp")go(search);
+      }
       else if(z==="s"){
-        if(k==="ArrowUp")go(actChip);else if(k==="ArrowDown")go(seek)}
-      else if(z==="c"){i=chips.indexOf(a);
-        if(k==="Enter"){e.preventDefault();a.click()}
-        else if(k==="ArrowLeft")go(chips[i-1]);else if(k==="ArrowRight")i<chips.length-1?go(chips[i+1]):go(actCard);else if(k==="ArrowDown")go(search);else go()}
+        if(ok){if(!e.repeat)startEdit()}
+        else if(k==="ArrowUp")go(actChip);
+        else if(k==="ArrowDown")go(btns[1]);
+        else if(k==="ArrowRight")enterList();
+      }
+      else if(z==="c"){
+        i=chips.indexOf(a);
+        if(ok){
+          if(!e.repeat){a.click();setTimeout(function(){var c=$("playlistTabs").querySelector(".active");if(c)go(c)},0)}
+        }
+        else if(k==="ArrowLeft")go(chips[i-1]);
+        else if(k==="ArrowRight"){i<chips.length-1?go(chips[i+1]):enterList()}
+        else if(k==="ArrowDown")go(search);
+      }
+    },true);
+
+    document.addEventListener("keyup",function(e){
+      if(!isOK(e)||!pressCard)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      clearTimeout(pressTimer);
+      var c=pressCard;pressCard=null;
+      if(!pressFired&&!menuOpen)shortAction(c);
+      pressFired=false;
     },true);
   });
 })();
