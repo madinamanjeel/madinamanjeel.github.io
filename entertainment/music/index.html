@@ -45,7 +45,14 @@ function ready(){ids=pl.getPlaylist()||[];build();setTimeout(()=>{ids=pl.getPlay
 function build(){if(!ids.length)return;$("ls").innerHTML=ids.map((id,i)=>`<div class="t" id="t${i}" onclick="pl.playVideoAt(${i})"><em>${i+1}</em><img loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
 ids.forEach((id,i)=>{if(titles[id])return;fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;const e=$("n"+i);if(e)e.textContent=d.title;mark()}).catch(()=>{})});mark()}
 function mark(){const i=pl.getPlaylistIndex();ids.forEach((id,k)=>{const e=$("t"+k);if(e)e.classList.toggle("cur",k===i)});
-if(i>=0&&ids[i]){$("cv").src="https://i.ytimg.com/vi/"+ids[i]+"/mqdefault.jpg";$("ti").textContent=titles[ids[i]]||pl.getVideoData().title||"…";$("ct").textContent="ট্র্যাক "+(i+1)+" / "+ids.length}}
+if(i>=0&&ids[i]){$("cv").src="https://i.ytimg.com/vi/"+ids[i]+"/mqdefault.jpg";$("ti").textContent=titles[ids[i]]||pl.getVideoData().title||"…";$("ct").textContent="ট্র্যাক "+(i+1)+" / "+ids.length;ms(ids[i],i)}}
+function ms(id,i){if(!("mediaSession" in navigator))return;try{
+navigator.mediaSession.metadata=new MediaMetadata({title:titles[id]||pl.getVideoData().title||"(TV) Music",artist:"Madina Manjeel TV",album:"(TV) Music",artwork:[{src:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg",sizes:"480x360",type:"image/jpeg"}]});
+const m=navigator.mediaSession;
+m.setActionHandler("play",()=>pl.playVideo());m.setActionHandler("pause",()=>pl.pauseVideo());
+m.setActionHandler("nexttrack",()=>pl.nextVideo());m.setActionHandler("previoustrack",()=>pl.previousVideo());
+m.setActionHandler("seekto",d=>pl.seekTo(d.seekTime,true));
+}catch(e){}}
 function st(e){const pn=e.data===1;$("pp").textContent=pn?"⏸":"▶";$("now").classList.toggle("on",pn);
 if(e.data===1||e.data===5){if(!ids.length){ids=pl.getPlaylist()||[];build()}mark();clearInterval(tick);tick=setInterval(()=>{const d=pl.getDuration(),c=pl.getCurrentTime();if(d){$("sk").value=c/d*100;$("cu").textContent=f(c);$("du").textContent=f(d)}},500)}
 if(e.data===2)clearInterval(tick)}
