@@ -5,79 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Gallery</title>
   <style>
-    /* ভেরিফিকেশন না হওয়া পর্যন্ত পুরো বডি হাইড থাকবে */
-    body {
-      display: none; 
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    .video-container {
-      position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
-      overflow: hidden;
-      width: 90%;
-      margin: 0 auto;
-      background: #000;
-    }
-
-    .video-container iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .newspaper {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 15px;
-    }
-
-    .newspaper a {
-      display: inline-block;
-      width: 80%;
-      text-align: center;
-      padding: 10px;
-      background-color: #003366;
-      border: 1px solid #002244;
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 18px;
-      color: #FFFFFF;
-      transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
-      background-image: linear-gradient(135deg, #003366, #002244);
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    .newspaper a:hover {
-      background-color: #002244;
-      transform: scale(1.05);
-      box-shadow: 0 0 15px 5px rgba(0, 150, 255, 0.5);
-    }
+    :root{--a:#38bdf8;--b:#8b5cf6;--c:#f472b6;--bg:#070b1a;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--text:#f1f5ff;--muted:#9fb0d6}
+    *{box-sizing:border-box}
+    /* ভেরিফিকেশন না হওয়া পর্যন্ত পুরো বডি হাইড থাকবে */
+    body{display:none;margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hind Siliguri",Arial,sans-serif;
+      background:radial-gradient(60vw 60vw at 10% -10%,rgba(139,92,246,.35),transparent 60%),radial-gradient(50vw 50vw at 100% 10%,rgba(56,189,248,.28),transparent 60%),radial-gradient(50vw 50vw at 50% 110%,rgba(244,114,182,.22),transparent 60%),var(--bg) fixed}
+    .wrap{max-width:1500px;margin:0 auto;padding:clamp(16px,3vw,48px)}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:clamp(16px,2.4vw,32px)}
+    .logo{width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);border-radius:16px;display:grid;place-items:center;font-size:clamp(22px,2.2vw,32px);background:linear-gradient(135deg,var(--a),var(--b),var(--c));box-shadow:0 8px 30px rgba(139,92,246,.5)}
+    h1{margin:0;font-size:clamp(26px,3.2vw,48px);letter-spacing:.5px;background:linear-gradient(90deg,#fff,var(--a) 60%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+    header p{margin:2px 0 0;color:var(--muted);font-size:clamp(13px,1.2vw,18px)}
+    .layout{display:grid;gap:clamp(16px,2.4vw,36px)}
+    @media (min-width:1000px){.layout{grid-template-columns:1.55fr 1fr;align-items:start}}
+    .video-frame{padding:6px;border-radius:24px;background:linear-gradient(135deg,var(--a),var(--b),var(--c));box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 50px rgba(139,92,246,.35)}
+    .video-container{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;width:100%;background:#000;border-radius:19px}
+    .video-container iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .grid{display:grid;gap:clamp(10px,1.4vw,18px);grid-template-columns:1fr 1fr}
+    @media (max-width:520px){.grid{grid-template-columns:1fr}}
+    @media (min-width:1000px){.grid{grid-template-columns:1fr}}
+    @media (min-width:1700px){.grid{grid-template-columns:1fr 1fr}}
+    .card{display:flex;align-items:center;gap:clamp(12px,1.2vw,18px);padding:clamp(14px,1.5vw,22px);border-radius:20px;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);outline:0;transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
+    .ico{flex:none;width:clamp(46px,4.2vw,68px);height:clamp(46px,4.2vw,68px);border-radius:16px;display:grid;place-items:center;font-size:clamp(22px,2.2vw,34px);background:linear-gradient(135deg,var(--g1),var(--g2))}
+    .txt{flex:1;min-width:0}
+    .txt b{display:block;font-size:clamp(17px,1.6vw,26px)}
+    .txt span{display:block;color:var(--muted);font-size:clamp(12px,1.05vw,16px);margin-top:2px}
+    .arr{font-size:clamp(20px,1.8vw,28px);color:var(--muted);transition:transform .2s}
+    .card:hover,.card:focus-visible,.card:focus{transform:translateY(-3px) scale(1.02);border-color:#fff;background:rgba(255,255,255,.14);box-shadow:0 0 0 4px rgba(56,189,248,.55),0 14px 40px rgba(139,92,246,.55)}
+    .card:hover .arr,.card:focus .arr{transform:translateX(5px);color:#fff}
+    footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
+    @media (min-width:1400px){footer{font-size:16px}}
   </style>
 </head>
 <body>
 
-  <div id="content">
-    <div class="video-container">
-      <iframe src="https://www.youtube.com/embed/r6A6YrtlkSk?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  <div id="content" class="wrap">
+    <header>
+      <div class="logo">📷</div>
+      <div><h1>Gallery</h1><p>পরিবারের স্মৃতির সংগ্রহ</p></div>
+    </header>
+
+    <div class="layout">
+      <div class="video-frame">
+        <div class="video-container">
+          <iframe src="https://www.youtube.com/embed/r6A6YrtlkSk?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <nav class="grid" id="cards">
+        <a class="card" style="--g1:#f59e0b;--g2:#ef4444" href="https://photos.app.goo.gl/ESRWW2yjYjyubmeq9"><div class="ico">🕰️</div><div class="txt"><b>Old Days</b><span>পুরনো দিনের ছবি</span></div><div class="arr">›</div></a>
+        <a class="card" style="--g1:#ec4899;--g2:#8b5cf6" href="https://youtube.com/playlist?list=PL1wlAgq3XR1qkQmHzMiqOAh1Kz08Py6uK&feature=shared"><div class="ico">🎉</div><div class="txt"><b>Events</b><span>ভিডিও প্লেলিস্ট</span></div><div class="arr">›</div></a>
+        <a class="card" style="--g1:#38bdf8;--g2:#6366f1" href="https://photos.app.goo.gl/jYT42eN4V2GegLs29"><div class="ico">📸</div><div class="txt"><b>Year 2011-2015</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
+        <a class="card" style="--g1:#10b981;--g2:#0ea5e9" href="https://photos.app.goo.gl/4XihbWWSSZdTNC786"><div class="ico">🌄</div><div class="txt"><b>Year 2015-2020</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
+        <a class="card" style="--g1:#a855f7;--g2:#ec4899" href="https://photos.app.goo.gl/e8L7jM1CEwYXtYJU6"><div class="ico">✨</div><div class="txt"><b>Year 2020-2025</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
+        <a class="card" style="--g1:#f97316;--g2:#facc15" href="https://photos.app.goo.gl/toAa2Seo5PdziGhZ9"><div class="ico">🐾</div><div class="txt"><b>Pets</b><span>আদরের পোষা প্রাণী</span></div><div class="arr">›</div></a>
+      </nav>
     </div>
-
-    <br>
-
-    <div class="newspaper"><a href="https://photos.app.goo.gl/ESRWW2yjYjyubmeq9">Old Days</a></div>
-    <div class="newspaper"><a href="https://youtube.com/playlist?list=PL1wlAgq3XR1qkQmHzMiqOAh1Kz08Py6uK&feature=shared">Events</a></div>
-    <div class="newspaper"><a href="https://photos.app.goo.gl/jYT42eN4V2GegLs29">Year 2011-2015</a></div>
-    <div class="newspaper"><a href="https://photos.app.goo.gl/4XihbWWSSZdTNC786">Year 2015-2020</a></div>
-    <div class="newspaper"><a href="https://photos.app.goo.gl/e8L7jM1CEwYXtYJU6">Year 2020-2025</a></div>
-    <div class="newspaper"><a href="https://photos.app.goo.gl/toAa2Seo5PdziGhZ9">Pets</a></div>
+    <footer>© Family Gallery</footer>
   </div>
+
+  <script>
+    /* টিভি রিমোট / কিবোর্ডের তীর বাটনে নেভিগেশন */
+    (function(){
+      document.addEventListener("keydown",function(e){
+        var d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+        if(!d)return;
+        var cards=[].slice.call(document.querySelectorAll(".card")),cur=document.activeElement;
+        if(cards.indexOf(cur)<0){e.preventDefault();cards[0].focus();return}
+        var r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bs=1e9;
+        cards.forEach(function(c){if(c===cur)return;var q=c.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+          var along=dx*d[0]+dy*d[1],across=Math.abs(dx*d[1])+Math.abs(dy*d[0]);
+          if(along>5){var s=along+across*2;if(s<bs){bs=s;best=c}}});
+        if(best){e.preventDefault();best.focus();best.scrollIntoView({block:"center",behavior:"smooth"})}
+        else if(d[1]!==0){/* কার্ড না থাকলে স্বাভাবিক স্ক্রল */}
+      });
+    })();
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
@@ -101,10 +103,13 @@
         try {
           const response = await fetch('https://raw.githubusercontent.com/madinamanjeel/madinamanjeel.github.io/refs/heads/main/allowed_emails.json');
           const allowedEmails = await response.json();
-          
+
           if (allowedEmails.includes(user.email)) {
             // ভেরিফিকেশন সফল হলে বডি দেখানো হবে
             document.body.style.display = 'block';
+            var first = document.querySelector('.card');
+            if (first && matchMedia('(hover:none), (pointer:none), (pointer:coarse)').matches === false) { /* পিসিতে অটো-ফোকাস দরকার নেই */ }
+            else if (first) { first.focus({preventScroll:true}); }
           } else {
             alert("Access denied.");
             window.location.href = "https://google.com";
