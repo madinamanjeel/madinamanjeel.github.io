@@ -150,7 +150,8 @@ footer{text-align:center;padding:30px 0 40px;opacity:.6;font-size:15px}
 .tvonly{display:none}
 html.tvx,html.tvx *{scroll-behavior:auto!important}
 html.tvx .tvonly{display:inline-block}
-html.tvx :focus{outline:.8vh solid #24214a;outline-offset:.5vh;box-shadow:0 0 0 1.5vh #ffc43d;transform:scale(1.06);position:relative;z-index:5}
+html.tvx :focus:not(.tvsel){outline:none;box-shadow:none;transform:none}
+html.tvx .tvsel{outline:.8vh solid #24214a;outline-offset:.5vh;box-shadow:0 0 0 1.5vh #ffc43d;transform:scale(1.06);position:relative;z-index:5}
 html.tvx .g,html.tvx .lc,html.tvx button,html.tvx a{transition:none}
 html.tvx body{height:100vh;overflow:hidden;font-size:2.4vh}
 html.tvx .wrap{max-width:none;width:100%;height:100%;padding:2.5vh 4vw;display:flex;flex-direction:column}
@@ -541,11 +542,10 @@ function tvDefault(){
   return qa('#gl [data-f]')[0];
 }
 let tvPos=null,navT=0,lastKT=0,lastET=0,lastBT=0;
+function tvMark(el){if(tvPos&&tvPos!==el)tvPos.classList.remove('tvsel');tvPos=el;if(el)el.classList.add('tvsel')}
 function tvFocus(el){
   if(!el)return;
-  navT=Date.now();tvPos=el;
-  el.focus({preventScroll:true});
-  setTimeout(()=>{if(tvPos===el&&document.activeElement!==el)el.focus({preventScroll:true})},40);
+  navT=Date.now();tvMark(el);
   const sc=el.closest('#ls');
   if(sc){
     const r=el.getBoundingClientRect(),c=sc.getBoundingClientRect(),pad=14;
@@ -555,12 +555,11 @@ function tvFocus(el){
 }
 function tvNav(k){
   const rows=tvRows().filter(r=>r.length);
-  const a=rows.some(r=>r.includes(tvPos))?tvPos:document.activeElement;
+  const a=tvPos;
   let ri=-1,ci=-1;
   rows.forEach((r,i)=>{const j=r.indexOf(a);if(j>-1){ri=i;ci=j}});
   if(ri<0){
-    const keep=rows.some(r=>r.includes(lastF))?lastF:tvDefault();
-    tvFocus(keep);return;
+    tvFocus(tvDefault());return;
   }
   const row=rows[ri];
   if(k==='ArrowLeft'){
@@ -581,7 +580,7 @@ function tvNav(k){
   }
   tvFocus(rows[ri][ci]);
 }
-document.addEventListener('focusin',e=>{if(e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-f')){lastF=e.target;if(IS_TV&&Date.now()-navT>250)tvPos=e.target}});
+document.addEventListener('focusin',e=>{if(e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-f')){lastF=e.target;if(IS_TV&&Date.now()-navT>250)tvMark(e.target)}});
 
 const KC={37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',21:'ArrowLeft',19:'ArrowUp',22:'ArrowRight',20:'ArrowDown'};
 addEventListener('keydown',e=>{
@@ -590,11 +589,11 @@ addEventListener('keydown',e=>{
   const back=['Escape','Backspace','GoBack','BrowserBack'].includes(k)||(IS_TV&&[4,461,10009].includes(e.keyCode));
   if(String(k).startsWith('Arrow')){
     e.preventDefault();
-    if(IS_TV){e.stopImmediatePropagation();const t=Date.now();if(t-lastKT<(e.repeat?90:170))return;lastKT=t;tvNav(k)}else nav(k);
+    if(IS_TV){e.stopImmediatePropagation();const t=Date.now();if(t-lastKT<(e.repeat?120:200))return;lastKT=t;tvNav(k)}else nav(k);
   }
   else if(IS_TV&&(k==='Enter'||e.keyCode===13||e.keyCode===23)){
     e.preventDefault();
-    const a=document.activeElement,t=Date.now();
+    const a=(tvPos&&vis(tvPos))?tvPos:document.activeElement,t=Date.now();
     if(e.repeat||t-lastET<350)return;lastET=t;
     if(a&&a!==document.body&&a.hasAttribute('data-f'))a.click();
   }
@@ -610,6 +609,12 @@ addEventListener('keydown',e=>{
   const k=String(e.key);
   if(k.startsWith('Arrow')||k==='Enter'||KC[e.keyCode]||e.keyCode===13||e.keyCode===23){e.preventDefault();e.stopImmediatePropagation()}
 },true));
+if(IS_TV&&/[?&]debug=1/.test(location.search)){
+  const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;z-index:999;background:#000c;color:#0f0;font:2vh monospace;padding:1vh;white-space:pre;max-width:60vw';document.body.appendChild(d);
+  const L=[];const lg=t=>{L.push(t);if(L.length>8)L.shift();d.textContent=L.join('\n')};
+  ['keydown','keyup'].forEach(n=>addEventListener(n,e=>lg(n+' '+e.key+' '+e.keyCode+' r'+(e.repeat?1:0)+' '+Math.round(e.timeStamp)),true));
+  document.addEventListener('focusin',e=>lg('focus '+(e.target.id||e.target.dataset.i||e.target.className||e.target.tagName)),true);
+}
 function initFocus(){
   const g=document.querySelector('#gl .g');if(!g)return;
   if(IS_TV||matchMedia('(hover:none)').matches===false)g.focus({preventScroll:true});
