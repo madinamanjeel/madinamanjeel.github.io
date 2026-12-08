@@ -6,28 +6,13 @@
 <title>Live TV</title>
 <script>window.__tvNav = true;</script>
 <style>
-  :root{
-    --ink:#061c1f;
-    --ink2:#0a2a2e;
-    --line:rgba(255,255,255,.12);
-    --gold:#e8b84a;
-    --cream:#fff4d9;
-    --muted:#8fb0ad;
-    --live:#ff4d4d;
-  }
+  :root{--ink:#061c1f;--ink2:#0a2a2e;--line:rgba(255,255,255,.12);--gold:#e8b84a;--cream:#fff4d9;--muted:#8fb0ad;--live:#ff4d4d}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0;overflow:hidden}
-  body{
-    background:var(--ink);color:var(--cream);
-    font-family:"Noto Sans Bengali","Roboto",-apple-system,"Segoe UI",Arial,sans-serif;
-  }
+  body{background:var(--ink);color:var(--cream);font-family:"Noto Sans Bengali","Roboto",-apple-system,"Segoe UI",Arial,sans-serif}
   body.tv{cursor:none}
 
-  .spinner{
-    width:44px;height:44px;border-radius:50%;
-    border:4px solid rgba(255,255,255,.18);border-top-color:var(--gold);
-    animation:spin 1s linear infinite;
-  }
+  .spinner{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:var(--gold);animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
   #splash,#login,.main{display:none}
@@ -35,192 +20,100 @@
   body.state-login #login{display:flex}
   body.state-player .main{display:flex}
 
-  #login{
-    position:fixed;inset:0;
-    flex-direction:column;align-items:center;justify-content:center;gap:18px;
-    background:radial-gradient(120% 90% at 50% -10%,#14585a 0%,rgba(20,88,90,0) 60%),var(--ink);
-    padding:20px;text-align:center;
-  }
+  #login{position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    background:radial-gradient(120% 90% at 50% -10%,#14585a 0%,rgba(20,88,90,0) 60%),var(--ink);padding:20px;text-align:center}
 
-  #splash{
-    position:fixed;inset:0;overflow:hidden;
-    align-items:center;justify-content:center;
-    background:
-      radial-gradient(60% 50% at 50% 42%,rgba(20,88,90,.55) 0%,rgba(20,88,90,0) 70%),
-      linear-gradient(180deg,#041416 0%,#061c1f 55%,#030f11 100%);
-  }
-  #splash::before,#splash::after{
-    content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;
-  }
-  #splash::before{
-    width:48vmax;height:48vmax;left:-14vmax;top:-18vmax;
-    background:rgba(232,184,74,.22);animation:drift 9s ease-in-out infinite alternate;
-  }
-  #splash::after{
-    width:44vmax;height:44vmax;right:-14vmax;bottom:-18vmax;
-    background:rgba(24,120,124,.35);animation:drift 11s ease-in-out infinite alternate-reverse;
-  }
+  #splash{position:fixed;inset:0;overflow:hidden;align-items:center;justify-content:center;
+    background:radial-gradient(60% 50% at 50% 42%,rgba(20,88,90,.55) 0%,rgba(20,88,90,0) 70%),linear-gradient(180deg,#041416 0%,#061c1f 55%,#030f11 100%)}
+  #splash::before,#splash::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none}
+  #splash::before{width:48vmax;height:48vmax;left:-14vmax;top:-18vmax;background:rgba(232,184,74,.22);animation:drift 9s ease-in-out infinite alternate}
+  #splash::after{width:44vmax;height:44vmax;right:-14vmax;bottom:-18vmax;background:rgba(24,120,124,.35);animation:drift 11s ease-in-out infinite alternate-reverse}
   @keyframes drift{to{transform:translate(6vmax,4vmax)}}
 
-  .brand{
-    position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
-    gap:clamp(12px,2.6vh,26px);text-align:center;padding:20px;
-    animation:rise .7s ease-out both;
-  }
+  .brand{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.6vh,26px);text-align:center;padding:20px;animation:rise .7s ease-out both}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-
   .mark{position:relative;width:clamp(96px,19vh,190px);height:clamp(96px,19vh,190px)}
   .mark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .mark .halo{
-    position:absolute;inset:-14%;border-radius:50%;
-    background:radial-gradient(circle,rgba(232,184,74,.35) 0%,rgba(232,184,74,0) 65%);
-    animation:pulse 2.2s ease-in-out infinite;
-  }
+  .mark .halo{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,rgba(232,184,74,.35) 0%,rgba(232,184,74,0) 65%);animation:pulse 2.2s ease-in-out infinite}
   @keyframes pulse{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.08);opacity:1}}
   .ring-track{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4}
-  .ring-arc{
-    fill:none;stroke:url(#goldGrad);stroke-width:4;stroke-linecap:round;
-    stroke-dasharray:90 190;transform-origin:50% 50%;animation:spin 1.4s linear infinite;
-  }
+  .ring-arc{fill:none;stroke:url(#goldGrad);stroke-width:4;stroke-linecap:round;stroke-dasharray:90 190;transform-origin:50% 50%;animation:spin 1.4s linear infinite}
   .ring-arc.slow{stroke-dasharray:36 244;stroke-width:3;opacity:.6;animation-duration:2.6s;animation-direction:reverse}
   .play{fill:var(--gold);transform-origin:50% 50%;animation:beat 2.2s ease-in-out infinite}
   @keyframes beat{0%,100%{transform:scale(.94)}50%{transform:scale(1.04)}}
-
-  .brand h1{
-    margin:0;font-size:clamp(26px,6vh,60px);font-weight:800;letter-spacing:.04em;color:var(--cream);
-  }
+  .brand h1{margin:0;font-size:clamp(26px,6vh,60px);font-weight:800;letter-spacing:.04em;color:var(--cream)}
   .brand h1 span{color:var(--gold)}
   #splash-text{margin:0;font-size:clamp(14px,2.6vh,26px);color:var(--muted);min-height:1.3em}
-
-  .bar{
-    position:relative;width:min(62vw,clamp(200px,34vh,420px));height:clamp(4px,.7vh,8px);
-    border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;
-  }
-  .bar i{
-    position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:999px;
-    background:linear-gradient(90deg,rgba(232,184,74,0),var(--gold),rgba(255,244,217,.95));
-    animation:sweep 1.5s ease-in-out infinite;
-  }
+  .bar{position:relative;width:min(62vw,clamp(200px,34vh,420px));height:clamp(4px,.7vh,8px);border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bar i{position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:999px;background:linear-gradient(90deg,rgba(232,184,74,0),var(--gold),rgba(255,244,217,.95));animation:sweep 1.5s ease-in-out infinite}
   @keyframes sweep{from{transform:translateX(-110%)}to{transform:translateX(290%)}}
 
-  #login-form{
-    width:100%;max-width:420px;padding:28px;border-radius:20px;
-    background:rgba(255,255,255,.07);border:1px solid var(--line);text-align:left;
-  }
+  #login-form{width:100%;max-width:420px;padding:28px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid var(--line);text-align:left}
   #login-form h2{margin:0 0 6px;font-size:22px}
   #login-error{margin:0 0 14px;color:#ff9b9b;font-size:14px;min-height:1.2em}
   #login-form label{display:block;margin-bottom:12px;font-size:13px;color:var(--muted)}
-  #login-form input{
-    display:block;width:100%;margin-top:5px;padding:12px 14px;font-size:16px;
-    color:var(--cream);background:rgba(255,255,255,.08);
-    border:2px solid var(--line);border-radius:10px;outline:none;
-  }
+  #login-form input{display:block;width:100%;margin-top:5px;padding:12px 14px;font-size:16px;color:var(--cream);background:rgba(255,255,255,.08);border:2px solid var(--line);border-radius:10px;outline:none}
   #login-form input:focus{border-color:var(--gold)}
-  #login-form button{
-    width:100%;margin-top:6px;padding:13px;font-size:16px;font-weight:700;
-    color:#2a1c00;background:var(--gold);border:2px solid transparent;border-radius:999px;outline:none;
-  }
+  #login-form button{width:100%;margin-top:6px;padding:13px;font-size:16px;font-weight:700;color:#2a1c00;background:var(--gold);border:2px solid transparent;border-radius:999px;outline:none}
   #login-form button:focus{border-color:#fff}
 
   .main{position:fixed;inset:0;flex-direction:column}
   .player{position:relative;flex:none;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
-  video{
-    display:block;width:100%;height:100%;background:#000;object-fit:contain;
-    opacity:0;transition:opacity .2s;
-  }
+  video{display:block;width:100%;height:100%;background:#000;object-fit:contain;opacity:0;transition:opacity .2s}
   .player.ready video{opacity:1}
-  /* hide the browser's own play button / loading overlay so only our spinner shows */
   video::-webkit-media-controls-overlay-play-button,
   video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 
-  .buffering,.error{
-    position:absolute;inset:0;display:none;
-    flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    text-align:center;pointer-events:none;
-  }
+  .buffering,.error{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;pointer-events:none}
   .buffering.show,.error.show{display:flex}
   .error{background:rgba(0,0,0,.72);padding:20px}
   .error b{font-size:20px}
   .error span{color:var(--muted);font-size:14px}
 
+  /* ---------- Mobile (unchanged) ---------- */
   .panel{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--ink)}
-  .now{
-    display:flex;align-items:center;gap:12px;padding:12px 16px;
-    background:var(--ink2);border-bottom:1px solid var(--line);
-  }
+  .now{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--ink2);border-bottom:1px solid var(--line)}
   .now .thumb{width:44px;height:44px}
   .now-text{min-width:0}
   .now-name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .now-sub{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:2px}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--live);flex:none}
-
-  .search{
-    margin:10px 14px 6px;padding:12px 18px;font-size:16px;
-    color:var(--cream);background:rgba(255,255,255,.07);
-    border:1px solid var(--line);border-radius:999px;outline:none;
-  }
+  .search{margin:10px 14px 6px;padding:12px 18px;font-size:16px;color:var(--cream);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;outline:none}
   .search::placeholder{color:var(--muted)}
   .search:focus{border-color:var(--gold)}
-
-  /* Mobile channel grid: 3 per row, full channel name visible */
-  .list{
-    flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:8px;align-content:start;padding:4px 10px 14px;
-  }
-  .row{
-    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-    gap:6px;padding:8px 4px 10px;border-radius:14px;cursor:pointer;text-align:center;
-    background:rgba(255,255,255,.04);min-width:0;
-  }
+  .list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;padding:4px 10px 14px}
+  .row{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px 4px 10px;border-radius:14px;cursor:pointer;text-align:center;background:rgba(255,255,255,.04);min-width:0}
   .row .thumb{width:64px;height:64px}
-  .row-name{
-    width:100%;font-size:12.5px;line-height:1.3;
-    overflow-wrap:anywhere;word-break:break-word;
-  }
+  .row-name{width:100%;font-size:12.5px;line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
   .row.active{background:rgba(232,184,74,.16);box-shadow:inset 0 0 0 2px var(--gold)}
   .row.active .row-name{font-weight:700}
   .empty{grid-column:1/-1;padding:30px;text-align:center;color:var(--muted)}
-
-  .thumb{
-    flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;
-    border-radius:12px;background:#fff;color:#0a2a2e;font-weight:700;font-size:15px;
-  }
+  .thumb{flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px;background:#fff;color:#0a2a2e;font-weight:700;font-size:15px}
   .thumb img{width:100%;height:100%;object-fit:contain;padding:4px}
 
   @media (orientation:landscape) and (min-width:640px){
     body.mobile .main{flex-direction:row}
     body.mobile .player{width:60%;height:100%;aspect-ratio:auto}
   }
+  body.mobile .osd,body.mobile .tvpanel,body.mobile .hint{display:none}
 
-  body.mobile .osd,body.mobile .drawer,body.mobile .hint{display:none}
+  /* ---------- TV ---------- */
   body.tv .panel{display:none}
   body.tv .main{width:100vw;height:100vh}
   body.tv .player{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto}
 
-  .osd{
-    position:absolute;top:4.5vh;left:3.5vw;
-    display:flex;align-items:center;gap:1.8vw;
-    padding:1.6vh 2.4vw 1.6vh 1.6vh;border-radius:2.4vh;
-    background:linear-gradient(90deg,rgba(6,28,31,.94),rgba(6,28,31,.62));
-    border:1px solid var(--line);
-    opacity:0;transform:translateY(-1.5vh);transition:opacity .25s,transform .25s;
-    pointer-events:none;
-  }
+  .osd{position:absolute;top:4.5vh;left:3.5vw;display:flex;align-items:center;gap:1.8vw;padding:1.6vh 2.4vw 1.6vh 1.6vh;border-radius:2.4vh;
+    background:linear-gradient(90deg,rgba(6,28,31,.94),rgba(6,28,31,.62));border:1px solid var(--line);
+    opacity:0;transform:translateY(-1.5vh);transition:opacity .25s,transform .25s;pointer-events:none}
   .osd.show{opacity:1;transform:none}
   .osd .thumb{width:9.5vh;height:9.5vh;border-radius:1.8vh}
   .osd-num{font-size:2.5vh;font-weight:700;color:var(--gold)}
-  .osd-name{font-size:4.2vh;font-weight:700;line-height:1.15;max-width:48vw;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .osd-name{font-size:4.2vh;font-weight:700;line-height:1.15;max-width:48vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .live{display:flex;align-items:center;gap:.8vh;margin-top:.6vh;font-size:2.1vh;color:var(--muted)}
   .live .dot{width:1.3vh;height:1.3vh}
 
-  .hint{
-    position:absolute;left:50%;bottom:4vh;transform:translate(-50%,2vh);
-    padding:1.4vh 2.6vw;border-radius:999px;font-size:2.4vh;
-    background:rgba(6,28,31,.88);border:1px solid var(--line);color:var(--cream);
-    opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;
-  }
+  .hint{position:absolute;left:50%;bottom:4vh;transform:translate(-50%,2vh);padding:1.4vh 2.6vw;border-radius:999px;font-size:2.4vh;
+    background:rgba(6,28,31,.88);border:1px solid var(--line);color:var(--cream);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
   .hint.show{opacity:1;transform:translate(-50%,0)}
   .hint b{color:var(--gold);margin:0 .5vw 0 1.4vw}
   .hint b:first-child{margin-left:0}
@@ -229,56 +122,42 @@
   body.tv .error b{font-size:4vh}
   body.tv .error span{font-size:2.6vh}
 
-  /* TV drawer: slides up to the middle of the screen, channels in a grid */
-  .drawer{
-    position:absolute;left:0;right:0;bottom:0;top:50%;
+  /* TV side list: right side, search on top, virtual scrolling */
+  .tvpanel{
+    position:absolute;top:0;right:0;bottom:0;width:36vw;min-width:360px;
     display:flex;flex-direction:column;
-    padding:2.5vh 0 0;
-    background:linear-gradient(180deg,rgba(4,18,20,.9) 0%,rgba(4,18,20,.98) 18%);
-    border-top:1px solid var(--line);
-    transform:translateY(105%);transition:transform .28s ease;
+    background:rgba(4,18,20,.94);border-left:1px solid var(--line);
+    transform:translateX(102%);transition:transform .2s ease-out;will-change:transform;
   }
-  .drawer.open{transform:none}
-  .drawer-head{
-    flex:none;display:flex;justify-content:space-between;align-items:baseline;
-    padding:0 3.5vw;font-size:3vh;font-weight:700;
+  .tvpanel.open{transform:none}
+  .tv-head{flex:none;padding:2.2vh 1.4vw 1.2vh}
+  .tv-search{
+    display:block;width:100%;padding:1.5vh 1.4vw;font-size:2.6vh;font-family:inherit;
+    color:var(--cream);background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:999px;outline:none;
   }
-  .drawer-head small{font-size:2.2vh;font-weight:400;color:var(--muted)}
-  .drawer-head small b{color:var(--gold)}
-  .rail{
-    position:relative;flex:1;min-height:0;
-    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
-    gap:1.6vh 1.4vw;align-content:start;
-    overflow-y:auto;overflow-x:hidden;
-    padding:2.2vh 3.5vw 3vh;
-    scrollbar-width:none;
+  .tv-search::placeholder{color:var(--muted)}
+  .tv-search.sel,.tv-search:focus{border-color:var(--gold);background:rgba(255,255,255,.16)}
+  .tv-count{margin-top:1vh;padding:0 .6vw;font-size:2vh;color:var(--muted)}
+  .tv-count b{color:var(--gold)}
+  .vlist{flex:1;min-height:0;position:relative;overflow-y:scroll;overflow-x:hidden;scrollbar-width:none;padding:0 1.2vw}
+  .vlist::-webkit-scrollbar{display:none}
+  .vspace{position:relative;width:100%}
+  .trow{
+    position:absolute;left:0;right:0;display:flex;align-items:center;gap:1.2vw;
+    padding:0 1vw;border-radius:2vh;border:3px solid transparent;background:rgba(255,255,255,.05);
+    contain:layout paint;
   }
-  .rail::-webkit-scrollbar{display:none}
-  .card{
-    min-width:0;padding:1.1vh;border-radius:2vh;
-    background:rgba(255,255,255,.08);border:3px solid transparent;
-    transition:transform .15s,background .15s,border-color .15s,box-shadow .15s;
-    position:relative;
-  }
-  .card .thumb{width:100%;height:9vh;border-radius:1.5vh}
-  .card-name{
-    margin-top:.9vh;min-height:2.4em;line-height:1.2;font-size:2.3vh;font-weight:700;
-    text-align:center;overflow:hidden;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  }
-  .card.active::before{
-    content:"Playing";position:absolute;top:-1vh;left:1vh;z-index:2;
-    padding:.3vh 1vw;border-radius:999px;background:var(--gold);color:#2a1c00;
-    font-size:1.8vh;font-weight:700;
-  }
-  .card.sel{
-    transform:scale(1.06);z-index:3;
-    border-color:var(--gold);background:rgba(255,255,255,.2);
-    box-shadow:0 0 0 .5vh rgba(232,184,74,.4),0 1.6vh 3vh rgba(0,0,0,.55);
-  }
+  .trow .thumb{width:calc(var(--rh) * .66);height:calc(var(--rh) * .66);border-radius:1.2vh}
+  .trow-name{flex:1;min-width:0;font-size:2.4vh;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .trow .live-dot{display:none;flex:none;width:1.4vh;height:1.4vh;border-radius:50%;background:var(--live)}
+  .trow.active{background:rgba(232,184,74,.14)}
+  .trow.active .live-dot{display:block}
+  .trow.active .trow-name{color:var(--gold)}
+  .trow.sel{border-color:var(--gold);background:rgba(255,255,255,.2)}
+  .tv-empty{padding:4vh 1vw;text-align:center;color:var(--muted);font-size:2.4vh}
 
   @media (prefers-reduced-motion:reduce){
-    .osd,.hint,.drawer,.card{transition:none}
+    .osd,.hint,.tvpanel{transition:none}
     #splash::before,#splash::after,.mark .halo,.play,.brand{animation:none}
   }
 </style>
@@ -341,12 +220,12 @@
 
       <div class="hint" id="hint"><b>▼</b>Channel list<b>◀ ▶</b>Switch channel</div>
 
-      <div class="drawer" id="drawer">
-        <div class="drawer-head">
-          <span>Channels <small id="drawer-count"></small></span>
-          <small><b>◀ ▶ ▲ ▼</b> browse &nbsp; <b>OK</b> play &nbsp; <b>▲</b> (top row) close</small>
+      <div class="tvpanel" id="tvpanel">
+        <div class="tv-head">
+          <input type="text" class="tv-search" id="tv-search" placeholder="Search channels…" autocomplete="off">
+          <div class="tv-count" id="tv-count"></div>
         </div>
-        <div class="rail" id="rail"></div>
+        <div class="vlist" id="vlist"><div class="vspace" id="vspace"></div></div>
       </div>
     </section>
 
@@ -374,8 +253,6 @@
     password: '01601469037',
     defaultChannel: 'BD | BTV National'
   };
-
-  var GRID_COLS = 6; // must match .rail grid-template-columns
 
   function $(id) { return document.getElementById(id); }
   var body = document.body;
@@ -407,15 +284,13 @@
   var channels = [];
   var idx = 0;
   var hls = null;
-  var playTimer = null, osdTimer = null, hintTimer = null, drawerTimer = null;
-  var rowEls = {}, railCards = [], railBuilt = false;
-  var drawerOpen = false, sel = 0;
+  var playTimer = null, osdTimer = null, hintTimer = null, panelTimer = null;
+  var rowEls = {};
 
   function setState(s) {
     body.classList.remove('state-loading', 'state-login', 'state-player');
     body.classList.add('state-' + s);
   }
-
   function setSplash(text) { $('splash-text').textContent = text; }
 
   function nativeFullscreen(on) {
@@ -425,18 +300,13 @@
       }
     } catch (e) {}
   }
-
   function webFullscreen() {
     var el = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
     var fn = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!fn) return;
-    try {
-      var r = fn.call(el);
-      if (r && r.catch) r.catch(function () {});
-    } catch (e) {}
+    try { var r = fn.call(el); if (r && r.catch) r.catch(function () {}); } catch (e) {}
   }
-
   function goFullscreen() {
     if (!IS_TV) return;
     nativeFullscreen(true);
@@ -457,7 +327,6 @@
       if (!document.webkitFullscreenElement) setTimeout(goFullscreen, 300);
     });
   }
-
   window.addEventListener('pagehide', function () { nativeFullscreen(false); });
 
   function loadChannels() {
@@ -465,7 +334,6 @@
     setSplash('Connecting to server…');
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
-
     var url = cred.server + '/player_api.php?username=' + encodeURIComponent(cred.username) +
               '&password=' + encodeURIComponent(cred.password) + '&action=get_live_streams';
 
@@ -496,7 +364,6 @@
 
   function isBD(c) { return /^\s*BD\s*\|/i.test(c.name || ''); }
 
-  // BD | channels first, then everything else
   function prepare(data) {
     var all = data.filter(function (c) { return c && c.stream_id != null && c.name; });
     var bd = all.filter(isBD);
@@ -548,6 +415,7 @@
     if (ch.stream_icon && /^https?:/i.test(ch.stream_icon)) {
       var img = new Image();
       img.loading = 'lazy';
+      img.decoding = 'async';
       img.alt = '';
       img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); initials(); };
       img.src = ch.stream_icon;
@@ -573,15 +441,17 @@
     setLogo('now-logo', ch);
     $('now-name').textContent = ch.name;
     $('now-sub').textContent = 'Live  •  Channel ' + (idx + 1);
-    setLogo('osd-logo', ch);
-    $('osd-num').textContent = 'Channel ' + (idx + 1);
-    $('osd-name').textContent = ch.name;
+    if (IS_TV) {
+      setLogo('osd-logo', ch);
+      $('osd-num').textContent = 'Channel ' + (idx + 1);
+      $('osd-name').textContent = ch.name;
+    }
 
     markActive();
     $('error').classList.remove('show');
-    playerEl.classList.remove('ready');   // hide the native video UI while loading
-    $('buffering').classList.add('show'); // our single spinner
-    if (IS_TV) showOsd();
+    playerEl.classList.remove('ready');
+    $('buffering').classList.add('show');
+    if (IS_TV && !panelOpen) showOsd();
 
     clearTimeout(playTimer);
     playTimer = setTimeout(function () { startStream(ch); }, instant ? 0 : 350);
@@ -650,6 +520,7 @@
     hintTimer = setTimeout(function () { $('hint').classList.remove('show'); }, 8000);
   }
 
+  /* ---------------- Mobile list (unchanged) ---------------- */
   function renderList(term) {
     var list = $('list');
     list.innerHTML = '';
@@ -682,7 +553,6 @@
     list.appendChild(frag);
     markActive(true);
   }
-
   $('search').addEventListener('input', function () { renderList(this.value); });
 
   function markActive(scroll) {
@@ -693,65 +563,158 @@
       row.classList.add('active');
       if (scroll) row.scrollIntoView({ block: 'center' });
     }
-    if (railBuilt) {
-      railCards.forEach(function (c) { c.classList.remove('active'); });
-      if (railCards[idx]) railCards[idx].classList.add('active');
+    if (IS_TV && panelBuilt) vRender(true);
+  }
+
+  /* ---------------- TV side list (virtual scrolling) ---------------- */
+  var panelOpen = false, panelBuilt = false;
+  var tvList = [];          // indexes into channels (after search filter)
+  var sel = 0;              // position inside tvList
+  var searchSel = false;    // search box highlighted
+  var RH = 80, OVERSCAN = 4;
+  var vlist = $('vlist'), vspace = $('vspace'), tvSearch = $('tv-search');
+  var vRows = {};           // position -> element
+  var rafPending = false;
+
+  function tvFilter(term) {
+    var t = (term || '').toLowerCase().trim();
+    tvList = [];
+    for (var i = 0; i < channels.length; i++) {
+      if (!t || channels[i].name.toLowerCase().indexOf(t) !== -1) tvList.push(i);
+    }
+    $('tv-count').innerHTML = t ? '<b>' + tvList.length + '</b> found' : '<b>' + tvList.length + '</b> channels';
+    vspace.style.height = (tvList.length * RH) + 'px';
+    vlist.scrollTop = 0;
+    clearRows();
+    vRender(true);
+  }
+
+  function clearRows() {
+    for (var p in vRows) { if (vRows[p].parentNode) vRows[p].parentNode.removeChild(vRows[p]); }
+    vRows = {};
+  }
+
+  function makeVRow(pos) {
+    var ch = channels[tvList[pos]];
+    var r = document.createElement('div');
+    r.className = 'trow';
+    r.style.top = (pos * RH) + 'px';
+    r.style.height = (RH - 8) + 'px';
+    var n = document.createElement('div');
+    n.className = 'trow-name';
+    n.textContent = ch.name;
+    var d = document.createElement('span');
+    d.className = 'live-dot';
+    r.appendChild(makeThumb(ch));
+    r.appendChild(n);
+    r.appendChild(d);
+    return r;
+  }
+
+  // Draw only the rows that are on screen; keep a few extra above/below.
+  function vRender(refreshClasses) {
+    if (!panelBuilt) return;
+    var h = vlist.clientHeight || 600;
+    var first = Math.max(0, Math.floor(vlist.scrollTop / RH) - OVERSCAN);
+    var last = Math.min(tvList.length - 1, Math.ceil((vlist.scrollTop + h) / RH) + OVERSCAN);
+    var p;
+    for (p in vRows) {
+      if (+p < first || +p > last) {
+        if (vRows[p].parentNode) vRows[p].parentNode.removeChild(vRows[p]);
+        delete vRows[p];
+      }
+    }
+    for (p = first; p <= last; p++) {
+      if (!vRows[p]) {
+        vRows[p] = makeVRow(p);
+        vspace.appendChild(vRows[p]);
+      }
+    }
+    if (refreshClasses !== false) {
+      for (p in vRows) {
+        vRows[p].classList.toggle('sel', !searchSel && +p === sel);
+        vRows[p].classList.toggle('active', tvList[+p] === idx);
+      }
+    }
+    if (!tvList.length && !vspace.querySelector('.tv-empty')) {
+      var e = document.createElement('div');
+      e.className = 'tv-empty';
+      e.textContent = 'No channels found';
+      vspace.appendChild(e);
+    } else if (tvList.length) {
+      var old = vspace.querySelector('.tv-empty');
+      if (old) old.parentNode.removeChild(old);
     }
   }
 
-  function buildRail() {
-    if (railBuilt) return;
-    var rail = $('rail');
-    var frag = document.createDocumentFragment();
-    channels.forEach(function (ch) {
-      var card = document.createElement('div');
-      card.className = 'card';
-      var name = document.createElement('div');
-      name.className = 'card-name';
-      name.textContent = ch.name;
-      card.appendChild(makeThumb(ch));
-      card.appendChild(name);
-      frag.appendChild(card);
-      railCards.push(card);
-    });
-    rail.appendChild(frag);
-    $('drawer-count').textContent = channels.length + ' live';
-    railBuilt = true;
+  vlist.addEventListener('scroll', function () {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function () { rafPending = false; vRender(true); });
+  }, { passive: true });
+
+  // Scroll just enough to keep the selected row in view (no jumping).
+  function ensureVisible() {
+    var h = vlist.clientHeight;
+    var top = sel * RH, bottom = top + RH;
+    var st = vlist.scrollTop;
+    if (top < st) vlist.scrollTop = top;
+    else if (bottom > st + h) vlist.scrollTop = bottom - h;
+    vRender(true);
   }
 
-  var prevSel = -1;
-  function updateSel() {
-    if (prevSel >= 0 && railCards[prevSel]) railCards[prevSel].classList.remove('sel');
-    var card = railCards[sel];
-    if (!card) return;
-    card.classList.add('sel');
-    prevSel = sel;
-    var rail = $('rail');
-    rail.scrollTop = card.offsetTop - (rail.clientHeight - card.offsetHeight) / 2;
+  function setSearchSel(on) {
+    searchSel = on;
+    tvSearch.classList.toggle('sel', on);
+    vRender(true);
   }
 
-  function resetDrawerTimer() {
-    clearTimeout(drawerTimer);
-    drawerTimer = setTimeout(closeDrawer, 15000);
+  function resetPanelTimer() {
+    clearTimeout(panelTimer);
+    panelTimer = setTimeout(function () {
+      if (document.activeElement !== tvSearch) closePanel();
+    }, 30000);
   }
 
-  function openDrawer() {
-    buildRail();
-    sel = idx;
-    drawerOpen = true;
-    $('drawer').classList.add('open');
+  function openPanel() {
+    RH = Math.max(64, Math.round(window.innerHeight * 0.115));
+    document.documentElement.style.setProperty('--rh', RH + 'px');
+    if (!panelBuilt) { panelBuilt = true; }
+    panelOpen = true;
     $('hint').classList.remove('show');
-    markActive();
-    updateSel();
-    resetDrawerTimer();
+    $('osd').classList.remove('show');
+    tvSearch.value = '';
+    tvFilter('');
+    sel = Math.max(0, tvList.indexOf(idx));
+    searchSel = false;
+    tvSearch.classList.remove('sel');
+    $('tvpanel').classList.add('open');
+    vlist.scrollTop = Math.max(0, sel * RH - (vlist.clientHeight - RH) / 2);
+    vRender(true);
+    resetPanelTimer();
   }
 
-  function closeDrawer() {
-    drawerOpen = false;
-    clearTimeout(drawerTimer);
-    $('drawer').classList.remove('open');
+  function closePanel() {
+    panelOpen = false;
+    clearTimeout(panelTimer);
+    tvSearch.blur();
+    setSearchSel(false);
+    $('tvpanel').classList.remove('open');
   }
 
+  tvSearch.addEventListener('input', function () {
+    sel = 0;
+    tvFilter(this.value);
+    resetPanelTimer();
+  });
+
+  function moveSel(delta) {
+    if (!tvList.length) return;
+    sel = Math.max(0, Math.min(tvList.length - 1, sel + delta));
+    ensureVisible();
+  }
+
+  /* ---------------- Remote control ---------------- */
   var KEYS = {
     ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down',
     37: 'left', 38: 'up', 39: 'right', 40: 'down',
@@ -763,27 +726,47 @@
 
     var k = KEYS[e.key] || KEYS[e.keyCode];
     var enter = e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23;
+    var back = e.key === 'Escape' || e.keyCode === 27 || e.keyCode === 4;
     var chUp = e.keyCode === 166, chDown = e.keyCode === 167;
-    if (!k && !enter && !chUp && !chDown) return;
 
-    if (drawerOpen) {
-      var last = channels.length - 1;
-      if (k === 'left') { sel = Math.max(0, sel - 1); updateSel(); }
-      else if (k === 'right') { sel = Math.min(last, sel + 1); updateSel(); }
-      else if (k === 'down') { sel = Math.min(last, sel + GRID_COLS); updateSel(); }
-      else if (k === 'up') {
-        if (sel < GRID_COLS) closeDrawer();
-        else { sel -= GRID_COLS; updateSel(); }
-      }
-      else if (enter) { closeDrawer(); playIndex(sel, true); }
-      if (drawerOpen) resetDrawerTimer();
+    // Typing in the search box: keys behave normally, except these.
+    if (panelOpen && document.activeElement === tvSearch) {
+      if (k === 'down' || enter) { tvSearch.blur(); setSearchSel(false); sel = Math.min(sel, Math.max(0, tvList.length - 1)); vRender(true); }
+      else if (back) { tvSearch.blur(); setSearchSel(true); }
+      else { resetPanelTimer(); return; }
+      resetPanelTimer();
       e.preventDefault();
       return;
     }
 
+    if (!k && !enter && !chUp && !chDown && !back) return;
+
+    if (panelOpen) {
+      if (k === 'left' || k === 'right' || back) closePanel();
+      else if (k === 'down') {
+        if (searchSel) { setSearchSel(false); ensureVisible(); }
+        else moveSel(1);
+      }
+      else if (k === 'up') {
+        if (searchSel) { /* already on top */ }
+        else if (sel === 0) setSearchSel(true);
+        else moveSel(-1);
+      }
+      else if (enter) {
+        if (searchSel) { tvSearch.focus(); }
+        else if (tvList.length) { playIndex(tvList[sel], true); }   // list stays open
+      }
+      else if (chDown) playIndex(idx - 1);
+      else if (chUp) playIndex(idx + 1);
+      if (panelOpen) resetPanelTimer();
+      e.preventDefault();
+      return;
+    }
+
+    if (back) return;
     if (k === 'left' || chDown) playIndex(idx - 1);
     else if (k === 'right' || chUp) playIndex(idx + 1);
-    else if (k === 'down') openDrawer();
+    else if (k === 'down') openPanel();
     else showOsd();
     e.preventDefault();
   }, true);
