@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Theater</title>
+<style>
+:root{--a:#ff3d4f;--b:#ffb703;--bg:#0a0710;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--text:#f7f3ff;--muted:#a79fc0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hind Siliguri",Arial,sans-serif;
+  background:radial-gradient(70vw 50vh at 50% -10%,rgba(255,61,79,.35),transparent 65%),radial-gradient(50vw 40vh at 100% 100%,rgba(255,183,3,.18),transparent 60%),var(--bg) fixed}
+.wrap{max-width:1700px;margin:0 auto;padding:clamp(12px,2.2vw,40px)}
+header{display:flex;align-items:center;gap:14px;margin-bottom:clamp(12px,1.8vw,26px)}
+.logo{width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);border-radius:16px;display:grid;place-items:center;font-size:clamp(22px,2.2vw,32px);background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 30px rgba(255,61,79,.5)}
+h1{margin:0;font-size:clamp(24px,3vw,46px);background:linear-gradient(90deg,#fff,var(--b) 60%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:2px 0 0;color:var(--muted);font-size:clamp(13px,1.2vw,18px)}
+.layout{display:grid;gap:clamp(14px,2vw,30px)}
+@media (min-width:1000px){.layout{grid-template-columns:1.9fr 1fr;align-items:start}}
+.stage{background:#000;border-radius:22px;padding:clamp(10px,1.2vw,18px);border:1px solid var(--line);box-shadow:0 25px 70px rgba(0,0,0,.65),0 0 60px rgba(255,61,79,.25)}
+.stage:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;padding:2vh 2vw}
+.screen{position:relative;padding-bottom:56.25%;height:0;border-radius:14px;overflow:hidden;background:#111}
+.stage:fullscreen .screen{height:80vh;padding:0;flex:none}
+#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.now{margin:12px 4px 6px}
+.now small{color:var(--b);font-weight:700;letter-spacing:1px;font-size:clamp(11px,1vw,15px)}
+.now b{display:block;font-size:clamp(16px,1.7vw,28px);line-height:1.3;margin-top:2px}
+input[type=range]{width:100%;height:26px;accent-color:var(--a);outline:0;border-radius:13px;margin:4px 0 0}
+.tm{display:flex;justify-content:space-between;color:var(--muted);font-size:clamp(12px,1.1vw,17px);padding:0 4px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.6vw,26px);margin-top:8px;flex-wrap:wrap}
+.btn{border:2px solid transparent;border-radius:50%;background:var(--card);color:#fff;width:clamp(46px,4.4vw,72px);height:clamp(46px,4.4vw,72px);font-size:clamp(18px,1.9vw,30px);cursor:pointer;outline:0;transition:transform .15s,box-shadow .15s}
+.btn.big{background:linear-gradient(135deg,var(--a),var(--b));width:clamp(58px,5.6vw,92px);height:clamp(58px,5.6vw,92px);font-size:clamp(24px,2.4vw,38px)}
+.btn.on{color:var(--b);border-color:var(--b)}
+.side h2{margin:0 0 10px;font-size:clamp(16px,1.5vw,24px);display:flex;justify-content:space-between;align-items:center}
+.side h2 span{color:var(--muted);font-size:.7em;font-weight:500}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+@media (min-width:1000px){.list{grid-template-columns:1fr;max-height:calc(100vh - 150px);overflow-y:auto;padding:6px;scrollbar-width:none}}
+.item{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer;outline:0;transition:transform .15s,box-shadow .15s,border-color .15s}
+@media (min-width:1000px){.item{flex-direction:row;align-items:center;gap:14px;padding:10px}}
+.th{position:relative;flex:none;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#1b1626}
+@media (min-width:1000px){.th{width:clamp(130px,11vw,210px)}}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.num{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.7);border-radius:8px;padding:1px 8px;font-size:12px}
+.eq{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-size:clamp(22px,2vw,32px)}
+.item.cur .eq{display:flex}
+.item.cur{border-color:var(--a);background:rgba(255,61,79,.16)}
+.item p{margin:0;font-size:clamp(13px,1.15vw,19px);line-height:1.35;flex:1;padding:0 4px 4px}
+.item:hover{border-color:var(--b)}
+.btn:focus,.item:focus,input[type=range]:focus{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px rgba(255,61,79,.5),0 0 34px rgba(255,183,3,.7);transform:scale(1.04);position:relative;z-index:3}
+.msg{color:var(--muted);padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🎬</div>
+    <div><h1>Family Theater</h1><p>পারিবারিক ভিডিও থিয়েটার</p></div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" id="stage">
+      <div class="screen"><div id="yt"></div></div>
+      <div class="now"><small id="ct">এখন চলছে</small><b id="ti">লোড হচ্ছে…</b></div>
+      <input type="range" id="sk" min="0" max="100" value="0" step="1" aria-label="সিক">
+      <div class="tm"><span id="cu">0:00</span><span id="du">0:00</span></div>
+      <div class="ctl">
+        <button class="btn" id="sh" title="শাফল">🔀</button>
+        <button class="btn" id="pv" title="আগের">⏮</button>
+        <button class="btn big" id="pp" title="প্লে/পজ">▶</button>
+        <button class="btn" id="nx" title="পরের">⏭</button>
+        <button class="btn" id="fs" title="ফুলস্ক্রিন">⛶</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h2>সব ভিডিও <span id="cnt"></span></h2>
+      <div class="list" id="ls"><div class="msg">ভিডিও লোড হচ্ছে…</div></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const PL="PL1wlAgq3XR1qkQmHzMiqOAh1Kz08Py6uK";
+let pl,ids=[],titles={},tick,seeking=false,shf=false;
+const $=i=>document.getElementById(i),fm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc);
+window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{width:"100%",height:"100%",
+  playerVars:{listType:"playlist",list:PL,controls:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3,fs:0},
+  events:{onReady:()=>{build();setTimeout(build,1500);$("pp").focus()},onStateChange:st}})};
+
+function build(){
+  const l=pl.getPlaylist()||[]; if(!l.length||(l.join()===ids.join()&&$("ls").children.length>1))return;
+  ids=l;$("cnt").textContent=ids.length+"টি";
+  $("ls").innerHTML=ids.map((id,i)=>`<div class="item" tabindex="0" id="t${i}" data-i="${i}"><div class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><span class="num">${i+1}</span><div class="eq">▶</div></div><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
+  document.querySelectorAll(".item").forEach(e=>e.onclick=()=>pl.playVideoAt(+e.dataset.i));
+  ids.forEach((id,i)=>{if(titles[id])return;
+    fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;const e=$("n"+i);if(e)e.textContent=d.title;mark()}).catch(()=>{})});
+  mark();
+}
+function mark(){
+  const i=pl.getPlaylistIndex();
+  ids.forEach((id,k)=>{const e=$("t"+k);if(e)e.classList.toggle("cur",k===i)});
+  if(i>=0&&ids[i]){const t=titles[ids[i]]||(pl.getVideoData()||{}).title||"…";
+    $("ti").textContent=t;$("ct").textContent="এখন চলছে · "+(i+1)+" / "+ids.length;
+    if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:"Family Theater",artwork:[{src:"https://i.ytimg.com/vi/"+ids[i]+"/hqdefault.jpg",sizes:"480x360",type:"image/jpeg"}]});
+      const m=navigator.mediaSession;m.setActionHandler("play",()=>pl.playVideo());m.setActionHandler("pause",()=>pl.pauseVideo());m.setActionHandler("nexttrack",()=>pl.nextVideo());m.setActionHandler("previoustrack",()=>pl.previousVideo())}catch(e){}}}
+}
+function st(e){
+  $("pp").textContent=e.data===1?"⏸":"▶";
+  if(e.data===1||e.data===5){build();mark();clearInterval(tick);
+    tick=setInterval(()=>{const d=pl.getDuration(),c=pl.getCurrentTime();if(d&&!seeking){$("sk").value=c/d*100;$("cu").textContent=fm(c);$("du").textContent=fm(d)}},500)}
+  if(e.data===2)clearInterval(tick);
+}
+$("pp").onclick=()=>pl.getPlayerState()===1?pl.pauseVideo():pl.playVideo();
+$("nx").onclick=()=>pl.nextVideo();$("pv").onclick=()=>pl.previousVideo();
+$("sk").oninput=e=>{seeking=true;clearTimeout(window._s);const v=e.target.value;window._s=setTimeout(()=>{pl.seekTo(pl.getDuration()*v/100,true);seeking=false},250)};
+$("sh").onclick=e=>{shf=!shf;pl.setShuffle(shf);e.currentTarget.classList.toggle("on",shf)};
+$("fs").onclick=()=>{const s=$("stage");document.fullscreenElement?document.exitFullscreen():(s.requestFullscreen||s.webkitRequestFullscreen||function(){}).call(s)};
+
+/* রিমোট / কিবোর্ড নেভিগেশন */
+document.addEventListener("keydown",e=>{
+  if(!pl)return;const k=e.key,a=document.activeElement;
+  const mk={MediaPlayPause:()=>$("pp").click(),MediaPlay:()=>pl.playVideo(),MediaPause:()=>pl.pauseVideo(),MediaTrackNext:()=>pl.nextVideo(),MediaTrackPrevious:()=>pl.previousVideo(),MediaStop:()=>pl.pauseVideo()};
+  if(mk[k]){e.preventDefault();return mk[k]()}
+  if(k==="Enter"&&a&&a.classList.contains("item")){e.preventDefault();return a.click()}
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(!d)return;
+  if(a===$("sk")&&d[0]){e.preventDefault();const t=Math.max(0,Math.min(pl.getDuration(),pl.getCurrentTime()+10*d[0]));pl.seekTo(t,true);return}
+  const els=[].slice.call(document.querySelectorAll(".btn,.item,#sk"));
+  if(els.indexOf(a)<0){e.preventDefault();$("pp").focus();return}
+  const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+  els.forEach(c=>{if(c===a)return;const q=c.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,al=dx*d[0]+dy*d[1],ac=Math.abs(dx*d[1])+Math.abs(dy*d[0]);
+    if(al>5){const s=al+ac*2.5;if(s<bs){bs=s;best=c}}});
+  e.preventDefault();
+  if(best){best.focus();best.scrollIntoView({block:"nearest",behavior:"smooth"})}
+});
+</script>
+</body>
+</html>
