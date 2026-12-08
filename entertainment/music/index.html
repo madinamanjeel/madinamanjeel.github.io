@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>(TV) Music Player</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--a:#ff3d81;--b:#7c5cff;--bg:#0d0b1f;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--m:#b9b0e0}
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;color:#f5f3ff;background:radial-gradient(circle at 20% 0,#2a0f4a,var(--bg) 60%) fixed;min-height:100vh;padding-bottom:150px}
+.w{max-width:760px;margin:auto;padding:20px 16px}
+h1{margin:0;font-size:32px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--m);margin:4px 0 18px}
+#yt{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.now{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:16px}
+.now img{width:96px;height:96px;object-fit:cover;border-radius:50%;animation:s 8s linear infinite;animation-play-state:paused;box-shadow:0 0 30px rgba(255,61,129,.5)}
+.on img{animation-play-state:running}@keyframes s{to{transform:rotate(360deg)}}
+.now b{display:block;font-size:18px;line-height:1.3}.now span{color:var(--m);font-size:13px}
+.list{display:flex;flex-direction:column;gap:8px}
+.t{display:flex;gap:12px;align-items:center;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.t.cur{border-color:var(--a);background:rgba(255,61,129,.15)}
+.t img{width:84px;height:48px;object-fit:cover;border-radius:8px}.t em{font-style:normal;color:var(--m);width:22px;text-align:center;font-size:13px}
+.t p{margin:0;font-size:15px;line-height:1.3;flex:1}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(13,11,31,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.bar>div{max-width:760px;margin:auto}
+input[type=range]{width:100%;accent-color:var(--a)}
+.tm{display:flex;justify-content:space-between;font-size:12px;color:var(--m)}
+.c{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:4px}
+.c button{background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+.c .p{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));font-size:24px}
+.c .on{color:var(--a)}
+</style></head><body>
+<div class="w"><h1>(TV) Music</h1><div class="sub">Madina Manjeel TV · প্লেলিস্ট এখানেই বাজবে</div>
+<div id="yt"></div>
+<div class="now" id="now"><img id="cv" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><b id="ti">লোড হচ্ছে…</b><span id="ct">ট্র্যাক –</span></div></div>
+<div class="list" id="ls"></div></div>
+<div class="bar"><div>
+<input type="range" id="sk" min="0" max="100" value="0"><div class="tm"><span id="cu">0:00</span><span id="du">0:00</span></div>
+<div class="c"><button id="sh" title="শাফল">🔀</button><button id="pv">⏮</button><button class="p" id="pp">▶</button><button id="nx">⏭</button><button id="rp" title="রিপিট">🔁</button></div>
+</div></div>
+<script>
+const PL="PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i";
+let pl,ids=[],titles={},tick;
+const $=i=>document.getElementById(i),f=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
+window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{height:"200",width:"200",playerVars:{listType:"playlist",list:PL,playsinline:1},
+events:{onReady:ready,onStateChange:st}})};
+function ready(){ids=pl.getPlaylist()||[];build();setTimeout(()=>{ids=pl.getPlaylist()||ids;build()},1500)}
+function build(){if(!ids.length)return;$("ls").innerHTML=ids.map((id,i)=>`<div class="t" id="t${i}" onclick="pl.playVideoAt(${i})"><em>${i+1}</em><img loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
+ids.forEach((id,i)=>{if(titles[id])return;fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;const e=$("n"+i);if(e)e.textContent=d.title;mark()}).catch(()=>{})});mark()}
+function mark(){const i=pl.getPlaylistIndex();ids.forEach((id,k)=>{const e=$("t"+k);if(e)e.classList.toggle("cur",k===i)});
+if(i>=0&&ids[i]){$("cv").src="https://i.ytimg.com/vi/"+ids[i]+"/mqdefault.jpg";$("ti").textContent=titles[ids[i]]||pl.getVideoData().title||"…";$("ct").textContent="ট্র্যাক "+(i+1)+" / "+ids.length}}
+function st(e){const pn=e.data===1;$("pp").textContent=pn?"⏸":"▶";$("now").classList.toggle("on",pn);
+if(e.data===1||e.data===5){if(!ids.length){ids=pl.getPlaylist()||[];build()}mark();clearInterval(tick);tick=setInterval(()=>{const d=pl.getDuration(),c=pl.getCurrentTime();if(d){$("sk").value=c/d*100;$("cu").textContent=f(c);$("du").textContent=f(d)}},500)}
+if(e.data===2)clearInterval(tick)}
+$("pp").onclick=()=>pl.getPlayerState()===1?pl.pauseVideo():pl.playVideo();
+$("nx").onclick=()=>pl.nextVideo();$("pv").onclick=()=>pl.previousVideo();
+$("sk").oninput=e=>pl.seekTo(pl.getDuration()*e.target.value/100,true);
+let shf=false,rep=false;
+$("sh").onclick=e=>{shf=!shf;pl.setShuffle(shf);e.target.classList.toggle("on",shf)};
+$("rp").onclick=e=>{rep=!rep;pl.setLoop(rep);e.target.classList.toggle("on",rep)};
+</script></body></html>
