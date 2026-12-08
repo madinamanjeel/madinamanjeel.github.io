@@ -5,16 +5,29 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>কিডস ফান জোন</title>
-<!-- TV মোড শনাক্তকরণ: টিভিতে html.tvx ক্লাস বসে, মোবাইলে কিছুই বদলায় না। টেস্ট: ?tv=1 / বন্ধ: ?tv=0 -->
+<!-- TV মোড: ?tv=1 (সেভ থাকবে) / ?tv=0 (বন্ধ)। শনাক্ত না হলে রিমোটের D-pad চাপলে নিজে টিভি মোডে ঢুকবে -->
 <script>
 (function(){
-  var ua=navigator.userAgent||"",q=location.search,f=null;
-  try{f=localStorage.getItem("force_tv")}catch(e){}
-  var auto=/\b(TV|SmartTV|SMART-TV|AFT[A-Z0-9]*|BRAVIA|Tizen|Web0S|WebOS|HbbTV|CrKey)\b/i.test(ua)||
+  var ua=navigator.userAgent||"",q=location.search,f=null,s=null;
+  try{
+    if(/[?&]tv=1/.test(q))localStorage.setItem("force_tv","1");
+    if(/[?&]tv=0/.test(q)){localStorage.removeItem("force_tv");sessionStorage.removeItem("tv_auto")}
+    f=localStorage.getItem("force_tv");s=sessionStorage.getItem("tv_auto");
+  }catch(e){}
+  var auto=/\b(TV|SmartTV|SMART-TV|AFT[A-Z0-9]*|BRAVIA|Tizen|Web0S|WebOS|HbbTV|CrKey|AndroidTV|GoogleTV)\b/i.test(ua)||
+    (/Android/.test(ua)&&!/Mobile/.test(ua)&&innerWidth>=960)||
     (innerWidth>=960&&navigator.maxTouchPoints===0&&!matchMedia("(pointer:fine)").matches);
-  var tv=/[?&]tv=1/.test(q)?true:/[?&]tv=0/.test(q)?false:(f==="1"||auto);
+  var tv=/[?&]tv=0/.test(q)?false:(/[?&]tv=1/.test(q)||f==="1"||s==="1"||auto);
   window.IS_TV=tv;
   if(tv)document.documentElement.classList.add("tvx");
+  if(!tv){
+    var used=false;
+    ["touchstart","mousemove","pointerdown"].forEach(function(t){addEventListener(t,function(){used=true},{passive:true,once:true})});
+    addEventListener("keydown",function(e){
+      if(used||innerWidth<900)return;
+      if([37,38,39,40,19,20,21,22].indexOf(e.keyCode)>-1){try{sessionStorage.setItem("tv_auto","1")}catch(x){}location.reload()}
+    });
+  }
 })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
@@ -34,7 +47,6 @@ h1 small{display:block;font-size:.4em;font-weight:500;opacity:.65;margin-top:4px
 nav{margin-left:auto;display:flex;gap:8px}
 nav a{background:#fff;padding:10px 18px;border-radius:99px;font-weight:700;box-shadow:0 4px 0 #e6dcc6}
 h2{font-family:'Fredoka',sans-serif;font-size:clamp(24px,4vw,34px);margin:34px 0 14px}
-/* video */
 .tv{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:10px}
 .screen{background:var(--ink);padding:10px;border-radius:26px;box-shadow:0 8px 0 #12102b}
 .vid{position:relative;padding-bottom:56.25%;border-radius:18px;overflow:hidden;background:#000}
@@ -42,13 +54,11 @@ h2{font-family:'Fredoka',sans-serif;font-size:clamp(24px,4vw,34px);margin:34px 0
 .chan{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
 .chan button{background:#fff;border-radius:20px;padding:14px 6px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 #e6dcc6}
 .chan b{font-size:34px}
-/* games */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
 .g{border-radius:28px;padding:22px 12px 16px;color:#fff;font-weight:800;font-size:22px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 8px 0 rgba(0,0,0,.22);transition:transform .12s}
 .g:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.22)}
 .g b{font-size:60px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
 .g small{font-weight:500;opacity:.9;font-size:15px}
-/* learn */
 .learn{background:#fff;border-radius:32px;padding:20px;box-shadow:0 8px 0 #e6dcc6}
 .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .tabs button{background:#f1ecfb;padding:10px 22px;border-radius:99px;font-weight:800;font-size:20px}
@@ -136,24 +146,19 @@ footer{text-align:center;padding:30px 0 40px;opacity:.6;font-size:15px}
 @media(min-width:1280px){body{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* ===== শুধু টিভির জন্য (html.tvx) — মোবাইল অপরিবর্তিত ===== */
+/* ===== শুধু টিভির জন্য (html.tvx) ===== */
 .tvonly{display:none}
 html.tvx,html.tvx *{scroll-behavior:auto!important}
 html.tvx .tvonly{display:inline-block}
 html.tvx :focus{outline:.8vh solid #24214a;outline-offset:.5vh;box-shadow:0 0 0 1.5vh #ffc43d;transform:scale(1.06);position:relative;z-index:5}
 html.tvx .g,html.tvx .lc,html.tvx button,html.tvx a{transition:none}
-/* হোম স্ক্রিন: স্ক্রলহীন, এক পর্দায় */
 html.tvx body{height:100vh;overflow:hidden;font-size:2.4vh}
 html.tvx .wrap{max-width:none;width:100%;height:100%;padding:2.5vh 4vw;display:flex;flex-direction:column}
 html.tvx header{padding:0 0 1vh;gap:2vw}
 html.tvx .logo{width:8vh;height:8vh;font-size:5vh;border-radius:2.4vh}
 html.tvx h1{font-size:6vh}
 html.tvx nav,html.tvx section.tv,html.tvx #chan{display:none!important}
-html.tvx .acct{margin-left:auto}
-html.tvx .ab{font-size:2.6vh;padding:1.2vh 2vw;max-width:32vw}
-html.tvx .ab svg,html.tvx .ab img{width:4vh;height:4vh}
-html.tvx .am{min-width:28vw;border-radius:3vh}
-html.tvx .am button{font-size:2.8vh;padding:1.6vh 1.4vw}
+html.tvx .acct{display:none!important}
 html.tvx h2{font-size:4vh;margin:2vh 0 1.4vh}
 html.tvx .games{grid-template-columns:repeat(3,1fr);gap:2vw}
 html.tvx .g{padding:3vh 1vw;font-size:4vh;border-radius:4vh;gap:1vh}
@@ -165,7 +170,6 @@ html.tvx .lc b{font-size:5vh}
 html.tvx .lc small{font-size:2.4vh}
 html.tvx footer{margin-top:auto;padding:1vh 0 0;font-size:2.2vh;opacity:.7}
 html.tvx #toast{z-index:100;font-size:2.6vh;padding:1.6vh 2.4vw;bottom:5vh}
-/* শেখার ঘর: বাঁয়ে বড় প্রদর্শন + নিয়ন্ত্রণ, ডানে গ্রিড */
 html.tvx #lp{padding:3vh 3vw}
 html.tvx #lp.show{display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto 1fr auto;column-gap:2.5vw;row-gap:2vh}
 html.tvx .sd{grid-column:1/3;grid-row:1;padding:0;gap:1.6vw;font-size:2.4vh;flex-wrap:nowrap}
@@ -183,7 +187,6 @@ html.tvx .cbar button{font-size:3.4vh;padding:1.4vh 2.4vw}
 html.tvx .ls{grid-column:2;grid-row:2/4;padding:1.5vh 1.2vw}
 html.tvx .lg{grid-template-columns:repeat(6,1fr);gap:1.6vh 1vw}
 html.tvx .lg button{aspect-ratio:1.1;font-size:5vh;border-radius:2.4vh}
-/* টিভি কুইজ: পূর্ণ পর্দা, বড় অপশন, স্ক্রলহীন */
 html.tvx #qz{display:none;position:fixed;inset:0;z-index:90;margin:0;border-radius:0;background:#effaf5;padding:4vh 5vw;align-items:center;justify-content:center;text-align:center}
 html.tvx #qz.open{display:flex}
 html.tvx #qz>div{width:100%}
@@ -233,7 +236,6 @@ html.tvx .qbig{font-size:16vh}
 <footer>D-pad (রিমোট) দিয়ে ⬆️⬇️⬅️➡️ চালাও, OK চেপে সিলেক্ট করো, Back চেপে ফিরে যাও</footer>
 </div>
 
-
 <div id="lp">
   <div class="sd"><button class="tvbtn tvonly" data-f id="closeL">⬅ ফিরে যাও</button><button class="mt" data-f id="mute" aria-label="সাউন্ড অন/অফ">🔊</button><div class="seg" id="modes"></div><button class="tvbtn qb tvonly" data-f id="qopen">🎯 কুইজ</button></div>
   <div class="disp" id="disp">
@@ -259,7 +261,6 @@ html.tvx .qbig{font-size:16vh}
 <div id="toast"></div>
 <script>
 const IS_TV=!!window.IS_TV;
-// ===== সেটিংস =====
 const BASE='https://merryverse.vercel.app/games/';
 const GAMES=[
  ['Balloon Fire','🎈','balloon','#ff6b57','বেলুন ফাটাও'],
@@ -270,14 +271,12 @@ const GAMES=[
  ['Car Racing','🏎️','carracing','#ef4444','কার রেস'],
  ['Space Impact','🚀','space-impact','#ec4899','মহাকাশ যুদ্ধ']
 ];
-const TV_GAMES=['snake','carracing','space-impact'];   // টিভিতে শুধু এই তিনটি
+const TV_GAMES=['snake','carracing','space-impact'];
 const PL='https://www.youtube.com/embed/videoseries?list=';
 const CH=[['🐸','সিসিমপুর',PL+'PLSUD7pi9T9Cqvu0H_L9F_7fTpqII-IM_Q'],['🎶','বাংলা ছড়া',PL+'PLMkbcNyMykb6PQoj5B4ZTtJdNXXml03Mu'],['💁‍♀️','মিস মুন',PL+'PLbZfGz-LppPF1tTgjYvVpUef_7tqg2F76'],['🐱','টম এন্ড জেরি',PL+'PLZs0gQed9tMQcnKBoXtgJW7mq_LNtfB9g']];
-// true করলে Google লগইন লাগবে (Firebase config নিজের দিয়ে বসাও)
 const REQUIRE_LOGIN=false;
 const FB={apiKey:"",authDomain:"",projectId:"",appId:""};
 
-// ===== শেখার ডেটা: [অক্ষর, ইমোজি, শব্দ, (উচ্চারণ)] =====
 const E=(s)=>s.split(',').map(x=>x.split('|'));
 const BN=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 const bnN=n=>String(n).replace(/\d/g,d=>BN[d]);
@@ -309,7 +308,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let au=null,tk=0,tt;
 function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2500)}
 
-// একটি অংশ ধীরে বলে; শেষ হলে Promise resolve হয়
 function clip(t,l,my,i=0){
   return new Promise(res=>{
     if(my!==tk)return res();
@@ -349,16 +347,13 @@ async function speakSeq(parts){
 }
 const say=(t,l)=>speakSeq([P(t,l,0)]);
 
-// ===== রেন্ডার =====
 $('gl').innerHTML=GAMES.filter(g=>!IS_TV||TV_GAMES.includes(g[2])).map(g=>`<a class="g" data-f href="${BASE+g[2]}/index.html" style="background:${g[3]}"><b>${g[1]}</b>${g[0]}<small>${g[4]}</small></a>`).join('');
 $('lcards').innerHTML=Object.keys(DATA).map(k=>`<button class="lc" data-f data-open="${k}" style="background:${DATA[k].c}"><b>${DATA[k].n}</b><small>${CAP[k]}</small></button>`).join('');
 $('chan').innerHTML=CH.map((c,i)=>`<button data-f data-v="${i}"><b>${c[0]}</b>${c[1]}</button>`).join('');
 $('modes').innerHTML='<button data-f data-m="ex">উদাহরণসহ</button><button data-f data-m="only">শুধু অক্ষর</button>';
 
 if(IS_TV){
-  // টিভিতে ভিডিও সেকশন DOM থেকেই বাদ (ইউটিউব iframe লোডও হবে না)
   const v=document.querySelector('section.tv');if(v)v.remove();
-  // কুইজ বক্স শেখার ঘর থেকে বের করে পূর্ণ-পর্দা ওভারলে বানানো হলো
   document.body.appendChild($('qz'));
   document.querySelector('footer').textContent='⬆️⬇️⬅️➡️ দিয়ে বেছে নাও · OK চেপে চালু করো · Back চেপে ফিরে যাও';
   qVis=true;
@@ -376,7 +371,6 @@ function show(){
   [...$('grid').children].forEach((b,i)=>b.classList.toggle('on',i===idx));
 }
 function speak(){const d=DATA[cur];speakSeq(d.parts(d.items[idx],mode!=='only'))}
-// ===== শেখার ঘর (আলাদা ফুল স্ক্রিন) =====
 let tqOpen=false;
 function openL(){$('lp').classList.add('show');document.body.classList.add('lock');history.pushState({lp:1},'');show();quiz();resetQuiz();$('say').focus()}
 function hideL(){
@@ -384,7 +378,6 @@ function hideL(){
   $('lp').classList.remove('show');document.body.classList.remove('lock');resetQuiz();tk++;try{speechSynthesis.cancel()}catch(e){}if(au){try{au.pause()}catch(e){}}if(lastOp)lastOp.focus({preventScroll:true})
 }
 function closeL(){if(history.state&&history.state.lp)history.back();else hideL()}
-// টিভি কুইজ ওভারলে (Back = ওভারলে বন্ধ, শেখার ঘরে ফেরত)
 function openTQ(){tqOpen=true;history.pushState({tq:1},'');resetQuiz();$('qz').classList.add('open');$('qgo').focus()}
 function closeTQUI(){tqOpen=false;$('qz').classList.remove('open');resetQuiz();const b=$('qopen');if(b)b.focus({preventScroll:true})}
 function closeTQ(){if(history.state&&history.state.tq)history.back();else closeTQUI()}
@@ -393,7 +386,6 @@ addEventListener('popstate',()=>{
   if($('lp').classList.contains('show'))hideL();
 });
 function speakQ(){const d=DATA[cur];return speakSeq([P(d.q,d.ql,0)])}
-// ===== কুইজ: মোট ২ মিনিট, টাইমার ও সাউন্ড =====
 const QSEC=120,PLUS=10,MINUS=3;
 const qs={on:false,end:0,score:0,right:0,wrong:0,id:0,answered:true,iv:null};
 let timerA=null,fxA=null;
@@ -419,7 +411,7 @@ function quiz(){
   if(IS_TV){
     const num=cur==='n1'||cur==='n2';
     $('qs').style.fontSize=num?(a<4?'18vh':a<7?'12vh':'9vh'):'';
-    if(qs.on){const f=$('qo').firstElementChild;if(f)f.focus({preventScroll:true})}   // প্রতি প্রশ্নে প্রথম অপশনে ফোকাস
+    if(qs.on){const f=$('qo').firstElementChild;if(f)f.focus({preventScroll:true})}
   }
 }
 function qTick(){
@@ -444,14 +436,14 @@ async function nextQ(){
 }
 function pick(b){
   if(!qs.on||qs.answered||b.disabled)return;
-  stopVoice();                                      // প্রশ্নের ভয়েস চললে থামবে (timer.mp3 চলতেই থাকবে)
+  stopVoice();
   const ok=+b.dataset.o===ans,my=qs.id;
   if(ok){
     qs.answered=true;qs.score+=PLUS;qs.right++;b.classList.add('ok');
     fx(rnd(['success1.mp3','success2.mp3','success3.mp3']));
-    setTimeout(()=>{if(qs.on&&qs.id===my)nextQ()},1500);   // সঠিক হলে পরের ধাপ
+    setTimeout(()=>{if(qs.on&&qs.id===my)nextQ()},1500);
   }else{
-    qs.score-=MINUS;qs.wrong++;b.classList.add('no');b.disabled=true;  // ভুল হলে একই প্রশ্নে আবার চেষ্টা
+    qs.score-=MINUS;qs.wrong++;b.classList.add('no');b.disabled=true;
     fx(rnd(['wrong1.wav','wrong2.mp3','wrong3.mp3']));
     if(IS_TV){const n=[...$('qo').children].find(x=>!x.disabled);if(n)n.focus({preventScroll:true})}
   }
@@ -471,7 +463,6 @@ async function endQuiz(){
   await speakSeq([P('তোমার স্কোর '+(neg?'মাইনাস ':'')+bnN(a),'bn',400),P('Your score is '+(neg?'minus ':'')+a,'en',0)]);
 }
 
-// ===== ক্লিক হ্যান্ডলার =====
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(!b)return;
   const on=!muted;
@@ -491,7 +482,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='say')speak();
 });
 
-// ===== D-pad / রিমোট নেভিগেশন (মোবাইল/ডেস্কটপ: আগের মতো স্পেশিয়াল) =====
+// ===== মোবাইল/ডেস্কটপ নেভিগেশন =====
 function items(){
   return [...($('lp').classList.contains('show')?$('lp'):document).querySelectorAll('[data-f]')].filter(el=>el.offsetParent!==null);
 }
@@ -511,8 +502,8 @@ function nav(k){
   if(best){best.focus();best.scrollIntoView({block:'center',behavior:'smooth'})}
 }
 
-// ===== টিভি নেভিগেশন: নির্দিষ্ট সারি-কলাম মডেল (এলোমেলো ফোকাস নেই) =====
-const TV_COLS=6;           // শেখার গ্রিডের কলাম সংখ্যা (CSS-এর সাথে মেলানো)
+// ===== টিভি নেভিগেশন: সারি-কলাম মডেল =====
+const TV_COLS=6;
 let lastF=null;
 const vis=el=>el&&!el.disabled&&el.getClientRects().length>0;
 const qa=s=>[...document.querySelectorAll(s)].filter(vis);
@@ -529,7 +520,7 @@ function tvRows(){
     for(let i=0;i<g.length;i+=TV_COLS){const r=g.slice(i,i+TV_COLS);r.isGrid=true;rows.push(r)}
     return rows;
   }
-  return [qa('#ab'),qa('#gl [data-f]'),qa('#lcards [data-f]')];
+  return [qa('#gl [data-f]'),qa('#lcards [data-f]')];
 }
 function tvDefault(){
   if(!$('am').hidden)return $('aswitch');
@@ -563,11 +554,11 @@ function tvNav(k){
   const row=rows[ri];
   if(k==='ArrowLeft'){
     if(ci>0)ci--;
-    else if(row.isGrid&&$('say')){tvFocus($('say'));return}   // গ্রিডের বাঁ প্রান্ত → শোনো বাটন
+    else if(row.isGrid&&$('say')){tvFocus($('say'));return}
     else return;
   }else if(k==='ArrowRight'){
     if(ci<row.length-1)ci++;
-    else if(row.includes($('next'))){tvFocus(document.querySelector('#grid button.on')||qa('#grid button')[0]);return} // নিয়ন্ত্রণ → গ্রিড
+    else if(row.includes($('next'))){tvFocus(document.querySelector('#grid button.on')||qa('#grid button')[0]);return}
     else return;
   }else{
     const nr=ri+(k==='ArrowDown'?1:-1);
@@ -587,14 +578,17 @@ addEventListener('keydown',e=>{
   if(IS_TV&&!String(k).startsWith('Arrow')&&KC[e.keyCode])k=KC[e.keyCode];
   const back=['Escape','Backspace','GoBack','BrowserBack'].includes(k)||(IS_TV&&[4,461,10009].includes(e.keyCode));
   if(String(k).startsWith('Arrow')){e.preventDefault();IS_TV?tvNav(k):nav(k)}
-  else if(IS_TV&&(k==='Enter'||e.keyCode===23)&&e.repeat){e.preventDefault()}   // OK চেপে ধরলে বারবার ক্লিক বন্ধ
+  else if(IS_TV&&(k==='Enter'||e.keyCode===13||e.keyCode===23)){
+    e.preventDefault();
+    const a=document.activeElement;
+    if(!e.repeat&&a&&a!==document.body&&a.hasAttribute('data-f'))a.click();
+  }
   else if(back){
     if(IS_TV&&!$('am').hidden){e.preventDefault();$('ab').click();$('ab').focus();return}
     if(tqOpen){e.preventDefault();closeTQ()}
     else if($('lp').classList.contains('show')){e.preventDefault();closeL()}
   }
 });
-// টিভিতে শুরুতেই প্রথম গেমে ফোকাস; গেম থেকে ফিরলেও
 function initFocus(){
   const g=document.querySelector('#gl .g');if(!g)return;
   if(IS_TV||matchMedia('(hover:none)').matches===false)g.focus({preventScroll:true});
@@ -602,7 +596,6 @@ function initFocus(){
 addEventListener('load',initFocus);
 addEventListener('pageshow',e=>{if(e.persisted&&IS_TV)initFocus()});
 
-// ===== ঐচ্ছিক লগইন =====
 async function gate(){
   if(!REQUIRE_LOGIN)return;
   const [{initializeApp},{getAuth,GoogleAuthProvider,onAuthStateChanged,signInWithRedirect}]=await Promise.all([
@@ -618,22 +611,20 @@ show();gate();
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence,browserPopupRedirectResolver} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
-// যদি নিজের ডোমেইনে /__/auth/ প্রক্সি করা থাকে, নিচেরটা location.host করে দিন (রিডাইরেক্ট লগইন আরও নির্ভরযোগ্য হয়)
 const AUTH_DOMAIN="family-429c7.firebaseapp.com";
 const app=initializeApp({apiKey:"AIzaSyAXZwWx1egnLtdgExUDepoLB6b20CrGwms",authDomain:AUTH_DOMAIN,projectId:"family-429c7",storageBucket:"family-429c7.firebasestorage.app",messagingSenderId:"982876086618",appId:"1:982876086618:web:97d56fd46148561cf2d363"});
-// ওয়েবভিউয়ে indexedDB আটকে থাকলে অন্য স্টোরেজে নামবে; রিডাইরেক্ট/পপআপ রিজলভার স্পষ্ট দেওয়া
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence],popupRedirectResolver:browserPopupRedirectResolver});
 const prov=new GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
 const g=id=>document.getElementById(id),btn=g('ab'),menu=g('am'),img=g('aimg'),gi=g('ag');
 let user=null;
 
-// ওয়েবভিউ/ইন-অ্যাপ ব্রাউজারে পপআপ নতুন উইন্ডোতে খোলে ও শেষে সাদা পেইজে আটকে যায়, তাই সেখানে একই উইন্ডোতে রিডাইরেক্ট
 const ua=navigator.userAgent||'';
 const IN_APP=/;\s*wv\)|\bwv\b|FBAN|FBAV|Instagram|;\s*Line\//i.test(ua)||(/(iPhone|iPad|iPod)/.test(ua)&&!/Safari\//.test(ua));
 function fail(e){console.error(e);alert('লগইন হয়নি: '+((e&&e.code)||(e&&e.message)||e))}
 async function signIn(){
+  if(window.IS_TV)return;   // টিভিতে লগইন বন্ধ
   try{
-    if(IN_APP||window.IS_TV){await signInWithRedirect(auth,prov);return}
+    if(IN_APP){await signInWithRedirect(auth,prov);return}
     await signInWithPopup(auth,prov);
   }catch(e){
     const c=e&&e.code;
@@ -642,7 +633,6 @@ async function signIn(){
     }else if(c!=='auth/popup-closed-by-user')fail(e);
   }
 }
-// রিডাইরেক্ট থেকে ফিরলে ফলাফল স্পষ্টভাবে প্রসেস
 getRedirectResult(auth).catch(e=>{if(e&&e.code!=='auth/no-auth-event')fail(e)});
 
 function closeM(){menu.hidden=true;btn.setAttribute('aria-expanded','false')}
