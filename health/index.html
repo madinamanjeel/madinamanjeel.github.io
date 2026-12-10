@@ -667,7 +667,7 @@ a{text-decoration:none;color:inherit}
     browserPopupRedirectResolver
   } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
   import {
-    getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, setDoc,
+    getFirestore, collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, setDoc,
     arrayUnion, doc, query, where
   } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
@@ -747,10 +747,7 @@ a{text-decoration:none;color:inherit}
   function getHealthProfile(email) {
     if (!email) return null;
     const e = email.toLowerCase().trim();
-    const srv = (userProfiles[e] && userProfiles[e].health) || null;
-    const loc = lsGet("hc_health_local", {})[e] || null;
-    if (srv && loc) return (loc.updatedAt || "") > (srv.updatedAt || "") ? loc : srv;
-    return srv || loc;
+    return (userProfiles[e] && userProfiles[e].health) || null;
   }
   function ageParts(dobStr) {
     if (!dobStr) return null;
@@ -888,25 +885,23 @@ a{text-decoration:none;color:inherit}
       updatedAt: new Date().toISOString()
     };
     const target = viewingEmail;
-    const store = lsGet("hc_health_local", {});
-    store[target] = health;
-    lsSet("hc_health_local", store);
-    userProfiles[target] = { ...(userProfiles[target] || {}), email: target, health };
-    updateCycleVisibility();
-    updateAgeLine();
-    closeProfileModal();
-    saveCacheSoon();
     try {
+      await auth.authStateReady();
       await setDoc(doc(db, "users", target), { email: target, health }, { merge: true });
+      mergeProfile(target, { email: target, health });
+      updateCycleVisibility();
+      updateAgeLine();
+      closeProfileModal();
       showToast("Profile saved");
     } catch (err) {
       console.error(err);
-      showToast("Saved on this device only. Cloud save failed.");
+      showToast(`Save failed: ${err.code || "unknown error"}`);
     }
   };
 
   let sessionStarted = false;
   let loadingData = false;
+  let reloadQueued = false;
 
   let promptMode = "family_request";
   let isAdminDeleteMode = false;
@@ -1224,9 +1219,14 @@ a{text-decoration:none;color:inherit}
       if (!currentUser) return;
       lsSet(LS_CACHE, {
         email: (currentUser.email || "").toLowerCase().trim(),
-        meds: allMedicines, hist: allHistory, links: allFamilyLinks, profiles: userProfiles
+        meds: allMedicines, hist: allHistory, links: allFamilyLinks, profiles: profilesWithoutHealth()
       });
     }, 400);
+  }
+  function profilesWithoutHealth() {
+    const out = {};
+    Object.keys(userProfiles).forEach(k => { const { health, ...rest } = userProfiles[k]; out[k] = rest; });
+    return out;
   }
   function loadCache(email) {
     const c = lsGet(LS_CACHE, null);
@@ -1234,7 +1234,8 @@ a{text-decoration:none;color:inherit}
     allMedicines = c.meds || [];
     allHistory = c.hist || [];
     allFamilyLinks = c.links || [];
-    userProfiles = c.profiles || {};
+    userProfiles = c.profiles ? { ...c.profiles } : {};
+    Object.keys(userProfiles).forEach(k => { delete userProfiles[k].health; });
     return true;
   }
 
@@ -1266,7 +1267,7 @@ a{text-decoration:none;color:inherit}
     } else {
       $("medContent").innerHTML = '<div class="empty">Loading your medicines... <i class="fa-solid fa-spinner fa-spin"></i></div>';
     }
-    loadDataFromFirebase();
+    if (!user._stub) loadDataFromFirebase();
   }
 
   const cachedUser = lsGet(LS_USER, null);
@@ -1287,7 +1288,7 @@ a{text-decoration:none;color:inherit}
         updateUserHeaderCard();
         updateTargetAccountNote();
         saveCurrentUserProfile(user);
-        if (!loadingData) loadDataFromFirebase();
+        loadDataFromFirebase();
       } else {
         startSession(user);
         saveCurrentUserProfile(user);
@@ -1333,22 +1334,42 @@ a{text-decoration:none;color:inherit}
     return snaps.flatMap(s => s.docs.map(d => ({ id: d.id, ...d.data() })));
   }
 
+  function mergeProfile(email, data) {
+    const k = String(email || "").toLowerCase().trim();
+    if (!k || !data) return;
+    userProfiles[k] = { ...(userProfiles[k] || {}), ...data };
+  }
+
+  async function ensureProfile(email) {
+    const k = String(email || "").toLowerCase().trim();
+    if (!k || !currentUser || currentUser._stub) return;
+    try {
+      const snap = await getDoc(doc(db, "users", k));
+      if (snap.exists()) { mergeProfile(k, snap.data()); updateCycleVisibility(); updateAgeLine(); }
+    } catch (e) { console.error("Profile load error:", e); }
+  }
+
   async function loadDataFromFirebase() {
-    if (!currentUser || loadingData) return;
+    if (!currentUser) return;
+    if (loadingData) { reloadQueued = true; return; }
     loadingData = true;
     try {
       const loggedEmail = currentUser.email.toLowerCase().trim();
       const isAdmin = loggedEmail === ADMIN_EMAIL;
 
       const [usersSnap, linksSnap] = await Promise.all([
-        getDocs(collection(db, "users")).catch(() => ({ docs: [] })),
+        getDocs(collection(db, "users")).catch(e => { console.error("Users load error:", e); return null; }),
         getDocs(collection(db, "family_links")).catch(() => ({ docs: [] }))
       ]);
       allFamilyLinks = linksSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      usersSnap.docs.forEach(d => {
-        const data = d.data();
-        if (data && data.email) userProfiles[data.email.toLowerCase().trim()] = data;
-      });
+      if (usersSnap) {
+        usersSnap.docs.forEach(d => {
+          const data = d.data();
+          if (data && data.email) mergeProfile(data.email, data);
+        });
+      } else {
+        await Promise.all([loggedEmail, ...getDefaultFamilyViewList(loggedEmail), ...addedEmails].map(ensureProfile));
+      }
 
       if (isAdmin) {
         const [medSnap, histSnap] = await Promise.all([
@@ -1383,6 +1404,7 @@ a{text-decoration:none;color:inherit}
       }
     } finally {
       loadingData = false;
+      if (reloadQueued) { reloadQueued = false; loadDataFromFirebase(); }
     }
   }
 
@@ -1620,6 +1642,7 @@ a{text-decoration:none;color:inherit}
     renderPendingRequests();
     updateTargetAccountNote();
     renderAll();
+    ensureProfile(viewingEmail);
   }
 
   window.selectAdminAccount = function (email) {
@@ -1658,6 +1681,7 @@ a{text-decoration:none;color:inherit}
     populateFamilyDropdown();
     updateTargetAccountNote();
     renderAll();
+    ensureProfile(viewingEmail);
   };
 
   /* ---------- Prompt modal ---------- */
