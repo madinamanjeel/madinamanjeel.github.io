@@ -381,7 +381,7 @@ function show(){
 }
 function speak(){const d=DATA[cur];speakSeq(d.parts(d.items[idx],mode!=='only'))}
 let tqOpen=false;
-function openL(){$('lp').classList.add('show');document.body.classList.add('lock');history.pushState({lp:1},'');show();quiz();resetQuiz();setF($('say'))}
+function openL(){$('lp').classList.add('show');document.body.classList.add('lock');history.pushState({lp:1},'');show();quiz();resetQuiz();setF($('grid').children[idx]||$('say'))}
 function hideL(){
   if(tqOpen){tqOpen=false;$('qz').classList.remove('open')}
   $('lp').classList.remove('show');document.body.classList.remove('lock');resetQuiz();tk++;try{speechSynthesis.cancel()}catch(e){}if(au){try{au.pause()}catch(e){}}if(lastOp)setF(lastOp)
@@ -410,8 +410,18 @@ if(!IS_TV){
   },{root:$('ls'),threshold:0.3}).observe($('qz'));
 }
 const qView=v=>{$('qIdle').hidden=v!=='idle';$('qRun').hidden=v!=='run';$('qEnd').hidden=v!=='end'};
+let qDeck=[],qDeckFor=null,qLast=-1;
+function qDraw(n){
+  if(qDeckFor!==cur){qDeck=[];qDeckFor=cur;qLast=-1}
+  if(!qDeck.length){
+    qDeck=Array.from({length:n},(_,i)=>i);
+    for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qDeck[i],qDeck[j]]=[qDeck[j],qDeck[i]]}
+    if(n>1&&qDeck[qDeck.length-1]===qLast){const t=qDeck.pop();qDeck.unshift(t)}
+  }
+  qLast=qDeck.pop();return qLast;
+}
 function quiz(){
-  const d=DATA[cur],n=d.items.length,a=Math.floor(Math.random()*n);ans=a;
+  const d=DATA[cur],n=d.items.length,a=qDraw(n);ans=a;
   const set=new Set([a]);while(set.size<Math.min(3,n))set.add(Math.floor(Math.random()*n));
   const o=[...set].sort(()=>Math.random()-.5);
   $('qq').textContent=d.q;
@@ -435,7 +445,7 @@ function resetQuiz(){
   stopVoice();qView('idle');
 }
 function startQuiz(){
-  resetQuiz();Object.assign(qs,{on:true,end:Date.now()+QSEC*1000,score:0,right:0,wrong:0});
+  resetQuiz();qDeck=[];qLast=-1;Object.assign(qs,{on:true,end:Date.now()+QSEC*1000,score:0,right:0,wrong:0});
   $('qsc').textContent='⭐ 0';qView('run');qTick();qs.iv=setInterval(qTick,250);timerOn();nextQ();
 }
 async function nextQ(){
