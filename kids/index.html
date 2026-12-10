@@ -558,32 +558,32 @@ function tvLearn(k){
   const a=tvPos,top=qa('#closeL,#mute,#modes button,#qopen'),bar=qa('#prev,#say,#next'),g=gridRows();
   let i;
   if((i=top.indexOf(a))>-1){
-    if(k==='ArrowLeft')return tvFocus(top[i-1]);
-    if(k==='ArrowRight')return tvFocus(top[i+1]);
-    if(k==='ArrowDown'){
-      const box=$('ls').getBoundingClientRect();
-      if(midX(a)<box.left)return tvFocus($('say'));
-      const row=g.find(r=>r[0].getBoundingClientRect().top>=box.top)||g[0];
-      if(row)tvFocus(nearX(row,midX(a)));
-    }
+    if(k!=='ArrowDown')return;
+    const box=$('ls').getBoundingClientRect();
+    if(midX(a)<box.left)return tvFocus($('say'));
+    const row=g.find(r=>r[0].getBoundingClientRect().top>=box.top)||g[0];
+    if(row)tvFocus(nearX(row,midX(a)));
     return;
   }
-  if((i=bar.indexOf(a))>-1){
-    if(k==='ArrowLeft')return tvFocus(bar[i-1]);
-    if(k==='ArrowRight')return tvFocus(bar[i+1]||document.querySelector('#grid button.on')||(g[0]&&g[0][0]));
-    if(k==='ArrowUp')return tvFocus(nearX(top,midX(a)));
+  if(bar.includes(a)){
+    if(k==='ArrowUp')tvFocus(nearX(top,midX(a)));
     return;
   }
   const ri=g.findIndex(r=>r.includes(a));
   if(ri<0)return tvFocus(tvDefault());
   const ci=g[ri].indexOf(a);
-  if(k==='ArrowLeft')return tvFocus(ci?g[ri][ci-1]:$('say'));
-  if(k==='ArrowRight')return tvFocus(g[ri][ci+1]);
   if(k==='ArrowUp')return tvFocus(ri?g[ri-1][ci]:nearX(top,midX(a)));
   const next=g[ri+1];
   if(next)tvFocus(next[Math.min(ci,next.length-1)]);
 }
 function tvNav(k){
+  if(k==='ArrowLeft'||k==='ArrowRight'){
+    const learn=$('am').hidden&&!tqOpen&&$('lp').classList.contains('show');
+    const list=(learn?[qa('#closeL,#mute,#modes button,#qopen'),qa('#prev,#say,#next'),qa('#grid button')]:tvRows()).flat();
+    const i=list.indexOf(tvPos);
+    tvFocus(i<0?tvDefault():list[i+(k==='ArrowRight'?1:-1)]);
+    return;
+  }
   if($('am').hidden&&!tqOpen&&$('lp').classList.contains('show'))return tvLearn(k);
   const rows=tvRows().filter(r=>r.length);
   const a=tvPos;
@@ -592,13 +592,9 @@ function tvNav(k){
   if(ri<0){
     tvFocus(tvDefault());return;
   }
-  if(k==='ArrowLeft'){if(ci>0)ci--}
-  else if(k==='ArrowRight'){if(ci<rows[ri].length-1)ci++}
-  else{
-    const nr=ri+(k==='ArrowDown'?1:-1);
-    if(nr<0||nr>=rows.length)return;
-    ci=rows[nr].indexOf(nearX(rows[nr],midX(a)));ri=nr;
-  }
+  const nr=ri+(k==='ArrowDown'?1:-1);
+  if(nr<0||nr>=rows.length)return;
+  ci=rows[nr].indexOf(nearX(rows[nr],midX(a)));ri=nr;
   tvFocus(rows[ri][ci]);
 }
 
@@ -625,7 +621,7 @@ addEventListener('keydown',e=>{
     if(tqOpen){e.preventDefault();closeTQ()}
     else if($('lp').classList.contains('show')){e.preventDefault();closeL()}
   }
-});
+},true);
 ['keyup','keypress'].forEach(n=>addEventListener(n,e=>{
   if(!IS_TV)return;
   const k=String(e.key);
@@ -636,6 +632,10 @@ if(IS_TV&&/[?&]debug=1/.test(location.search)){
   const L=[];const lg=t=>{L.push(t);if(L.length>8)L.shift();d.textContent=L.join('\n')};
   ['keydown','keyup'].forEach(n=>addEventListener(n,e=>lg(n+' '+e.key+' '+e.keyCode+' r'+(e.repeat?1:0)+' '+Math.round(e.timeStamp)),true));
   document.addEventListener('focusin',e=>lg('focus '+(e.target.id||e.target.dataset.i||e.target.className||e.target.tagName)),true);
+}
+if(IS_TV){
+  const noTab=()=>document.querySelectorAll('a,button').forEach(el=>{if(el.tabIndex!==-1)el.tabIndex=-1});
+  noTab();new MutationObserver(noTab).observe(document.body,{childList:true,subtree:true});
 }
 function initFocus(){
   const g=document.querySelector('#gl .g');if(!g)return;
