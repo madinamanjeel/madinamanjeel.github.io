@@ -231,10 +231,47 @@ a{text-decoration:none;color:inherit}
  .stat-box strong{font-size:19px}
  .select-trigger-btn{max-width:100%}
 }
+
+/* PROFILE & CYCLE (Monthly Date) */
+.cycle-box{background:#fff5f8;border:1px solid #f7d3e1;border-radius:12px;padding:13px;margin-bottom:12px}
+.cycle-toggle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#b43b6b;cursor:pointer}
+.cycle-toggle input{width:auto;margin:0}
+.cycle-box .cl{display:block;font-size:11px;color:#647d81;font-weight:600;margin:12px 0 6px}
+.cycle-box input[type=date]{width:100%;border:1px solid var(--border);background:white;padding:12px;border-radius:10px;font-size:13px;outline:none}
+.day-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.day-chip{border:1px solid #f0c9d9;background:white;color:#b43b6b;border-radius:8px;padding:8px 0;font-size:11px;font-weight:700;cursor:pointer}
+.day-chip.on{background:#d15c91;color:white;border-color:#d15c91}
+.pd-l{display:block;font-size:10px;color:#647d81;font-weight:700;margin-bottom:4px;text-align:center}
+.profile-info{font-size:11px;color:var(--primary);font-weight:700;margin-bottom:10px}
 </style>
 </head>
 
 <body>
+
+<!-- Profile Modal -->
+<div id="profileOverlay" class="modal-overlay">
+  <div class="modal-box" style="max-height:90vh;overflow-y:auto;">
+    <h4><i class="fa-solid fa-id-card"></i> Profile</h4>
+    <p id="profileWho"></p>
+    <div id="profileAgeInfo" class="profile-info"></div>
+    <label class="modal-label">Date of Birth</label>
+    <input type="date" id="pfDob" onchange="updateProfileAge()">
+    <label class="modal-label">Gender</label>
+    <select id="pfGender">
+      <option value="">-- Not set --</option>
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+    <label class="modal-label">Current Weight (KG)</label>
+    <input type="number" id="pfWeight" placeholder="e.g. 60" min="1" max="500" step="0.1">
+    <label class="modal-label">Height (CM)</label>
+    <input type="number" id="pfHeight" placeholder="e.g. 160" min="30" max="250">
+    <div class="modal-btns">
+      <button class="modal-btn modal-cancel" onclick="closeProfileModal()">Close</button>
+      <button class="modal-btn modal-submit" id="pfSaveBtn" onclick="saveHealthProfile()">Save</button>
+    </div>
+  </div>
+</div>
 
 <!-- Prompt Modal -->
 <div id="customPromptOverlay" class="modal-overlay">
@@ -367,7 +404,10 @@ a{text-decoration:none;color:inherit}
       <div id="pendingRequestsList"></div>
     </div>
 
-    <h4 id="todaysOverviewHeading">Today's Overview</h4>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <h4 id="todaysOverviewHeading">Today's Overview</h4>
+      <button class="med-add-jump" onclick="openProfileModal()"><i class="fa-solid fa-id-card"></i> Profile</button>
+    </div>
 
     <div class="med-stats">
       <div class="stat-box"><span>Total Doses</span><strong id="totalStat">0</strong></div>
@@ -544,29 +584,38 @@ a{text-decoration:none;color:inherit}
 
         <div class="full-field"><div id="selectedTimes" class="time-list"></div></div>
 
-        <div class="field">
-          <label>Dose Pattern (1+1+1 Format)</label>
-          <div style="display:flex;gap:8px;">
-            <select id="dosePattern" style="flex:1;" onchange="onPatternChange(this.value)">
-              <option value="">-- Select Pattern --</option>
-              <option value="1+1+1">1 + 1 + 1 (All times)</option>
-              <option value="1+0+1">1 + 0 + 1 (Morning & Night)</option>
-              <option value="1+0+0">1 + 0 + 0 (Morning Only)</option>
-              <option value="0+1+0">0 + 1 + 0 (Midday Only)</option>
-              <option value="0+0+1">0 + 0 + 1 (Night Only)</option>
-              <option value="1+1+0">1 + 1 + 0 (Morning & Midday)</option>
-              <option value="0+1+1">0 + 1 + 1 (Midday & Night)</option>
-            </select>
-            <select id="mealTiming" style="width:130px;">
-              <option value="After meal">After meal</option>
-              <option value="Before meal">Before meal</option>
-              <option value="With meal">With meal</option>
-            </select>
+        <div class="field full-field">
+          <label>Dose (প্রতি বেলায় কয়টি — নিজের মতো সিলেক্ট করুন)</label>
+          <input type="hidden" id="dosePattern" value="">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <div><span class="pd-l">সকাল</span><select id="pdM" onchange="onPatternChange()"><option value="0">0</option><option value="0.5">½</option><option value="1">1</option><option value="1.5">1½</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+            <div><span class="pd-l">দুপুর</span><select id="pdD" onchange="onPatternChange()"><option value="0">0</option><option value="0.5">½</option><option value="1">1</option><option value="1.5">1½</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+            <div><span class="pd-l">রাত</span><select id="pdN" onchange="onPatternChange()"><option value="0">0</option><option value="0.5">½</option><option value="1">1</option><option value="1.5">1½</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
           </div>
+          <select id="mealTiming" style="margin-top:8px;">
+            <option value="After meal">After meal</option>
+            <option value="Before meal">Before meal</option>
+            <option value="With meal">With meal</option>
+          </select>
         </div>
 
         <div class="field"><label>Start Date</label><input type="date" id="medStart"></div>
         <div class="field"><label>End Date (Leave blank for Continuous)</label><input type="date" id="medEnd"></div>
+
+        <div class="full-field" id="cycleSection" style="display:none;">
+          <div class="cycle-box">
+            <label class="cycle-toggle">
+              <input type="checkbox" id="cycleEnable" onchange="toggleCycle()">
+              <span><i class="fa-solid fa-droplet"></i> Monthly Date</span>
+            </label>
+            <div id="cycleBody" style="display:none;">
+              <span class="cl">Start Date</span>
+              <input type="date" id="cycleStart">
+              <span class="cl">Day নির্বাচন করুন (একাধিক হতে পারবে)</span>
+              <div class="day-grid" id="dayGrid"></div>
+            </div>
+          </div>
+        </div>
 
         <div class="field full-field">
           <label>Additional Note (Optional)</label>
@@ -626,7 +675,6 @@ a{text-decoration:none;color:inherit}
 
   const app = initializeApp(firebaseConfig);
 
-  // ✅ লগইন সবসময় ব্রাউজারে সেভ থাকবে (IndexedDB, না হলে localStorage) — পারসিস্টেন্স শুরু থেকেই সেট
   const auth = initializeAuth(app, {
     persistence: [indexedDBLocalPersistence, browserLocalPersistence],
     popupRedirectResolver: browserPopupRedirectResolver
@@ -683,6 +731,111 @@ a{text-decoration:none;color:inherit}
   let pendingTimes = [];
   let currentTab = "today";
   let editingId = null;
+
+  let pendingCycleDays = [];
+  const CYCLE_MIN_AGE = 12;
+
+  function getHealthProfile(email) {
+    return (email && userProfiles[email.toLowerCase().trim()] && userProfiles[email.toLowerCase().trim()].health) || null;
+  }
+  function ageYearsFromDob(dobStr) {
+    if (!dobStr) return null;
+    const dob = new Date(dobStr + "T00:00:00"), n = new Date();
+    let y = n.getFullYear() - dob.getFullYear();
+    const m = n.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && n.getDate() < dob.getDate())) y--;
+    return y;
+  }
+  function isFemaleOverMinAge(email) {
+    const p = getHealthProfile(email);
+    if (!p || p.gender !== "female" || !p.dob) return false;
+    return ageYearsFromDob(p.dob) > CYCLE_MIN_AGE;
+  }
+  function updateCycleVisibility() {
+    const sec = $("cycleSection");
+    if (sec) sec.style.display = isFemaleOverMinAge(viewingEmail) ? "block" : "none";
+  }
+
+  function buildDayGrid() {
+    $("dayGrid").innerHTML = Array.from({ length: 30 }, (_, i) => i + 1).map(d =>
+      `<button type="button" class="day-chip ${pendingCycleDays.includes(d) ? 'on' : ''}" onclick="window.toggleCycleDay(${d})">${d}</button>`).join("");
+  }
+  window.toggleCycleDay = function (d) {
+    const i = pendingCycleDays.indexOf(d);
+    if (i >= 0) pendingCycleDays.splice(i, 1); else pendingCycleDays.push(d);
+    pendingCycleDays.sort((a, b) => a - b);
+    buildDayGrid();
+  };
+  window.toggleCycle = function () {
+    $("cycleBody").style.display = $("cycleEnable").checked ? "block" : "none";
+    buildDayGrid();
+  };
+
+  function isCycleDay(m, dateStr) {
+    const c = m.cycle;
+    if (!c || !c.start || !c.days || !c.days.length) return true;
+    const parse = s => { const [y, mo, d] = s.split("-").map(Number); return new Date(y, mo - 1, d); };
+    const today = parse(dateStr), origin = parse(c.start);
+    if (today < origin) return false;
+    const sd = origin.getDate();
+    for (const off of [0, -1]) {
+      const y = today.getFullYear(), mo = today.getMonth() + off;
+      const last = new Date(y, mo + 1, 0).getDate();
+      const st = new Date(y, mo, Math.min(sd, last));
+      if (st < origin) continue;
+      const diff = Math.round((today - st) / 86400000) + 1;
+      if (c.days.includes(diff)) return true;
+    }
+    return false;
+  }
+
+  /* ---------- Profile ---------- */
+  window.updateProfileAge = function () {
+    const y = ageYearsFromDob($("pfDob").value);
+    $("profileAgeInfo").textContent = (y !== null && y >= 0) ? `Age: ${y} years` : "";
+  };
+  window.openProfileModal = function () {
+    if (!viewingEmail || !currentUser) return;
+    const info = getUserInfo(viewingEmail), p = getHealthProfile(viewingEmail) || {};
+    const canEdit = canModifyTarget(currentUser.email, viewingEmail);
+    $("profileWho").textContent = `${info.name} (${info.email})` + (canEdit ? "" : " — View Only");
+    $("pfDob").value = p.dob || "";
+    $("pfGender").value = p.gender || "";
+    $("pfWeight").value = p.weight || "";
+    $("pfHeight").value = p.height || "";
+    ["pfDob", "pfGender", "pfWeight", "pfHeight"].forEach(id => $(id).disabled = !canEdit);
+    $("pfSaveBtn").style.display = canEdit ? "inline-block" : "none";
+    updateProfileAge();
+    $("profileOverlay").style.display = "flex";
+  };
+  window.closeProfileModal = function () { $("profileOverlay").style.display = "none"; };
+
+  window.saveHealthProfile = async function () {
+    if (!currentUser || !viewingEmail) return;
+    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission."); return; }
+    const dob = $("pfDob").value;
+    if (dob && new Date(dob) > new Date()) { showToast("Birth date cannot be in the future."); return; }
+    const w = $("pfWeight").value, h = $("pfHeight").value;
+    const health = {
+      dob: dob || "",
+      gender: $("pfGender").value || "",
+      weight: w ? Number(w) : null,
+      height: h ? Number(h) : null,
+      updatedAt: new Date().toISOString()
+    };
+    try {
+      await setDoc(doc(db, "users", viewingEmail), { email: viewingEmail, health }, { merge: true });
+      userProfiles[viewingEmail] = { ...(userProfiles[viewingEmail] || {}), email: viewingEmail, health };
+      updateCycleVisibility();
+      closeProfileModal();
+      saveCacheSoon();
+      showToast("Profile saved");
+    } catch (e) {
+      console.error(e);
+      showToast("Failed to save profile");
+    }
+  };
+
   let sessionStarted = false;
   let loadingData = false;
 
@@ -810,7 +963,6 @@ a{text-decoration:none;color:inherit}
     } catch (e) { console.error("Medicine library save error:", e); }
   }
 
-  // ব্যাকগ্রাউন্ডে লোড হয়, মূল পেইজ আটকায় না
   async function loadGlobalMedicines() {
     try {
       allMedicines.forEach(d => recordMedDoseInMemory(d.name, d.dose));
@@ -980,7 +1132,7 @@ a{text-decoration:none;color:inherit}
       photoURL: user.photoURL || "",
       lastLogin: new Date().toISOString()
     };
-    userProfiles[email] = profileData;
+    userProfiles[email] = { ...(userProfiles[email] || {}), ...profileData };
     try { await setDoc(doc(db, "users", email), profileData, { merge: true }); }
     catch (e) { console.error("User profile save error:", e); }
   }
@@ -1048,7 +1200,6 @@ a{text-decoration:none;color:inherit}
     loadDataFromFirebase();
   }
 
-  // ✅ আগে লগইন করা থাকলে সাথে সাথে পেইজ দেখাবে (ভেরিফাই স্ক্রিনের জন্য অপেক্ষা নয়)
   const cachedUser = lsGet(LS_USER, null);
   if (cachedUser && cachedUser.email) {
     startSession({ email: cachedUser.email, displayName: cachedUser.displayName || "", photoURL: cachedUser.photoURL || "", _stub: true });
@@ -1056,7 +1207,6 @@ a{text-decoration:none;color:inherit}
     showLoadingScreen("Loading...");
   }
 
-  // অ্যাপে redirect লগইনের রেজাল্ট
   getRedirectResult(auth).catch(e => console.error("Redirect result error:", e));
 
   onAuthStateChanged(auth, (user) => {
@@ -1074,7 +1224,6 @@ a{text-decoration:none;color:inherit}
         saveCurrentUserProfile(user);
       }
     } else {
-      // সত্যিই লগআউট অবস্থায় আছে
       localStorage.removeItem(LS_USER);
       currentUser = null; actingEmail = null; viewingEmail = null; sessionStarted = false;
       showLoginScreen();
@@ -1102,6 +1251,7 @@ a{text-decoration:none;color:inherit}
     } else {
       note.textContent = `Managing medicines for: ${info.name} (${info.email})`;
     }
+    updateCycleVisibility();
   }
 
   /* ---------- Data loading (faster: targeted queries) ---------- */
@@ -1120,7 +1270,6 @@ a{text-decoration:none;color:inherit}
       const loggedEmail = currentUser.email.toLowerCase().trim();
       const isAdmin = loggedEmail === ADMIN_EMAIL;
 
-      // ছোট কালেকশনগুলো একসাথে
       const [usersSnap, linksSnap] = await Promise.all([
         getDocs(collection(db, "users")).catch(() => ({ docs: [] })),
         getDocs(collection(db, "family_links")).catch(() => ({ docs: [] }))
@@ -1132,7 +1281,6 @@ a{text-decoration:none;color:inherit}
       });
 
       if (isAdmin) {
-        // এডমিনের সবার ডাটা লাগে
         const [medSnap, histSnap] = await Promise.all([
           getDocs(collection(db, "medicines")),
           getDocs(collection(db, "med_history"))
@@ -1140,7 +1288,6 @@ a{text-decoration:none;color:inherit}
         allMedicines = medSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         allHistory = histSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       } else {
-        // সাধারণ ইউজারের শুধু নিজের ও ফ্যামিলির ডাটা
         const emails = new Set([loggedEmail, ...getDefaultFamilyViewList(loggedEmail)]);
         getAcceptedFamilyLinksFor(loggedEmail).forEach(l => emails.add((l.targetEmail || "").toLowerCase().trim()));
         const arr = Array.from(emails);
@@ -1158,7 +1305,7 @@ a{text-decoration:none;color:inherit}
       checkAndTriggerUserNotifications();
       saveCacheSoon();
 
-      loadGlobalMedicines(); // ব্যাকগ্রাউন্ড, await নয়
+      loadGlobalMedicines();
     } catch (error) {
       console.error("Error loading data:", error);
       if (!allMedicines.length) {
@@ -1310,7 +1457,6 @@ a{text-decoration:none;color:inherit}
       return;
     }
 
-    // ডিফল্ট গ্রুপের সদস্য হলে লোকালি হাইড করা হবে
     if (getDefaultFamilyViewList(actingEmail).includes(e)) {
       const arr = hiddenFamily[actingEmail] || [];
       if (!arr.includes(e)) arr.push(e);
@@ -1509,7 +1655,6 @@ a{text-decoration:none;color:inherit}
     const requesterEmail = actingEmail || loggedEmail;
     if (inputVal === requesterEmail) { showToast("Cannot send request to the same account."); return; }
 
-    // আগে হাইড করা সদস্যকে আবার অ্যাড করলে হাইড থেকে ফিরিয়ে আনা
     if (hiddenFamily[requesterEmail]) {
       hiddenFamily[requesterEmail] = hiddenFamily[requesterEmail].filter(x => x !== inputVal);
       lsSet("hc_hidden_family", hiddenFamily);
@@ -1568,13 +1713,21 @@ a{text-decoration:none;color:inherit}
   }
   window.removeTime = function (i) { pendingTimes.splice(i, 1); renderTimes(); };
 
-  window.onPatternChange = function (val) {
+  function patternParts(p) {
+    const a = String(p || "").split("+").map(x => Number(x) || 0);
+    return [a[0] || 0, a[1] || 0, a[2] || 0];
+  }
+  window.setPatternUI = function (p) {
+    const [m, d, n] = patternParts(p);
+    $("pdM").value = String(m); $("pdD").value = String(d); $("pdN").value = String(n);
+    $("dosePattern").value = p || "";
+  };
+  window.onPatternChange = function () {
+    const m = $("pdM").value, d = $("pdD").value, n = $("pdN").value;
+    const on = [Number(m) > 0, Number(d) > 0, Number(n) > 0];
+    $("dosePattern").value = on.some(Boolean) ? `${m}+${d}+${n}` : "";
     pendingTimes = pendingTimes.filter(t => !ALL_PATTERN_TIMES.includes(t));
-    const map = {
-      "1+1+1": ["06:30", "13:00", "19:00"], "1+0+1": ["06:30", "19:00"], "1+0+0": ["06:30"],
-      "0+1+0": ["13:00"], "0+0+1": ["19:00"], "1+1+0": ["06:30", "13:00"], "0+1+1": ["13:00", "19:00"]
-    };
-    (map[val] || []).forEach(t => { if (!pendingTimes.includes(t)) pendingTimes.push(t); });
+    on.forEach((x, i) => { if (x && !pendingTimes.includes(ALL_PATTERN_TIMES[i])) pendingTimes.push(ALL_PATTERN_TIMES[i]); });
     pendingTimes.sort();
     renderTimes();
   };
@@ -1587,7 +1740,10 @@ a{text-decoration:none;color:inherit}
       meal: $("mealTiming").value,
       start: $("medStart").value,
       end: $("medEnd").value.trim(),
-      note: $("medNote").value.trim()
+      note: $("medNote").value.trim(),
+      cycle: ($("cycleEnable").checked && pendingCycleDays.length && ($("cycleStart").value || $("medStart").value))
+        ? { start: $("cycleStart").value || $("medStart").value, days: [...pendingCycleDays] } : null,
+      cycleOnNoData: $("cycleEnable").checked
     };
   }
 
@@ -1598,11 +1754,13 @@ a{text-decoration:none;color:inherit}
 
     const f = readMedForm();
     if (!f.name) { showToast("Please enter medicine name."); return; }
+    if (f.cycleOnNoData && !f.cycle) { showToast("Start Date ও অন্তত একটি Day নির্বাচন করুন।"); return; }
 
     const newMed = {
       userEmail: viewingEmail.toLowerCase().trim(),
       name: f.name, dose: f.dose || "", pattern: f.pattern || "", meal: f.meal || "After meal",
       start: f.start || todayDate(), end: f.end || "", note: f.note || "",
+      cycle: f.cycle || null,
       times: [...pendingTimes], createdAt: new Date().toISOString()
     };
 
@@ -1625,10 +1783,13 @@ a{text-decoration:none;color:inherit}
     if (!currentUser || !canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission to modify this account."); return; }
     const f = readMedForm();
     if (!f.name) { showToast("Please enter medicine name."); return; }
+    if (f.cycleOnNoData && !f.cycle) { showToast("Start Date ও অন্তত একটি Day নির্বাচন করুন।"); return; }
 
     const updatedData = {
       name: f.name, dose: f.dose || "", pattern: f.pattern || "", meal: f.meal || "After meal",
-      start: f.start || todayDate(), end: f.end || "", note: f.note || "", times: [...pendingTimes]
+      start: f.start || todayDate(), end: f.end || "", note: f.note || "",
+      cycle: f.cycle || null,
+      times: [...pendingTimes]
     };
 
     try {
@@ -1652,13 +1813,18 @@ a{text-decoration:none;color:inherit}
   function clearMedForm() {
     $("newMedName").value = "";
     $("newMedDose").value = "";
-    $("dosePattern").value = "";
+    setPatternUI("");
     $("mealTiming").value = "After meal";
     $("medStart").value = "";
     $("medEnd").value = "";
     $("medNote").value = "";
     pendingTimes = [];
     renderTimes();
+    pendingCycleDays = [];
+    $("cycleEnable").checked = false;
+    $("cycleStart").value = "";
+    $("cycleBody").style.display = "none";
+    buildDayGrid();
   }
 
   function isClockTimeActiveNow(timeStr) {
@@ -1681,17 +1847,15 @@ a{text-decoration:none;color:inherit}
     getActiveMedicines().forEach(m => {
       if (m.start && dateStr < m.start) return;
       if (m.end && dateStr > m.end) return;
+      if (!isCycleDay(m, dateStr)) return;
 
       if (m.pattern && m.pattern.trim() !== "") {
-        const doseLabel = `${m.dose || ''} (${m.pattern} - ${m.meal})`.trim();
-        const push = (time, category) => result.push({ id: m.id, name: m.name, dose: doseLabel, time, category, note: m.note });
-        const p = m.pattern;
-        const morning = ["1+1+1", "1+0+1", "1+0+0", "1+1+0"].includes(p);
-        const midday = ["1+1+1", "0+1+0", "1+1+0", "0+1+1"].includes(p);
-        const night = ["1+1+1", "1+0+1", "0+0+1", "0+1+1"].includes(p);
-        if (morning && isMorning) push("Morning", "morning");
-        if (midday && isMidday) push("Midday", "midday");
-        if (night && isNight) push("Night", "night");
+        const [cm, cd, cn] = patternParts(m.pattern);
+        const mk = c => `${m.dose || ''}${c ? ' × ' + c : ''} (${m.pattern} - ${m.meal})`.trim();
+        const push = (time, category, c) => result.push({ id: m.id, name: m.name, dose: mk(c), time, category, note: m.note });
+        if (cm > 0 && isMorning) push("Morning", "morning", cm);
+        if (cd > 0 && isMidday) push("Midday", "midday", cd);
+        if (cn > 0 && isNight) push("Night", "night", cn);
         return;
       }
 
@@ -1707,7 +1871,8 @@ a{text-decoration:none;color:inherit}
       result.push({ id: m.id, name: m.name, dose: `${m.dose || ''} (${m.meal || 'After meal'})`.trim(), time: "Anytime", category: 'clock', note: m.note });
     });
 
-    return result.sort((a, b) => a.time.localeCompare(b.time));
+    const rank = t => ({ Morning: "1", Midday: "2", Night: "3" })[t] || t;
+    return result.sort((a, b) => rank(a.time).localeCompare(rank(b.time)));
   }
 
   function statusOf(id, time, date = todayDate()) {
@@ -1796,6 +1961,7 @@ a{text-decoration:none;color:inherit}
             <h4>${safeText(m.name)}</h4>
             <p>${safeText(m.dose || "")} (${safeText(m.pattern || "Custom")}) - ${safeText(m.meal || "After meal")}</p>
             <p>${safeText(m.start)} → ${m.end ? safeText(m.end) : 'Continuous (No End Date)'}</p>
+            ${m.cycle && m.cycle.days && m.cycle.days.length ? `<p style="color:#b43b6b;font-weight:600;"><i class="fa-solid fa-droplet"></i> প্রতি মাসে Day ${m.cycle.days.join(", ")} (Start: ${safeText(m.cycle.start)})</p>` : ''}
             ${m.note ? `<p style="font-size:10.5px;color:#087f83;margin-top:4px;font-weight:600;"><i class="fa-solid fa-note-sticky"></i> ${safeText(m.note)}</p>` : ''}
           </div>
         </div>
@@ -1858,12 +2024,24 @@ a{text-decoration:none;color:inherit}
     if (!m) return;
     $("newMedName").value = m.name;
     $("newMedDose").value = m.dose || "";
-    $("dosePattern").value = m.pattern || "";
+    setPatternUI(m.pattern || "");
     $("mealTiming").value = m.meal || "After meal";
     $("medStart").value = m.start || "";
     $("medEnd").value = m.end || "";
     $("medNote").value = m.note || "";
     pendingTimes = [...(m.times || [])];
+    if (m.cycle && m.cycle.days) {
+      $("cycleEnable").checked = true;
+      $("cycleStart").value = m.cycle.start || "";
+      pendingCycleDays = [...m.cycle.days];
+      $("cycleBody").style.display = "block";
+    } else {
+      $("cycleEnable").checked = false;
+      $("cycleStart").value = "";
+      pendingCycleDays = [];
+      $("cycleBody").style.display = "none";
+    }
+    buildDayGrid();
     editingId = id;
     renderTimes();
     $("formTitleText").textContent = "Edit Medicine";
@@ -1908,7 +2086,6 @@ a{text-decoration:none;color:inherit}
   }
 
   function renderAll() {
-    // renderContent নিজেই "today" ট্যাবে stats আপডেট করে; অন্য ট্যাবে stats এর জন্য আলাদা কল
     if (currentTab !== "today") renderToday();
     renderContent();
     saveCacheSoon();
@@ -1955,6 +2132,7 @@ a{text-decoration:none;color:inherit}
     userMeds.forEach(m => {
       if (m.start && dateStr < m.start) return;
       if (m.end && dateStr > m.end) return;
+      if (!isCycleDay(m, dateStr)) return;
       if (m.times && m.times.includes(hm)) {
         const notifyKey = `notified_${loggedInEmail}_${dateStr}_${m.id}_${hm}`;
         const isTaken = userHist.some(h => h.medId === m.id && h.time === hm && h.date === dateStr);
@@ -1971,12 +2149,12 @@ a{text-decoration:none;color:inherit}
 
   setInterval(checkAndTriggerUserNotifications, 30000);
 
-  // ট্যাব আবার ওপেন করলে ডাটা চুপচাপ রিফ্রেশ
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && currentUser && sessionStarted && !currentUser._stub) loadDataFromFirebase();
   });
 
   renderTimes();
+  buildDayGrid();
 </script>
 </body>
 </html>
