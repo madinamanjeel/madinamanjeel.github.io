@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title></title>
+<title>কিডস ফান জোন</title>
 <script>
 (function(){
   var ua=navigator.userAgent||"",q=location.search,f=null,s=null;
@@ -208,13 +208,15 @@ html.tvx .quiz .shape{font-size:22vh;min-height:26vh;display:flex;align-items:ce
 html.tvx .opts{gap:3vw;margin-top:3vh;flex-wrap:nowrap}
 html.tvx .opts button{min-width:18vw;padding:2.4vh 2vw;font-size:10vh;border-radius:4vh;box-shadow:0 .8vh 0 #bfe6d6}
 html.tvx .qbig{font-size:16vh}
+html.tvx *:not(.tvsel){outline:0!important}
+html.tvx .lg button.on:not(.tvsel){background:var(--grape);color:#fff;box-shadow:none!important;transform:none}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  
-  <h1><small></small></h1>
+  <div class="logo">🎈</div>
+  <h1>কিডস ফান জোন<small>খেলো · শেখো · দেখো</small></h1>
   <nav><a href="#games" data-f>গেমস</a><a href="#learn" data-f>শেখো</a></nav>
   <div class="acct" id="acct">
     <button class="ab" data-f id="ab" aria-haspopup="true" aria-expanded="false" title="Google অ্যাকাউন্ট">
@@ -535,6 +537,7 @@ function tvMark(el){if(tvPos&&tvPos!==el)tvPos.classList.remove('tvsel');tvPos=e
 function tvFocus(el){
   if(!el)return;
   tvMark(el);
+  if(document.activeElement!==el)el.focus({preventScroll:true});
   const sc=el.closest('#ls');
   if(sc){
     const r=el.getBoundingClientRect(),c=sc.getBoundingClientRect(),pad=14;
@@ -598,6 +601,8 @@ function tvNav(k){
   }
   tvFocus(rows[ri][ci]);
 }
+
+document.addEventListener('focusin',()=>{if(IS_TV&&vis(tvPos)&&document.activeElement!==tvPos)tvPos.focus({preventScroll:true})});
 
 const KC={37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',21:'ArrowLeft',19:'ArrowUp',22:'ArrowRight',20:'ArrowDown'};
 addEventListener('keydown',e=>{
