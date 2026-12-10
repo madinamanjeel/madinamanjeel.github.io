@@ -148,8 +148,9 @@ footer{text-align:center;padding:30px 0 40px;opacity:.6;font-size:15px}
 .tvonly{display:none}
 html.tvx,html.tvx *{scroll-behavior:auto!important}
 html.tvx .tvonly{display:inline-block}
-html.tvx :focus:not(.tvsel){outline:none;box-shadow:none;transform:none}
-html.tvx .tvsel{outline:.8vh solid #24214a;outline-offset:.5vh;box-shadow:0 0 0 1.5vh #ffc43d;transform:scale(1.06);position:relative;z-index:5}
+html.tvx *,html.tvx *:focus,html.tvx *:focus-visible,html.tvx .focus{outline:none!important}
+html.tvx :focus:not(.tvsel){box-shadow:none;transform:none}
+html.tvx .tvsel{box-shadow:0 0 0 1.5vh #ffc43d;transform:scale(1.06);position:relative;z-index:5}
 html.tvx .g,html.tvx .lc,html.tvx button,html.tvx a{transition:none}
 html.tvx body{height:100vh;overflow:hidden;font-size:2.4vh}
 html.tvx .wrap{max-width:none;width:100%;height:100%;padding:2.5vh 4vw;display:flex;flex-direction:column}
@@ -381,7 +382,7 @@ function show(){
 }
 function speak(){const d=DATA[cur];speakSeq(d.parts(d.items[idx],mode!=='only'))}
 let tqOpen=false;
-function openL(){$('lp').classList.add('show');document.body.classList.add('lock');history.pushState({lp:1},'');show();quiz();resetQuiz();setF($('grid').children[idx]||$('say'))}
+function openL(){$('lp').classList.add('show');document.body.classList.add('lock');history.pushState({lp:1},'');show();quiz();resetQuiz();const f0=()=>setF($('grid').children[idx]||$('say'));f0();if(IS_TV){const t=tvPos;requestAnimationFrame(()=>{if(tvPos===t&&$('lp').classList.contains('show'))f0()})}}
 function hideL(){
   if(tqOpen){tqOpen=false;$('qz').classList.remove('open')}
   $('lp').classList.remove('show');document.body.classList.remove('lock');resetQuiz();tk++;try{speechSynthesis.cancel()}catch(e){}if(au){try{au.pause()}catch(e){}}if(lastOp)setF(lastOp)
@@ -539,7 +540,7 @@ function tvDefault(){
     if(!$('qRun').hidden)return qa('#qo button')[0];
     return $('qagain');
   }
-  if($('lp').classList.contains('show'))return $('say');
+  if($('lp').classList.contains('show'))return $('grid').children[idx]||$('say');
   return qa('#gl [data-f]')[0];
 }
 let tvPos=null,lastKT=0,lastET=0,lastBT=0;
