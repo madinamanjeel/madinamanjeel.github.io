@@ -675,7 +675,6 @@ a{text-decoration:none;color:inherit}
 
   const app = initializeApp(firebaseConfig);
 
-  // ✅ লগইন সবসময় ব্রাউজারে সেভ থাকবে (IndexedDB, না হলে localStorage) — পারসিস্টেন্স শুরু থেকেই সেট
   const auth = initializeAuth(app, {
     persistence: [indexedDBLocalPersistence, browserLocalPersistence],
     popupRedirectResolver: browserPopupRedirectResolver
@@ -734,7 +733,7 @@ a{text-decoration:none;color:inherit}
   let editingId = null;
 
   let pendingCycleDays = [];
-  const CYCLE_MIN_AGE = 12; // এর বেশি বয়স হলে অপশন দেখাবে
+  const CYCLE_MIN_AGE = 12;
 
   function getHealthProfile(email) {
     return (email && userProfiles[email.toLowerCase().trim()] && userProfiles[email.toLowerCase().trim()].health) || null;
@@ -772,7 +771,6 @@ a{text-decoration:none;color:inherit}
     buildDayGrid();
   };
 
-  // চলতি তারিখ পিরিয়ডের কোন Day-তে পড়ছে তা মিলিয়ে দেখে (প্রতি মাসে পুনরাবৃত্তি)
   function isCycleDay(m, dateStr) {
     const c = m.cycle;
     if (!c || !c.start || !c.days || !c.days.length) return true;
@@ -965,7 +963,6 @@ a{text-decoration:none;color:inherit}
     } catch (e) { console.error("Medicine library save error:", e); }
   }
 
-  // ব্যাকগ্রাউন্ডে লোড হয়, মূল পেইজ আটকায় না
   async function loadGlobalMedicines() {
     try {
       allMedicines.forEach(d => recordMedDoseInMemory(d.name, d.dose));
@@ -1203,7 +1200,6 @@ a{text-decoration:none;color:inherit}
     loadDataFromFirebase();
   }
 
-  // ✅ আগে লগইন করা থাকলে সাথে সাথে পেইজ দেখাবে (ভেরিফাই স্ক্রিনের জন্য অপেক্ষা নয়)
   const cachedUser = lsGet(LS_USER, null);
   if (cachedUser && cachedUser.email) {
     startSession({ email: cachedUser.email, displayName: cachedUser.displayName || "", photoURL: cachedUser.photoURL || "", _stub: true });
@@ -1211,7 +1207,6 @@ a{text-decoration:none;color:inherit}
     showLoadingScreen("Loading...");
   }
 
-  // অ্যাপে redirect লগইনের রেজাল্ট
   getRedirectResult(auth).catch(e => console.error("Redirect result error:", e));
 
   onAuthStateChanged(auth, (user) => {
@@ -1229,7 +1224,6 @@ a{text-decoration:none;color:inherit}
         saveCurrentUserProfile(user);
       }
     } else {
-      // সত্যিই লগআউট অবস্থায় আছে
       localStorage.removeItem(LS_USER);
       currentUser = null; actingEmail = null; viewingEmail = null; sessionStarted = false;
       showLoginScreen();
@@ -1276,7 +1270,6 @@ a{text-decoration:none;color:inherit}
       const loggedEmail = currentUser.email.toLowerCase().trim();
       const isAdmin = loggedEmail === ADMIN_EMAIL;
 
-      // ছোট কালেকশনগুলো একসাথে
       const [usersSnap, linksSnap] = await Promise.all([
         getDocs(collection(db, "users")).catch(() => ({ docs: [] })),
         getDocs(collection(db, "family_links")).catch(() => ({ docs: [] }))
@@ -1288,7 +1281,6 @@ a{text-decoration:none;color:inherit}
       });
 
       if (isAdmin) {
-        // এডমিনের সবার ডাটা লাগে
         const [medSnap, histSnap] = await Promise.all([
           getDocs(collection(db, "medicines")),
           getDocs(collection(db, "med_history"))
@@ -1296,7 +1288,6 @@ a{text-decoration:none;color:inherit}
         allMedicines = medSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         allHistory = histSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       } else {
-        // সাধারণ ইউজারের শুধু নিজের ও ফ্যামিলির ডাটা
         const emails = new Set([loggedEmail, ...getDefaultFamilyViewList(loggedEmail)]);
         getAcceptedFamilyLinksFor(loggedEmail).forEach(l => emails.add((l.targetEmail || "").toLowerCase().trim()));
         const arr = Array.from(emails);
@@ -1314,7 +1305,7 @@ a{text-decoration:none;color:inherit}
       checkAndTriggerUserNotifications();
       saveCacheSoon();
 
-      loadGlobalMedicines(); // ব্যাকগ্রাউন্ড, await নয়
+      loadGlobalMedicines();
     } catch (error) {
       console.error("Error loading data:", error);
       if (!allMedicines.length) {
@@ -1466,7 +1457,6 @@ a{text-decoration:none;color:inherit}
       return;
     }
 
-    // ডিফল্ট গ্রুপের সদস্য হলে লোকালি হাইড করা হবে
     if (getDefaultFamilyViewList(actingEmail).includes(e)) {
       const arr = hiddenFamily[actingEmail] || [];
       if (!arr.includes(e)) arr.push(e);
@@ -1665,7 +1655,6 @@ a{text-decoration:none;color:inherit}
     const requesterEmail = actingEmail || loggedEmail;
     if (inputVal === requesterEmail) { showToast("Cannot send request to the same account."); return; }
 
-    // আগে হাইড করা সদস্যকে আবার অ্যাড করলে হাইড থেকে ফিরিয়ে আনা
     if (hiddenFamily[requesterEmail]) {
       hiddenFamily[requesterEmail] = hiddenFamily[requesterEmail].filter(x => x !== inputVal);
       lsSet("hc_hidden_family", hiddenFamily);
@@ -1860,22 +1849,19 @@ a{text-decoration:none;color:inherit}
       if (m.end && dateStr > m.end) return;
       if (!isCycleDay(m, dateStr)) return;
 
-      // পিরিয়ড/মাসিক তারিখের ওষুধ: ওই দিনের সব বেলাই দেখাবে
-      const cyc = !!(m.cycle && m.cycle.days && m.cycle.days.length);
-
       if (m.pattern && m.pattern.trim() !== "") {
         const [cm, cd, cn] = patternParts(m.pattern);
         const mk = c => `${m.dose || ''}${c ? ' × ' + c : ''} (${m.pattern} - ${m.meal})`.trim();
         const push = (time, category, c) => result.push({ id: m.id, name: m.name, dose: mk(c), time, category, note: m.note });
-        if (cm > 0 && (isMorning || cyc)) push("Morning", "morning", cm);
-        if (cd > 0 && (isMidday || cyc)) push("Midday", "midday", cd);
-        if (cn > 0 && (isNight || cyc)) push("Night", "night", cn);
+        if (cm > 0 && isMorning) push("Morning", "morning", cm);
+        if (cd > 0 && isMidday) push("Midday", "midday", cd);
+        if (cn > 0 && isNight) push("Night", "night", cn);
         return;
       }
 
       if (m.times && m.times.length > 0) {
         m.times.forEach(t => {
-          if (cyc || isClockTimeActiveNow(t)) {
+          if (isClockTimeActiveNow(t)) {
             result.push({ id: m.id, name: m.name, dose: `${m.dose || ''} (${m.meal || 'After meal'})`.trim(), time: t, category: 'clock', note: m.note });
           }
         });
@@ -2100,7 +2086,6 @@ a{text-decoration:none;color:inherit}
   }
 
   function renderAll() {
-    // renderContent নিজেই "today" ট্যাবে stats আপডেট করে; অন্য ট্যাবে stats এর জন্য আলাদা কল
     if (currentTab !== "today") renderToday();
     renderContent();
     saveCacheSoon();
@@ -2164,7 +2149,6 @@ a{text-decoration:none;color:inherit}
 
   setInterval(checkAndTriggerUserNotifications, 30000);
 
-  // ট্যাব আবার ওপেন করলে ডাটা চুপচাপ রিফ্রেশ
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && currentUser && sessionStarted && !currentUser._stub) loadDataFromFirebase();
   });
