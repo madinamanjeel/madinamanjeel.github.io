@@ -34,7 +34,6 @@ input[type=range]{flex:1;min-width:0;height:26px;accent-color:var(--a);outline:0
 .ctl{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.6vw,26px);margin-top:8px}
 .btn{border:2px solid transparent;border-radius:50%;background:var(--card);color:#fff;width:clamp(46px,4.4vw,72px);height:clamp(46px,4.4vw,72px);font-size:clamp(18px,1.9vw,30px);cursor:pointer;outline:0;transition:transform .15s,box-shadow .15s}
 .btn.big{background:linear-gradient(135deg,var(--a),var(--b));width:clamp(58px,5.6vw,92px);height:clamp(58px,5.6vw,92px);font-size:clamp(24px,2.4vw,38px)}
-.btn.on{color:var(--b);border-color:var(--b)}
 .side h2{margin:0 0 10px;font-size:clamp(16px,1.5vw,24px);display:flex;justify-content:space-between;align-items:center}
 .side h2 span{color:var(--muted);font-size:.7em;font-weight:500}
 .list{display:grid;gap:10px;grid-template-columns:1fr}
@@ -91,7 +90,7 @@ html.tv .item{flex-direction:column;align-items:stretch;gap:1vh;padding:.8vw;bor
 html.tv .th{width:100%}
 html.tv .item p{font-size:clamp(15px,1.5vw,26px);padding:0 .4vw .6vh}
 html.tv #fs{display:none}
-html.tv .stage.full .ui{pointer-events:none}
+html.tv .stage.full .ctl{margin-top:1.2vh}
 html.tv .stage.full .now b{font-size:clamp(20px,2.4vw,40px)}
 html.tv .stage.full .seekrow{font-size:clamp(16px,1.6vw,26px)}
 html.tv .stage.full input[type=range]{pointer-events:none;height:30px}
@@ -108,7 +107,7 @@ html.tv .stage.full .hint{display:block;color:var(--muted);font-size:clamp(13px,
       <div class="info">
         <div class="now"><small id="ct">এখন চলছে</small><b id="ti">লোড হচ্ছে…</b></div>
         <div class="seekrow"><span id="cu">0:00</span><input type="range" id="sk" min="0" max="100" value="0" step="1" aria-label="সিক"><span id="du">0:00</span></div>
-        <div class="hint">◀ ▶ ১০ সেকেন্ড (চেপে ধরলে দ্রুত) &nbsp;·&nbsp; ▲▼ বাটন / বার &nbsp;·&nbsp; OK প্লে-পজ / বাটন &nbsp;·&nbsp; Back তালিকায় ফেরা</div>
+        <div class="hint">◀ ▶ ১০ সেকেন্ড আগে/পরে (ধরে রাখলে আরও দ্রুত) &nbsp;·&nbsp; ▲ বাটন মেনু &nbsp;·&nbsp; ▼ বাটন মেনু থেকে বের &nbsp;·&nbsp; OK প্লে-পজ/বাটন &nbsp;·&nbsp; Back তালিকায় ফেরা</div>
       </div>
       <div class="ctl">
         <button class="btn" id="pv" title="আগের">⏮</button>
@@ -134,7 +133,7 @@ let KEY="AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw";
 const qk=new URLSearchParams(location.search).get("key");if(qk)KEY=qk;
 
 const TV=!!window.IS_TV,API="https://www.googleapis.com/drive/v3/files";
-let files=[],cur=0,seeking=false,fsm="",tvOpen=false,hudT;
+let files=[],cur=0,seeking=false,fsm="",tvOpen=false,hudT,holdN=0;
 const $=i=>document.getElementById(i),S=$("stage"),v=$("v"),fm=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
 const clean=n=>n.replace(/\.[a-z0-9]{2,4}$/i,"").replace(/[_]+/g," ");
 const src=id=>API+"/"+id+"?alt=media&key="+KEY;
@@ -194,11 +193,17 @@ $("pp").onclick=()=>{if(!files.length)return;if(!v.getAttribute("src"))playAt(cu
 $("nx").onclick=next;$("pv").onclick=prev;
 $("sk").oninput=e=>{seeking=true;clearTimeout(window._s);const x=e.target.value;window._s=setTimeout(()=>{if(v.duration)v.currentTime=v.duration*x/100;seeking=false},250)};
 
+/* সিক: ধরে রাখলে ধাপে ধাপে দ্রুত হয়, কখনো পরের ভিডিওতে যায় না */
+function seekBy(dir,rep){
+  if(!v.duration)return;
+  holdN=rep?holdN+1:0;
+  const step=Math.min(10*(1+Math.floor(holdN/3)),120);
+  v.currentTime=Math.max(0,Math.min(v.duration-1,v.currentTime+dir*step));
+}
+
 /* ফুলস্ক্রিন: নেটিভ → ব্যর্থ হলে সিউডো; মোবাইলে ল্যান্ডস্কেপ */
-let zone="bar",bi=1;
-function resetFocus(){zone="bar";const a=document.activeElement;if(a&&a!==document.body&&S.contains(a))a.blur()}
-function showHud(){if(!S.classList.contains("full"))return;S.classList.add("hud");clearTimeout(hudT);hudT=setTimeout(()=>{if(!v.paused){S.classList.remove("hud");resetFocus()}},4000)}
-function hideHud(){clearTimeout(hudT);S.classList.remove("hud");resetFocus()}
+function showHud(){if(!S.classList.contains("full"))return;S.classList.add("hud");clearTimeout(hudT);hudT=setTimeout(()=>{if(!v.paused)hideHud()},4000)}
+function hideHud(){clearTimeout(hudT);S.classList.remove("hud");const a=document.activeElement;if(a&&S.contains(a)&&a.blur)a.blur()}
 function leaveFull(){S.classList.remove("full","hud","rot");clearTimeout(hudT)}
 $("tap").onclick=()=>S.classList.contains("hud")?hideHud():showHud();
 document.querySelector(".ui").addEventListener("click",showHud);
@@ -219,7 +224,7 @@ document.addEventListener("fullscreenchange",nativeGone);document.addEventListen
 $("fs").onclick=()=>fsm?exitFS():enterFS();
 
 /* টিভি: ক্লিক করলে ফুলস্ক্রিন প্লেয়ার, Back দিলে আগের পজিশনে ফেরা */
-function openTV(i){tvOpen=true;zone="bar";S.classList.add("pfs","full");history.pushState({tv:1},"");playAt(i);showHud()}
+function openTV(i){tvOpen=true;S.classList.add("pfs","full");history.pushState({tv:1},"");playAt(i);showHud()}
 function closeTV(){
   if(!tvOpen)return;tvOpen=false;S.classList.remove("pfs");leaveFull();v.pause();
   const e=$("t"+cur);if(e){e.focus();e.scrollIntoView({block:"center"})}
@@ -231,109 +236,42 @@ addEventListener("popstate",()=>{
 
 /* রিমোট / কিবোর্ড */
 const BACK=["Escape","Backspace","BrowserBack","GoBack"],BACKC=[4,10009,461];
-const KC={37:"ArrowLeft",38:"ArrowUp",39:"ArrowRight",40:"ArrowDown",13:"Enter",32:" "};
-const KN={Left:"ArrowLeft",Right:"ArrowRight",Up:"ArrowUp",Down:"ArrowDown",OK:"Enter",Select:"Enter"};
-const keyOf=e=>KC[e.keyCode]||KN[e.key]||e.key;
-const pbtns=()=>[].slice.call(document.querySelectorAll(".ctl .btn")).filter(b=>b.getClientRects().length);
-const items=()=>[].slice.call(document.querySelectorAll(".item"));
-let pend=null,pendT,hold=0,li=0,lastK="",lastT=0;
-
-/* সিক: ডান/বাম চাপলে ১০ সেকেন্ড, চেপে ধরলে ক্রমে দ্রুত */
-function seekBy(d){
-  if(!v.duration)return;
-  const t=Math.max(0,Math.min(v.duration-1,(pend===null?v.currentTime:pend)+d));
-  pend=t;seeking=true;
-  $("sk").value=t/v.duration*100;$("cu").textContent=fm(t);
-  clearTimeout(pendT);
-  pendT=setTimeout(()=>{v.currentTime=pend;pend=null;seeking=false},250);
-}
-document.addEventListener("keyup",()=>{hold=0});
-document.addEventListener("focusin",e=>{const t=e.target;if(t.classList&&t.classList.contains("item"))li=+t.dataset.i});
-
-function applyFocus(){
-  if(zone==="bar")$("sk").focus({preventScroll:true});
-  else{const b=pbtns();(b[bi]||b[0]).focus({preventScroll:true})}
-}
-function gotoItem(n){
-  const it=items();if(!it.length)return;
-  li=Math.max(0,Math.min(it.length-1,n));
-  it[li].focus({preventScroll:true});
-  it[li].scrollIntoView({block:"center"});
-}
-function cols(){
-  const it=items();if(!it.length)return 1;
-  const t=it[0].offsetTop;let c=0;
-  for(const e of it){if(e.offsetTop===t)c++;else break}
-  return Math.max(1,c);
-}
-
 document.addEventListener("keydown",e=>{
-  if(!files.length)return;
-  const k=keyOf(e),a=document.activeElement;
+  if(!files.length)return;const k=e.key,a=document.activeElement;
   const mk={MediaPlayPause:()=>$("pp").click(),MediaPlay:()=>v.play(),MediaPause:()=>v.pause(),MediaTrackNext:next,MediaTrackPrevious:prev,MediaStop:()=>v.pause()};
   if(mk[k]){e.preventDefault();showHud();return mk[k]()}
-
-  const arrow=k.indexOf("Arrow")===0;
-  /* একই কী দুইবার ট্রিগার হলে (কিছু টিভি ব্রাউজার) একটা বাদ */
-  if(arrow&&!e.repeat&&k===lastK&&e.timeStamp-lastT<70){e.preventDefault();return}
-  if(arrow){lastK=k;lastT=e.timeStamp}
-
-  /* ===== প্লেয়ার ===== */
   if(S.classList.contains("full")){
     e.preventDefault();
     if(BACK.indexOf(k)>-1||BACKC.indexOf(e.keyCode)>-1)return tvOpen?history.back():exitFS();
-    const vis=S.classList.contains("hud");
-    if(!vis)zone="bar";
-    showHud();
-    if(k==="Enter"||k===" "){
-      if(!vis)applyFocus();
-      else if(zone==="btn"){const b=pbtns();(b[bi]||b[0]).click()}
-      else $("pp").click();
-    }
+    const vis=S.classList.contains("hud");showHud();
+    const btns=[$("pv"),$("pp"),$("nx")],bi=btns.indexOf(a),inb=vis&&bi>-1;
+    if(k==="Enter"||k===" "){if(vis)(inb?a:$("pp")).click()}
     else if(k==="ArrowRight"||k==="ArrowLeft"){
-      const dir=k==="ArrowRight"?1:-1;
-      if(zone==="btn"){
-        const b=pbtns();bi=Math.max(0,Math.min(b.length-1,bi+dir));applyFocus();
-      }else{
-        if(e.repeat){hold++}else{hold=0}
-        seekBy(dir*(e.repeat?Math.min(5+hold*2,90):10));applyFocus();
-      }
+      const d=k==="ArrowRight"?1:-1;
+      if(inb){const n=btns[bi+d];if(n)n.focus()}   /* বাটন মেনুতে থাকলে বাটন বদলাবে */
+      else seekBy(d,e.repeat)                       /* নইলে ১০ সেকেন্ড সিক */
     }
-    else if(k==="ArrowDown"){
-      if(zone==="bar"){zone="btn";bi=Math.max(0,pbtns().indexOf($("pp")))}
-      applyFocus();
-    }
-    else if(k==="ArrowUp"){zone="bar";applyFocus()}
+    else if(k==="ArrowUp"){if(vis&&!inb)$("pp").focus()}
+    else if(k==="ArrowDown"){if(inb&&a.blur)a.blur()}
     return;
   }
-
-  /* ===== টিভি তালিকা: গ্রিডে সিরিয়াল নেভিগেশন ===== */
-  if(TV&&arrow){
-    e.preventDefault();
-    const it=items(),n=it.length;if(!n)return;
-    if(!a||!a.classList||!a.classList.contains("item")){gotoItem(li);return}
-    const c=cols();
-    if(k==="ArrowRight")gotoItem(li+1);
-    else if(k==="ArrowLeft")gotoItem(li-1);
-    else if(k==="ArrowDown"){
-      if(li+c<n)gotoItem(li+c);
-      else if(li<Math.floor((n-1)/c)*c)gotoItem(n-1);
-    }
-    else if(k==="ArrowUp"){if(li-c>=0)gotoItem(li-c)}
-    return;
-  }
-  if(k==="Enter"&&a&&a.classList&&a.classList.contains("item")){e.preventDefault();return a.click()}
-
-  /* ===== মোবাইল/ডেস্কটপ ===== */
+  if(k==="Enter"&&a&&a.classList.contains("item")){e.preventDefault();return a.click()}
   const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(!d)return;
+  /* টিভি গ্রিড: ডান/বাম = পরপর একটা একটা করে (লাইন শেষে পরের লাইনের শুরুতে) */
+  if(TV&&d[0]&&a&&a.classList.contains("item")){
+    e.preventDefault();
+    const n=$("t"+(+a.dataset.i+d[0]));
+    if(n){n.focus();n.scrollIntoView({block:"center",behavior:"smooth"})}
+    return;
+  }
   if(a===$("sk")&&d[0]){e.preventDefault();v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+10*d[0]));return}
-  const els=[].slice.call(document.querySelectorAll(".btn,.item,#sk"));
+  const els=[].slice.call(document.querySelectorAll(TV?".item":".btn,.item,#sk"));
   if(els.indexOf(a)<0){e.preventDefault();(els[0]||$("pp")).focus();return}
   const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
   els.forEach(c=>{if(c===a)return;const q=c.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,al=dx*d[0]+dy*d[1],ac=Math.abs(dx*d[1])+Math.abs(dy*d[0]);
     if(al>5){const s=al+ac*2.5;if(s<bs){bs=s;best=c}}});
   e.preventDefault();
-  if(best){best.focus();best.scrollIntoView({block:"nearest",behavior:"smooth"})}
+  if(best){best.focus();best.scrollIntoView({block:TV?"center":"nearest",behavior:"smooth"})}
 });
 load();
 </script>
