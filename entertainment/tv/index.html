@@ -705,6 +705,9 @@
     goFullscreen(true);
   }
   tvSearch.addEventListener('focus', function () { if (!editing) tvSearch.blur(); });
+  tvSearch.addEventListener('blur', function () {
+    if (editing) { editing = false; tvSearch.readOnly = true; goFullscreen(true); }
+  });
 
   function resetPanelTimer() {
     clearTimeout(panelTimer);
@@ -713,7 +716,25 @@
     }, 30000);
   }
 
+  var histPushed = false, skipPop = false;
+  function pushPanelState() {
+    if (histPushed) return;
+    try { history.pushState({ tvPanel: 1 }, ''); histPushed = true; } catch (e) {}
+  }
+  function popPanelState() {
+    if (!histPushed) return;
+    histPushed = false;
+    skipPop = true;
+    try { history.back(); } catch (e) { skipPop = false; }
+    setTimeout(function () { skipPop = false; }, 600);
+  }
+  window.addEventListener('popstate', function () {
+    if (skipPop) { skipPop = false; return; }
+    if (histPushed) { histPushed = false; if (panelOpen) closePanel(true); }
+  });
+
   function openPanel() {
+    pushPanelState();
     RH = Math.max(64, Math.round(window.innerHeight * 0.115));
     document.documentElement.style.setProperty('--rh', RH + 'px');
     if (!panelBuilt) { panelBuilt = true; }
@@ -731,7 +752,8 @@
     resetPanelTimer();
   }
 
-  function closePanel() {
+  function closePanel(fromPop) {
+    if (fromPop !== true) popPanelState();
     panelOpen = false;
     clearTimeout(panelTimer);
     stopEdit();
@@ -758,12 +780,16 @@
     21: 'left', 19: 'up', 22: 'right', 20: 'down'
   };
 
-  window.addEventListener('keydown', function (e) {
+  function onKey(e) {
+    if (e.__tvDone) return;
+    e.__tvDone = true;
     if (!IS_TV || !body.classList.contains('state-player')) return;
 
     var k = KEYS[e.key] || KEYS[e.keyCode];
     var enter = e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23;
-    var back = e.key === 'Escape' || e.keyCode === 27 || e.keyCode === 4;
+    var back = e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack' ||
+               e.keyCode === 27 || e.keyCode === 4 || e.keyCode === 8 || e.keyCode === 461 || e.keyCode === 10009;
+    if (editing && document.activeElement !== tvSearch) { editing = false; tvSearch.readOnly = true; }
     var chUp = e.keyCode === 166, chDown = e.keyCode === 167;
 
     // Typing in the search box (keyboard open only after OK)
@@ -814,7 +840,25 @@
     else if (k === 'up') goFullscreen(true);
     else showOsd();
     e.preventDefault();
-  }, true);
+  }
+  function onKeySafe(e) { try { onKey(e); } catch (err) {} }
+  window.addEventListener('keydown', onKeySafe, true);
+  document.addEventListener('keydown', onKeySafe, true);
+
+  // Keep keyboard focus inside the page so remote keys are always received.
+  if (IS_TV) {
+    body.tabIndex = -1;
+    var refocus = function () {
+      if (editing) return;
+      var a = document.activeElement;
+      if (!a || a === document.documentElement || (a !== body && a !== tvSearch)) { try { body.focus({ preventScroll: true }); } catch (e) {} }
+      else if (a === tvSearch) { tvSearch.blur(); try { body.focus({ preventScroll: true }); } catch (e) {} }
+    };
+    setInterval(refocus, 1000);
+    window.addEventListener('focus', refocus);
+    document.addEventListener('click', refocus);
+    refocus();
+  }
 
   video.addEventListener('fullscreenchange', function () {
     if (IS_TV) return;
