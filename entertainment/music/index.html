@@ -63,7 +63,7 @@ const s=document.createElement("script");s.src="https://www.youtube.com/iframe_a
 window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{height:"200",width:"200",playerVars:{listType:"playlist",list:PL,playsinline:1},events:{onReady:ready,onStateChange:st}})};
 function ready(){try{pl.getIframe().tabIndex=-1}catch(e){}grab();ids=pl.getPlaylist()||[];build();setTimeout(()=>{ids=pl.getPlaylist()||ids;build()},1500);setF("list",0)}
 function build(){if(!ids.length)return;
-$("ls").innerHTML=ids.map((id,i)=>`<div class="t" id="t${i}" data-i="${i}"><em>${i+1}</em><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
+$("ls").innerHTML=ids.map((id,i)=>`<div class="t" tabindex="-1" id="t${i}" data-i="${i}"><em>${i+1}</em><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
 document.querySelectorAll(".t").forEach(e=>e.onclick=()=>{setF("list",+e.dataset.i);pl.playVideoAt(+e.dataset.i)});
 ids.forEach((id,i)=>{if(titles[id])return;fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;const e=$("n"+i);if(e)e.textContent=d.title;mark()}).catch(()=>{})});mark();
 if(zone==="list")setF("list",ti)}
@@ -93,7 +93,7 @@ function setF(z,i){
  if(z==="list"){const t=document.querySelectorAll(".t");if(!t.length){fe=null;return}ti=Math.max(0,Math.min(t.length-1,i));fe=t[ti];fe.scrollIntoView({block:"nearest"})}
  else if(z==="ctl"){ci=Math.max(0,Math.min(row.length-1,i));fe=row[ci]}
  else fe=$("sk");
- fe.classList.add("f")}
+ fe.classList.add("f");try{fe.focus({preventScroll:true})}catch(x){}}
 function act(i){
  const c=pl.getPlaylistIndex(),s=pl.getPlayerState();
  if(i===c&&(s===1||s===3))pl.pauseVideo();
@@ -130,8 +130,11 @@ function onKey(e){
 }
 window.addEventListener("keydown",onKey,true);
 document.addEventListener("keydown",onKey,true);
-function grab(){const a=document.activeElement;if(a&&a!==document.body){try{a.blur()}catch(e){}}try{window.focus();document.body.focus({preventScroll:true})}catch(e){}}
-setInterval(()=>{if(document.activeElement!==document.body)grab()},400);
+function grab(){
+ if(fe&&fe.isConnected){if(document.activeElement!==fe){try{fe.focus({preventScroll:true})}catch(x){}}return}
+ const a=document.activeElement;if(a&&a!==document.body){try{a.blur()}catch(x){}}
+ try{window.focus();document.body.focus({preventScroll:true})}catch(x){}}
+setInterval(grab,400);
 window.addEventListener("focus",grab);
-document.addEventListener("focusin",e=>{if(e.target!==document.body&&e.target.blur)e.target.blur()});
+document.addEventListener("focusin",e=>{if(fe&&fe.isConnected&&e.target!==fe){try{fe.focus({preventScroll:true})}catch(x){}}});
 </script></body></html>
