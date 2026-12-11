@@ -43,7 +43,7 @@ input[type=range]{width:100%;accent-color:var(--a);height:28px;outline:0;border-
  .list{height:92vh;overflow-y:auto;padding:12px 14px 12px 6px;scrollbar-width:none}
  .t{padding:1.2vh 1.2vw;gap:1.4vw}.t img{width:11vw;height:6.2vw}.t p{font-size:clamp(16px,1.7vw,28px)}.t em{font-size:clamp(14px,1.3vw,22px);width:2.4vw}
 }
-</style></head><body>
+</style></head><body tabindex="-1">
 <div id="yt"></div>
 <div class="w">
  <div class="left">
@@ -61,7 +61,7 @@ let pl,ids=[],titles={},tick;
 const $=i=>document.getElementById(i),f=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
 window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{height:"200",width:"200",playerVars:{listType:"playlist",list:PL,playsinline:1},events:{onReady:ready,onStateChange:st}})};
-function ready(){ids=pl.getPlaylist()||[];build();setTimeout(()=>{ids=pl.getPlaylist()||ids;build()},1500);setF("list",0)}
+function ready(){try{pl.getIframe().tabIndex=-1}catch(e){}grab();ids=pl.getPlaylist()||[];build();setTimeout(()=>{ids=pl.getPlaylist()||ids;build()},1500);setF("list",0)}
 function build(){if(!ids.length)return;
 $("ls").innerHTML=ids.map((id,i)=>`<div class="t" id="t${i}" data-i="${i}"><em>${i+1}</em><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
 document.querySelectorAll(".t").forEach(e=>e.onclick=()=>{setF("list",+e.dataset.i);pl.playVideoAt(+e.dataset.i)});
@@ -75,7 +75,7 @@ const m=navigator.mediaSession;
 m.setActionHandler("play",()=>pl.playVideo());m.setActionHandler("pause",()=>pl.pauseVideo());
 m.setActionHandler("nexttrack",()=>pl.nextVideo());m.setActionHandler("previoustrack",()=>pl.previousVideo());
 m.setActionHandler("seekto",d=>pl.seekTo(d.seekTime,true));}catch(e){}}
-function st(e){const pn=e.data===1;$("pp").textContent=pn?"⏸":"▶";$("now").classList.toggle("on",pn);
+function st(e){grab();const pn=e.data===1;$("pp").textContent=pn?"⏸":"▶";$("now").classList.toggle("on",pn);
 if(e.data===1||e.data===5){if(!ids.length){ids=pl.getPlaylist()||[];build()}mark();clearInterval(tick);tick=setInterval(()=>{const d=pl.getDuration(),c=pl.getCurrentTime();if(d&&!seeking){$("sk").value=c/d*100;$("cu").textContent=f(c);$("du").textContent=f(d)}},500)}
 if(e.data===2)clearInterval(tick)}
 let seeking=false,shf=false,rep=false;
@@ -130,5 +130,8 @@ function onKey(e){
 }
 window.addEventListener("keydown",onKey,true);
 document.addEventListener("keydown",onKey,true);
+function grab(){const a=document.activeElement;if(a&&a!==document.body){try{a.blur()}catch(e){}}try{window.focus();document.body.focus({preventScroll:true})}catch(e){}}
+setInterval(()=>{if(document.activeElement!==document.body)grab()},400);
+window.addEventListener("focus",grab);
 document.addEventListener("focusin",e=>{if(e.target!==document.body&&e.target.blur)e.target.blur()});
 </script></body></html>
