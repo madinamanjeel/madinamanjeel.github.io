@@ -716,25 +716,7 @@
     }, 30000);
   }
 
-  var histPushed = false, skipPop = false;
-  function pushPanelState() {
-    if (histPushed) return;
-    try { history.pushState({ tvPanel: 1 }, ''); histPushed = true; } catch (e) {}
-  }
-  function popPanelState() {
-    if (!histPushed) return;
-    histPushed = false;
-    skipPop = true;
-    try { history.back(); } catch (e) { skipPop = false; }
-    setTimeout(function () { skipPop = false; }, 600);
-  }
-  window.addEventListener('popstate', function () {
-    if (skipPop) { skipPop = false; return; }
-    if (histPushed) { histPushed = false; if (panelOpen) closePanel(true); }
-  });
-
   function openPanel() {
-    pushPanelState();
     RH = Math.max(64, Math.round(window.innerHeight * 0.115));
     document.documentElement.style.setProperty('--rh', RH + 'px');
     if (!panelBuilt) { panelBuilt = true; }
@@ -752,8 +734,7 @@
     resetPanelTimer();
   }
 
-  function closePanel(fromPop) {
-    if (fromPop !== true) popPanelState();
+  function closePanel() {
     panelOpen = false;
     clearTimeout(panelTimer);
     stopEdit();
@@ -781,8 +762,6 @@
   };
 
   function onKey(e) {
-    if (e.__tvDone) return;
-    e.__tvDone = true;
     if (!IS_TV || !body.classList.contains('state-player')) return;
 
     var k = KEYS[e.key] || KEYS[e.keyCode];
@@ -841,24 +820,14 @@
     else showOsd();
     e.preventDefault();
   }
-  function onKeySafe(e) { try { onKey(e); } catch (err) {} }
-  window.addEventListener('keydown', onKeySafe, true);
-  document.addEventListener('keydown', onKeySafe, true);
+  window.addEventListener('keydown', onKey, true);
 
-  // Keep keyboard focus inside the page so remote keys are always received.
-  if (IS_TV) {
-    body.tabIndex = -1;
-    var refocus = function () {
-      if (editing) return;
-      var a = document.activeElement;
-      if (!a || a === document.documentElement || (a !== body && a !== tvSearch)) { try { body.focus({ preventScroll: true }); } catch (e) {} }
-      else if (a === tvSearch) { tvSearch.blur(); try { body.focus({ preventScroll: true }); } catch (e) {} }
-    };
-    setInterval(refocus, 1000);
-    window.addEventListener('focus', refocus);
-    document.addEventListener('click', refocus);
-    refocus();
-  }
+  // Hook for the Android app: call from onBackPressed.
+  // Returns true if the page used the Back press (list was open and is now closed).
+  window.tvBack = function () {
+    if (IS_TV && panelOpen) { closePanel(); return true; }
+    return false;
+  };
 
   video.addEventListener('fullscreenchange', function () {
     if (IS_TV) return;
