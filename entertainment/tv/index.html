@@ -314,7 +314,13 @@
       }
     } catch (e) {}
   }
+  function hasNativeFs() {
+    try { return !!(window.AndroidDownloader && typeof AndroidDownloader.setFullscreen === 'function'); } catch (e) { return false; }
+  }
   function webFullscreen() {
+    // In the Android app, web fullscreen moves the page into a separate view that
+    // loses remote-key focus, so only the native fullscreen is used there.
+    if (hasNativeFs()) return;
     var el = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
     var fn = el.requestFullscreen || el.webkitRequestFullscreen;
