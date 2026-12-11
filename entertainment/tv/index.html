@@ -251,7 +251,7 @@
     server: 'http://tv.dgtv.xyz:8080',
     username: 'ahmed9037',
     password: '01601469037',
-    defaultChannel: 'BD | BTV National'
+    defaultChannel: 'BD | Ekattor tv'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -259,8 +259,22 @@
   var video = $('video');
   var playerEl = $('player');
 
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ckGet(k) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function ckSet(k, v) {
+    try { document.cookie = k + '=' + encodeURIComponent(v) + '; max-age=31536000; path=/'; } catch (e) {}
+  }
+  function lsGet(k) {
+    var v = null;
+    try { v = localStorage.getItem(k); } catch (e) {}
+    return v != null ? v : ckGet(k);
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+    ckSet(k, v);
+  }
 
   function detectTv() {
     try {
@@ -362,7 +376,10 @@
       .then(function () { clearTimeout(timer); });
   }
 
-  function isBD(c) { return /^\s*BD\s*\|/i.test(c.name || ''); }
+  function isBD(c) {
+    var n = String(c.name || '').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim();
+    return /^BD\s*([|｜│┃¦:\-–—]|\s)/i.test(n + ' ') && /^BD\b/i.test(n);
+  }
 
   function prepare(data) {
     var all = data.filter(function (c) { return c && c.stream_id != null && c.name; });
@@ -394,7 +411,8 @@
       for (i = 0; i < channels.length; i++) if (String(channels[i].stream_id) === last) return i;
     }
     for (i = 0; i < channels.length; i++) if (channels[i].name.toLowerCase() === want) return i;
-    for (i = 0; i < channels.length; i++) if (/btv/i.test(channels[i].name)) return i;
+    for (i = 0; i < channels.length; i++) if (isBD(channels[i]) && /ekattor/i.test(channels[i].name)) return i;
+    for (i = 0; i < channels.length; i++) if (/ekattor/i.test(channels[i].name)) return i;
     return 0;
   }
 
@@ -507,6 +525,7 @@
     $('error').classList.remove('show');
     goFullscreen();
   });
+  video.autoplay = true;
   video.addEventListener('error', showError);
 
   function showOsd() {
@@ -685,7 +704,7 @@
     $('osd').classList.remove('show');
     tvSearch.value = '';
     tvFilter('');
-    sel = Math.max(0, tvList.indexOf(idx));
+    sel = (isBD(channels[idx]) || tvList.indexOf(idx) < 0) ? Math.max(0, tvList.indexOf(idx)) : 0;
     searchSel = false;
     tvSearch.classList.remove('sel');
     $('tvpanel').classList.add('open');
@@ -731,7 +750,13 @@
 
     // Typing in the search box: keys behave normally, except these.
     if (panelOpen && document.activeElement === tvSearch) {
-      if (k === 'down' || enter) { tvSearch.blur(); setSearchSel(false); sel = Math.min(sel, Math.max(0, tvList.length - 1)); vRender(true); }
+      if (k === 'right') {
+        var atEnd = tvSearch.selectionStart === tvSearch.value.length && tvSearch.selectionEnd === tvSearch.value.length;
+        if (!atEnd) return;                       // move the caret normally
+        closePanel();
+      }
+      else if (k === 'down' || enter) { tvSearch.blur(); setSearchSel(false); sel = Math.min(sel, Math.max(0, tvList.length - 1)); vRender(true); }
+      else if (k === 'left') { return; }          // caret movement
       else if (back) { tvSearch.blur(); setSearchSel(true); }
       else { resetPanelTimer(); return; }
       resetPanelTimer();
@@ -742,7 +767,8 @@
     if (!k && !enter && !chUp && !chDown && !back) return;
 
     if (panelOpen) {
-      if (k === 'left' || k === 'right' || back) closePanel();
+      if (k === 'left') { setSearchSel(true); tvSearch.focus(); }
+      else if (k === 'right' || back) closePanel();
       else if (k === 'down') {
         if (searchSel) { setSearchSel(false); ensureVisible(); }
         else moveSel(1);
