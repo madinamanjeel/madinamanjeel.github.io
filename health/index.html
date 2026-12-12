@@ -758,9 +758,17 @@ a{text-decoration:none;color:inherit}
     if (m < 0) { y--; m += 12; }
     return { y, m, d };
   }
+  const profileTried = new Set();
+  function lazyLoadProfile() {
+    const k = viewingEmail;
+    if (!k || !currentUser || currentUser._stub || getHealthProfile(k) || profileTried.has(k)) return;
+    profileTried.add(k);
+    ensureProfile(k);
+  }
   function updateAgeLine() {
     const el = $("ageLine");
     if (!el) return;
+    lazyLoadProfile();
     const p = getHealthProfile(viewingEmail);
     const a = p && ageParts(p.dob);
     if (!a) { el.style.display = "none"; return; }
@@ -782,6 +790,7 @@ a{text-decoration:none;color:inherit}
   }
   function updateCycleVisibility() {
     const sec = $("cycleSection");
+    lazyLoadProfile();
     if (sec) sec.style.display = isFemaleOverMinAge(viewingEmail) ? "block" : "none";
   }
 
@@ -1220,7 +1229,7 @@ a{text-decoration:none;color:inherit}
       if (!currentUser) return;
       lsSet(LS_CACHE, {
         email: (currentUser.email || "").toLowerCase().trim(),
-        meds: allMedicines, hist: allHistory, links: allFamilyLinks, profiles: profilesWithoutHealth()
+        meds: allMedicines, hist: allHistory, links: allFamilyLinks, profiles: userProfiles
       });
     }, 400);
   }
@@ -1236,7 +1245,6 @@ a{text-decoration:none;color:inherit}
     allHistory = c.hist || [];
     allFamilyLinks = c.links || [];
     userProfiles = c.profiles ? { ...c.profiles } : {};
-    Object.keys(userProfiles).forEach(k => { delete userProfiles[k].health; });
     return true;
   }
 
@@ -1355,7 +1363,7 @@ a{text-decoration:none;color:inherit}
       const snap = await getDoc(doc(db, "users", k));
       if (snap.exists()) mergeProfile(k, snap.data());
       refreshProfileUI();
-    } catch (e) { console.error("Profile load error:", e); }
+    } catch (e) { console.error("Profile load error:", e); profileTried.delete(k); }
   }
 
   async function loadDataFromFirebase() {
@@ -2193,6 +2201,8 @@ a{text-decoration:none;color:inherit}
   }
 
   function renderAll() {
+    updateCycleVisibility();
+    updateAgeLine();
     if (currentTab !== "today") renderToday();
     renderContent();
     saveCacheSoon();
