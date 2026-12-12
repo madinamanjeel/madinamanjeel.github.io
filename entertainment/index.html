@@ -2,197 +2,72 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Entertainment Zone</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<script>
-(function () {
-  var tv = false;
-  try {
-    var q = new URLSearchParams(location.search).get('tv');
-    if (q === '1') tv = true;
-    else if (q === '0') tv = false;
-    else {
-      tv = /Android TV|GoogleTV|AFT[A-Z]|BRAVIA|SmartTV|Smart-TV|HbbTV|Tizen|Web0S|WebOS|CrKey|MiBOX|SHIELD|\bTV\b/i.test(navigator.userAgent || '');
-      if (!tv && window.matchMedia) tv = innerWidth >= 1200 && matchMedia('(any-pointer: none)').matches;
-    }
-  } catch (e) {}
-  if (tv) document.documentElement.classList.add('tv');
-})();
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-:root {
-  --bg: #1a1a1a;
-  --panel: #2a2a2a;
-  --card: #333;
-  --gold: #c5a47e;
-  --gold-hi: #e0bb95;
-  --text: #f5f5f5;
-  --line: #444;
-  --title: 'Cinzel', serif;
-  --body: 'Lora', serif;
-}
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  padding: max(20px, env(safe-area-inset-top)) env(safe-area-inset-right) max(20px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
-  font-family: var(--body);
-  color: var(--text);
-  background: var(--bg) url('https://www.transparenttextures.com/patterns/dark-wood.png');
-  overflow-x: hidden;
-}
-.panel {
-  width: calc(100% - 40px);
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 30px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0,0,0,.6);
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 25px;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  min-height: 140px;
-  padding: 25px 15px;
-  text-align: center;
-  text-decoration: none;
-  color: var(--text);
-  background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0,0,0,.4);
-  outline: none;
-  transition: transform .25s, box-shadow .25s, border-color .25s, background-color .25s;
-}
-.card i { font-size: 2.5em; color: var(--gold); }
-.card span { font-size: 1.1em; font-weight: 600; letter-spacing: 1px; overflow-wrap: anywhere; }
-.card:focus,
-.card.active {
-  border-color: var(--gold-hi);
-  background: #3d3830;
-  box-shadow: 0 0 0 4px var(--gold), 0 0 30px rgba(197,164,126,.6);
-  transform: scale(1.05);
-}
-.card:focus i, .card.active i, .card:focus span, .card.active span { color: var(--gold-hi); }
-.card:active { transform: scale(.97); }
-@media (hover: hover) {
-  .card:hover {
-    border-color: var(--gold);
-    transform: translateY(-6px);
-    box-shadow: 0 10px 25px rgba(0,0,0,.5), 0 0 25px rgba(197,164,126,.5);
-  }
-}
-@media (max-width: 768px) {
-  .panel { width: calc(100% - 30px); padding: 20px; }
-  .grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-}
-@media (max-width: 480px) {
-  .panel { width: calc(100% - 24px); padding: 16px; margin: 12px auto; }
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .card { min-height: 120px; padding: 20px 8px; }
-  .card i { font-size: 2em; }
-  .card span { font-size: .95em; letter-spacing: .3px; }
-}
-html.tv { font-size: 22px; }
-html.tv body { padding: 3vh 5vw; cursor: none; }
-html.tv .panel { width: 100%; max-width: none; margin: 0; padding: 4vh 3vw; }
-html.tv .grid { grid-template-columns: repeat(4, 1fr); gap: 2.4vw; padding: 1.5vh 1vw; }
-html.tv .card { min-height: 24vh; transition: none; }
-html.tv .card:hover { transform: none; }
-html.tv .card:focus, html.tv .card.active { transform: scale(1.06); }
-html.tv .card i { font-size: 3.6em; }
-html.tv .card span { font-size: 1.25em; }
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+:root{--wood:#24150d;--paper:#e8d6ac;--paper2:#cdb17a;--ink:#3b2314;--brass:#c79a4b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(18px,4vmin,44px);
+  padding:calc(20px + env(safe-area-inset-top,0px)) 4vw calc(20px + env(safe-area-inset-bottom,0px));
+  font-family:Cinzel,Georgia,serif;color:var(--paper);
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75)),repeating-linear-gradient(92deg,rgba(255,200,130,.04) 0 2px,transparent 2px 9px,rgba(0,0,0,.14) 9px 11px,transparent 11px 23px),var(--wood)}
+h1{font-family:"Cinzel Decorative",Cinzel,serif;font-size:clamp(26px,6vmin,64px);text-align:center;color:var(--brass);text-shadow:0 2px 0 #000,0 0 24px rgba(199,154,75,.4)}
+main{width:100%;max-width:1100px;color:var(--ink);padding:clamp(44px,7vmin,80px) clamp(14px,3vw,44px) clamp(18px,4vmin,44px);border-radius:50% 50% 10px 10px/110px 110px 10px 10px;
+  background:radial-gradient(ellipse at center,var(--paper) 45%,var(--paper2));
+  border:3px solid var(--brass);outline:2px solid var(--brass);outline-offset:5px;box-shadow:inset 0 0 60px rgba(90,52,20,.55),0 20px 45px rgba(0,0,0,.7)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.2vmin,24px)}
+a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vmin,18px);min-height:clamp(110px,22vmin,220px);padding:14px 8px;
+  text-align:center;text-decoration:none;font-weight:700;font-size:clamp(14px,2.6vmin,28px);color:var(--paper);
+  background:linear-gradient(#7d2a20,#4f130f);border:2px solid var(--brass);border-radius:50% 50% 8px 8px/32px 32px 8px 8px;
+  box-shadow:inset 0 0 0 3px #4f130f,inset 0 0 0 4px rgba(199,154,75,.6),0 4px 8px rgba(60,30,10,.5);outline:0}
+a i{font-size:2em;color:var(--brass)}
+a:last-child{grid-column:1/-1}
+a:hover,a:focus{background:linear-gradient(#e7c277,#b9883a);color:#2a1508}
+a:hover i,a:focus i{color:#4f130f}
+a:focus{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 26px #ffcf6b}
+@media (min-width:760px){
+  nav{grid-template-columns:repeat(6,1fr)}
+  a,a:last-child{grid-column:span 2}
+  a:nth-child(4){grid-column:2/span 2}
 }
 </style>
 </head>
 <body>
-
-<main class="panel">
-  <nav class="grid" id="menu">
-    <a class="card" href="tv/index.html"><i class="fas fa-tv"></i><span>TV</span></a>
-    <a class="card" href="https://madinamanjeel.github.io/entertainment/movies/index.html"><i class="fas fa-film"></i><span>Movies</span></a>
-    <a class="card" href="https://madinamanjeel.github.io/entertainment/turkish/index.html"><i class="fa-solid fa-masks-theater"></i><span>Turkish Series</span></a>
-    <a class="card" href="https://madinamanjeel.github.io/entertainment/music/index.html"><i class="fas fa-music"></i><span>Music</span></a>
-    <a class="card" href="https://youtube.com/playlist?list=PLGOghD4_R8mEoCdtYbysczeWAQeKSfRU7&feature=shared"><i class="fa-solid fa-feather-pointed"></i><span>Humayun Ahmed collections</span></a>
+<h1>Entertainment Zone</h1>
+<main>
+  <nav>
+    <a href="tv/index.html"><i class="fas fa-tv"></i>TV</a>
+    <a href="https://madinamanjeel.github.io/entertainment/movies/index.html"><i class="fas fa-film"></i>Movies</a>
+    <a href="https://madinamanjeel.github.io/entertainment/turkish/index.html"><i class="fa-solid fa-masks-theater"></i>Turkish Series</a>
+    <a href="https://madinamanjeel.github.io/entertainment/music/index.html"><i class="fas fa-music"></i>Music</a>
+    <a href="https://youtube.com/playlist?list=PLGOghD4_R8mEoCdtYbysczeWAQeKSfRU7&amp;feature=shared"><i class="fa-solid fa-feather-pointed"></i>Humayun Ahmed collections</a>
   </nav>
 </main>
-
 <script>
-(function () {
-  if (!document.documentElement.classList.contains('tv')) return;
-
-  var grid = document.getElementById('menu');
-  var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
-  var cur = 0;
-
-  function columns() {
-    return getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-  }
-
-  function select(n) {
-    cards[cur].classList.remove('active');
-    cur = n;
-    cards[cur].classList.add('active');
-    cards[cur].focus({ preventScroll: true });
-    cards[cur].scrollIntoView({ block: 'nearest' });
-  }
-
-  var dirs = {
-    37: 'left', 39: 'right', 38: 'up', 40: 'down',
-    21: 'left', 22: 'right', 19: 'up', 20: 'down'
-  };
-
-  window.addEventListener('keydown', function (e) {
-    var k = e.keyCode;
-    if (k === 13 || k === 23) {
-      e.preventDefault();
-      cards[cur].click();
-      return;
-    }
-    var d = dirs[k];
-    if (!d) return;
-    e.preventDefault();
-    e.stopPropagation();
-
-    var c = columns(), n = cards.length, next = cur;
-    if (d === 'left' && cur % c > 0) next = cur - 1;
-    else if (d === 'right' && cur % c < c - 1 && cur + 1 < n) next = cur + 1;
-    else if (d === 'up' && cur - c >= 0) next = cur - c;
-    else if (d === 'down') {
-      if (cur + c < n) next = cur + c;
-      else if (Math.floor(cur / c) < Math.floor((n - 1) / c)) next = n - 1;
-    }
-    if (next !== cur) select(next);
-  }, true);
-
-  cards.forEach(function (card, i) {
-    card.addEventListener('focus', function () {
-      if (i !== cur) {
-        cards[cur].classList.remove('active');
-        cur = i;
-        card.classList.add('active');
-      }
-    });
-  });
-
-  window.addEventListener('pageshow', function () { select(cur); });
-  select(0);
+(function(){
+  const L=[...document.querySelectorAll("a")];
+  let pick=0,last=-1e9;
+  try{pick=+sessionStorage.getItem("home")||0}catch(e){}
+  L.forEach((a,i)=>a.addEventListener("focus",()=>{try{sessionStorage.setItem("home",i)}catch(e){}}));
+  if(!matchMedia("(pointer:coarse)").matches)(L[pick]||L[0]).focus();
+  const CODE={37:[-1,0],38:[0,-1],39:[1,0],40:[0,1],21:[-1,0],19:[0,-1],22:[1,0],20:[0,1]};
+  addEventListener("keydown",e=>{
+    const a=document.activeElement;
+    if(e.keyCode===23&&L.includes(a)){e.preventDefault();a.click();return}
+    const d=CODE[e.keyCode];if(!d)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(e.timeStamp-last<120)return;last=e.timeStamp;   /* টিভি এক চাপে দুইবার পাঠালে বাদ */
+    if(!L.includes(a)){L[0].focus();return}
+    const mid=x=>{const r=x.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+    const c=mid(a);let best,score=1e9;
+    L.forEach(x=>{if(x===a)return;const m=mid(x),dx=m[0]-c[0],dy=m[1]-c[1];
+      if(d[0]&&Math.abs(dy)>5)return;               /* ডানে-বামে শুধু একই সারিতে */
+      const along=dx*d[0]+dy*d[1];if(along<5)return;
+      const s=along+Math.abs(d[1]?dx:dy);if(s<score){score=s;best=x}});
+    if(best){best.focus();best.scrollIntoView({block:"nearest"})}
+  },true);
 })();
 </script>
 </body>
