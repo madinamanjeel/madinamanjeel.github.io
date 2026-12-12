@@ -32,7 +32,7 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.2vmin,24px)}
   .item,.item:last-child{grid-column:span 2}
   .item:last-child{grid-column:3/span 2}
 }
-#player{position:fixed;inset:0;z-index:50;background:#000;display:none}
+#player{outline:0;position:fixed;inset:0;z-index:50;background:#000;display:none}
 body.playing #player{display:block}
 #player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:2;appearance:none;font-family:inherit;font-weight:700;cursor:pointer;
@@ -54,16 +54,16 @@ body.playing #player{display:block}
     <a class="item" href="https://photos.app.goo.gl/toAa2Seo5PdziGhZ9"><i class="fa-solid fa-paw"></i>Pets</a>
   </nav>
 </main>
-<div id="player" aria-hidden="true">
+<div id="player" tabindex="-1" aria-hidden="true">
   <button id="close" type="button"><i class="fa-solid fa-xmark"></i> Close</button>
 </div>
 
 <script>
 (function(){
-  const VIDEO="https://www.youtube.com/embed/r6A6YrtlkSk?autoplay=1&rel=0&playsinline=1";
+  const VIDEO="https://www.youtube.com/embed/r6A6YrtlkSk?autoplay=1&rel=0&playsinline=1&enablejsapi=1";
   const L=[...document.querySelectorAll(".item")];
   const player=document.getElementById("player"),closeBtn=document.getElementById("close"),album=document.getElementById("album");
-  let pick=0,last=-1e9,frame=null;
+  let pick=0,last=-1e9,frame=null,cur=0,state=-1;
   try{pick=+sessionStorage.getItem("fhome")||0}catch(e){}
   L.forEach((a,i)=>a.addEventListener("focus",()=>{try{sessionStorage.setItem("fhome",i)}catch(e){}}));
 
@@ -75,12 +75,14 @@ body.playing #player{display:block}
     frame.src=VIDEO;
     frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
     frame.setAttribute("allowfullscreen","");
+    frame.setAttribute("tabindex","-1");
+    frame.addEventListener("load",()=>{listen();setTimeout(listen,1000)});
     player.insertBefore(frame,closeBtn);
     document.body.classList.add("playing");
     player.setAttribute("aria-hidden","false");
     history.pushState({v:1},"");
     try{const r=player.requestFullscreen||player.webkitRequestFullscreen;if(r)r.call(player)}catch(e){}
-    closeBtn.focus();
+    player.focus();
   }
 
   function closePlayer(){
@@ -88,6 +90,7 @@ body.playing #player{display:block}
     document.body.classList.remove("playing");
     player.setAttribute("aria-hidden","true");
     if(frame){frame.remove();frame=null}
+    cur=0;state=-1;
     try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
     album.focus();
   }
@@ -95,6 +98,23 @@ body.playing #player{display:block}
   function requestClose(){
     if(history.state&&history.state.v)history.back();else closePlayer();
   }
+
+  function send(func,args){
+    try{if(frame)frame.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"*")}catch(e){}
+  }
+  function listen(){
+    try{if(frame)frame.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*")}catch(e){}
+  }
+  addEventListener("message",e=>{
+    if(!frame||e.source!==frame.contentWindow)return;
+    let d=e.data;
+    if(typeof d==="string"){try{d=JSON.parse(d)}catch(x){return}}
+    if(d&&d.event==="infoDelivery"&&d.info){
+      if(typeof d.info.currentTime==="number")cur=d.info.currentTime;
+      if(typeof d.info.playerState==="number")state=d.info.playerState;
+    }
+  });
+  addEventListener("blur",()=>{setTimeout(()=>{if(playing()&&document.activeElement===frame)player.focus()},0)});
 
   album.addEventListener("click",openPlayer);
   closeBtn.addEventListener("click",requestClose);
@@ -110,8 +130,19 @@ body.playing #player{display:block}
     const a=document.activeElement;
     const back=e.key==="Escape"||e.key==="Backspace"||e.key==="GoBack"||e.keyCode===27||e.keyCode===8||e.keyCode===10009||e.keyCode===461;
     if(playing()){
-      if(back){e.preventDefault();requestClose()}
-      else if(e.keyCode===23&&a===closeBtn){e.preventDefault();requestClose()}
+      const k=e.keyCode;
+      if(back){e.preventDefault();requestClose();return}
+      if(k===38||k===19){e.preventDefault();closeBtn.focus();return}
+      if(k===40||k===20){e.preventDefault();player.focus();return}
+      if(k===13||k===23){
+        e.preventDefault();
+        if(a===closeBtn)requestClose();else send(state===1?"pauseVideo":"playVideo");
+        return;
+      }
+      if(a!==closeBtn){
+        if(k===37||k===21){e.preventDefault();send("seekTo",[Math.max(0,cur-10),true])}
+        else if(k===39||k===22){e.preventDefault();send("seekTo",[cur+10,true])}
+      }
       return;
     }
     if(e.keyCode===23&&L.includes(a)){e.preventDefault();a.click();return}
