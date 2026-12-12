@@ -1,336 +1,381 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bangla Movies</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        /* CSS Variables for easy theme management */
-        :root {
-            --background-tex: url('https://www.transparenttextures.com/patterns/dark-wood.png');
-            --primary-bg: #1a1a1a;
-            --container-bg: #2d2d2d;
-            --accent-gold: #c5a47e;
-            --accent-gold-hover: #e0bb95;
-            --text-light: #f5f5f5;
-            --text-dark: #333;
-            --border-color: #444;
-            --font-title: 'Cinzel', serif;
-            --font-body: 'Lora', serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Theater · Drive</title>
+<script>
+(function(){var ua=navigator.userAgent||"",q=location.search;
+var auto=/\b(TV|SmartTV|SMART-TV|AFT[A-Z0-9]*|BRAVIA|Tizen|Web0S|WebOS|HbbTV|CrKey)\b/i.test(ua)||(innerWidth>=960&&navigator.maxTouchPoints===0&&!matchMedia("(pointer:fine)").matches);
+window.IS_TV=/[?&]tv=1/.test(q)?true:/[?&]tv=0/.test(q)?false:auto;
+if(window.IS_TV)document.documentElement.classList.add("tv");})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#ff3d4f;--b:#ffb703;--bg:#0a0710;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--text:#f7f3ff;--muted:#a79fc0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hind Siliguri",Arial,sans-serif;
+  background:radial-gradient(70vw 50vh at 50% -10%,rgba(255,61,79,.35),transparent 65%),radial-gradient(50vw 40vh at 100% 100%,rgba(255,183,3,.18),transparent 60%),var(--bg) fixed}
+.wrap{max-width:1700px;margin:0 auto;padding:clamp(12px,2.2vw,40px)}
+.layout{display:grid;gap:clamp(14px,2vw,30px)}
+@media (min-width:1000px){.layout{grid-template-columns:1.9fr 1fr;align-items:start}}
+.stage{position:relative;background:#000;border-radius:22px;padding:clamp(10px,1.2vw,18px);border:1px solid var(--line);box-shadow:0 25px 70px rgba(0,0,0,.65),0 0 60px rgba(255,61,79,.25)}
+.screen{position:relative;padding-bottom:56.25%;height:0;border-radius:14px;overflow:hidden;background:#111}
+#v,#fb{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+#fb{display:none}
+.fbmode #fb{display:block}
+.fbmode .tap{display:none!important}
+.th .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#2a1633,#1b1626)}
+.now{margin:12px 4px 6px}
+.now small{color:var(--b);font-weight:700;letter-spacing:1px;font-size:clamp(11px,1vw,15px)}
+.now b{display:block;font-size:clamp(16px,1.7vw,28px);line-height:1.3;margin-top:2px}
+.seekrow{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:clamp(12px,1.1vw,17px)}
+input[type=range]{flex:1;min-width:0;height:26px;accent-color:var(--a);outline:0;border-radius:13px;margin:0}
+.ctl{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.6vw,26px);margin-top:8px}
+.btn{border:2px solid transparent;border-radius:50%;background:var(--card);color:#fff;width:clamp(46px,4.4vw,72px);height:clamp(46px,4.4vw,72px);font-size:clamp(18px,1.9vw,30px);cursor:pointer;outline:0;transition:transform .15s,box-shadow .15s}
+.btn.big{background:linear-gradient(135deg,var(--a),var(--b));width:clamp(58px,5.6vw,92px);height:clamp(58px,5.6vw,92px);font-size:clamp(24px,2.4vw,38px)}
+.side h2{margin:0 0 10px;font-size:clamp(16px,1.5vw,24px);display:flex;justify-content:space-between;align-items:center}
+.side h2 span{color:var(--muted);font-size:.7em;font-weight:500}
+.list{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:1000px){.list{max-height:calc(100vh - 110px);overflow-y:auto;padding:6px;scrollbar-width:none}}
+.item{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer;outline:0;transition:transform .15s,box-shadow .15s,border-color .15s}
+.th{position:relative;flex:none;width:clamp(120px,34vw,210px);border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#1b1626}
+@media (min-width:1000px){.th{width:clamp(130px,11vw,210px)}}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.num{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.7);border-radius:8px;padding:1px 8px;font-size:12px}
+.eq{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-size:clamp(22px,2vw,32px)}
+.item.cur .eq{display:flex}
+.item.cur{border-color:var(--a);background:rgba(255,61,79,.16)}
+.item p{margin:0;font-size:clamp(13px,1.15vw,19px);line-height:1.35;flex:1}
+.item:hover{border-color:var(--b)}
+.btn:focus,.item:focus,input[type=range]:focus{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px rgba(255,61,79,.5),0 0 34px rgba(255,183,3,.7);transform:scale(1.04);position:relative;z-index:3}
+.msg{color:var(--muted);padding:20px;text-align:center}
 
-        body {
-            font-family: var(--font-body);
-            margin: 0;
-            padding: 0;
-            background-color: var(--primary-bg);
-            background-image: var(--background-tex);
-            color: var(--text-light);
-        }
+/* ফুলস্ক্রিন (নেটিভ বা সিউডো): বাটন লুকানো, টাচ/OK দিলে দেখাবে */
+.stage:fullscreen{width:100%;height:100%}
+.stage.full{border-radius:0;border:0;padding:0;margin:0;background:#000}
+.stage.pfs{position:fixed;inset:0;z-index:100}
+.stage.pfs.rot{inset:auto;top:0;left:100%;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+.stage.full .screen{position:absolute;inset:0;height:auto;padding:0;border-radius:0}
+.tap{display:none}
+.stage.full .tap{display:block;position:absolute;inset:0;z-index:4}
+.stage.full .ui{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:8vh 3vw calc(2vh + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.92));opacity:0;pointer-events:none;transition:opacity .25s}
+.stage.full.hud .ui{opacity:1;pointer-events:auto}
+.stage.full .info{padding:0}
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #222;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--accent-gold);
-            border-radius: 5px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--accent-gold-hover);
-        }
+/* মোবাইল: স্টিকি কমপ্যাক্ট প্লেয়ার */
+@media (max-width:999px){
+  html:not(.tv) .wrap{padding:0 0 24px}
+  html:not(.tv) .layout{display:block}
+  html:not(.tv) .stage:not(.pfs):not(:fullscreen){position:sticky;top:0;z-index:30;border-radius:0 0 16px 16px;border:0;padding:env(safe-area-inset-top,0) 0 6px}
+  html:not(.tv) .stage:not(.pfs):not(:fullscreen) .screen{border-radius:0}
+  html:not(.tv) .info{padding:4px 10px 0}
+  html:not(.tv) .now{margin:0 0 2px;display:flex;align-items:baseline;gap:8px}
+  html:not(.tv) .now small{white-space:nowrap;font-size:11px}
+  html:not(.tv) .now b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;margin:0}
+  html:not(.tv) input[type=range]{height:20px}
+  html:not(.tv) .ctl{gap:14px;margin-top:0}
+  html:not(.tv) .btn{width:40px;height:40px;font-size:17px}
+  html:not(.tv) .btn.big{width:48px;height:48px;font-size:20px}
+  html:not(.tv) .side{padding:12px}
+}
 
-        .playlist {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: var(--container-bg);
-            border-left: 1px solid var(--border-color);
-            border-right: 1px solid var(--border-color);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
-        
-        .sticky-top-section {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background: var(--container-bg);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-        }
-        
-        .series-banner img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            border-bottom: 2px solid var(--accent-gold);
-        }
-
-        .playlist h2 {
-            font-family: var(--font-title);
-            text-align: center;
-            font-size: 1.7em;
-            margin: 0;
-            padding: 20px 0;
-            color: var(--accent-gold);
-            text-shadow: 0 0 10px rgba(197, 164, 126, 0.5);
-            letter-spacing: 2px;
-            white-space: nowrap; 
-            overflow: hidden; 
-            text-overflow: ellipsis; 
-        }
-        
-        .sticky-player {
-            padding: 10px;
-        }
-
-        iframe {
-            display: block;
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            background: #000;
-        }
-
-        .video-title {
-            text-align: center;
-            font-size: 1.2em;
-            font-weight: 600;
-            padding: 15px;
-            color: var(--text-light);
-            background: rgba(0,0,0,0.2);
-            border-top: 1px solid var(--border-color);
-        }
-
-        #video-list {
-            list-style: none;
-            padding: 15px 20px;
-            margin: 0;
-        }
-
-        .video-item {
-            display: flex;
-            align-items: center;
-            padding: 15px;
-            margin-bottom: 8px;
-            background: transparent;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
-            border: 1px solid var(--border-color);
-        }
-        
-        .video-item:hover {
-            background-color: rgba(197, 164, 126, 0.1);
-            transform: translateX(5px);
-            box-shadow: 0 0 15px var(--accent-gold), 0 0 25px var(--accent-gold-hover);
-            border-color: var(--accent-gold);
-        }
-        
-        .video-name {
-            font-size: 1.1em;
-            font-weight: 600;
-            color: var(--text-light);
-        }
-        
-        /* Season Dropdown Styling */
-        .season-select {
-            position: relative;
-            margin: 20px auto;
-            width: 220px;
-            text-align: center;
-        }
-
-        .season-button {
-            font-family: var(--font-body);
-            font-weight: 600;
-            background-color: transparent;
-            color: var(--accent-gold);
-            padding: 12px 20px;
-            border: 2px solid var(--accent-gold);
-            border-radius: 5px;
-            cursor: pointer;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: all 0.3s ease;
-        }
-        
-        .season-button:hover {
-            background-color: var(--accent-gold);
-            color: var(--text-dark);
-        }
-        
-        .season-dropdown {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background-color: #3a3a3a;
-            border: 1px solid var(--border-color);
-            border-top: none;
-            border-radius: 0 0 5px 5px;
-            overflow: hidden;
-            display: none;
-            z-index: 10;
-        }
-
-        .season-dropdown a {
-            display: block;
-            padding: 12px 15px;
-            text-decoration: none;
-            color: var(--text-light);
-            transition: background-color 0.3s ease;
-        }
-
-        .season-dropdown a:hover {
-            background-color: var(--accent-gold);
-            color: var(--text-dark);
-        }
-        
-        .season-button::after {
-            content: '\25BE';
-            font-size: 1em;
-            margin-left: 10px;
-        }
-        
-        /* For mobile devices */
-        @media (max-width: 768px) {
-            .playlist {
-                max-width: 100%; 
-            }
-            .series-banner img {
-                height: 120px;
-            }
-            .playlist h2 {
-                font-size: 1.5em; 
-                white-space: normal; 
-            }
-            .sticky-player {
-                padding: 5px; 
-            }
-            .video-item {
-                padding: 12px;
-            }
-        }
-
-    </style>
+/* টিভি: শুধু গ্রিড, ক্লিক করলে ফুলস্ক্রিন প্লেয়ার */
+html.tv,html.tv body{overflow:hidden}
+html.tv .wrap{max-width:none;padding:2vh 3vw}
+html.tv .layout{display:block}
+html.tv .stage:not(.pfs){position:absolute;left:-9999px;top:0;width:1280px;opacity:0;pointer-events:none}
+html.tv .side h2{height:6vh;margin:0 0 1vh;font-size:clamp(20px,2vw,34px)}
+/* এক স্ক্রিনে এক পেজ, কোনো স্ক্রল নেই */
+html.tv .list{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:2vw 1.6vw;height:89vh;max-height:none;overflow:visible;padding:8px}
+html.tv .item{flex-direction:column;align-items:stretch;gap:1vh;padding:.8vw;border-radius:1.4vw;min-width:0;min-height:0}
+html.tv .th{width:100%;flex:1;min-height:0;aspect-ratio:auto}
+html.tv .th img{position:absolute;inset:0}
+html.tv .item p{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(15px,1.5vw,26px);padding:0 .4vw .6vh}
+/* টিভিতে বাড়তি লাল ফোকাস বন্ধ */
+html.tv .item.cur{border-color:var(--line);background:var(--card)}
+html.tv .item.cur .eq{display:none}
+html.tv #fs{display:none}
+html.tv .stage.full .ctl{margin-top:1.2vh}
+html.tv .stage.full .now b{font-size:clamp(20px,2.4vw,40px)}
+html.tv .stage.full .seekrow{font-size:clamp(16px,1.6vw,26px)}
+html.tv .stage.full input[type=range]{pointer-events:none;height:30px}
+.hint{display:none}
+html.tv .stage.full .hint{display:block;color:var(--muted);font-size:clamp(13px,1.3vw,20px);margin-top:1vh}
+/* প্লেয়ারের বাটন ফোকাস */
+.btn.sel{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 34px rgba(255,183,3,.9);transform:scale(1.1)}
+input[type=range].sel{outline:4px solid #fff;outline-offset:4px;box-shadow:0 0 34px rgba(255,183,3,.9)}
+/* টিভিতে ফোকাস সরার সময় লাল ঝলক বন্ধ */
+html.tv .item{transition:none;-webkit-tap-highlight-color:transparent}
+html.tv .item:focus{box-shadow:0 0 34px rgba(255,183,3,.7)}
+/* ===== এন্টিক রঙ ===== */
+:root{--a:#8a2e20;--b:#c79a4b;--bg:#24150d;--card:linear-gradient(#ecdcb4,#cdb17a);--line:#c79a4b;--text:#f0e0b8;--muted:#c4a876;--ink:#3b2314}
+body{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75)),repeating-linear-gradient(92deg,rgba(255,200,130,.04) 0 2px,transparent 2px 9px,rgba(0,0,0,.14) 9px 11px,transparent 11px 23px),var(--bg) fixed}
+.side h2,.now b{font-family:Cinzel,"Hind Siliguri",Georgia,serif}
+.side h2 b{color:var(--b)}
+.stage{border:2px solid var(--line);box-shadow:0 25px 70px rgba(0,0,0,.65),0 0 40px rgba(199,154,75,.25)}
+.stage.full{border:0}
+.item{color:var(--ink);box-shadow:inset 0 0 18px rgba(90,52,20,.35)}
+.item.cur{background:linear-gradient(#e7c277,#b9883a);border-color:var(--a)}
+.item p{font-weight:700}
+.th,.th .ph{background:linear-gradient(#7d2a20,#4f130f)}
+.num{color:#f0e0b8;border:1px solid var(--b)}
+.btn{color:var(--ink);border-color:var(--line)}
+.btn.big{background:linear-gradient(#a33a2a,#4f130f);color:#f0e0b8}
+.btn:focus,.item:focus,input[type=range]:focus,.btn.sel,input[type=range].sel{box-shadow:0 0 34px #ffcf6b}
+</style>
 </head>
 <body>
-    <div class="playlist">
-        <div class="sticky-top-section">
-            
-            <h2>Bangla Movies</h2>
-            
-            <div class="sticky-player">
-                <iframe id="player" src="" frameborder="0" allowfullscreen></iframe>
-            </div>
-            <div class="video-title" id="current-video-title">Select a video to play</div>
+<div class="wrap">
+  <div class="layout">
+    <section class="stage" id="stage">
+      <div class="screen" id="screen"><video id="v" playsinline preload="metadata"></video><iframe id="fb" allow="autoplay; fullscreen"></iframe><div class="tap" id="tap"></div></div>
+      <div class="ui">
+      <div class="info">
+        <div class="now"><small id="ct">এখন চলছে</small><b id="ti">লোড হচ্ছে…</b></div>
+        <div class="seekrow"><span id="cu">0:00</span><input type="range" id="sk" min="0" max="100" value="0" step="1" aria-label="সিক"><span id="du">0:00</span></div>
+        <div class="hint">◀ ▶ ১০ সেকেন্ড আগে/পরে (ধরে রাখলে আরও দ্রুত) &nbsp;·&nbsp; ▲ বাটন মেনু &nbsp;·&nbsp; ▼ বাটন মেনু থেকে বের &nbsp;·&nbsp; OK প্লে-পজ/বাটন &nbsp;·&nbsp; Back তালিকায় ফেরা</div>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="pv" title="আগের">⏮</button>
+        <button class="btn big" id="pp" title="প্লে/পজ">▶</button>
+        <button class="btn" id="nx" title="পরের">⏭</button>
+        <button class="btn" id="fs" title="ফুলস্ক্রিন">⛶</button>
+      </div>
+      </div>
+    </section>
 
-            <div class="season-select">
-                <button class="season-button" onclick="toggleSeasonDropdown()">
-                    <span>Category</span>
-                </button>
-               
-<div id="seasonDropdown" class="season-dropdown">
-                   
-                    <a href="index.html">Recent Movies</a>
-                    <a href="old.html">Old Movies</a>
-                    
-                </div>
+    <aside class="side">
+      <h2><b id="fn">সব ভিডিও</b> <span id="cnt"></span></h2>
+      <div class="list" id="ls"><div class="msg">ভিডিও লোড হচ্ছে…</div></div>
+    </aside>
+  </div>
+</div>
 
-            </div>
-        </div>
+<script>
+/* ===== টিভি পেজ ও বাটন নেভিগেশন (মূল স্ক্রিপ্টের আগে থাকতে হবে) ===== */
+(function(){
+  const COLS=4, ROWS=3, PER=COLS*ROWS;   /* ২৪টা চাইলে COLS=6, ROWS=4 */
+  const root=document.documentElement, el=id=>document.getElementById(id);
+  root.style.setProperty("--cols",COLS);
+  root.style.setProperty("--rows",ROWS);
+  const items=()=>[...document.querySelectorAll(".item")];
+  let sel=-1, last=0;
 
-        <ul id="video-list">
-            </ul>
-    </div>
+  function show(n,focus){
+    const L=items(); if(!window.IS_TV||!L.length)return;
+    const start=Math.floor(n/PER)*PER;
+    L.forEach((x,i)=>x.style.display=(i>=start&&i<start+PER)?"":"none");
+    el("cnt").textContent=(start+1)+"–"+Math.min(start+PER,L.length)+" / "+L.length;
+    if(focus)L[n].focus({preventScroll:true});
+    scrollTo(0,0);
+  }
+  new MutationObserver(()=>show(cur,true)).observe(el("ls"),{childList:true});
+  addEventListener("popstate",()=>setTimeout(()=>show(cur,true),0));
 
-    <script>
-        // Replace with your Google Drive folder ID and API Key
-        const folderId = "17ZhxeZnGzhc2OQK_HssEu-F4z7K67myS"; 
-        const apiKey = "AIzaSyBK2E3irCautj-id8ke1tmVBElXYf0aHdU";
+  function paint(){
+    ["pv","pp","nx","sk"].forEach((id,i)=>el(id).classList.toggle("sel",i===sel));
+  }
 
-        let videos = [];
-        let currentIndex = 0;
+  addEventListener("keydown",e=>{
+    if(!files.length)return;
+    const k=e.key, stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
 
-        async function fetchVideos() {
-            const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+mimeType='video/mp4'&key=${apiKey}&fields=files(id,name)&orderBy=name&pageSize=200`;
-            try {
-                const response = await fetch(url);
-                const data = await response.json();
+    if(S.classList.contains("full")){
+      if(!S.classList.contains("hud")){sel=-1;paint();return}
+      const a=document.activeElement, f=["pv","pp","nx"].indexOf(a&&a.id);
+      if(f>-1){sel=f;a.blur()}
+      if(k==="ArrowUp")sel=sel<0?1:3;         /* বাটন থেকে আবার ওপরে = সিক বার */
+      else if(sel<0){paint();return}          /* মেনুর বাইরে: সিক */
+      else if(k==="ArrowDown")sel=sel===3?1:-1;
+      else if(sel===3){paint();return}        /* সিক বারে ◀ ▶ = সিক, OK = প্লে-পজ */
+      else if(k==="ArrowLeft")sel=Math.max(0,sel-1);
+      else if(k==="ArrowRight")sel=Math.min(2,sel+1);
+      else if(k==="Enter"||k===" ")el(["pv","pp","nx"][sel]).click();
+      else return;
+      stop();paint();showHud();
+      return;
+    }
 
-                if (data.files && data.files.length > 0) {
-                    videos = data.files;
-                    const videoList = document.getElementById('video-list');
-                    videoList.innerHTML = ''; 
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-COLS,ArrowDown:COLS}[k];
+    if(!window.IS_TV||!step)return;
+    stop();
+    if(e.timeStamp-last<45)return; last=e.timeStamp;
+    const L=items(), i=L.indexOf(document.activeElement);
+    if(i<0){show(Math.min(cur,L.length-1),true);return}
+    let n=i+step;
+    if(step===COLS&&n>=L.length&&Math.floor(i/COLS)<Math.floor((L.length-1)/COLS))n=L.length-1;
+    if(n>=0&&n<L.length)show(n,true);
+  },true);
+})();
+</script>
 
-                    data.files.forEach((file, index) => {
-                        const videoItem = document.createElement('li');
-                        videoItem.className = 'video-item';
-                        videoItem.innerHTML = `<span class="video-name">${file.name.replace('.mp4', '')}</span>`;
-                        videoItem.onclick = () => playVideo(index);
-                        videoList.appendChild(videoItem);
-                    });
-                    
-                    if (videos.length > 0) {
-                        playVideo(0);
-                    }
-                } else {
-                    console.error("No videos found in the folder.");
-                    document.getElementById('video-list').innerHTML = "<p style='text-align: center; padding: 20px;'>No videos found in this folder.</p>";
-                }
-            } catch (error) {
-                console.error("Error fetching videos:", error);
-                document.getElementById('video-list').innerHTML = "<p style='text-align: center; padding: 20px;'>Failed to load videos. Check console for details.</p>";
-            }
-        }
+<script>
+/* ===== সেটিংস =====
+   Google Drive API key এখানে বসান */
+const FOLDER="18X-HBYAQg0xg04xwZuKziAhEAnpmQ33Y";
+let KEY="AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw";
+const qk=new URLSearchParams(location.search).get("key");if(qk)KEY=qk;
 
-        function playVideo(index) {
-            if (videos[index]) {
-                const videoPlayer = document.getElementById('player');
-                const videoTitle = document.getElementById('current-video-title');
-                currentIndex = index;
+const TV=!!window.IS_TV,API="https://www.googleapis.com/drive/v3/files";
+let files=[],cur=0,seeking=false,fsm="",tvOpen=false,hudT,holdN=0;
+const $=i=>document.getElementById(i),S=$("stage"),v=$("v"),fm=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
+const clean=n=>n.replace(/\.[a-z0-9]{2,4}$/i,"").replace(/[_]+/g," ");
+const src=id=>API+"/"+id+"?alt=media&key="+KEY;
+if(TV)$("sk").tabIndex=-1;
 
-                const videoUrl = `https://drive.google.com/file/d/${videos[index].id}/preview`;
-                videoPlayer.src = videoUrl;
+/* ===== শেষ ভিডিও ও সময় সেভ (প্রতি ফোল্ডারে আলাদা) ===== */
+const SKEY="ft:"+FOLDER;
+let store={last:"",pos:{}},loadedId=null,savedAt=0;
+try{store=Object.assign(store,JSON.parse(localStorage.getItem(SKEY)))}catch(e){}
+const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(store))}catch(e){}};
+function save(){
+  const t=v.currentTime,d=v.duration;
+  if(!loadedId||!d||t<=5)return;
+  store.pos[loadedId]=t>d-30?0:t;persist();   /* প্রায় শেষ হলে পরেরবার শুরু থেকে */
+}
+v.addEventListener("loadedmetadata",()=>{
+  loadedId=files[cur]&&files[cur].id;
+  const t=store.pos[loadedId];
+  if(t&&t<v.duration-30)v.currentTime=t;
+});
+v.addEventListener("timeupdate",()=>{if(Date.now()-savedAt>5000){savedAt=Date.now();save()}});
+v.addEventListener("pause",save);
+addEventListener("pagehide",save);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 
-                videoTitle.textContent = videos[index].name.replace('.mp4', '');
+async function load(){
+  if(!KEY||KEY.indexOf("PASTE")===0){
+    $("ls").innerHTML='<div class="msg">Google Drive API key দেওয়া হয়নি।<br>ফাইলের <b>KEY</b> লাইনে আপনার key বসান, অথবা লিংকের শেষে <b>?key=আপনার_KEY</b> যোগ করুন।</div>';
+    $("ti").textContent="API key দরকার";return}
+  try{
+    fetch(API+"/"+FOLDER+"?fields=name&supportsAllDrives=true&key="+KEY).then(r=>r.json()).then(d=>{if(d.name)$("fn").textContent=d.name}).catch(()=>{});
+    let tok="";
+    do{
+      const q="'"+FOLDER+"' in parents and trashed=false and mimeType contains 'video/'";
+      const r=await fetch(API+"?q="+encodeURIComponent(q)+"&fields=nextPageToken,files(id,name,thumbnailLink)&orderBy=createdTime%20desc&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&key="+KEY+(tok?"&pageToken="+tok:""));
+      if(!r.ok)throw new Error(r.status);
+      const d=await r.json();files=files.concat(d.files||[]);tok=d.nextPageToken||"";
+    }while(tok);
+    if(!files.length){$("ls").innerHTML='<div class="msg">এই ফোল্ডারে কোনো ভিডিও পাওয়া যায়নি।</div>';$("ti").textContent="ভিডিও নেই";return}
+    const k=files.findIndex(f=>f.id===store.last);if(k>-1)cur=k;
+    build();
+    if(TV){$("t"+cur).focus()}else{v.src=src(files[cur].id);$("pp").focus();if(k>0)$("t"+k).scrollIntoView({block:"center"})}
+  }catch(e){
+    $("ls").innerHTML='<div class="msg">লোড করা যায়নি (কোড: '+e.message+')।<br>ফোল্ডারটি "Anyone with the link" করা আছে কি এবং API key ঠিক আছে কি দেখুন।</div>';
+    $("ti").textContent="লোড হয়নি";
+  }
+}
+function thumb(f){return f.thumbnailLink?f.thumbnailLink.replace(/=s\d+$/,"=w480"):""}
+function build(){
+  $("cnt").textContent=files.length+"টি";
+  $("ls").innerHTML=files.map((f,i)=>`<div class="item" tabindex="0" id="t${i}" data-i="${i}"><div class="th"><div class="ph">🎬</div>${thumb(f)?`<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${thumb(f)}" onerror="this.remove()">`:""}<span class="num">${i+1}</span><div class="eq">▶</div></div><p>${clean(f.name).replace(/</g,"&lt;")}</p></div>`).join("");
+  document.querySelectorAll(".item").forEach(e=>e.onclick=()=>TV?openTV(+e.dataset.i):playAt(+e.dataset.i));
+  mark();
+}
+function mark(){
+  files.forEach((f,k)=>{const e=$("t"+k);if(e)e.classList.toggle("cur",k===cur)});
+  const f=files[cur];if(!f)return;const t=clean(f.name);
+  $("ti").textContent=t;$("ct").textContent=(cur+1)+"/"+files.length;
+  if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:"Family Theater"});
+    const m=navigator.mediaSession;m.setActionHandler("play",()=>v.play());m.setActionHandler("pause",()=>v.pause());m.setActionHandler("nexttrack",next);m.setActionHandler("previoustrack",prev)}catch(e){}}
+}
+function playAt(i){
+  save();loadedId=null;store.last=files[i].id;persist();
+  cur=i;$("screen").classList.remove("fbmode");$("fb").src="about:blank";
+  v.src=src(files[i].id);v.play().catch(()=>{});mark();
+}
+function next(){if(!files.length)return;playAt((cur+1)%files.length)}
+function prev(){if(!files.length)return;if(v.currentTime>4){v.currentTime=0}else playAt((cur-1+files.length)%files.length)}
+v.addEventListener("ended",next);
+v.addEventListener("play",()=>$("pp").textContent="⏸");
+v.addEventListener("pause",()=>$("pp").textContent="▶");
+v.addEventListener("timeupdate",()=>{if(v.duration&&!seeking){$("sk").value=v.currentTime/v.duration*100;$("cu").textContent=fm(v.currentTime);$("du").textContent=fm(v.duration)}});
+v.addEventListener("loadedmetadata",()=>{$("du").textContent=fm(v.duration)});
+const retried={};
+v.addEventListener("error",async()=>{ /* একবার আবার চেষ্টা, না হলে কারণ দেখিয়ে Drive-এর নিজস্ব প্লেয়ার */
+  const f=files[cur];if(!f||!v.getAttribute("src"))return;
+  const ec=v.error?v.error.code:"?";
+  if(!retried[f.id]){retried[f.id]=1;setTimeout(()=>{if(files[cur]===f){v.src=src(f.id);v.play().catch(()=>{})}},1200);return}
+  let why="";
+  try{const r=await fetch(src(f.id),{headers:{Range:"bytes=0-0"}});
+    why="http "+r.status+", "+(r.headers.get("content-type")||"?");
+    if(!r.ok){const j=await r.json().catch(()=>({}));why+=" "+((j.error&&j.error.message)||"")}}catch(e){why="নেটওয়ার্ক/CORS"}
+  if(files[cur]!==f)return;
+  $("ct").textContent="ডাইরেক্ট প্লে হয়নি (media "+ec+", "+why.slice(0,80)+")";
+  $("fb").src="https://drive.google.com/file/d/"+f.id+"/preview";$("screen").classList.add("fbmode");
+});
+$("pp").onclick=()=>{if(!files.length)return;if(!v.getAttribute("src"))playAt(cur);else v.paused?v.play():v.pause()};
+$("nx").onclick=next;$("pv").onclick=prev;
+$("sk").oninput=e=>{seeking=true;clearTimeout(window._s);const x=e.target.value;window._s=setTimeout(()=>{if(v.duration)v.currentTime=v.duration*x/100;seeking=false},250)};
 
-                videoPlayer.onload = () => {
-                    setTimeout(() => {
-                        const checkNext = setInterval(() => {
-                            if (videoPlayer.contentWindow) {
-                                videoPlayer.contentWindow.postMessage('{"event":"listening"}', '*');
-                            }
-                        }, 1000);
+/* সিক: ধরে রাখলে ধাপে ধাপে দ্রুত হয়, কখনো পরের ভিডিওতে যায় না */
+function seekBy(dir,rep){
+  if(!v.duration)return;
+  holdN=rep?holdN+1:0;
+  const step=Math.min(10*(1+Math.floor(holdN/3)),120);
+  v.currentTime=Math.max(0,Math.min(v.duration-1,v.currentTime+dir*step));
+}
 
-                        window.addEventListener("message", (event) => {
-                            if (event.data && event.data.indexOf("ended") > -1) {
-                                clearInterval(checkNext);
-                                if (currentIndex + 1 < videos.length) {
-                                    playVideo(currentIndex + 1);
-                                }
-                            }
-                        });
-                    }, 1000);
-                };
-            }
-        }
+/* ফুলস্ক্রিন: নেটিভ → ব্যর্থ হলে সিউডো; মোবাইলে ল্যান্ডস্কেপ */
+function showHud(){if(!S.classList.contains("full"))return;S.classList.add("hud");clearTimeout(hudT);hudT=setTimeout(()=>{if(!v.paused)hideHud()},4000)}
+function hideHud(){clearTimeout(hudT);S.classList.remove("hud");const a=document.activeElement;if(a&&S.contains(a)&&a.blur)a.blur()}
+function leaveFull(){S.classList.remove("full","hud","rot");clearTimeout(hudT)}
+$("tap").onclick=()=>S.classList.contains("hud")?hideHud():showHud();
+document.querySelector(".ui").addEventListener("click",showHud);
+function applyRot(){S.classList.toggle("rot",fsm==="pseudo"&&!TV&&innerHeight>innerWidth)}
+addEventListener("resize",applyRot);
+function pseudoFS(){fsm="pseudo";S.classList.add("pfs","full");showHud();history.pushState({fs:1},"");applyRot();$("fs").textContent="✕"}
+function enterFS(){
+  const rq=S.requestFullscreen||S.webkitRequestFullscreen;
+  if(!rq)return pseudoFS();
+  Promise.resolve(rq.call(S)).then(()=>{fsm="native";S.classList.add("full");showHud();$("fs").textContent="✕";try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(pseudoFS);
+}
+function exitFS(){
+  if(fsm==="native"){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  else if(fsm==="pseudo")history.back();
+}
+function nativeGone(){if(!document.fullscreenElement&&!document.webkitFullscreenElement&&fsm==="native"){fsm="";leaveFull();$("fs").textContent="⛶";try{screen.orientation.unlock()}catch(e){}}}
+document.addEventListener("fullscreenchange",nativeGone);document.addEventListener("webkitfullscreenchange",nativeGone);
+$("fs").onclick=()=>fsm?exitFS():enterFS();
 
-        fetchVideos();
+/* টিভি: ক্লিক করলে ফুলস্ক্রিন প্লেয়ার, Back দিলে আগের পজিশনে ফেরা */
+function openTV(i){tvOpen=true;S.classList.add("pfs","full");history.pushState({tv:1},"");playAt(i);showHud()}
+function closeTV(){
+  if(!tvOpen)return;tvOpen=false;S.classList.remove("pfs");leaveFull();v.pause();
+}
+addEventListener("popstate",()=>{
+  if(tvOpen)closeTV();
+  else if(fsm==="pseudo"){fsm="";S.classList.remove("pfs");leaveFull();$("fs").textContent="⛶"}
+});
 
-        function toggleSeasonDropdown() {
-            const dropdown = document.getElementById('seasonDropdown');
-            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
-        }
-    </script>
+/* রিমোট / কিবোর্ড */
+const BACK=["Escape","Backspace","BrowserBack","GoBack"],BACKC=[4,10009,461];
+window.addEventListener("keydown",e=>{
+  if(!files.length)return;const k=e.key,a=document.activeElement;
+  const mk={MediaPlayPause:()=>$("pp").click(),MediaPlay:()=>v.play(),MediaPause:()=>v.pause(),MediaTrackNext:next,MediaTrackPrevious:prev,MediaStop:()=>v.pause()};
+  if(mk[k]){e.preventDefault();showHud();return mk[k]()}
+  if(S.classList.contains("full")){
+    e.preventDefault();
+    if(BACK.indexOf(k)>-1||BACKC.indexOf(e.keyCode)>-1)return tvOpen?history.back():exitFS();
+    const vis=S.classList.contains("hud");showHud();
+    if(k==="Enter"||k===" "){if(vis)$("pp").click()}
+    else if(k==="ArrowRight"||k==="ArrowLeft")seekBy(k==="ArrowRight"?1:-1,e.repeat);
+    return;
+  }
+  if(k==="Enter"&&a&&a.classList.contains("item")){e.preventDefault();return a.click()}
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(!d)return;
+  if(a===$("sk")&&d[0]){e.preventDefault();v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+10*d[0]));return}
+  const els=[].slice.call(document.querySelectorAll(".btn,.item,#sk"));
+  if(els.indexOf(a)<0){e.preventDefault();(els[0]||$("pp")).focus();return}
+  const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+  els.forEach(c=>{if(c===a)return;const q=c.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,al=dx*d[0]+dy*d[1],ac=Math.abs(dx*d[1])+Math.abs(dy*d[0]);
+    if(al>5){const s=al+ac*2.5;if(s<bs){bs=s;best=c}}});
+  e.preventDefault();
+  if(best){best.focus();best.scrollIntoView({block:"nearest",behavior:"smooth"})}
+},true);
+load();
+</script>
 </body>
 </html>
-
