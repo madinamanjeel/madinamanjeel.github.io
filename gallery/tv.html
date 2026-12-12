@@ -1,72 +1,112 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title></title>
+  <title>Family Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    :root{--a:#38bdf8;--b:#8b5cf6;--c:#f472b6;--bg:#070b1a;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--text:#f1f5ff;--muted:#9fb0d6}
+    :root{
+      --ink:#2b1a0e; --ink2:#5a4026; --paper:#ecd9b0; --paper2:#dcc392; --wood:#1e130a; --wood2:#3a2412;
+      --brass:#b8862f; --gold:#e3b858; --wine:#6e1f1f;
+      --serif:"Noto Serif Bengali","Hind Siliguri",Georgia,"Times New Roman",serif;
+      --display:"Cinzel Decorative","Noto Serif Bengali",Georgia,serif;
+    }
     *{box-sizing:border-box}
+    html,body{height:100%}
     /* ভেরিফিকেশন না হওয়া পর্যন্ত পুরো বডি হাইড থাকবে */
-    body{display:none;margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hind Siliguri",Arial,sans-serif;
-      background:radial-gradient(60vw 60vw at 10% -10%,rgba(139,92,246,.35),transparent 60%),radial-gradient(50vw 50vw at 100% 10%,rgba(56,189,248,.28),transparent 60%),radial-gradient(50vw 50vw at 50% 110%,rgba(244,114,182,.22),transparent 60%),var(--bg) fixed}
-    .wrap{max-width:1500px;margin:0 auto;padding:clamp(16px,3vw,48px)}
-    header{display:flex;align-items:center;gap:14px;margin-bottom:clamp(16px,2.4vw,32px)}
-    .logo{width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);border-radius:16px;display:grid;place-items:center;font-size:clamp(22px,2.2vw,32px);background:linear-gradient(135deg,var(--a),var(--b),var(--c));box-shadow:0 8px 30px rgba(139,92,246,.5)}
-    h1{margin:0;font-size:clamp(26px,3.2vw,48px);letter-spacing:.5px;background:linear-gradient(90deg,#fff,var(--a) 60%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
-    header p{margin:2px 0 0;color:var(--muted);font-size:clamp(13px,1.2vw,18px)}
-    .layout{display:grid;gap:clamp(16px,2.4vw,36px)}
-    @media (min-width:1000px){.layout{grid-template-columns:1.55fr 1fr;align-items:start}}
-    .video-frame{padding:6px;border-radius:24px;background:linear-gradient(135deg,var(--a),var(--b),var(--c));box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 50px rgba(139,92,246,.35)}
-    .video-container{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;width:100%;background:#000;border-radius:19px}
-    .video-container iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-    .grid{display:grid;gap:clamp(10px,1.4vw,18px);grid-template-columns:1fr 1fr}
-    @media (max-width:520px){.grid{grid-template-columns:1fr}}
-    @media (min-width:1000px){.grid{grid-template-columns:1fr}}
-    @media (min-width:1700px){.grid{grid-template-columns:1fr 1fr}}
-    .card{display:flex;align-items:center;gap:clamp(12px,1.2vw,18px);padding:clamp(14px,1.5vw,22px);border-radius:20px;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);outline:0;transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
-    .ico{flex:none;width:clamp(46px,4.2vw,68px);height:clamp(46px,4.2vw,68px);border-radius:16px;display:grid;place-items:center;font-size:clamp(22px,2.2vw,34px);background:linear-gradient(135deg,var(--g1),var(--g2))}
-    .txt{flex:1;min-width:0}
-    .txt b{display:block;font-size:clamp(17px,1.6vw,26px)}
-    .txt span{display:block;color:var(--muted);font-size:clamp(12px,1.05vw,16px);margin-top:2px}
-    .arr{font-size:clamp(20px,1.8vw,28px);color:var(--muted);transition:transform .2s}
-    .card:hover,.card:focus-visible,.card:focus{transform:translateY(-3px) scale(1.02);border-color:#fff;background:rgba(255,255,255,.14);box-shadow:0 0 0 4px rgba(56,189,248,.55),0 14px 40px rgba(139,92,246,.55)}
-    .card:hover .arr,.card:focus .arr{transform:translateX(5px);color:#fff}
-    footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
-    @media (min-width:1400px){footer{font-size:16px}}
+    body{display:none;margin:0;color:var(--ink);font-family:var(--serif);
+      background:
+        radial-gradient(ellipse at 50% 0%,rgba(227,184,88,.18),transparent 55%),
+        repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 9px),
+        linear-gradient(180deg,var(--wood2),var(--wood)) fixed}
+    /* টিভির ওভারস্ক্যান নিরাপদ এলাকা */
+    .wrap{min-height:100vh;display:flex;flex-direction:column;padding:max(4vh,24px) max(5vw,24px)}
+    header{text-align:center;margin-bottom:clamp(18px,4vh,48px)}
+    h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(34px,5.4vw,96px);letter-spacing:.06em;color:var(--gold);
+      text-shadow:0 2px 0 #6b4a14,0 6px 18px rgba(0,0,0,.7)}
+    .rule{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:clamp(8px,1.6vh,20px);color:var(--brass);font-size:clamp(16px,2vw,34px)}
+    .rule::before,.rule::after{content:"";height:3px;width:min(22vw,320px);background:linear-gradient(90deg,transparent,var(--brass),transparent)}
+    nav{flex:1;display:grid;gap:clamp(14px,2vw,36px);grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+    .vid{grid-column:span 2;grid-row:span 2}
+    .card.wide{grid-column:span 2}
+    @media (max-width:900px){nav{grid-template-columns:repeat(2,1fr);grid-template-rows:none}.vid{grid-row:auto;min-height:42vh}.card.wide{grid-column:auto}}
+    @media (max-width:520px){nav{grid-template-columns:1fr}.vid{grid-column:auto}}
+    .card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(8px,1.6vh,22px);
+      min-height:clamp(120px,18vh,300px);padding:clamp(12px,1.6vw,30px);text-decoration:none;color:var(--ink);outline:0;
+      background:
+        radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.35),transparent 60%),
+        linear-gradient(160deg,var(--paper),var(--paper2));
+      border:4px double var(--ink2);border-radius:10px;
+      box-shadow:inset 0 0 40px rgba(110,70,20,.35),0 10px 26px rgba(0,0,0,.6);
+      transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+    .card::after{content:"";position:absolute;inset:8px;border:1px solid rgba(90,64,38,.55);border-radius:6px;pointer-events:none}
+    .seal{width:clamp(52px,5.2vw,100px);height:clamp(52px,5.2vw,100px);border-radius:50%;display:grid;place-items:center;
+      font-size:clamp(26px,2.8vw,52px);background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));
+      border:3px solid rgba(255,255,255,.25);box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.5)}
+    .card b{font-size:clamp(22px,2.3vw,44px);line-height:1.15;font-weight:700}
+    .card span{font-size:clamp(15px,1.4vw,28px);color:var(--ink2)}
+    /* ফোকাস: রিমোটের তীর বাটনে স্পষ্ট দেখা যাবে */
+    .card:hover,.card:focus{transform:scale(1.07);z-index:2;filter:brightness(1.06);border-color:var(--wine);
+      box-shadow:inset 0 0 40px rgba(110,70,20,.25),0 0 0 6px var(--gold),0 0 0 11px rgba(0,0,0,.55),0 0 60px 14px rgba(227,184,88,.6)}
+    .vid{justify-content:flex-start;gap:clamp(6px,1vh,14px);padding:clamp(10px,1.2vw,22px)}
+    .vid .frame{position:relative;flex:1;width:100%;min-height:0;background:#000;border:3px solid var(--ink2);box-shadow:0 0 0 2px var(--brass);overflow:hidden}
+    .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+    .vid .x{display:none;position:absolute;top:2vh;right:2vw;z-index:3;font:700 clamp(18px,2vw,32px) var(--serif);padding:.4em .9em;color:var(--ink);background:var(--paper);border:3px double var(--ink2);border-radius:8px;cursor:pointer}
+    .vid .x:focus{box-shadow:0 0 0 5px var(--gold)}
+    .vid.full{position:fixed;inset:0;z-index:50;border-radius:0;padding:5vh 4vw 3vh;background:var(--wood);border:0;transform:none}
+    .vid.full::after{display:none}
+    .vid.full:hover,.vid.full:focus{transform:none;box-shadow:none}
+    .vid.full iframe{pointer-events:auto}
+    .vid.full .x{display:block}
+    .vid.full b{color:var(--gold)}
+    footer{text-align:center;color:var(--brass);font-size:clamp(14px,1.4vw,24px);margin-top:clamp(16px,3vh,40px);letter-spacing:.08em}
+    @media (prefers-reduced-motion:reduce){.card{transition:none}}
   </style>
 </head>
 <body>
 
   <div id="content" class="wrap">
     <header>
-      
-      <div><h1></h1><p></p></div>
+      <h1>Family Gallery</h1>
+      <div class="rule">❖</div>
     </header>
 
-    <div class="layout">
-      <div class="video-frame">
-        <div class="video-container">
-          <iframe src="https://www.youtube.com/embed/r6A6YrtlkSk?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <nav id="cards">
+      <div class="card vid" style="--c1:#c98a3a;--c2:#7a3f10" tabindex="0" role="button" aria-label="Family Album - OK চাপলে ফুলস্ক্রিন">
+        <div class="frame">
+          <iframe src="https://www.youtube.com/embed/r6A6YrtlkSk?autoplay=1&mute=1&loop=1&playlist=r6A6YrtlkSk&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen tabindex="-1"></iframe>
         </div>
+        <b>Family Album</b>
+        <button class="x" type="button">✕ বন্ধ করুন</button>
       </div>
-
-      <nav class="grid" id="cards">
-        <a class="card" style="--g1:#f59e0b;--g2:#ef4444" href="https://photos.app.goo.gl/ESRWW2yjYjyubmeq9"><div class="ico">🕰️</div><div class="txt"><b>Old Days</b><span>পুরনো দিনের ছবি</span></div><div class="arr">›</div></a>
-        <a class="card" style="--g1:#ec4899;--g2:#8b5cf6" href="https://madinamanjeel.github.io/gallery/events.html"><div class="ico">🎉</div><div class="txt"><b>Events</b><span>ভিডিও প্লেলিস্ট</span></div><div class="arr">›</div></a>
-        <a class="card" style="--g1:#38bdf8;--g2:#6366f1" href="https://photos.app.goo.gl/jYT42eN4V2GegLs29"><div class="ico">📸</div><div class="txt"><b>Year 2011-2015</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
-        <a class="card" style="--g1:#10b981;--g2:#0ea5e9" href="https://photos.app.goo.gl/4XihbWWSSZdTNC786"><div class="ico">🌄</div><div class="txt"><b>Year 2015-2020</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
-        <a class="card" style="--g1:#a855f7;--g2:#ec4899" href="https://photos.app.goo.gl/e8L7jM1CEwYXtYJU6"><div class="ico">✨</div><div class="txt"><b>Year 2020-2025</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
-        <a class="card" style="--g1:#f97316;--g2:#facc15" href="https://photos.app.goo.gl/toAa2Seo5PdziGhZ9"><div class="ico">🐾</div><div class="txt"><b>Pets</b><span>আদরের পোষা প্রাণী</span></div><div class="arr">›</div></a>
-      </nav>
-    </div>
+      <a class="card" style="--c1:#c98a3a;--c2:#7a3f10" href="https://photos.app.goo.gl/ESRWW2yjYjyubmeq9"><div class="seal">🕰️</div><b>Old Days</b><span>পুরনো দিনের ছবি</span></a>
+      <a class="card" style="--c1:#a8403f;--c2:#4f1212" href="https://madinamanjeel.github.io/gallery/events.html"><div class="seal">🎉</div><b>Events</b><span>ভিডিও প্লেলিস্ট</span></a>
+      <a class="card" style="--c1:#4f7a8c;--c2:#1c3a49" href="https://photos.app.goo.gl/jYT42eN4V2GegLs29"><div class="seal">📸</div><b>Year 2011-2015</b><span>অ্যালবাম</span></a>
+      <a class="card" style="--c1:#6f8a4a;--c2:#2f4420" href="https://photos.app.goo.gl/4XihbWWSSZdTNC786"><div class="seal">🌄</div><b>Year 2015-2020</b><span>অ্যালবাম</span></a>
+      <a class="card wide" style="--c1:#8a5a8f;--c2:#3e2342" href="https://photos.app.goo.gl/e8L7jM1CEwYXtYJU6"><div class="seal">✨</div><b>Year 2020-2025</b><span>অ্যালবাম</span></a>
+      <a class="card wide" style="--c1:#c4a03a;--c2:#6b5412" href="https://photos.app.goo.gl/toAa2Seo5PdziGhZ9"><div class="seal">🐾</div><b>Pets</b><span>আদরের পোষা প্রাণী</span></a>
+    </nav>
     <footer>© Family Gallery</footer>
   </div>
 
   <script>
-    /* টিভি রিমোট / কিবোর্ডের তীর বাটনে নেভিগেশন */
+    /* টিভি রিমোট / কিবোর্ডের তীর বাটনে নেভিগেশন (OK/Enter লিংক খোলে) */
     (function(){
+      var vid=document.querySelector(".vid");
+      function openV(){vid.classList.add("full");vid.querySelector("iframe").focus()}
+      function closeV(){vid.classList.remove("full");vid.focus({preventScroll:true})}
+      vid.addEventListener("click",function(){if(!vid.classList.contains("full"))openV()});
+      vid.querySelector(".x").addEventListener("click",function(e){e.stopPropagation();closeV()});
+      vid.addEventListener("keydown",function(e){if(e.key==="Enter"&&!vid.classList.contains("full")){e.preventDefault();openV()}});
+      /* রিমোটের Back বাটনে ফুলস্ক্রিন বন্ধ */
       document.addEventListener("keydown",function(e){
+        if(vid.classList.contains("full")&&[27,8,461,10009,4].indexOf(e.keyCode)>=0){e.preventDefault();closeV()}
+      });
+      document.addEventListener("keydown",function(e){
+        if(vid.classList.contains("full"))return;
         var d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
         if(!d)return;
         var cards=[].slice.call(document.querySelectorAll(".card")),cur=document.activeElement;
@@ -75,8 +115,8 @@
         cards.forEach(function(c){if(c===cur)return;var q=c.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
           var along=dx*d[0]+dy*d[1],across=Math.abs(dx*d[1])+Math.abs(dy*d[0]);
           if(along>5){var s=along+across*2;if(s<bs){bs=s;best=c}}});
-        if(best){e.preventDefault();best.focus();best.scrollIntoView({block:"center",behavior:"smooth"})}
-        else if(d[1]!==0){/* কার্ড না থাকলে স্বাভাবিক স্ক্রল */}
+        e.preventDefault();
+        if(best){best.focus();best.scrollIntoView({block:"center",behavior:"smooth"})}
       });
     })();
   </script>
@@ -107,9 +147,9 @@
           if (allowedEmails.includes(user.email)) {
             // ভেরিফিকেশন সফল হলে বডি দেখানো হবে
             document.body.style.display = 'block';
+            // টিভিতে প্রথম কার্ডে অটো-ফোকাস
             var first = document.querySelector('.card');
-            if (first && matchMedia('(hover:none), (pointer:none), (pointer:coarse)').matches === false) { /* পিসিতে অটো-ফোকাস দরকার নেই */ }
-            else if (first) { first.focus({preventScroll:true}); }
+            if (first) first.focus({preventScroll:true});
           } else {
             alert("Access denied.");
             window.location.href = "https://google.com";
