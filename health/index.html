@@ -851,8 +851,9 @@ a{text-decoration:none;color:inherit}
     pfPrevUnit = $("pfHeightUnit").value;
     setHeightInputs(cm, pfPrevUnit);
   };
-  window.openProfileModal = function () {
+  window.openProfileModal = async function () {
     if (!viewingEmail || !currentUser) return;
+    if (!getHealthProfile(viewingEmail)) await ensureProfile(viewingEmail);
     const info = getUserInfo(viewingEmail), p = getHealthProfile(viewingEmail) || {};
     const canEdit = canModifyTarget(currentUser.email, viewingEmail);
     $("profileWho").textContent = `${info.name} (${info.email})` + (canEdit ? "" : " — View Only");
@@ -1340,12 +1341,20 @@ a{text-decoration:none;color:inherit}
     userProfiles[k] = { ...(userProfiles[k] || {}), ...data };
   }
 
+  function refreshProfileUI() {
+    updateUserHeaderCard();
+    updateCycleVisibility();
+    updateAgeLine();
+  }
+
   async function ensureProfile(email) {
     const k = String(email || "").toLowerCase().trim();
-    if (!k || !currentUser || currentUser._stub) return;
+    if (!k || !currentUser) return;
     try {
+      await auth.authStateReady();
       const snap = await getDoc(doc(db, "users", k));
-      if (snap.exists()) { mergeProfile(k, snap.data()); updateCycleVisibility(); updateAgeLine(); }
+      if (snap.exists()) mergeProfile(k, snap.data());
+      refreshProfileUI();
     } catch (e) { console.error("Profile load error:", e); }
   }
 
@@ -1365,11 +1374,14 @@ a{text-decoration:none;color:inherit}
       if (usersSnap) {
         usersSnap.docs.forEach(d => {
           const data = d.data();
-          if (data && data.email) mergeProfile(data.email, data);
+          if (data) mergeProfile(data.email || d.id, data);
         });
       } else {
         await Promise.all([loggedEmail, ...getDefaultFamilyViewList(loggedEmail), ...addedEmails].map(ensureProfile));
       }
+      // ওষুধ লোডের আগেই নিজের ও বর্তমান ভিউয়ের প্রোফাইল Firestore থেকে নিশ্চিত করে দেখানো
+      await Promise.all([...new Set([loggedEmail, actingEmail, viewingEmail].filter(Boolean))].map(ensureProfile));
+      refreshProfileUI();
 
       if (isAdmin) {
         const [medSnap, histSnap] = await Promise.all([
@@ -1403,6 +1415,7 @@ a{text-decoration:none;color:inherit}
         $("medContent").innerHTML = '<div class="empty" style="color:#d66;">Failed to load data. Please check connection.</div>';
       }
     } finally {
+      refreshProfileUI();
       loadingData = false;
       if (reloadQueued) { reloadQueued = false; loadDataFromFirebase(); }
     }
