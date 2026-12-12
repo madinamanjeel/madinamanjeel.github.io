@@ -62,15 +62,21 @@ a:focus{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 26px #ffcf6b}
   try{start=+sessionStorage.getItem("pick")||0}catch(e){}
   L.forEach((a,i)=>a.addEventListener("focus",()=>{try{sessionStorage.setItem("pick",i)}catch(e){}}));
   if(!matchMedia("(pointer:coarse)").matches)(L[start]||L[0]).focus();
+  /* বাটনের নির্দিষ্ট ছক: সংখ্যা = বাটনের ক্রম (০ থেকে) */
+  const WIDE=[[0,1,5,6],[2,3,7,8],[4,4,9,10]], NARROW=[[0,1],[2,3],[4,4],[5,6],[7,8],[9,10]];
+  let last=-1e9, col=0;
   addEventListener("keydown",e=>{
-    const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d)return;
-    e.preventDefault();
-    const a=document.activeElement;if(!L.includes(a)){L[0].focus();return}
-    const mid=x=>{const r=x.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
-    const c=mid(a);let best,score=1e9;
-    L.forEach(x=>{if(x===a)return;const m=mid(x),dx=m[0]-c[0],dy=m[1]-c[1],along=dx*d[0]+dy*d[1];
-      if(along<5)return;const s=along+Math.abs(dx*d[1]+dy*d[0])*2.5;if(s<score){score=s;best=x}});
-    if(best){best.focus();best.scrollIntoView({block:"nearest"})}
+    const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!d)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(e.timeStamp-last<120)return;last=e.timeStamp;   /* টিভি এক চাপে দুইবার পাঠালে বাদ */
+    const G=matchMedia("(min-width:760px)").matches?WIDE:NARROW;
+    const i=L.indexOf(document.activeElement);if(i<0){L[0].focus();return}
+    let r=G.findIndex(row=>row.includes(i));
+    if(G[r][col]!==i)col=G[r].indexOf(i);
+    let n=i;
+    if(d[0]){r+=d[0];if(G[r])n=G[r][col]}
+    else{let c=col;do{c+=d[1]}while(G[r][c]===i);if(G[r][c]!==undefined){col=c;n=G[r][c]}}
+    L[n].focus();L[n].scrollIntoView({block:"nearest"});
   },true);
 })();
 </script>
