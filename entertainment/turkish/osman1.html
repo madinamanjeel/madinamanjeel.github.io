@@ -81,14 +81,20 @@ input[type=range]{flex:1;min-width:0;height:26px;accent-color:var(--a);outline:0
 }
 
 /* টিভি: শুধু গ্রিড, ক্লিক করলে ফুলস্ক্রিন প্লেয়ার */
-html.tv .wrap{max-width:none;padding:3vh 3vw}
+html.tv,html.tv body{overflow:hidden}
+html.tv .wrap{max-width:none;padding:2vh 3vw}
 html.tv .layout{display:block}
 html.tv .stage:not(.pfs){position:absolute;left:-9999px;top:0;width:1280px;opacity:0;pointer-events:none}
-html.tv .side h2{font-size:clamp(20px,2vw,34px)}
-html.tv .list{grid-template-columns:repeat(auto-fill,minmax(21vw,1fr));gap:2vw 1.6vw;max-height:none;overflow:visible;padding:8px}
-html.tv .item{flex-direction:column;align-items:stretch;gap:1vh;padding:.8vw;border-radius:1.4vw}
-html.tv .th{width:100%}
-html.tv .item p{font-size:clamp(15px,1.5vw,26px);padding:0 .4vw .6vh}
+html.tv .side h2{height:6vh;margin:0 0 1vh;font-size:clamp(20px,2vw,34px)}
+/* এক স্ক্রিনে এক পেজ, কোনো স্ক্রল নেই */
+html.tv .list{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:2vw 1.6vw;height:89vh;max-height:none;overflow:visible;padding:8px}
+html.tv .item{flex-direction:column;align-items:stretch;gap:1vh;padding:.8vw;border-radius:1.4vw;min-width:0;min-height:0}
+html.tv .th{width:100%;flex:1;min-height:0;aspect-ratio:auto}
+html.tv .th img{position:absolute;inset:0}
+html.tv .item p{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(15px,1.5vw,26px);padding:0 .4vw .6vh}
+/* টিভিতে বাড়তি লাল ফোকাস বন্ধ */
+html.tv .item.cur{border-color:var(--line);background:var(--card)}
+html.tv .item.cur .eq{display:none}
 html.tv #fs{display:none}
 html.tv .stage.full .ctl{margin-top:1.2vh}
 html.tv .stage.full .now b{font-size:clamp(20px,2.4vw,40px)}
@@ -96,6 +102,8 @@ html.tv .stage.full .seekrow{font-size:clamp(16px,1.6vw,26px)}
 html.tv .stage.full input[type=range]{pointer-events:none;height:30px}
 .hint{display:none}
 html.tv .stage.full .hint{display:block;color:var(--muted);font-size:clamp(13px,1.3vw,20px);margin-top:1vh}
+/* প্লেয়ারের বাটন ফোকাস */
+.btn.sel{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 34px rgba(255,183,3,.9);transform:scale(1.1)}
 </style>
 </head>
 <body>
@@ -126,8 +134,65 @@ html.tv .stage.full .hint{display:block;color:var(--muted);font-size:clamp(13px,
 </div>
 
 <script>
+/* ===== টিভি পেজ ও বাটন নেভিগেশন (মূল স্ক্রিপ্টের আগে থাকতে হবে) ===== */
+(function(){
+  const COLS=4, ROWS=3, PER=COLS*ROWS;   /* ২৪টা চাইলে COLS=6, ROWS=4 */
+  const root=document.documentElement, el=id=>document.getElementById(id);
+  root.style.setProperty("--cols",COLS);
+  root.style.setProperty("--rows",ROWS);
+  const items=()=>[...document.querySelectorAll(".item")];
+  let sel=-1, last=0;
+
+  function show(n,focus){
+    const L=items(); if(!window.IS_TV||!L.length)return;
+    const start=Math.floor(n/PER)*PER;
+    L.forEach((x,i)=>x.style.display=(i>=start&&i<start+PER)?"":"none");
+    el("cnt").textContent=(start+1)+"–"+Math.min(start+PER,L.length)+" / "+L.length;
+    if(focus)L[n].focus({preventScroll:true});
+    scrollTo(0,0);
+  }
+  new MutationObserver(()=>show(0)).observe(el("ls"),{childList:true});
+  addEventListener("popstate",()=>setTimeout(()=>show(cur,true),0));
+
+  function paint(){
+    ["pv","pp","nx"].forEach((id,i)=>el(id).classList.toggle("sel",i===sel));
+  }
+
+  addEventListener("keydown",e=>{
+    if(!files.length)return;
+    const k=e.key, stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+
+    if(S.classList.contains("full")){
+      if(!S.classList.contains("hud")){sel=-1;paint();return}
+      const a=document.activeElement, f=["pv","pp","nx"].indexOf(a&&a.id);
+      if(f>-1){sel=f;a.blur()}
+      if(k==="ArrowUp")sel=sel<0?1:sel;
+      else if(sel<0){paint();return}          /* মেনুর বাইরে: সিক */
+      else if(k==="ArrowLeft")sel=Math.max(0,sel-1);
+      else if(k==="ArrowRight")sel=Math.min(2,sel+1);
+      else if(k==="ArrowDown")sel=-1;
+      else if(k==="Enter"||k===" ")el(["pv","pp","nx"][sel]).click();
+      else return;
+      stop();paint();showHud();
+      return;
+    }
+
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-COLS,ArrowDown:COLS}[k];
+    if(!window.IS_TV||!step)return;
+    stop();
+    if(e.timeStamp-last<45)return; last=e.timeStamp;
+    const L=items(), i=L.indexOf(document.activeElement);
+    if(i<0){show(Math.min(cur,L.length-1),true);return}
+    let n=i+step;
+    if(step===COLS&&n>=L.length&&Math.floor(i/COLS)<Math.floor((L.length-1)/COLS))n=L.length-1;
+    if(n>=0&&n<L.length)show(n,true);
+  },true);
+})();
+</script>
+
+<script>
 /* ===== সেটিংস =====
-   Google Drive API key এখানে বসান (নিচের নির্দেশনা দেখুন) */
+   Google Drive API key এখানে বসান */
 const FOLDER="19nkz3OGrHN9b0WHgOdG48TtESpTMVIVc";
 let KEY="AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw";
 const qk=new URLSearchParams(location.search).get("key");if(qk)KEY=qk;
@@ -141,7 +206,7 @@ if(TV)$("sk").tabIndex=-1;
 
 async function load(){
   if(!KEY||KEY.indexOf("PASTE")===0){
-    $("ls").innerHTML='<div class="msg">Google Drive API key দেওয়া হয়নি।<br>ফাইলের ওপরের দিকে <b>KEY</b> লাইনে আপনার key বসান, অথবা লিংকের শেষে <b>?key=আপনার_KEY</b> যোগ করুন।</div>';
+    $("ls").innerHTML='<div class="msg">Google Drive API key দেওয়া হয়নি।<br>ফাইলের <b>KEY</b> লাইনে আপনার key বসান, অথবা লিংকের শেষে <b>?key=আপনার_KEY</b> যোগ করুন।</div>';
     $("ti").textContent="API key দরকার";return}
   try{
     fetch(API+"/"+FOLDER+"?fields=name&supportsAllDrives=true&key="+KEY).then(r=>r.json()).then(d=>{if(d.name)$("fn").textContent=d.name}).catch(()=>{});
@@ -236,7 +301,6 @@ $("fs").onclick=()=>fsm?exitFS():enterFS();
 function openTV(i){tvOpen=true;S.classList.add("pfs","full");history.pushState({tv:1},"");playAt(i);showHud()}
 function closeTV(){
   if(!tvOpen)return;tvOpen=false;S.classList.remove("pfs");leaveFull();v.pause();
-  const e=$("t"+cur);if(e){e.focus();e.scrollIntoView({block:"center"})}
 }
 addEventListener("popstate",()=>{
   if(tvOpen)closeTV();
@@ -245,8 +309,6 @@ addEventListener("popstate",()=>{
 
 /* রিমোট / কিবোর্ড */
 const BACK=["Escape","Backspace","BrowserBack","GoBack"],BACKC=[4,10009,461];
-let lastNav=0;
-function goItem(el){try{el.focus({preventScroll:true})}catch(x){el.focus()}el.scrollIntoView({block:"center"})}
 window.addEventListener("keydown",e=>{
   if(!files.length)return;const k=e.key,a=document.activeElement;
   const mk={MediaPlayPause:()=>$("pp").click(),MediaPlay:()=>v.play(),MediaPause:()=>v.pause(),MediaTrackNext:next,MediaTrackPrevious:prev,MediaStop:()=>v.pause()};
@@ -255,42 +317,20 @@ window.addEventListener("keydown",e=>{
     e.preventDefault();
     if(BACK.indexOf(k)>-1||BACKC.indexOf(e.keyCode)>-1)return tvOpen?history.back():exitFS();
     const vis=S.classList.contains("hud");showHud();
-    const btns=[$("pv"),$("pp"),$("nx")],bi=btns.indexOf(a),inb=vis&&bi>-1;
-    if(k==="Enter"||k===" "){if(vis)(inb?a:$("pp")).click()}
-    else if(k==="ArrowRight"||k==="ArrowLeft"){
-      const d=k==="ArrowRight"?1:-1;
-      if(inb){const n=btns[bi+d];if(n)n.focus()}   /* বাটন মেনুতে থাকলে বাটন বদলাবে */
-      else seekBy(d,e.repeat)                       /* নইলে ১০ সেকেন্ড সিক */
-    }
-    else if(k==="ArrowUp"){if(vis&&!inb)$("pp").focus()}
-    else if(k==="ArrowDown"){if(inb&&a.blur)a.blur()}
+    if(k==="Enter"||k===" "){if(vis)$("pp").click()}
+    else if(k==="ArrowRight"||k==="ArrowLeft")seekBy(k==="ArrowRight"?1:-1,e.repeat);
     return;
   }
   if(k==="Enter"&&a&&a.classList.contains("item")){e.preventDefault();return a.click()}
   const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(!d)return;
-  /* টিভি গ্রিড: DOM ক্রম ধরে নির্ধারিত ইনডেক্সে যাওয়া, স্পেশিয়াল গণনা নেই */
-  if(TV){
-    e.preventDefault();e.stopImmediatePropagation();
-    const L=[].slice.call(document.querySelectorAll(".item"));if(!L.length)return;
-    const idx=L.indexOf(a);
-    if(idx<0){goItem(L[Math.min(cur,L.length-1)]||L[0]);return}
-    if(e.timeStamp-lastNav<45)return;lastNav=e.timeStamp;   /* একই চাপের ডুপ্লিকেট ইভেন্ট বাদ */
-    let cols=0;const t0=L[0].getBoundingClientRect().top;
-    for(const x of L){if(Math.abs(x.getBoundingClientRect().top-t0)<8)cols++;else break}
-    cols=cols||1;
-    let n=d[0]?idx+d[0]:idx+d[1]*cols;
-    if(d[1]>0&&n>=L.length&&Math.floor(idx/cols)<Math.floor((L.length-1)/cols))n=L.length-1;
-    if(n>=0&&n<L.length)goItem(L[n]);
-    return;
-  }
   if(a===$("sk")&&d[0]){e.preventDefault();v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+10*d[0]));return}
-  const els=[].slice.call(document.querySelectorAll(TV?".item":".btn,.item,#sk"));
+  const els=[].slice.call(document.querySelectorAll(".btn,.item,#sk"));
   if(els.indexOf(a)<0){e.preventDefault();(els[0]||$("pp")).focus();return}
   const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
   els.forEach(c=>{if(c===a)return;const q=c.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,al=dx*d[0]+dy*d[1],ac=Math.abs(dx*d[1])+Math.abs(dy*d[0]);
     if(al>5){const s=al+ac*2.5;if(s<bs){bs=s;best=c}}});
   e.preventDefault();
-  if(best){best.focus();best.scrollIntoView({block:TV?"center":"nearest",behavior:"smooth"})}
+  if(best){best.focus();best.scrollIntoView({block:"nearest",behavior:"smooth"})}
 },true);
 load();
 </script>
