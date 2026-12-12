@@ -1,143 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Series Selector</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --background-tex: url('https://www.transparenttextures.com/patterns/dark-wood.png');
-            --primary-bg: #1a1a1a;
-            --container-bg: #2d2d2d;
-            --accent-gold: #c5a47e;
-            --accent-gold-hover: #e0bb95;
-            --text-light: #f5f5f5;
-            --text-dark: #333;
-            --border-color: #444;
-            --font-title: 'Cinzel', serif;
-            --font-body: 'Lora', serif;
-        }
-
-        body {
-            font-family: var(--font-body);
-            margin: 0;
-            padding: 0;
-            background-color: var(--primary-bg);
-            background-image: var(--background-tex);
-            color: var(--text-light);
-            box-sizing: border-box;
-            overflow-x: hidden;
-            min-width: 320px;
-        }
-
-        .main-container {
-            max-width: 600px;
-            width: calc(100% - 40px);
-            background: var(--container-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            padding: 30px;
-            text-align: center;
-            margin: 30px auto;
-            box-sizing: border-box;
-        }
-
-        .page-title {
-            font-family: var(--font-title);
-            font-size: 2.2em;
-            color: var(--accent-gold);
-            text-shadow: 0 0 15px rgba(197, 164, 126, 0.7);
-            margin-bottom: 30px;
-            letter-spacing: 2px;
-            animation: fadeIn 2s ease-out;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-            box-sizing: border-box;
-        }
-
-        .series-link {
-            display: block;
-            width: calc(100% - 20px);
-            margin: 15px auto;
-            padding: 15px 25px;
-            background-color: var(--accent-gold);
-            border: 2px solid var(--accent-gold);
-            border-radius: 8px;
-            text-decoration: none;
-            font-family: var(--font-body);
-            font-size: 1.1em;
-            font-weight: 600;
-            color: var(--text-dark);
-            transition: all 0.3s ease;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-sizing: border-box;
-            white-space: normal;
-        }
-
-        .series-link:hover {
-            background-color: var(--accent-gold-hover);
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 25px rgba(197, 164, 126, 0.7);
-            border-color: var(--accent-gold-hover);
-            color: var(--text-dark);
-        }
-
-        @media (max-width: 768px) {
-            .main-container {
-                padding: 20px;
-                width: calc(100% - 30px);
-                margin: 20px auto;
-            }
-            .page-title {
-                font-size: 2em;
-                margin-bottom: 25px;
-            }
-            .series-link {
-                width: calc(100% - 20px);
-                font-size: 1em;
-                padding: 12px 15px;
-                margin: 10px auto;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .main-container {
-                padding: 15px;
-                width: calc(100% - 20px);
-                margin: 15px auto;
-            }
-            .page-title {
-                font-size: 1.5em;
-                margin-bottom: 15px;
-            }
-            .series-link {
-                width: calc(100% - 10px);
-                font-size: 0.9em;
-                padding: 10px;
-                margin: 8px auto;
-            }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turkish Series Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#24150d;--paper:#e8d6ac;--paper2:#cdb17a;--ink:#3b2314;--red:#6e1f18;--brass:#c79a4b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(16px,3.5vmin,40px);
+  padding:calc(20px + env(safe-area-inset-top,0px)) 4vw calc(20px + env(safe-area-inset-bottom,0px));
+  font-family:Cinzel,Georgia,serif;color:var(--paper);
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75)),repeating-linear-gradient(92deg,rgba(255,200,130,.04) 0 2px,transparent 2px 9px,rgba(0,0,0,.14) 9px 11px,transparent 11px 23px),var(--wood)}
+h1{font-family:"Cinzel Decorative",Cinzel,serif;font-size:clamp(24px,5.5vmin,60px);text-align:center;color:var(--brass);text-shadow:0 2px 0 #000,0 0 24px rgba(199,154,75,.4)}
+main{display:grid;gap:clamp(18px,3vw,48px);width:100%;max-width:1200px}
+@media (min-width:760px){main{grid-template-columns:1fr 1fr;align-items:stretch}}
+section{color:var(--ink);padding:clamp(18px,3.4vmin,40px) clamp(14px,2vw,32px);border-radius:50% 50% 8px 8px/90px 90px 8px 8px;
+  background:radial-gradient(ellipse at center,var(--paper) 45%,var(--paper2));
+  border:3px solid var(--brass);outline:2px solid var(--brass);outline-offset:5px;box-shadow:inset 0 0 50px rgba(90,52,20,.55),0 20px 45px rgba(0,0,0,.7)}
+h2{font-size:clamp(20px,3.8vmin,40px);text-align:center;color:var(--red);padding-top:12px}
+h2::after{content:"❖";display:block;font-size:.7em;color:var(--ink);margin:4px 0 clamp(8px,2vmin,20px)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.8vmin,18px)}
+a{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:clamp(16px,2.8vmin,30px);padding:clamp(12px,2.4vmin,26px) 6px;
+  color:var(--paper);background:linear-gradient(#7d2a20,#4f130f);border:2px solid var(--brass);border-radius:6px;
+  box-shadow:inset 0 0 0 3px #4f130f,inset 0 0 0 4px rgba(199,154,75,.6),0 4px 8px rgba(60,30,10,.5);outline:0}
+a:last-child:nth-child(odd){grid-column:1/-1}
+a:hover,a:focus{background:linear-gradient(#e7c277,#b9883a);color:#2a1508}
+a:focus{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 26px #ffcf6b}
+</style>
 </head>
 <body>
-    <div class="main-container">
-        <h1 class="page-title">Turkish Series Collection</h1>
-
-        <a href="ertugrul1.html" class="series-link">Dirilis Ertugrul</a>
-
- <a href="osman1.html" class="series-link">Kurulus Osman</a>
-
-        </div>
+<h1>Turkish Series Collection</h1>
+<main>
+  <section>
+    <h2>Dirilis Ertugrul</h2>
+    <nav>
+      <a href="/entertainment/turkish/ertugrul1.html">Season 1</a>
+      <a href="/entertainment/turkish/ertugrul2.html">Season 2</a>
+      <a href="/entertainment/turkish/ertugrul3.html">Season 3</a>
+      <a href="/entertainment/turkish/ertugrul4.html">Season 4</a>
+      <a href="/entertainment/turkish/ertugrul5.html">Season 5</a>
+    </nav>
+  </section>
+  <section>
+    <h2>Kurulus Osman</h2>
+    <nav>
+      <a href="/entertainment/turkish/osman1.html">Season 1</a>
+      <a href="/entertainment/turkish/osman2.html">Season 2</a>
+      <a href="/entertainment/turkish/osman3.html">Season 3</a>
+      <a href="/entertainment/turkish/osman4.html">Season 4</a>
+      <a href="/entertainment/turkish/osman5.html">Season 5</a>
+      <a href="/entertainment/turkish/osman6.html">Season 6</a>
+    </nav>
+  </section>
+</main>
+<script>
+/* টিভি রিমোট: তীর চাপলে সেই দিকের সবচেয়ে কাছের বাটনে যায়, OK = খোলা */
+(function(){
+  const L=[...document.querySelectorAll("a")];
+  let start=0;
+  try{start=+sessionStorage.getItem("pick")||0}catch(e){}
+  L.forEach((a,i)=>a.addEventListener("focus",()=>{try{sessionStorage.setItem("pick",i)}catch(e){}}));
+  if(!matchMedia("(pointer:coarse)").matches)(L[start]||L[0]).focus();
+  addEventListener("keydown",e=>{
+    const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d)return;
+    e.preventDefault();
+    const a=document.activeElement;if(!L.includes(a)){L[0].focus();return}
+    const mid=x=>{const r=x.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+    const c=mid(a);let best,score=1e9;
+    L.forEach(x=>{if(x===a)return;const m=mid(x),dx=m[0]-c[0],dy=m[1]-c[1],along=dx*d[0]+dy*d[1];
+      if(along<5)return;const s=along+Math.abs(dx*d[1]+dy*d[0])*2.5;if(s<score){score=s;best=x}});
+    if(best){best.focus();best.scrollIntoView({block:"nearest"})}
+  },true);
+})();
+</script>
 </body>
 </html>
