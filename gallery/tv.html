@@ -1,166 +1,164 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Family Gallery</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --ink:#2b1a0e; --ink2:#5a4026; --paper:#ecd9b0; --paper2:#dcc392; --wood:#1e130a; --wood2:#3a2412;
-      --brass:#b8862f; --gold:#e3b858; --wine:#6e1f1f;
-      --serif:"Noto Serif Bengali","Hind Siliguri",Georgia,"Times New Roman",serif;
-      --display:"Cinzel Decorative","Noto Serif Bengali",Georgia,serif;
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    /* ভেরিফিকেশন না হওয়া পর্যন্ত পুরো বডি হাইড থাকবে */
-    body{display:none;margin:0;color:var(--ink);font-family:var(--serif);
-      background:
-        radial-gradient(ellipse at 50% 0%,rgba(227,184,88,.18),transparent 55%),
-        repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 9px),
-        linear-gradient(180deg,var(--wood2),var(--wood)) fixed}
-    /* টিভির ওভারস্ক্যান নিরাপদ এলাকা */
-    .wrap{min-height:100vh;display:flex;flex-direction:column;padding:max(4vh,24px) max(5vw,24px)}
-    header{text-align:center;margin-bottom:clamp(18px,4vh,48px)}
-    h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(34px,5.4vw,96px);letter-spacing:.06em;color:var(--gold);
-      text-shadow:0 2px 0 #6b4a14,0 6px 18px rgba(0,0,0,.7)}
-    .rule{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:clamp(8px,1.6vh,20px);color:var(--brass);font-size:clamp(16px,2vw,34px)}
-    .rule::before,.rule::after{content:"";height:3px;width:min(22vw,320px);background:linear-gradient(90deg,transparent,var(--brass),transparent)}
-    nav{flex:1;display:grid;gap:clamp(14px,2vw,36px);grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
-    .vid{grid-column:span 2;grid-row:span 2}
-    .card.wide{grid-column:span 2}
-    @media (max-width:900px){nav{grid-template-columns:repeat(2,1fr);grid-template-rows:none}.vid{grid-row:auto;min-height:42vh}.card.wide{grid-column:auto}}
-    @media (max-width:520px){nav{grid-template-columns:1fr}.vid{grid-column:auto}}
-    .card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(8px,1.6vh,22px);
-      min-height:clamp(120px,18vh,300px);padding:clamp(12px,1.6vw,30px);text-decoration:none;color:var(--ink);outline:0;
-      background:
-        radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.35),transparent 60%),
-        linear-gradient(160deg,var(--paper),var(--paper2));
-      border:4px double var(--ink2);border-radius:10px;
-      box-shadow:inset 0 0 40px rgba(110,70,20,.35),0 10px 26px rgba(0,0,0,.6);
-      transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
-    .card::after{content:"";position:absolute;inset:8px;border:1px solid rgba(90,64,38,.55);border-radius:6px;pointer-events:none}
-    .seal{width:clamp(52px,5.2vw,100px);height:clamp(52px,5.2vw,100px);border-radius:50%;display:grid;place-items:center;
-      font-size:clamp(26px,2.8vw,52px);background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));
-      border:3px solid rgba(255,255,255,.25);box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.5)}
-    .card b{font-size:clamp(22px,2.3vw,44px);line-height:1.15;font-weight:700}
-    .card span{font-size:clamp(15px,1.4vw,28px);color:var(--ink2)}
-    /* ফোকাস: রিমোটের তীর বাটনে স্পষ্ট দেখা যাবে */
-    .card:hover,.card:focus{transform:scale(1.07);z-index:2;filter:brightness(1.06);border-color:var(--wine);
-      box-shadow:inset 0 0 40px rgba(110,70,20,.25),0 0 0 6px var(--gold),0 0 0 11px rgba(0,0,0,.55),0 0 60px 14px rgba(227,184,88,.6)}
-    .vid{justify-content:flex-start;gap:clamp(6px,1vh,14px);padding:clamp(10px,1.2vw,22px)}
-    .vid .frame{position:relative;flex:1;width:100%;min-height:0;background:#000;border:3px solid var(--ink2);box-shadow:0 0 0 2px var(--brass);overflow:hidden}
-    .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
-    .vid .x{display:none;position:absolute;top:2vh;right:2vw;z-index:3;font:700 clamp(18px,2vw,32px) var(--serif);padding:.4em .9em;color:var(--ink);background:var(--paper);border:3px double var(--ink2);border-radius:8px;cursor:pointer}
-    .vid .x:focus{box-shadow:0 0 0 5px var(--gold)}
-    .vid.full{position:fixed;inset:0;z-index:50;border-radius:0;padding:5vh 4vw 3vh;background:var(--wood);border:0;transform:none}
-    .vid.full::after{display:none}
-    .vid.full:hover,.vid.full:focus{transform:none;box-shadow:none}
-    .vid.full iframe{pointer-events:auto}
-    .vid.full .x{display:block}
-    .vid.full b{color:var(--gold)}
-    footer{text-align:center;color:var(--brass);font-size:clamp(14px,1.4vw,24px);margin-top:clamp(16px,3vh,40px);letter-spacing:.08em}
-    @media (prefers-reduced-motion:reduce){.card{transition:none}}
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Family Gallery</title>
+<style>
+:root{--ink:#2f1b0c;--ink2:#6b4a28;--gold:#e8c36a;--brass:#9c6b2a;--leather:#1d120a;--paper1:#f4e6c3;--paper2:#d8bb86}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{display:none;min-height:100vh;color:var(--paper1);font-family:Georgia,"Noto Serif Bengali","Hind Siliguri","Times New Roman",serif;
+background:radial-gradient(120% 90% at 50% 0%,#4a2f18 0%,#2a1a0e 55%,var(--leather) 100%) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,220,160,.025) 0 2px,transparent 2px 7px),radial-gradient(100% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.wrap{position:relative;max-width:1700px;margin:0 auto;padding:clamp(28px,4.5vw,84px)}
+header{text-align:center;margin-bottom:clamp(24px,3.5vw,56px)}
+h1{margin:0;font-size:clamp(38px,5vw,84px);font-weight:700;letter-spacing:.04em;color:var(--gold);text-shadow:0 2px 0 #5a3a14,0 6px 24px rgba(0,0,0,.6)}
+.orn{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;color:var(--brass);font-size:clamp(22px,2.4vw,38px)}
+.orn::before,.orn::after{content:"";height:2px;width:clamp(60px,14vw,260px);background:linear-gradient(90deg,transparent,var(--brass),transparent)}
+header p{margin:8px 0 0;color:#cdb283;font-size:clamp(18px,1.9vw,30px);font-style:italic}
+.grid{display:grid;gap:clamp(18px,2.2vw,36px);grid-template-columns:repeat(3,1fr)}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+.card{appearance:none;font:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:clamp(16px,1.8vw,30px);padding:clamp(18px,2vw,34px);min-height:clamp(110px,11vw,190px);text-decoration:none;color:var(--ink);
+background:linear-gradient(150deg,var(--paper1),var(--paper2));border:4px double var(--brass);border-radius:6px;outline:0;
+box-shadow:inset 0 0 40px rgba(120,80,30,.35),0 10px 28px rgba(0,0,0,.55);transition:transform .18s,box-shadow .18s,border-color .18s}
+.card.feature{grid-column:1/-1;min-height:clamp(140px,15vw,250px);background:linear-gradient(150deg,#f8ebca,#cfae72)}
+.ico{flex:none;width:clamp(64px,7vw,120px);height:clamp(64px,7vw,120px);border-radius:50%;display:grid;place-items:center;font-size:clamp(32px,3.6vw,60px);
+background:radial-gradient(circle at 35% 30%,#fff2c4,var(--gold) 45%,var(--brass));border:3px solid #6b4413;box-shadow:inset 0 0 0 4px rgba(255,240,200,.45),0 4px 10px rgba(0,0,0,.4)}
+.txt{flex:1;min-width:0}
+.txt b{display:block;font-size:clamp(26px,2.9vw,50px);line-height:1.15}
+.feature .txt b{font-size:clamp(32px,3.8vw,66px)}
+.txt span{display:block;margin-top:4px;color:var(--ink2);font-size:clamp(18px,1.8vw,30px);font-style:italic}
+.arr{font-size:clamp(34px,3.4vw,58px);color:var(--brass);line-height:1}
+.card:hover,.card:focus,.card:focus-visible{transform:scale(1.045);border-color:var(--gold);box-shadow:inset 0 0 40px rgba(120,80,30,.25),0 0 0 6px var(--gold),0 0 46px 10px rgba(232,195,106,.55),0 18px 40px rgba(0,0,0,.7)}
+footer{text-align:center;color:#a68a5b;font-size:clamp(16px,1.4vw,24px);margin-top:clamp(28px,3.5vw,56px);font-style:italic}
+#player{position:fixed;inset:0;z-index:50;background:#000;display:none}
+body.playing #player{display:block}
+#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#close{position:absolute;top:clamp(14px,2vw,32px);right:clamp(14px,2vw,32px);z-index:2;appearance:none;font:inherit;cursor:pointer;padding:12px 26px;font-size:clamp(18px,1.8vw,28px);color:var(--ink);background:linear-gradient(150deg,var(--paper1),var(--paper2));border:3px double var(--brass);border-radius:6px;outline:0;opacity:.92}
+#close:focus,#close:hover{box-shadow:0 0 0 5px var(--gold),0 0 30px rgba(232,195,106,.7)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
 </head>
 <body>
+<div id="content" class="wrap">
+<header>
+<h1>Family Gallery</h1>
+<div class="orn">❦</div>
+<p>আমাদের পরিবারের স্মৃতির সংগ্রহ</p>
+</header>
 
-  <div id="content" class="wrap">
-    <header>
-      <h1>Family Gallery</h1>
-      <div class="rule">❖</div>
-    </header>
+<nav class="grid" id="cards">
+<button class="card feature" id="album" type="button"><div class="ico">🎞️</div><div class="txt"><b>Family Album</b><span>পারিবারিক ভিডিও, ফুল স্ক্রিনে চালান</span></div><div class="arr">›</div></button>
+<a class="card" href="https://photos.app.goo.gl/ESRWW2yjYjyubmeq9"><div class="ico">🕰️</div><div class="txt"><b>Old Days</b><span>পুরনো দিনের ছবি</span></div><div class="arr">›</div></a>
+<a class="card" href="https://madinamanjeel.github.io/gallery/events.html"><div class="ico">🎉</div><div class="txt"><b>Events</b><span>ভিডিও প্লেলিস্ট</span></div><div class="arr">›</div></a>
+<a class="card" href="https://photos.app.goo.gl/jYT42eN4V2GegLs29"><div class="ico">📸</div><div class="txt"><b>Year 2011-2015</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
+<a class="card" href="https://photos.app.goo.gl/4XihbWWSSZdTNC786"><div class="ico">🌄</div><div class="txt"><b>Year 2015-2020</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
+<a class="card" href="https://photos.app.goo.gl/e8L7jM1CEwYXtYJU6"><div class="ico">✨</div><div class="txt"><b>Year 2020-2025</b><span>অ্যালবাম</span></div><div class="arr">›</div></a>
+<a class="card" href="https://photos.app.goo.gl/toAa2Seo5PdziGhZ9"><div class="ico">🐾</div><div class="txt"><b>Pets</b><span>আদরের পোষা প্রাণী</span></div><div class="arr">›</div></a>
+</nav>
+<footer>© Family Gallery</footer>
+</div>
 
-    <nav id="cards">
-      <div class="card vid" style="--c1:#c98a3a;--c2:#7a3f10" tabindex="0" role="button" aria-label="Family Album - OK চাপলে ফুলস্ক্রিন">
-        <div class="frame">
-          <iframe src="https://www.youtube.com/embed/r6A6YrtlkSk?autoplay=1&mute=1&loop=1&playlist=r6A6YrtlkSk&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen tabindex="-1"></iframe>
-        </div>
-        <b>Family Album</b>
-        <button class="x" type="button">✕ বন্ধ করুন</button>
-      </div>
-      <a class="card" style="--c1:#c98a3a;--c2:#7a3f10" href="https://photos.app.goo.gl/ESRWW2yjYjyubmeq9"><div class="seal">🕰️</div><b>Old Days</b><span>পুরনো দিনের ছবি</span></a>
-      <a class="card" style="--c1:#a8403f;--c2:#4f1212" href="https://madinamanjeel.github.io/gallery/events.html"><div class="seal">🎉</div><b>Events</b><span>ভিডিও প্লেলিস্ট</span></a>
-      <a class="card" style="--c1:#4f7a8c;--c2:#1c3a49" href="https://photos.app.goo.gl/jYT42eN4V2GegLs29"><div class="seal">📸</div><b>Year 2011-2015</b><span>অ্যালবাম</span></a>
-      <a class="card" style="--c1:#6f8a4a;--c2:#2f4420" href="https://photos.app.goo.gl/4XihbWWSSZdTNC786"><div class="seal">🌄</div><b>Year 2015-2020</b><span>অ্যালবাম</span></a>
-      <a class="card wide" style="--c1:#8a5a8f;--c2:#3e2342" href="https://photos.app.goo.gl/e8L7jM1CEwYXtYJU6"><div class="seal">✨</div><b>Year 2020-2025</b><span>অ্যালবাম</span></a>
-      <a class="card wide" style="--c1:#c4a03a;--c2:#6b5412" href="https://photos.app.goo.gl/toAa2Seo5PdziGhZ9"><div class="seal">🐾</div><b>Pets</b><span>আদরের পোষা প্রাণী</span></a>
-    </nav>
-    <footer>© Family Gallery</footer>
-  </div>
+<div id="player" aria-hidden="true">
+<button id="close" type="button">✕ বন্ধ করুন</button>
+</div>
 
-  <script>
-    /* টিভি রিমোট / কিবোর্ডের তীর বাটনে নেভিগেশন (OK/Enter লিংক খোলে) */
-    (function(){
-      var vid=document.querySelector(".vid");
-      function openV(){vid.classList.add("full");vid.querySelector("iframe").focus()}
-      function closeV(){vid.classList.remove("full");vid.focus({preventScroll:true})}
-      vid.addEventListener("click",function(){if(!vid.classList.contains("full"))openV()});
-      vid.querySelector(".x").addEventListener("click",function(e){e.stopPropagation();closeV()});
-      vid.addEventListener("keydown",function(e){if(e.key==="Enter"&&!vid.classList.contains("full")){e.preventDefault();openV()}});
-      /* রিমোটের Back বাটনে ফুলস্ক্রিন বন্ধ */
-      document.addEventListener("keydown",function(e){
-        if(vid.classList.contains("full")&&[27,8,461,10009,4].indexOf(e.keyCode)>=0){e.preventDefault();closeV()}
-      });
-      document.addEventListener("keydown",function(e){
-        if(vid.classList.contains("full"))return;
-        var d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
-        if(!d)return;
-        var cards=[].slice.call(document.querySelectorAll(".card")),cur=document.activeElement;
-        if(cards.indexOf(cur)<0){e.preventDefault();cards[0].focus();return}
-        var r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bs=1e9;
-        cards.forEach(function(c){if(c===cur)return;var q=c.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
-          var along=dx*d[0]+dy*d[1],across=Math.abs(dx*d[1])+Math.abs(dy*d[0]);
-          if(along>5){var s=along+across*2;if(s<bs){bs=s;best=c}}});
-        e.preventDefault();
-        if(best){best.focus();best.scrollIntoView({block:"center",behavior:"smooth"})}
-      });
-    })();
-  </script>
+<script>
+(function(){
+var VIDEO="https://www.youtube.com/embed/r6A6YrtlkSk?autoplay=1&rel=0&playsinline=1";
+var player=document.getElementById("player"),closeBtn=document.getElementById("close"),album=document.getElementById("album"),frame=null;
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithRedirect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+function openPlayer(){
+if(document.body.classList.contains("playing"))return;
+frame=document.createElement("iframe");
+frame.src=VIDEO;
+frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+frame.setAttribute("allowfullscreen","");
+player.insertBefore(frame,closeBtn);
+document.body.classList.add("playing");
+player.setAttribute("aria-hidden","false");
+history.pushState({v:1},"");
+try{var r=player.requestFullscreen||player.webkitRequestFullscreen;if(r)r.call(player)}catch(e){}
+closeBtn.focus();
+}
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAXZwWx1egnLtdgExUDepoLB6b20CrGwms",
-      authDomain: "family-429c7.firebaseapp.com",
-      projectId: "family-429c7",
-      storageBucket: "family-429c7.firebasestorage.app",
-      messagingSenderId: "982876086618",
-      appId: "1:982876086618:web:0bdcfdf467c31924f2d363"
-    };
+function closePlayer(){
+if(!document.body.classList.contains("playing"))return;
+document.body.classList.remove("playing");
+player.setAttribute("aria-hidden","true");
+if(frame){frame.remove();frame=null}
+try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
+album.focus();
+}
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
+function requestClose(){
+if(history.state&&history.state.v)history.back();else closePlayer();
+}
 
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        try {
-          const response = await fetch('https://raw.githubusercontent.com/madinamanjeel/madinamanjeel.github.io/refs/heads/main/allowed_emails.json');
-          const allowedEmails = await response.json();
+album.addEventListener("click",openPlayer);
+closeBtn.addEventListener("click",requestClose);
+window.addEventListener("popstate",closePlayer);
+document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&document.body.classList.contains("playing"))requestClose()});
 
-          if (allowedEmails.includes(user.email)) {
-            // ভেরিফিকেশন সফল হলে বডি দেখানো হবে
-            document.body.style.display = 'block';
-            // টিভিতে প্রথম কার্ডে অটো-ফোকাস
-            var first = document.querySelector('.card');
-            if (first) first.focus({preventScroll:true});
-          } else {
-            alert("Access denied.");
-            window.location.href = "https://google.com";
-          }
-        } catch (error) {
-          alert("System error. Please contact administrator.");
-        }
-      } else {
-        signInWithRedirect(auth, provider);
-      }
-    });
-  </script>
+document.addEventListener("keydown",function(e){
+var playing=document.body.classList.contains("playing");
+var back=e.key==="Escape"||e.key==="Backspace"||e.key==="GoBack"||e.keyCode===27||e.keyCode===8||e.keyCode===10009||e.keyCode===461;
+if(playing){if(back){e.preventDefault();requestClose()}return}
+var d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+if(!d)return;
+var cards=[].slice.call(document.querySelectorAll(".card")),cur=document.activeElement;
+if(cards.indexOf(cur)<0){e.preventDefault();cards[0].focus();return}
+var r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bs=1e9;
+cards.forEach(function(c){
+if(c===cur)return;
+var q=c.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+var along=dx*d[0]+dy*d[1],across=Math.abs(dx*d[1])+Math.abs(dy*d[0]);
+if(along>5){var s=along+across*2;if(s<bs){bs=s;best=c}}
+});
+if(best){e.preventDefault();best.focus();best.scrollIntoView({block:"center",behavior:"smooth"})}
+});
+})();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithRedirect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyAXZwWx1egnLtdgExUDepoLB6b20CrGwms",
+authDomain: "family-429c7.firebaseapp.com",
+projectId: "family-429c7",
+storageBucket: "family-429c7.firebasestorage.app",
+messagingSenderId: "982876086618",
+appId: "1:982876086618:web:0bdcfdf467c31924f2d363"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+onAuthStateChanged(auth, async (user) => {
+if (user) {
+try {
+const response = await fetch('https://raw.githubusercontent.com/madinamanjeel/madinamanjeel.github.io/refs/heads/main/allowed_emails.json');
+const allowedEmails = await response.json();
+if (allowedEmails.includes(user.email)) {
+document.body.style.display = 'block';
+const first = document.getElementById('album');
+if (first) first.focus({preventScroll:true});
+} else {
+alert("Access denied.");
+window.location.href = "https://google.com";
+}
+} catch (error) {
+alert("System error. Please contact administrator.");
+}
+} else {
+signInWithRedirect(auth, provider);
+}
+});
+</script>
 </body>
 </html>
