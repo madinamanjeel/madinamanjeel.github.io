@@ -105,6 +105,9 @@ html.tv .stage.full .hint{display:block;color:var(--muted);font-size:clamp(13px,
 /* প্লেয়ারের বাটন ফোকাস */
 .btn.sel{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 34px rgba(255,183,3,.9);transform:scale(1.1)}
 input[type=range].sel{outline:4px solid #fff;outline-offset:4px;box-shadow:0 0 34px rgba(255,183,3,.9)}
+/* টিভিতে ফোকাস সরার সময় লাল ঝলক বন্ধ */
+html.tv .item{transition:none;-webkit-tap-highlight-color:transparent}
+html.tv .item:focus{box-shadow:0 0 34px rgba(255,183,3,.7)}
 </style>
 </head>
 <body>
