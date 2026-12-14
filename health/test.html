@@ -27,49 +27,62 @@ body{
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 h1{font-family:"Noto Serif Bengali",serif;font-size:1.65rem;line-height:1.3}
 .sub{color:var(--muted);font-size:.92rem}
-.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface)}
+.icon-btn{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface)}
 .icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:600}
-.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px}
 .hidden{display:none!important}
-.login h2{font-family:"Noto Serif Bengali",serif;font-size:1.25rem;margin-bottom:8px}
-.login p{color:var(--muted);margin-bottom:20px}
-.notice{border-radius:var(--radius);padding:18px;background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+.login h2{font-family:"Noto Serif Bengali",serif;font-size:1.2rem;line-height:1.45;margin-bottom:8px}
+.login p{color:var(--muted)}
+.login .btn{margin:16px 0 4px}
+.first{margin-top:18px;padding:14px 16px;border:1px dashed var(--accent);border-radius:var(--radius);background:var(--accent-soft)}
+.first p{color:var(--ink);font-size:.95rem;margin-bottom:8px}
+.first p:last-child{margin-bottom:0}
+.first ol{margin:0 0 8px 20px;font-size:.95rem}
+.first li{margin-bottom:4px}
+.pill{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:1px 12px;border-radius:999px;font-size:.8rem;font-weight:600;margin-bottom:8px}
+.notice{border-radius:var(--radius);padding:16px;background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
 .notice strong{display:block;margin-bottom:4px}
-.notice .btn{margin-top:14px}
-.userbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:.9rem;color:var(--muted)}
+.userbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:.9rem;color:var(--muted)}
 .userbar button{color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px}
-.tab{padding:10px 16px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{padding:10px 14px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
 .tab[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
 .tab .count{margin-left:6px;font-size:.8rem;background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:999px}
-.search{width:100%;padding:11px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;margin-bottom:18px}
-.group-title{font-family:"Noto Serif Bengali",serif;font-size:.98rem;color:var(--muted);margin:22px 0 8px}
+.search{width:100%;padding:11px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;margin-bottom:16px}
+.search:disabled{opacity:.55}
+.group-title{font-family:"Noto Serif Bengali",serif;font-size:.98rem;color:var(--muted);margin:20px 0 8px}
 .rows{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row:hover{background:var(--accent-soft)}
-.badge{flex:none;width:44px;height:52px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:.78rem;border:1px solid var(--line)}
+.badge{flex:none;width:40px;height:48px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:.74rem;border:1px solid var(--line)}
 .row .meta{min-width:0;flex:1}
-.row .name{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .info{font-size:.84rem;color:var(--muted)}
+.row .name{font-weight:500;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word;overflow-wrap:anywhere}
+.row .info{font-size:.84rem;color:var(--muted);margin-top:2px}
 .chev{flex:none;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
 .empty,.loading{text-align:center;color:var(--muted);padding:40px 10px}
 .spinner{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes inNext{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inPrev{from{transform:translateX(-48px);opacity:0}to{transform:none;opacity:1}}
 .viewer{position:fixed;inset:0;z-index:50;background:var(--stage);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
-.vtitle{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vstate{font-size:.82rem;color:var(--muted);min-width:44px;text-align:center}
-.vbody{flex:1;overflow:auto;padding:14px 10px 40px;-webkit-overflow-scrolling:touch;text-align:center}
-.vbody canvas,.vbody img{display:block;margin:0 auto 14px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.4);max-width:none}
-.vbody .loading,.vbody .notice{color:#cfdbe2;max-width:420px;margin:40px auto}
-.vbody .notice{color:var(--danger)}
-@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
+.vbar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+.vtitlebox{flex:1;min-width:0}
+.vtitle{font-weight:500;font-size:.92rem;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;overflow-wrap:anywhere}
+.vstate{font-size:.78rem;color:var(--muted)}
+.vbody{flex:1;overflow:auto;padding:14px 10px 40px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain}
+.vpages{display:flex;flex-direction:column;align-items:center;width:max-content;min-width:100%}
+.vpages.in-next{animation:inNext .22s ease-out}
+.vpages.in-prev{animation:inPrev .22s ease-out}
+.vpages canvas,.vpages img{display:block;margin:0 0 14px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.4);max-width:none;flex:none}
+.vpages .loading,.vpages .notice{width:min(420px,calc(100vw - 40px));margin:40px auto;color:#cfdbe2}
+.vpages .notice{color:var(--danger)}
+.toast{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:88%;background:rgba(16,36,58,.94);color:#fff;padding:9px 16px;border-radius:999px;font-size:.9rem;text-align:center;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}.vpages.in-next,.vpages.in-prev{animation:none}}
 @media (max-width:480px){h1{font-size:1.4rem}.wrap{padding-top:14px}}
 </style>
 </head>
@@ -85,40 +98,29 @@ h1{font-family:"Noto Serif Bengali",serif;font-size:1.65rem;line-height:1.3}
     </button>
   </header>
 
-  <section id="loginView" class="panel login">
-    <h2>দেখতে Google দিয়ে চালিয়ে যান</h2>
-    <p>যে Google অ্যাকাউন্টে এই রেকর্ডের অনুমতি দেওয়া আছে, সেটি দিয়ে লগিন করুন।</p>
-    <button class="btn" id="loginBtn">
-      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.6 20-21 0-1.3-.2-2.7-.5-4z"/></svg>
-      Google দিয়ে চালিয়ে যান
-    </button>
-    <div id="loginError" class="notice hidden" style="margin-top:16px"></div>
-  </section>
-
-  <section id="appView" class="hidden">
-    <div class="userbar">
-      <span id="userEmail"></span>
-      <button id="switchBtn">অন্য অ্যাকাউন্টে লগিন করুন</button>
-    </div>
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="reports" aria-selected="true">রিপোর্ট<span class="count" id="cReports">–</span></button>
-      <button class="tab" role="tab" data-tab="prescriptions" aria-selected="false">প্রেসক্রিপশন<span class="count" id="cPrescriptions">–</span></button>
-    </div>
-    <input class="search" id="search" type="search" placeholder="নাম দিয়ে খুঁজুন" aria-label="খুঁজুন">
-    <div id="list"></div>
-  </section>
+  <div class="userbar hidden" id="userbar">
+    <span id="userEmail"></span>
+    <button id="switchBtn">অন্য অ্যাকাউন্টে লগিন করুন</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="reports" aria-selected="true">রিপোর্ট<span class="count" id="cReports">–</span></button>
+    <button class="tab" role="tab" data-tab="prescriptions" aria-selected="false">প্রেসক্রিপশন<span class="count" id="cPrescriptions">–</span></button>
+  </div>
+  <input class="search" id="search" type="search" placeholder="নাম বা তারিখ দিয়ে খুঁজুন" aria-label="খুঁজুন" disabled>
+  <div id="list"></div>
 </div>
 
 <div class="viewer hidden" id="viewer" role="dialog" aria-modal="true">
   <div class="vbar">
     <button class="icon-btn" id="vClose" aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    <div class="vtitle" id="vTitle"></div>
-    <span class="vstate" id="vState"></span>
-    <button class="icon-btn" id="vOut" aria-label="ছোট করুন"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-    <button class="icon-btn" id="vIn" aria-label="বড় করুন"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="vtitlebox">
+      <div class="vtitle" id="vTitle"></div>
+      <div class="vstate" id="vState"></div>
+    </div>
     <button class="icon-btn" id="vDown" aria-label="ডাউনলোড"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></button>
   </div>
-  <div class="vbody" id="vBody"></div>
+  <div class="vbody" id="vBody"><div class="vpages" id="vPages"></div></div>
+  <div class="toast hidden" id="toast"></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -132,11 +134,14 @@ const CONFIG = {
 };
 const API = "https://www.googleapis.com/drive/v3";
 const SCOPE = "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email";
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
+const MAX_PIXELS = 12e6;
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 const $ = id => document.getElementById(id);
-const state = { token: null, expiry: 0, email: "", tab: "reports", data: {}, client: null };
+const state = { token: null, expiry: 0, email: "", tab: "reports", data: {}, loginError: "" };
 
 function el(tag, props, ...kids) {
   const n = document.createElement(tag);
@@ -175,12 +180,6 @@ function clearToken() {
   state.token = null;
   state.expiry = 0;
   try { sessionStorage.removeItem("med-token"); } catch (e) {}
-}
-
-function showLoginError(msg) {
-  const box = $("loginError");
-  box.textContent = msg;
-  box.classList.toggle("hidden", !msg);
 }
 
 function randomState() {
@@ -223,32 +222,73 @@ function readAuthResult() {
   return { token: h.get("access_token"), expires: Number(h.get("expires_in")) || 3600 };
 }
 
-$("loginBtn").onclick = () => requestToken("");
 $("switchBtn").onclick = () => {
   clearToken();
   state.data = {};
   requestToken("select_account");
 };
 
-function showLogin() {
-  $("appView").classList.add("hidden");
-  $("loginView").classList.remove("hidden");
+function setLoggedOutUI() {
+  $("userbar").classList.add("hidden");
+  $("search").disabled = true;
+  $("search").value = "";
+  $("cReports").textContent = "–";
+  $("cPrescriptions").textContent = "–";
+  render();
 }
 
 async function gfetch(url, opts) {
   const res = await fetch(url, Object.assign({}, opts, { headers: { Authorization: "Bearer " + state.token } }));
   if (res.status === 401) {
     clearToken();
-    showLogin();
-    showLoginError("সেশনের মেয়াদ শেষ। আবার লগিন করুন।");
+    state.data = {};
+    state.loginError = "সেশনের মেয়াদ শেষ। আবার লগিন করুন।";
+    closeViewer();
+    setLoggedOutUI();
     throw new Error("expired");
   }
   return res;
 }
 
+function renderLogin() {
+  const list = $("list");
+  list.innerHTML = `
+<div class="panel login">
+  <h2>রেকর্ড দেখতে Google দিয়ে লগিন করুন</h2>
+  <p>যে Gmail-এ এই ফোল্ডারের অনুমতি দেওয়া আছে, সেটি দিয়ে লগিন করুন। এই পেইজ শুধু পড়ার অনুমতি চায়, কোনো ফাইল বদলায় না।</p>
+  <button class="btn" id="loginBtn">
+    <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.6 20-21 0-1.3-.2-2.7-.5-4z"/></svg>
+    Google দিয়ে লগিন করুন
+  </button>
+  <div class="notice hidden" id="loginError" style="margin-top:12px"></div>
+  <div class="first">
+    <span class="pill">শুধু প্রথমবারের জন্য</span>
+    <p>প্রথমবার লগিনের সময় Google একটি সতর্কতা দেখাবে: <b>“Google hasn’t verified this app”</b>। এটা স্বাভাবিক, কারণ এটি একটি ব্যক্তিগত পেইজ। এগিয়ে যেতে:</p>
+    <ol>
+      <li>সতর্কতা পেইজে <b>Advanced</b> দেখলে আগে সেটি চাপুন।</li>
+      <li>তারপর <b>Go to … (unsafe)</b> লিংকে চাপুন। <b>Back to safety</b> চাপবেন না, লাল বক্সের ইমেইল ঠিকানায়ও নয়।</li>
+      <li>পরের স্ক্রিনে <b>Continue</b> বা <b>Allow</b> চাপুন।</li>
+    </ol>
+    <p>এরপর থেকে আর এই ধাপ আসবে না।</p>
+  </div>
+</div>`;
+  $("loginBtn").onclick = () => requestToken("");
+  const box = $("loginError");
+  if (state.loginError) {
+    box.textContent = state.loginError;
+    box.classList.remove("hidden");
+  }
+}
+
+function render() {
+  if (!state.token) renderLogin();
+  else renderList();
+}
+
 async function enterApp() {
-  $("loginView").classList.add("hidden");
-  $("appView").classList.remove("hidden");
+  state.loginError = "";
+  $("userbar").classList.remove("hidden");
+  $("search").disabled = false;
   try {
     const r = await gfetch("https://www.googleapis.com/oauth2/v3/userinfo");
     if (r.ok) state.email = (await r.json()).email || "";
@@ -256,7 +296,7 @@ async function enterApp() {
   $("userEmail").textContent = state.email ? state.email + " হিসেবে লগিন আছেন" : "";
   loadTab(state.tab);
   const other = state.tab === "reports" ? "prescriptions" : "reports";
-  loadFolder(other).then(updateCounts);
+  loadFolder(other).then(updateCounts).catch(() => {});
 }
 
 async function loadFolder(key) {
@@ -304,10 +344,16 @@ function setTab(key) {
   state.tab = key;
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === key ? "true" : "false"));
   $("search").value = "";
+  if (!state.token) { render(); return; }
   loadTab(key);
 }
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => setTab(t.dataset.tab));
-$("search").oninput = () => renderList();
+
+let searchTimer = null;
+$("search").oninput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { if (state.token) renderList(); }, 120);
+};
 
 async function loadTab(key) {
   const list = $("list");
@@ -316,14 +362,14 @@ async function loadTab(key) {
   }
   try { await loadFolder(key); } catch (e) { return; }
   updateCounts();
-  if (state.tab === key) renderList();
+  if (state.tab === key && state.token) renderList();
 }
 
-function fmtDate(s) {
-  return new Date(s).toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" });
+function fmtDate(d) {
+  return d.toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" });
 }
-function fmtMonth(s) {
-  return new Date(s).toLocaleDateString("bn-BD", { year: "numeric", month: "long" });
+function fmtMonth(d) {
+  return d.toLocaleDateString("bn-BD", { year: "numeric", month: "long" });
 }
 function fmtSize(b) {
   if (!b) return "";
@@ -332,6 +378,134 @@ function fmtSize(b) {
 }
 function cleanName(n) {
   return n.replace(/\.(pdf|jpe?g|png|webp)$/i, "");
+}
+
+function fileDate(f) {
+  if (f._d) return f._d;
+  const m = /^(\d{4})[-_.]?(\d{2})[-_.]?(\d{2})/.exec(f.name);
+  let d = null;
+  if (m) {
+    const y = +m[1], mo = +m[2], da = +m[3];
+    if (y >= 1990 && y <= 2100 && mo >= 1 && mo <= 12 && da >= 1 && da <= 31) d = new Date(y, mo - 1, da);
+  }
+  f._d = d || new Date(f.modifiedTime);
+  return f._d;
+}
+
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+function norm(s) {
+  return s.normalize("NFC")
+    .replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d))
+    .replace(/[\u200c\u200d]/g, "")
+    .toLowerCase()
+    .replace(/[_\-.,()\[\]{}\/\\+:;|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+function subseq(token, hay) {
+  const t = token.length;
+  for (let s = hay.indexOf(token[0]); s !== -1; s = hay.indexOf(token[0], s + 1)) {
+    let j = s;
+    for (let k = 1; k < t; k++) {
+      j = hay.indexOf(token[k], j + 1);
+      if (j === -1) return false;
+    }
+    if (j - s + 1 <= t * 2 + 2) return true;
+  }
+  return false;
+}
+
+function fuzzy(token, words, compact) {
+  const L = token.length;
+  const max = L >= 8 ? 2 : 1;
+  for (const w of words) {
+    if (Math.abs(w.length - L) <= max && lev(token, w) <= max) return true;
+  }
+  for (let len = L - max; len <= L + max; len++) {
+    for (let i = 0; i + len <= compact.length; i++) {
+      if (lev(token, compact.substr(i, len)) <= max) return true;
+    }
+  }
+  return false;
+}
+
+function hayOf(f) {
+  if (f._h) return f._h;
+  const d = fileDate(f);
+  const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const text = cleanName(f.name) + " " + iso + " " + fmtDate(d) + " " + d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const n = norm(text);
+  f._h = { n, c: n.replace(/ /g, ""), words: n.split(" ") };
+  return f._h;
+}
+
+function tokenScore(tok, h) {
+  if (h.words.some(w => w.startsWith(tok))) return 5;
+  if (h.n.includes(tok)) return 4;
+  if (h.c.includes(tok)) return 3.5;
+  if (tok.length >= 3 && subseq(tok, h.c)) return 2;
+  if (tok.length >= 4 && fuzzy(tok, h.words, h.c)) return 1.5;
+  return 0;
+}
+
+function prepareQuery(raw) {
+  let q = raw.replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d));
+  q = q.replace(/(\d{4})[-\/. ](\d{1,2})[-\/. ](\d{1,2})/g, (m, y, mo, d) => y + mo.padStart(2, "0") + d.padStart(2, "0"));
+  q = q.replace(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/g, (m, d, mo, y) => y + mo.padStart(2, "0") + d.padStart(2, "0"));
+  return norm(q).split(" ").filter(Boolean).map(t => t.replace(/ /g, ""));
+}
+
+function byDateDesc(a, b) {
+  return fileDate(b) - fileDate(a) || b.name.localeCompare(a.name);
+}
+
+function searchFiles(files, raw) {
+  const tokens = prepareQuery(raw);
+  if (!tokens.length) return [...files].sort(byDateDesc);
+  const scored = [];
+  files.forEach(f => {
+    const h = hayOf(f);
+    let total = 0;
+    for (const t of tokens) {
+      const s = tokenScore(t, h);
+      if (!s) { total = 0; break; }
+      total += s;
+    }
+    if (total) scored.push({ f, total });
+  });
+  scored.sort((a, b) => b.total - a.total || byDateDesc(a.f, b.f));
+  return scored.map(x => x.f);
+}
+
+function makeRow(files, i) {
+  const f = files[i];
+  const isPdf = f.mimeType === "application/pdf";
+  const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  chev.setAttribute("viewBox", "0 0 24 24");
+  chev.setAttribute("class", "chev");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", "m9 6 6 6-6 6");
+  chev.append(p);
+  return el("button", { class: "row", onclick: () => openFrom(files, i) },
+    el("div", { class: "badge" }, isPdf ? "PDF" : "ছবি"),
+    el("div", { class: "meta" },
+      el("div", { class: "name" }, cleanName(f.name)),
+      el("div", { class: "info" }, [fmtDate(fileDate(f)), fmtSize(f.size)].filter(Boolean).join(" • "))),
+    chev);
 }
 
 function renderList() {
@@ -350,122 +524,371 @@ function renderList() {
       "কিছুক্ষণ পরে পেইজ রিফ্রেশ করে আবার চেষ্টা করুন।"));
     return;
   }
-  const term = $("search").value.trim().toLowerCase();
-  const files = d.files.filter(f => f.name.toLowerCase().includes(term));
+  const raw = $("search").value.trim();
+  const files = raw ? searchFiles(d.files, raw) : [...d.files].sort(byDateDesc);
   if (!files.length) {
-    list.replaceChildren(el("div", { class: "empty" }, term ? "কিছু পাওয়া যায়নি।" : "এই ফোল্ডারে এখনো কোনো ফাইল নেই।"));
+    list.replaceChildren(el("div", { class: "empty" }, raw ? "কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।" : "এই ফোল্ডারে এখনো কোনো ফাইল নেই।"));
     return;
   }
-  const groups = new Map();
-  files.forEach(f => {
-    const k = fmtMonth(f.modifiedTime);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(f);
-  });
   const out = [];
-  groups.forEach((items, month) => {
-    out.push(el("div", { class: "group-title" }, month));
+  if (raw) {
+    out.push(el("div", { class: "group-title" }, files.length.toLocaleString("bn-BD") + " টি ফলাফল"));
     const rows = el("div", { class: "rows" });
-    items.forEach(f => {
-      const isPdf = f.mimeType === "application/pdf";
-      const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      chev.setAttribute("viewBox", "0 0 24 24");
-      chev.setAttribute("class", "chev");
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", "m9 6 6 6-6 6");
-      chev.append(p);
-      rows.append(el("button", { class: "row", onclick: () => openViewer(f) },
-        el("div", { class: "badge" }, isPdf ? "PDF" : "ছবি"),
-        el("div", { class: "meta" },
-          el("div", { class: "name" }, cleanName(f.name)),
-          el("div", { class: "info" }, [fmtDate(f.modifiedTime), fmtSize(f.size)].filter(Boolean).join(" • "))),
-        chev));
-    });
+    files.forEach((f, i) => rows.append(makeRow(files, i)));
     out.push(rows);
-  });
+  } else {
+    const groups = new Map();
+    files.forEach((f, i) => {
+      const k = fmtMonth(fileDate(f));
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(i);
+    });
+    groups.forEach((idxs, month) => {
+      out.push(el("div", { class: "group-title" }, month));
+      const rows = el("div", { class: "rows" });
+      idxs.forEach(i => rows.append(makeRow(files, i)));
+      out.push(rows);
+    });
+  }
   list.replaceChildren(...out);
 }
 
-const viewer = { file: null, blob: null, pdf: null, zoom: 1, renderId: 0 };
+const viewer = {
+  list: [], index: 0, file: null, blob: null, pdf: null, sizes: [], zoom: 1,
+  gen: 0, loadId: 0, queue: Promise.resolve(), cache: new Map(), imgUrl: null, observer: null
+};
 
-async function openViewer(f) {
+let toastTimer = null;
+function toast(msg, ms) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add("hidden"), ms || 2000);
+}
+
+function makeObserver() {
+  return new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      const c = en.target;
+      c._vis = en.isIntersecting;
+      if (en.isIntersecting) {
+        if (c._state === "stale" || c._state === "idle") scheduleDraw(c);
+      } else if (c._state === "done") {
+        c.width = 1;
+        c.height = 1;
+        c._state = "idle";
+      }
+    });
+  }, { root: $("vBody"), rootMargin: "800px 0px" });
+}
+
+function scheduleDraw(c) {
+  c._state = "rendering";
+  const gen = viewer.gen;
+  viewer.queue = viewer.queue.then(() => drawCanvas(c, gen));
+}
+
+async function drawCanvas(c, gen) {
+  if (gen !== viewer.gen) return;
+  if (!c._vis) { c._state = "idle"; return; }
+  try {
+    const page = await viewer.pdf.getPage(+c.dataset.i + 1);
+    if (gen !== viewer.gen) return;
+    const cssW = parseFloat(c.style.width);
+    const cssH = parseFloat(c.style.height);
+    const base = page.getViewport({ scale: 1 });
+    const ratio = Math.max(0.5, Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (cssW * cssH))));
+    const vp = page.getViewport({ scale: (cssW / base.width) * ratio });
+    const off = document.createElement("canvas");
+    off.width = Math.floor(vp.width);
+    off.height = Math.floor(vp.height);
+    await page.render({ canvasContext: off.getContext("2d"), viewport: vp }).promise;
+    if (gen !== viewer.gen) return;
+    c.width = off.width;
+    c.height = off.height;
+    c.getContext("2d").drawImage(off, 0, 0);
+    c._state = "done";
+  } catch (e) {
+    if (gen === viewer.gen) c._state = "idle";
+  }
+}
+
+function layoutPages() {
+  const box = $("vPages");
+  const w = Math.max(200, $("vBody").clientWidth - 20) * viewer.zoom;
+  if (!viewer.pdf) {
+    let img = box.querySelector("img");
+    if (!img) {
+      if (viewer.imgUrl) URL.revokeObjectURL(viewer.imgUrl);
+      viewer.imgUrl = URL.createObjectURL(viewer.blob);
+      img = el("img", { alt: viewer.file.name });
+      img.src = viewer.imgUrl;
+      box.replaceChildren(img);
+    }
+    img.style.width = w + "px";
+    return;
+  }
+  viewer.gen++;
+  let cs = Array.from(box.querySelectorAll("canvas"));
+  if (cs.length !== viewer.sizes.length) {
+    box.replaceChildren();
+    cs = viewer.sizes.map((_, i) => {
+      const c = el("canvas");
+      c.dataset.i = i;
+      box.append(c);
+      return c;
+    });
+  }
+  viewer.observer.disconnect();
+  cs.forEach((c, i) => {
+    const sz = viewer.sizes[i];
+    c.style.width = w + "px";
+    c.style.height = (sz.h * w / sz.w) + "px";
+    c._state = "stale";
+    c._vis = false;
+    viewer.observer.observe(c);
+  });
+}
+
+async function fetchBlob(f) {
+  if (viewer.cache.has(f.id)) return viewer.cache.get(f.id);
+  const r = await gfetch(`${API}/files/${f.id}?alt=media&supportsAllDrives=true`);
+  if (!r.ok) {
+    const e = new Error("http");
+    e.status = r.status;
+    throw e;
+  }
+  const b = await r.blob();
+  viewer.cache.set(f.id, b);
+  if (viewer.cache.size > 6) viewer.cache.delete(viewer.cache.keys().next().value);
+  return b;
+}
+
+function animateIn(dir) {
+  const box = $("vPages");
+  box.classList.remove("in-next", "in-prev");
+  if (!dir) return;
+  void box.offsetWidth;
+  box.classList.add(dir > 0 ? "in-next" : "in-prev");
+}
+
+function showHintOnce() {
+  try {
+    if (!localStorage.getItem("med-hint")) {
+      localStorage.setItem("med-hint", "1");
+      toast("ডানে-বামে সোয়াইপ করে অন্য ফাইলে যান, দুই আঙুলে জুম করুন", 3800);
+    }
+  } catch (e) {}
+}
+
+function openFrom(files, i) {
+  viewer.list = files;
+  $("viewer").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  if (!viewer.observer) viewer.observer = makeObserver();
+  openAt(i, 0);
+  showHintOnce();
+}
+
+async function openAt(i, dir) {
+  const f = viewer.list[i];
+  const my = ++viewer.loadId;
+  viewer.gen++;
+  viewer.index = i;
   viewer.file = f;
   viewer.blob = null;
   viewer.pdf = null;
+  viewer.sizes = [];
   viewer.zoom = 1;
+  viewer.observer.disconnect();
+  const box = $("vPages");
+  box.style.transform = "";
   $("vTitle").textContent = cleanName(f.name);
-  $("vState").textContent = "";
-  $("viewer").classList.remove("hidden");
-  document.body.style.overflow = "hidden";
-  const body = $("vBody");
-  body.replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner" }), "ফাইল খোলা হচ্ছে..."));
+  const pos = (i + 1).toLocaleString("bn-BD") + " / " + viewer.list.length.toLocaleString("bn-BD");
+  $("vState").textContent = pos;
+  box.replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner" }), "ফাইল খোলা হচ্ছে..."));
+  $("vBody").scrollTop = 0;
+  $("vBody").scrollLeft = 0;
+  animateIn(dir);
   try {
-    const r = await gfetch(`${API}/files/${f.id}?alt=media&supportsAllDrives=true`);
-    if (!r.ok) {
-      body.replaceChildren(el("div", { class: "notice" },
-        el("strong", null, "ফাইলটি খোলা যায়নি"),
-        r.status === 403 || r.status === 404 ? "এই ফাইল দেখার অনুমতি আপনার অ্যাকাউন্টে নেই।" : "কিছুক্ষণ পরে আবার চেষ্টা করুন।"));
-      return;
-    }
-    viewer.blob = await r.blob();
+    const blob = await fetchBlob(f);
+    if (my !== viewer.loadId) return;
+    viewer.blob = blob;
     if (f.mimeType === "application/pdf") {
-      viewer.pdf = await pdfjsLib.getDocument({ data: await viewer.blob.arrayBuffer() }).promise;
-      $("vState").textContent = viewer.pdf.numPages + " পৃষ্ঠা";
+      const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+      if (my !== viewer.loadId) return;
+      const sizes = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const vp = (await pdf.getPage(p)).getViewport({ scale: 1 });
+        sizes.push({ w: vp.width, h: vp.height });
+      }
+      if (my !== viewer.loadId) return;
+      viewer.pdf = pdf;
+      viewer.sizes = sizes;
+      $("vState").textContent = pos + " • " + pdf.numPages.toLocaleString("bn-BD") + " পৃষ্ঠা";
     }
-    renderViewer();
+    layoutPages();
   } catch (e) {
-    if (e.message === "expired") { closeViewer(); return; }
-    body.replaceChildren(el("div", { class: "notice" }, el("strong", null, "ফাইলটি দেখানো যায়নি"), "ফাইল নষ্ট বা অসমর্থিত হতে পারে। ডাউনলোড করে দেখুন।"));
+    if (e.message === "expired" || my !== viewer.loadId) return;
+    const denied = e.status === 403 || e.status === 404;
+    box.replaceChildren(el("div", { class: "notice" },
+      el("strong", null, "ফাইলটি খোলা যায়নি"),
+      denied ? "এই ফাইল দেখার অনুমতি আপনার অ্যাকাউন্টে নেই।" : "কিছুক্ষণ পরে আবার চেষ্টা করুন, অথবা ফাইলটি ডাউনলোড করে দেখুন।"));
   }
 }
 
-async function renderViewer() {
-  const body = $("vBody");
-  const id = ++viewer.renderId;
-  if (!viewer.pdf) {
-    const img = el("img", { alt: viewer.file.name });
-    img.src = URL.createObjectURL(viewer.blob);
-    img.style.width = Math.min(body.clientWidth - 20, 1200) * viewer.zoom + "px";
-    body.replaceChildren(img);
-    return;
-  }
-  body.replaceChildren();
-  const width = body.clientWidth - 20;
-  const dpr = window.devicePixelRatio || 1;
-  for (let i = 1; i <= viewer.pdf.numPages; i++) {
-    if (id !== viewer.renderId) return;
-    const page = await viewer.pdf.getPage(i);
-    const base = page.getViewport({ scale: 1 });
-    const scale = (width / base.width) * viewer.zoom;
-    const vp = page.getViewport({ scale: scale * dpr });
-    const canvas = el("canvas");
-    canvas.width = vp.width;
-    canvas.height = vp.height;
-    canvas.style.width = vp.width / dpr + "px";
-    canvas.style.height = vp.height / dpr + "px";
-    body.append(canvas);
-    await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
-  }
+function go(dir) {
+  const i = viewer.index + dir;
+  if (i < 0) { toast("এটাই প্রথম ফাইল"); return; }
+  if (i >= viewer.list.length) { toast("এটাই শেষ ফাইল"); return; }
+  openAt(i, dir);
 }
 
 function closeViewer() {
-  viewer.renderId++;
+  viewer.gen++;
+  viewer.loadId++;
+  if (viewer.observer) viewer.observer.disconnect();
+  $("vPages").replaceChildren();
+  $("vPages").style.transform = "";
+  if (viewer.imgUrl) { URL.revokeObjectURL(viewer.imgUrl); viewer.imgUrl = null; }
   $("viewer").classList.add("hidden");
-  $("vBody").replaceChildren();
   document.body.style.overflow = "";
 }
 
+function clampZoom(z) {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+}
+
+function applyZoom(nz, mx, my) {
+  const body = $("vBody");
+  const r = nz / viewer.zoom;
+  const sl = body.scrollLeft, st = body.scrollTop;
+  viewer.zoom = nz;
+  layoutPages();
+  body.scrollLeft = (sl + mx) * r - mx;
+  body.scrollTop = (st + my) * r - my;
+}
+
+const pinch = { active: false, d0: 0, z0: 1, scale: 1, mx: 0, my: 0 };
+const touch = { x: 0, y: 0, t: 0, multi: false };
+
+function touchDist(t) {
+  return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+}
+
+function beginPreview(cx, cy) {
+  const r = $("vPages").getBoundingClientRect();
+  const b = $("vBody").getBoundingClientRect();
+  pinch.mx = cx - b.left;
+  pinch.my = cy - b.top;
+  $("vPages").style.transformOrigin = (cx - r.left) + "px " + (cy - r.top) + "px";
+}
+
+function endPreview() {
+  $("vPages").style.transform = "";
+  $("vPages").style.transformOrigin = "";
+}
+
+function finishPinch() {
+  pinch.active = false;
+  endPreview();
+  const nz = clampZoom(pinch.z0 * pinch.scale);
+  if (Math.abs(nz - viewer.zoom) > 0.02 && viewer.blob) applyZoom(nz, pinch.mx, pinch.my);
+}
+
+const vBody = $("vBody");
+
+vBody.addEventListener("touchstart", e => {
+  if (e.touches.length === 2) {
+    pinch.active = true;
+    touch.multi = true;
+    pinch.d0 = touchDist(e.touches);
+    pinch.z0 = viewer.zoom;
+    pinch.scale = 1;
+    beginPreview((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+  } else if (e.touches.length === 1 && !pinch.active) {
+    touch.x = e.touches[0].clientX;
+    touch.y = e.touches[0].clientY;
+    touch.t = Date.now();
+    touch.multi = false;
+  } else {
+    touch.multi = true;
+  }
+}, { passive: true });
+
+vBody.addEventListener("touchmove", e => {
+  if (pinch.active && e.touches.length === 2) {
+    e.preventDefault();
+    const s = touchDist(e.touches) / pinch.d0;
+    pinch.scale = Math.min(MAX_ZOOM / pinch.z0, Math.max(MIN_ZOOM / pinch.z0, s));
+    $("vPages").style.transform = "scale(" + pinch.scale + ")";
+  }
+}, { passive: false });
+
+vBody.addEventListener("touchend", e => {
+  if (pinch.active) {
+    if (e.touches.length < 2) finishPinch();
+    return;
+  }
+  if (touch.multi) {
+    if (e.touches.length === 0) touch.multi = false;
+    return;
+  }
+  if (e.touches.length || e.changedTouches.length !== 1 || !viewer.blob) return;
+  const dx = e.changedTouches[0].clientX - touch.x;
+  const dy = e.changedTouches[0].clientY - touch.y;
+  const dt = Date.now() - touch.t;
+  if (viewer.zoom <= 1.02 && dt < 700 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) go(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+vBody.addEventListener("touchcancel", () => {
+  if (pinch.active) finishPinch();
+  touch.multi = false;
+}, { passive: true });
+
+let wheelTimer = null;
+let wheelScale = 1;
+let wheelStarted = false;
+vBody.addEventListener("wheel", e => {
+  if (!e.ctrlKey || !viewer.blob) return;
+  e.preventDefault();
+  if (!wheelStarted) {
+    wheelStarted = true;
+    beginPreview(e.clientX, e.clientY);
+  }
+  wheelScale = Math.min(MAX_ZOOM / viewer.zoom, Math.max(MIN_ZOOM / viewer.zoom, wheelScale * Math.exp(-e.deltaY * 0.01)));
+  $("vPages").style.transform = "scale(" + wheelScale + ")";
+  clearTimeout(wheelTimer);
+  wheelTimer = setTimeout(() => {
+    endPreview();
+    const nz = clampZoom(viewer.zoom * wheelScale);
+    wheelScale = 1;
+    wheelStarted = false;
+    if (Math.abs(nz - viewer.zoom) > 0.02) applyZoom(nz, pinch.mx, pinch.my);
+  }, 180);
+}, { passive: false });
+
 $("vClose").onclick = closeViewer;
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("viewer").classList.contains("hidden")) closeViewer(); });
-$("vIn").onclick = () => { if (viewer.blob) { viewer.zoom = Math.min(3, viewer.zoom + 0.25); renderViewer(); } };
-$("vOut").onclick = () => { if (viewer.blob) { viewer.zoom = Math.max(0.5, viewer.zoom - 0.25); renderViewer(); } };
+document.addEventListener("keydown", e => {
+  if ($("viewer").classList.contains("hidden")) return;
+  if (e.key === "Escape") closeViewer();
+  else if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+});
 $("vDown").onclick = () => {
   if (!viewer.blob) return;
-  const a = el("a", { href: URL.createObjectURL(viewer.blob), download: viewer.file.name });
+  const url = URL.createObjectURL(viewer.blob);
+  const a = el("a", { href: url, download: viewer.file.name });
   document.body.append(a);
   a.click();
   a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
+
+window.addEventListener("resize", () => {
+  if (!$("viewer").classList.contains("hidden") && viewer.blob) layoutPages();
+});
 
 const auth = readAuthResult();
 if (auth && auth.token) {
@@ -475,9 +898,12 @@ if (auth && auth.token) {
   enterApp();
 } else {
   if (auth && auth.error) {
-    showLoginError(auth.error === "access_denied" ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।" : "লগিন সম্পন্ন হয়নি (" + auth.error + "). আবার চেষ্টা করুন।");
+    state.loginError = auth.error === "access_denied"
+      ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।"
+      : "লগিন সম্পন্ন হয়নি (" + auth.error + ")। আবার চেষ্টা করুন।";
   }
   if (loadToken()) enterApp();
+  else render();
 }
 </script>
 </body>
