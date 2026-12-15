@@ -137,6 +137,8 @@ const SCOPE = "https://www.googleapis.com/auth/drive.readonly https://www.google
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
 const MAX_PIXELS = 12e6;
+// নীরব লগিন ব্যর্থ হলে Google যে error কোডগুলো পাঠায়
+const SILENT_FAILS = ["login_required", "interaction_required", "consent_required", "account_selection_required"];
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
@@ -166,20 +168,25 @@ function applyTheme(t) {
 })();
 $("themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
+/* ---------- টোকেন সংরক্ষণ (localStorage: ট্যাব বন্ধ করলেও থাকে) ---------- */
 function saveToken() {
-  try { sessionStorage.setItem("med-token", JSON.stringify({ t: state.token, e: state.expiry })); } catch (e) {}
+  try {
+    localStorage.setItem("med-token", JSON.stringify({ t: state.token, e: state.expiry }));
+    localStorage.setItem("med-signed", "1");
+  } catch (e) {}
 }
 function loadToken() {
   try {
-    const s = JSON.parse(sessionStorage.getItem("med-token"));
-    if (s && s.e > Date.now() + 30000) { state.token = s.t; state.expiry = s.e; return true; }
+    const s = JSON.parse(localStorage.getItem("med-token"));
+    // মেয়াদ শেষের ৫ মিনিট আগেই নতুন টোকেন আনা হবে, যাতে ব্যবহারের মাঝখানে না কাটে
+    if (s && s.e > Date.now() + 300000) { state.token = s.t; state.expiry = s.e; return true; }
   } catch (e) {}
   return false;
 }
 function clearToken() {
   state.token = null;
   state.expiry = 0;
-  try { sessionStorage.removeItem("med-token"); } catch (e) {}
+  try { localStorage.removeItem("med-token"); } catch (e) {}
 }
 
 function randomState() {
@@ -205,6 +212,10 @@ function requestToken(prompt) {
     include_granted_scopes: "true"
   });
   if (prompt) p.set("prompt", prompt);
+  try {
+    const hint = localStorage.getItem("med-email");
+    if (hint && prompt === "none") p.set("login_hint", hint);
+  } catch (e) {}
   location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + p.toString();
 }
 
@@ -225,6 +236,7 @@ function readAuthResult() {
 $("switchBtn").onclick = () => {
   clearToken();
   state.data = {};
+  try { localStorage.removeItem("med-signed"); localStorage.removeItem("med-email"); } catch (e) {}
   requestToken("select_account");
 };
 
@@ -240,11 +252,11 @@ function setLoggedOutUI() {
 async function gfetch(url, opts) {
   const res = await fetch(url, Object.assign({}, opts, { headers: { Authorization: "Bearer " + state.token } }));
   if (res.status === 401) {
+    // মেয়াদ শেষ: লগিন স্ক্রিন না দেখিয়ে আগে নীরবে নতুন টোকেন আনার চেষ্টা
     clearToken();
     state.data = {};
-    state.loginError = "সেশনের মেয়াদ শেষ। আবার লগিন করুন।";
-    hideViewer();
-    setLoggedOutUI();
+    try { sessionStorage.removeItem("med-silent"); } catch (e) {}
+    requestToken("none");
     throw new Error("expired");
   }
   return res;
@@ -291,6 +303,7 @@ async function enterApp() {
     const r = await gfetch("https://www.googleapis.com/oauth2/v3/userinfo");
     if (r.ok) state.email = (await r.json()).email || "";
   } catch (e) { return; }
+  if (state.email) { try { localStorage.setItem("med-email", state.email); } catch (e) {} }
   $("userEmail").textContent = state.email ? state.email + " হিসেবে লগিন আছেন" : "";
   loadTab(state.tab);
   const other = state.tab === "reports" ? "prescriptions" : "reports";
@@ -911,21 +924,40 @@ window.addEventListener("resize", () => {
   if (!$("viewer").classList.contains("hidden") && viewer.blob) layoutPages();
 });
 
+/* ---------- শুরু ---------- */
 history.replaceState(null, "");
 const auth = readAuthResult();
 if (auth && auth.token) {
+  try { sessionStorage.removeItem("med-silent"); } catch (e) {}
   state.token = auth.token;
   state.expiry = Date.now() + auth.expires * 1000;
   saveToken();
   enterApp();
 } else {
   if (auth && auth.error) {
-    state.loginError = auth.error === "access_denied"
-      ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।"
-      : "লগিন সম্পন্ন হয়নি (" + auth.error + ")। আবার চেষ্টা করুন।";
+    if (auth.error === "access_denied") {
+      state.loginError = "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।";
+    } else if (!SILENT_FAILS.includes(auth.error)) {
+      state.loginError = "লগিন সম্পন্ন হয়নি (" + auth.error + ")। আবার চেষ্টা করুন।";
+    }
   }
-  if (loadToken()) enterApp();
-  else render();
+  if (loadToken()) {
+    enterApp();
+  } else {
+    let wasSigned = false, tried = false;
+    try {
+      wasSigned = localStorage.getItem("med-signed") === "1";
+      tried = sessionStorage.getItem("med-silent") === "1";
+    } catch (e) {}
+    if (wasSigned && !auth && !tried) {
+      // আগে লগিন ছিল: নীরবে নতুন টোকেন আনার চেষ্টা (একবারই, লুপ আটকাতে ফ্ল্যাগ)
+      try { sessionStorage.setItem("med-silent", "1"); } catch (e) {}
+      requestToken("none");
+    } else {
+      try { sessionStorage.removeItem("med-silent"); } catch (e) {}
+      render();
+    }
+  }
 }
 </script>
 </body>
