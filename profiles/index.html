@@ -134,7 +134,7 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { initializeAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, getDocsFromServer, doc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDocsFromServer, getDoc, doc, setDoc, updateDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U", authDomain: "family-429c7.firebaseapp.com",
@@ -236,6 +236,27 @@ async function load() {
   index(); lsS("fp_cache", { u: me, list });
   return {};
 }
+/* More information: আলাদা সাব-কালেকশনে (fam_members/{id}/private/extra), যাতে rules দিয়ে সত্যিই লুকানো যায় */
+const EX = {};
+async function loadExtra(id) {
+  const m = M[id]; if (!m || !canEdit(m)) return [];
+  if (id in EX) return EX[id];
+  try { const d = await getDoc(doc(db, "fam_members", id, "private", "extra")); EX[id] = d.exists() ? (d.data().items || []) : (m.extra || []); }
+  catch (e) { EX[id] = m.extra || []; }
+  return EX[id];
+}
+async function migrateExtra() {
+  const old = list.filter(m => Array.isArray(m.extra) && m.extra.length);
+  if (!old.length) return;
+  try {
+    for (const m of old) {
+      await setDoc(doc(db, "fam_members", m.id, "private", "extra"), { items: m.extra });
+      await updateDoc(doc(db, "fam_members", m.id), { extra: deleteField() });
+      EX[m.id] = m.extra;
+    }
+    await load(); render(); toast(old.length + " টি প্রোফাইলের More information সরানো হয়েছে");
+  } catch (e) { toast("Migrate error: " + (e.code || e.message)); }
+}
 const hasAccess = () => isAdm() || list.some(m => acc(m).includes(me));
 
 /* ---------- Tree ---------- */
@@ -265,7 +286,7 @@ window.setAct = v => { actAs = v || null; render(); };
 
 /* ---------- Profile (full screen) ---------- */
 window.openP = id => {
-  if (!M[id]) return; cur = id; paint();
+  if (!M[id]) return; cur = id; paint(); loadExtra(id).then(x => { if (cur === id && x.length) paint(); });
   if (!$("prof").classList.contains("open")) { $("prof").classList.add("open"); document.body.style.overflow = "hidden"; layer(() => { $("prof").classList.remove("open"); document.body.style.overflow = ""; }); }
   $("prof").scrollTop = 0;
 };
@@ -284,7 +305,7 @@ function paint() {
   const personal = `<ul><li><b>Full Name:</b> ${esc(m.name)}</li>${row("Date of Birth", "dob", "dobA", "Actual date")}${row("Date of Death", "dod")}${row("Permanent Address", "address")}${row("Present Address", "present")}${row("Motherland", "motherland")}${row("Birth Registration No", "birthReg")}${row("Smart ID", "smartId")}${row("NID", "nidForm")}${row("Blood group", "blood")}${row("Nationality", "nation")}${row("Religion", "religion")}</ul>`;
   const contact = (m.mail || m.mobile || m.whatsapp) ? `<ul>${m.mail ? `<li><b>Email:</b> <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a></li>` : ""}${m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""}${m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : ""}</ul>` : "";
   const fam = `<ul>${par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""}${row("Father", "father")}${row("Mother", "mother")}${sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""}${row("Marriage Date", "marr", "marrA", "Actual date")}${kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : ""}</ul>`;
-  const extra = (m.extra || []).map(e => `<li><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</li>`).join("");
+  const extra = (EX[m.id] ?? m.extra ?? []).map(e => `<li><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</li>`).join("");
   $("pc").innerHTML = (m.photo ? `<img class="pimg" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav">${esc((m.name || "?")[0].toUpperCase())}</div>`)
     + `<h1>${esc(m.name)}</h1><div class="fg">${folders}</div>`
     + sec("Contact", contact) + sec("Personal Information", personal) + sec("Education", m.edu ? `<ul><li>${v("edu")}</li></ul>` : "") + sec("Employment", m.job ? `<ul><li>${v("job")}</li></ul>` : "")
@@ -611,7 +632,7 @@ function fld(k, l, t, val, dis) {
   if (t === "sel") return `<label>${l}</label><select id="f_${k}"><option value="male"${val !== "female" ? " selected" : ""}>Male</option><option value="female"${val === "female" ? " selected" : ""}>Female</option></select>`;
   return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off"${dis}>`;
 }
-window.editCur = () => openForm(cur);
+window.editCur = async () => { await loadExtra(cur); openForm(cur); };
 window.openForm = id => {
   if (id ? !canEdit(M[id]) : !hasAccess() && !isAdm()) return;
   editId = id || null; const m = id ? M[id] : {}, full = isAdm() || !id || m.owner === me;
@@ -630,7 +651,7 @@ window.openForm = id => {
     + (id && (isAdm() || m.owner === me) ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
   if (isAdm()) acc(m).forEach(a => addRow("accounts", a));
   (m.folders || []).forEach(f => addRow("folders", f.title, f.url));
-  (m.extra || []).forEach(e => addRow("extra", e.label, e.value));
+  (EX[id] ?? m.extra ?? []).forEach(e => addRow("extra", e.label, e.value));
   $("fm").classList.add("open"); $("fmb").scrollTop = 0; layer(() => $("fm").classList.remove("open"));
 };
 window.saveMember = async () => {
@@ -665,12 +686,15 @@ window.saveMember = async () => {
   } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
   if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId] && isAdm()) ops.push([old.spouseId, { spouseId: "" }]);
   const data = { ...v, ...patch, ord: old ? (old.ord || Date.now()) : Date.now() };
-  Object.assign(data, { folders, extra });
+  Object.assign(data, { folders });
+  if (old && old.extra !== undefined) data.extra = deleteField();
   if (isAdm()) Object.assign(data, { accounts, email: accounts[0] || "" });
   else if (!old) data.owner = me;
   const btn = $("saveBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Saving...";
   try {
     await setDoc(doc(db, "fam_members", id), data, { merge: true });
+    if (extra.length || (EX[id] && EX[id].length)) await setDoc(doc(db, "fam_members", id, "private", "extra"), { items: extra });
+    EX[id] = extra;
     for (const [o, p] of ops) await updateDoc(doc(db, "fam_members", o), p);
     if (isAdm()) {
       for (const a of prev.filter(a => !accounts.includes(a))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
@@ -686,6 +710,7 @@ window.delMember = async el => {
   if (list.some(c => c.parentId === m.id)) return toast("আগে এর সন্তানদের লিংক বদলান বা মুছুন");
   try {
     if (isAdm() && m.spouseId && M[m.spouseId]) await updateDoc(doc(db, "fam_members", m.spouseId), { spouseId: "" });
+    await deleteDoc(doc(db, "fam_members", m.id, "private", "extra")).catch(() => {});
     await deleteDoc(doc(db, "fam_members", m.id));
     if (isAdm()) for (const a of acc(m)) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
     await load(); render();
@@ -729,6 +754,7 @@ onAuthStateChanged(auth, async user => {
     if (r.err && !list.length) { $("tree").innerHTML = `<div class="empty">ডেটা লোড করা যায়নি (${esc(r.err.code || r.err.message)}).<br>Firestore rules চেক করুন।</div>`; return; }
     if (!hasAccess()) { list = []; }
     render();
+    if (isAdm()) migrateExtra();
     const back_ = ssG("hc_reopen"); if (back_) { ssD("hc_reopen"); const [pid, dirs] = JSON.parse(back_); openP(pid); dirs.forEach(d => openFolder("folders/" + d.id, d.title)); }
   } else {
     if (bridging) return;
