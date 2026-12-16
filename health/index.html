@@ -724,7 +724,7 @@ a{text-decoration:none;color:inherit}
     indexedDBLocalPersistence, browserLocalPersistence
   } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
   import {
-    getFirestore, collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, setDoc,
+    getFirestore, collection, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, setDoc,
     arrayUnion, doc, query, where
   } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
@@ -779,6 +779,7 @@ a{text-decoration:none;color:inherit}
 
   const LS_USER = "hc_last_user_v3";
   const LS_CACHE = "hc_data_cache_v3";
+  const LS_PROF = "hc_profiles_v1"; // লগআউটে মোছা হয় না: প্রোফাইল (age) ও ফোল্ডার স্থায়ীভাবে ফোনে সেভ
 
   /* ---------- Google OAuth (Drive access + Firebase bridge) ---------- */
   const OAUTH_CLIENT_ID = "982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
@@ -2236,6 +2237,7 @@ a{text-decoration:none;color:inherit}
     if (adminPanel) adminPanel.style.display = (loggedEmail === ADMIN_EMAIL) ? "block" : "none";
 
     const hasCache = loadCache(loggedEmail);
+    loadProfilesCache();
     updateUserHeaderCard();
     updateTargetAccountNote();
     updateAgeLine();
@@ -2346,6 +2348,25 @@ a{text-decoration:none;color:inherit}
     const k = String(email || "").toLowerCase().trim();
     if (!k || !data) return;
     userProfiles[k] = { ...(userProfiles[k] || {}), ...data };
+    saveProfilesCache();
+  }
+  function saveProfilesCache() {
+    const out = {};
+    Object.keys(userProfiles).forEach(k => {
+      const p = userProfiles[k];
+      if (p && (p.health || p.folders)) out[k] = { email: p.email || k, displayName: p.displayName || "", photoURL: p.photoURL || "", health: p.health || null, folders: p.folders || null };
+    });
+    lsSet(LS_PROF, out);
+  }
+  function loadProfilesCache() {
+    const c = lsGet(LS_PROF, null);
+    if (!c) return;
+    Object.keys(c).forEach(k => {
+      userProfiles[k] = { ...c[k], ...(userProfiles[k] || {}) };
+      if (c[k].health) userProfiles[k].health = userProfiles[k].health || c[k].health;
+      if (c[k].folders) userProfiles[k].folders = userProfiles[k].folders || c[k].folders;
+      profileLoaded.add(k);
+    });
   }
 
   function refreshProfileUI() {
@@ -2359,7 +2380,8 @@ a{text-decoration:none;color:inherit}
     if (!k || !currentUser) return;
     try {
       await auth.authStateReady();
-      const snap = await getDoc(doc(db, "users", k));
+      // সার্ভার থেকেই আনা: লোকাল ক্যাশে শুধু লগিনের আংশিক ডেটা থাকে (age/folders থাকে না)
+      const snap = await getDocFromServer(doc(db, "users", k));
       if (snap.exists()) mergeProfile(k, snap.data());
       profileLoaded.add(k);
       refreshProfileUI();
@@ -2394,7 +2416,7 @@ a{text-decoration:none;color:inherit}
           const data = d.data();
           if (data) mergeProfile(data.email || d.id, data);
         });
-        usersBulkLoaded = true;
+        if (!usersSnap.metadata || !usersSnap.metadata.fromCache) usersBulkLoaded = true;
       } else {
         await Promise.all([loggedEmail, ...getDefaultFamilyViewList(loggedEmail), ...addedEmails].map(e => ensureProfile(e)));
       }
