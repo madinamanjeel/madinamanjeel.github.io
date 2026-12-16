@@ -59,6 +59,11 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .mb input,.mb select,.mb textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none}
 .mr{display:flex;gap:8px;margin-top:16px}.mr .btn{flex:1;padding:11px}
 .rh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px}.mb .rh label{margin:0}.btn.sm{padding:4px 10px;font-size:11px;border-radius:7px}
+.mh{position:sticky;top:0;background:#fff;margin:-18px -18px 8px;padding:14px 18px 8px;display:flex;justify-content:space-between;align-items:center;z-index:3}.mh h4{margin:0}
+.mh .cl{background:#eef4f4;border:0;color:var(--d);width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:700;cursor:pointer;line-height:1}
+.mb input:disabled,.mb textarea:disabled{background:#eef2f2;color:#7a8e91}
+.lockn{font-size:11px;color:var(--m);margin:2px 0 4px}
+.tr{display:flex;gap:8px;align-items:center}.lo.ic{display:none;padding:0;width:32px;height:32px;place-items:center}.lo.ic svg{display:block}
 .rel{background:#f0faf9;border:1px dashed var(--p);border-radius:10px;padding:10px;margin-bottom:4px}
 #toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--d);color:#fff;padding:11px 22px;border-radius:30px;font-size:12px;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
 .fb a{cursor:pointer}
@@ -104,7 +109,7 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 <div id="app">
   <div class="top">
     <div><h2>Family Tree</h2><small id="who"></small></div>
-    <button class="lo" onclick="logout()">Logout ⎋</button>
+    <div class="tr"><button class="lo ic" id="addTop" onclick="openForm()" title="Add Member" aria-label="Add Member"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg></button><button class="lo" onclick="logout()">Logout ⎋</button></div>
   </div>
   <div id="adm">
     <span>Admin View:</span><select id="av" onchange="setAct(this.value)"></select>
@@ -236,9 +241,8 @@ const hasAccess = () => isAdm() || list.some(m => acc(m).includes(me));
 /* ---------- Tree ---------- */
 function render() {
   $("who").textContent = me || "";
-  $("adm").style.display = "flex";
-  $("adm").querySelector("span").style.display = $("av").style.display = isAdm() ? "" : "none";
-  if (!hasAccess()) $("adm").style.display = "none";
+  $("adm").style.display = isAdm() ? "flex" : "none";
+  $("addTop").style.display = !isAdm() && hasAccess() ? "grid" : "none";
   if (isAdm()) {
     $("av").innerHTML = `<option value="">Admin (নিজে)</option>` + list.filter(m => acc(m)[0]).map(m => `<option value="${esc(acc(m)[0])}"${actAs === acc(m)[0] ? " selected" : ""}>${esc(m.name)}</option>`).join("");
   }
@@ -285,7 +289,7 @@ function paint() {
     + `<h1>${esc(m.name)}</h1><div class="fg">${folders}</div>`
     + sec("Contact", contact) + sec("Personal Information", personal) + sec("Education", m.edu ? `<ul><li>${v("edu")}</li></ul>` : "") + sec("Employment", m.job ? `<ul><li>${v("job")}</li></ul>` : "")
     + sec("Family Details", fam)
-    + sec("More information", extra ? `<ul>${extra}</ul>` : "");
+    + sec("More information", extra && can ? `<ul>${extra}</ul>` : "");
 }
 /* ---------- Drive explorer ---------- */
 function parseLink(s) {
@@ -590,6 +594,7 @@ async function showFile() {
 /* ---------- Admin: member form ---------- */
 const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["smartId", "Smart ID", "text"], ["nidForm", "NID", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
 const DEF = { gender: "male", mobile: "+880", whatsapp: "+880", nation: "Bangladeshi", religion: "Islam" };
+const LOCK = new Set(["smartId", "nidForm", "dod", "dob", "dobA", "marr", "marrA", "birthReg"]);
 const canEdit = m => isAdm() || m.owner === me || acc(m).includes(me);
 const ROWS = { accounts: ["Gmail"], folders: ["ফোল্ডারের নাম", "Drive Link বা Folder ID"], extra: ["শিরোনাম", "বিবরণ"] };
 window.addRow = (k, a = "", b = "") => {
@@ -600,10 +605,11 @@ window.addRow = (k, a = "", b = "") => {
 };
 const readRows = k => [...$("r_" + k).children].map(d => [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()));
 const rowBox = (k, l) => `<div class="rh"><label>${l}</label><button type="button" class="btn o sm" onclick="addRow('${k}')">+ যোগ করুন</button></div><div id="r_${k}"></div>`;
-function fld(k, l, t, val) {
-  if (t === "ta") return `<label>${l}</label><textarea id="f_${k}" rows="2">${esc(val)}</textarea>`;
+function fld(k, l, t, val, dis) {
+  dis = dis ? " disabled" : "";
+  if (t === "ta") return `<label>${l}</label><textarea id="f_${k}" rows="2"${dis}>${esc(val)}</textarea>`;
   if (t === "sel") return `<label>${l}</label><select id="f_${k}"><option value="male"${val !== "female" ? " selected" : ""}>Male</option><option value="female"${val === "female" ? " selected" : ""}>Female</option></select>`;
-  return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off">`;
+  return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off"${dis}>`;
 }
 window.editCur = () => openForm(cur);
 window.openForm = id => {
@@ -611,11 +617,13 @@ window.openForm = id => {
   editId = id || null; const m = id ? M[id] : {}, full = isAdm() || !id || m.owner === me;
   const others = list.filter(x => x.id !== id).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
   const cr = id ? (M[m.spouseId] ? "বর্তমান: " + esc(M[m.spouseId].name) + " এর স্বামী/স্ত্রী" : M[m.parentId] ? "বর্তমান: " + esc(M[m.parentId].name) + " এর সন্তান" : "বর্তমান: কারো সন্তান/স্ত্রী নয়") : "";
-  $("fmb").innerHTML = `<h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4>
-  <div class="rel"${full ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
+  const relOpen = full || (!M[m.spouseId] && !M[m.parentId]), locked = k => !full && id && LOCK.has(k) && m[k];
+  $("fmb").innerHTML = `<div class="mh"><h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4><button type="button" class="cl" onclick="back()" aria-label="Close">✕</button></div>
+  ${full ? "" : `<div class="lockn">🔒 তালাবদ্ধ ঘরগুলো (জন্ম/মৃত্যু/বিবাহ তারিখ, NID, Smart ID, জন্ম নিবন্ধন, সম্পর্ক) শুধু এডমিন বদলাতে পারবেন; ফাঁকা থাকলে আপনি পূরণ করতে পারবেন।</div>`}
+  <div class="rel"${relOpen ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
   ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option>${isAdm() ? `<option value="parent">এর বাবা/মা</option>` : ""}` : ""}</select>
   <label>Child no (সন্তানের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div>`
-    + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "")).join("")
+    + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "", locked(k))).join("")
     + (isAdm() ? rowBox("accounts", "Google Account (লগিনের জন্য, প্রোফাইলে দেখাবে না)") : "")
     + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
     + `<div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" id="saveBtn" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button></div>`
