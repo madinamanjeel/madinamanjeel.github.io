@@ -58,6 +58,7 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .mb h4{color:var(--p);margin-bottom:10px}.mb label{display:block;font-size:11px;font-weight:700;color:#647d81;margin:9px 0 4px}
 .mb input,.mb select,.mb textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none}
 .mr{display:flex;gap:8px;margin-top:16px}.mr .btn{flex:1;padding:11px}
+.rh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px}.mb .rh label{margin:0}.btn.sm{padding:4px 10px;font-size:11px;border-radius:7px}
 .rel{background:#f0faf9;border:1px dashed var(--p);border-radius:10px;padding:10px;margin-bottom:4px}
 #toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--d);color:#fff;padding:11px 22px;border-radius:30px;font-size:12px;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
 .fb a{cursor:pointer}
@@ -598,7 +599,7 @@ window.addRow = (k, a = "", b = "") => {
   $("r_" + k).append(d);
 };
 const readRows = k => [...$("r_" + k).children].map(d => [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()));
-const rowBox = (k, l) => `<label>${l}</label><div id="r_${k}"></div><button type="button" class="btn o" onclick="addRow('${k}')">+ যোগ করুন</button>`;
+const rowBox = (k, l) => `<div class="rh"><label>${l}</label><button type="button" class="btn o sm" onclick="addRow('${k}')">+ যোগ করুন</button></div><div id="r_${k}"></div>`;
 function fld(k, l, t, val) {
   if (t === "ta") return `<label>${l}</label><textarea id="f_${k}" rows="2">${esc(val)}</textarea>`;
   if (t === "sel") return `<label>${l}</label><select id="f_${k}"><option value="male"${val !== "female" ? " selected" : ""}>Male</option><option value="female"${val === "female" ? " selected" : ""}>Female</option></select>`;
@@ -612,8 +613,8 @@ window.openForm = id => {
   const cr = id ? (M[m.spouseId] ? "বর্তমান: " + esc(M[m.spouseId].name) + " এর স্বামী/স্ত্রী" : M[m.parentId] ? "বর্তমান: " + esc(M[m.parentId].name) + " এর সন্তান" : "বর্তমান: কারো সন্তান/স্ত্রী নয়") : "";
   $("fmb").innerHTML = `<h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4>
   <div class="rel"${full ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
-  <select id="f_rel">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option>${isAdm() ? `<option value="parent">এর বাবা/মা</option>` : ""}` : ""}</select>
-  ${list.length ? `<label>সদস্য নির্বাচন</label><select id="f_oth">${others}</select>` : ""}<label>Child no (সন্তানের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div>`
+  ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option>${isAdm() ? `<option value="parent">এর বাবা/মা</option>` : ""}` : ""}</select>
+  <label>Child no (সন্তানের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div>`
     + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "")).join("")
     + (isAdm() ? rowBox("accounts", "Google Account (লগিনের জন্য, প্রোফাইলে দেখাবে না)") : "")
     + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
@@ -630,7 +631,8 @@ window.saveMember = async () => {
   if (v.mobile === "+880") v.mobile = "";
   if (v.whatsapp === "+880") v.whatsapp = "";
   const prev = editId ? acc(M[editId]) : [];
-  const accounts = isAdm() ? [...new Set(readRows("accounts").map(r => r[0].toLowerCase()).filter(Boolean))] : prev;
+  let accounts = isAdm() ? [...new Set(readRows("accounts").map(r => r[0].toLowerCase()).filter(Boolean))] : prev;
+  if (isAdm() && !accounts.length && /^\S+@\S+\.\S+$/.test(v.mail)) accounts = [v.mail.toLowerCase()]; // Google Account না দিলে Email-ই Google Account হবে
   if (accounts.some(a => !/^\S+@\S+\.\S+$/.test(a))) return toast("সঠিক Gmail দিন");
   if (accounts.some(a => list.some(x => x.id !== editId && acc(x).includes(a)))) return toast("এই Gmail আগে থেকেই আছে");
   const folders = [], extra = [];
