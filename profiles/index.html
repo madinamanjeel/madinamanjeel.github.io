@@ -61,12 +61,33 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .rel{background:#f0faf9;border:1px dashed var(--p);border-radius:10px;padding:10px;margin-bottom:4px}
 #toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--d);color:#fff;padding:11px 22px;border-radius:30px;font-size:12px;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
 .fb a{cursor:pointer}
-.file{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);padding:14px 4px;font-size:14px;overflow-wrap:anywhere;cursor:pointer}
 .rm{background:none;border:0;color:#c33;font-size:12px;padding:6px 0 0}
 #vw{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column}#vw.open{display:flex}
-#vw b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}#vD{color:var(--p);font-weight:800;font-size:13px}
-#vB{flex:1;overflow:auto;text-align:center}#vB img,#vB video,#vB canvas{max-width:100%}#vB canvas{display:block;margin:0 auto 8px;box-shadow:0 1px 6px #0003}
-#vB audio{width:92%;margin-top:40px}#vB iframe{width:100%;height:100%;border:0}
+#vw b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;padding:0 6px}
+#vC{font-size:11px;color:var(--m);margin-right:8px;white-space:nowrap}
+#vD{color:var(--p);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e6f6f5}
+#vm{flex:1;min-height:0;position:relative}
+#vB{--z:1;position:absolute;inset:0;overflow:auto;text-align:center;touch-action:pan-y;overscroll-behavior:contain}
+#vB.zoomed{touch-action:pan-x pan-y}
+#vZ{width:calc(100% * var(--z));min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#vZ img{width:100%;height:calc(var(--h,70vh) * var(--z));object-fit:contain;flex:none}
+#vZ canvas{display:block;width:100%;height:auto;flex:none;margin:0 0 8px;box-shadow:0 1px 6px #0003}
+#vZ video{max-width:100%;max-height:var(--h,70vh)}
+#vZ audio{width:92%}#vZ iframe{flex:1;align-self:stretch;border:0;min-height:var(--h,70vh)}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:#0006;color:#fff;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.nav:disabled{display:none}#vP{left:6px}#vN{right:6px}
+#vF{display:none;margin:8px auto calc(8px + env(safe-area-inset-bottom));flex:none}
+#q{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:24px;outline:none;font-size:16px;background:var(--bg);position:sticky;top:52px;z-index:1}
+#q:focus{border-color:var(--p)}
+#qn{font-size:11px;color:var(--m);margin:6px 4px 0}
+.note{text-align:center;color:var(--m);padding:40px 10px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:12px}
+.tile{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:6px;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:5px;color:var(--d)}
+.th{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg);font-size:40px}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play{position:absolute;font-style:normal;font-size:14px;color:#fff;background:#0008;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.nm{font-size:11.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.tile small{font-size:10px;color:var(--m);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -97,8 +118,10 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 </div>
 
 <div class="modal" id="fm"><div class="mb" id="fmb"></div></div>
-<div class="page" id="drv" style="z-index:55"><div class="bar"><button onclick="back()">← Back</button><b id="drvT"></b><span></span></div><div class="card" id="drvB"></div></div>
-<div id="vw"><div class="bar"><button onclick="back()">← Back</button><b id="vT"></b><a id="vD">⬇ Download</a></div><div id="vB"></div></div>
+<div class="page" id="drv" style="z-index:55"><div class="bar"><button onclick="back()">← Back</button><b id="drvT"></b><span></span></div><div class="card"><input id="q" type="search" placeholder="🔍 ফাইল খুঁজুন (বাংলা বা English)" autocomplete="off" enterkeyhint="search"><div id="qn"></div><div id="drvB"></div></div></div>
+<div id="vw"><div class="bar"><button onclick="back()">← Back</button><b id="vT"></b><span id="vC"></span><a id="vD" title="Download" aria-label="Download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg></a></div>
+  <div id="vm"><div id="vB"><div id="vZ"></div></div><button class="nav" id="vP" onclick="step(-1)" aria-label="Previous">‹</button><button class="nav" id="vN" onclick="step(1)" aria-label="Next">›</button></div>
+  <button class="btn" id="vF" onclick="fullScreen()">⛶ Full Screen</button></div>
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -268,73 +291,300 @@ function parseLink(s) {
   s = s.trim(); if (/^[\w-]{20,}$/.test(s)) return "https://drive.google.com/drive/folders/" + s;
   try { const u = new URL(s); return /(^|\.)google\.com$/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
 }
-const API = "https://www.googleapis.com/drive/v3/files", DIR = "application/vnd.google-apps.folder", DS = [];
-async function gfetch(url) {
+const API = "https://www.googleapis.com/drive/v3/files", DIR = "application/vnd.google-apps.folder", SHORT = "application/vnd.google-apps.shortcut", DS = [];
+let reauth = false;
+async function gfetch(url, signal) {
   const k = lsG("hc_drive", null);
-  const r = k && k.e > Date.now() ? await fetch(url, { headers: { Authorization: "Bearer " + k.t } }) : null;
-  if (!r || r.status === 401) { ssS("hc_reopen", JSON.stringify([cur, DS]));
-    if (L.length) { window.addEventListener("popstate", () => requestToken(""), { once: true }); history.go(-L.length); }
-    else requestToken(""); throw new Error("Google-এ আবার সংযোগ হচ্ছে..."); }
+  const r = k && k.e > Date.now() ? await fetch(url, { headers: { Authorization: "Bearer " + k.t }, signal }) : null;
+  if (!r || r.status === 401) {
+    if (!reauth) {
+      reauth = true; ssS("hc_reopen", JSON.stringify([cur, DS]));
+      if (L.length) { window.addEventListener("popstate", () => requestToken(""), { once: true }); history.go(-L.length); }
+      else requestToken("");
+    }
+    throw new Error("Google-এ আবার সংযোগ হচ্ছে...");
+  }
   if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? "এই অ্যাকাউন্টের অনুমতি নেই" : "লোড করা যায়নি (" + r.status + ")");
   return r;
 }
+
+/* ফোল্ডারের তালিকা (একবার আনলে মনে রাখে) */
+const dirCache = new Map();
+const coll = new Intl.Collator(["bn", "en"], { numeric: true, sensitivity: "base" });
+const zToA = (a, b) => (b.mimeType === DIR) - (a.mimeType === DIR) || coll.compare(b.name, a.name); // আগে ফোল্ডার, তারপর ফাইল — দুটোই Z→A
+async function listDir(id) {
+  if (dirCache.has(id)) return dirCache.get(id);
+  let files = [], page = "";
+  do {
+    const p = new URLSearchParams({ q: `'${id}' in parents and trashed=false`, fields: "nextPageToken,files(id,name,mimeType,size,thumbnailLink,shortcutDetails)", pageSize: 200, supportsAllDrives: true, includeItemsFromAllDrives: true, pageToken: page });
+    const j = await (await gfetch(API + "?" + p)).json();
+    files.push(...j.files); page = j.nextPageToken || "";
+  } while (page);
+  files = files.map(f => f.mimeType === SHORT && f.shortcutDetails ? { ...f, id: f.shortcutDetails.targetId, mimeType: f.shortcutDetails.targetMimeType } : f).sort(zToA);
+  dirCache.set(id, files);
+  return files;
+}
+
+/* ---------- স্মার্ট সার্চ: বানান ভুল + বাংলা নাম ইংরেজিতে ---------- */
+const BN = { "অ": "a", "আ": "a", "ই": "i", "ঈ": "i", "উ": "u", "ঊ": "u", "ঋ": "ri", "এ": "e", "ঐ": "oi", "ও": "o", "ঔ": "ou",
+  "া": "a", "ি": "i", "ী": "i", "ু": "u", "ূ": "u", "ৃ": "ri", "ে": "e", "ৈ": "oi", "ো": "o", "ৌ": "ou",
+  "ক": "k", "খ": "kh", "গ": "g", "ঘ": "gh", "ঙ": "ng", "চ": "ch", "ছ": "ch", "জ": "j", "ঝ": "jh", "ঞ": "n", "ট": "t", "ঠ": "th", "ড": "d", "ঢ": "dh", "ণ": "n",
+  "ত": "t", "থ": "th", "দ": "d", "ধ": "dh", "ন": "n", "প": "p", "ফ": "f", "ব": "b", "ভ": "bh", "ম": "m", "য": "j", "র": "r", "ল": "l", "শ": "sh", "ষ": "sh", "স": "s", "হ": "h",
+  "ৎ": "t", "ং": "ng", "ঃ": "", "ঁ": "", "্": "" };
+const CONS = /[\u0995-\u09B9]/;
+function latin(s) {
+  s = String(s).normalize("NFD").replace(/ো/g, "ো").replace(/ৌ/g, "ৌ")
+    .replace(/য়/g, "y").replace(/[ডঢ]়/g, "r").replace(/[̀-ͯ]/g, "")
+    .replace(/ক্ষ/g, "kkh").replace(/জ্ঞ/g, "gg").replace(/্য/g, "y")
+    .replace(/[০-৯]/g, d => d.charCodeAt(0) - 2534).toLowerCase();
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    out += BN[c] ?? c;
+    if (CONS.test(c) && s[i + 1] && CONS.test(s[i + 1])) out += "o"; // উহ্য "অ"
+  }
+  return out.replace(/[^a-z0-9]+/g, " ").trim();
+}
+const loose = w => w.replace(/ee/g, "i").replace(/oo/g, "u").replace(/ei/g, "i").replace(/o/g, "a").replace(/z/g, "j").replace(/v/g, "bh").replace(/ph/g, "f").replace(/(.)\1+/g, "$1");
+const bones = w => w.replace(/tion/g, "sn").replace(/ksh|kkh/g, "k").replace(/chh?/g, "C").replace(/c(?=[eiy])/g, "s").replace(/[cq]/g, "k").replace(/x/g, "ks")
+  .replace(/ph/g, "f").replace(/([bdtkgjs])h/g, "$1").replace(/z/g, "j").replace(/v/g, "b").replace(/[aeiouwy]/g, "").replace(/([a-z])\1+/gi, "$1");
+/* text-এর যেকোনো অংশের সাথে pat-এর সবচেয়ে কম ভুলের সংখ্যা (অক্ষর অদলবদল = ১ ভুল) */
+function typos(pat, text) {
+  let p2 = [], p1 = Array.from({ length: pat.length + 1 }, (_, i) => i), best = pat.length;
+  for (let j = 1; j <= text.length; j++) {
+    const c = [0];
+    for (let i = 1; i <= pat.length; i++) {
+      c[i] = Math.min(p1[i] + 1, c[i - 1] + 1, p1[i - 1] + (pat[i - 1] === text[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && pat[i - 1] === text[j - 2] && pat[i - 2] === text[j - 1]) c[i] = Math.min(c[i], p2[i - 2] + 1);
+    }
+    best = Math.min(best, c[pat.length]); p2 = p1; p1 = c;
+  }
+  return best;
+}
+const keys = new Map();
+function keyOf(name) {
+  if (!keys.has(name)) {
+    const w = latin(name).split(" ");
+    keys.set(name, { raw: name.normalize("NFC").toLowerCase(), l: w.map(loose).join(""), b: w.map(bones).join("") });
+  }
+  return keys.get(name);
+}
+function score(query, name) {
+  const n = keyOf(name), q = query.normalize("NFC").toLowerCase().trim();
+  if (n.raw.includes(q)) return 100;
+  let total = 0;
+  for (const word of latin(q).split(" ").filter(Boolean)) {
+    const l = loose(word), b = bones(word);
+    let s = 0;
+    if (n.l.includes(l)) s = 90;
+    else if (/^\d+$/.test(word)) return 0; // সাল/নম্বর হুবহু মিলতে হবে
+    else if (b.length >= 2 && n.b.includes(b)) s = 70;
+    else {
+      const max = l.length >= 7 ? 2 : l.length >= 4 ? 1 : 0;
+      const d = max ? typos(l, n.l) : 9;
+      if (d <= max) s = 60 - d * 10;
+      else if (b.length >= 4 && typos(b, n.b) <= 1) s = 30;
+    }
+    if (!s) return 0;
+    total += s;
+  }
+  return total / Math.max(1, latin(q).split(" ").filter(Boolean).length);
+}
+
+/* ---------- গ্রিড ---------- */
+const icon = t => t === DIR ? "📁" : t.startsWith("image/") ? "🖼️" : t.startsWith("video/") ? "🎬" : t.startsWith("audio/") ? "🎵" : t.includes("pdf") ? "📕" : "📄";
+let shown = [], sNo = 0, sTimer = 0;
+function thumb(f, box) {
+  const fallback = () => { box.textContent = icon(f.mimeType); };
+  if (f.mimeType === DIR) return fallback();
+  const img = document.createElement("img");
+  img.loading = "lazy"; img.referrerPolicy = "no-referrer"; img.alt = "";
+  let step = 0;
+  img.onerror = async () => {
+    step++;
+    if (step === 1) { img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w400`; return; }
+    const k = lsG("hc_drive", null);
+    if (step === 2 && f.mimeType.startsWith("image/") && +f.size < 5e6 && k) {
+      try {
+        const r = await fetch(`${API}/${f.id}?alt=media&supportsAllDrives=true`, { headers: { Authorization: "Bearer " + k.t } });
+        if (r.ok) { const u = URL.createObjectURL(await r.blob()); img.onload = () => URL.revokeObjectURL(u); img.src = u; return; }
+      } catch (e) {}
+    }
+    fallback();
+  };
+  if (f.thumbnailLink) img.src = f.thumbnailLink.replace(/=s\d+$/, "=s400"); else img.onerror();
+  box.append(img);
+}
+function tile(f, path) {
+  const b = document.createElement("button"), box = document.createElement("span"), n = document.createElement("span");
+  b.className = "tile"; b.title = f.name; box.className = "th"; n.className = "nm"; n.textContent = f.name;
+  thumb(f, box);
+  if (f.mimeType.startsWith("video/")) box.insertAdjacentHTML("beforeend", '<i class="play">▶</i>');
+  b.append(box, n);
+  if (path) { const s = document.createElement("small"); s.textContent = "📁 " + path; b.append(s); }
+  b.onclick = () => f.mimeType === DIR ? openFolder("folders/" + f.id, f.name) : openViewer(f);
+  return b;
+}
+function grid(items, empty) {
+  shown = items.filter(x => x.f.mimeType !== DIR).map(x => x.f); // সুইপে এই ক্রমই চলবে
+  const B = $("drvB");
+  B.className = items.length ? "grid" : "note";
+  if (!items.length) return void (B.textContent = empty);
+  B.replaceChildren(...items.map(x => tile(x.f, x.path)));
+}
+async function showDir() {
+  const d = DS[DS.length - 1], B = $("drvB"), my = ++sNo;
+  $("drvT").textContent = d.title; $("q").value = d.q || ""; $("qn").textContent = "";
+  if (d.q) return search(d.q);
+  B.className = "note"; B.textContent = "লোড হচ্ছে...";
+  try {
+    const files = await listDir(d.id);
+    if (my !== sNo) return;
+    grid(files.map(f => ({ f })), "ফোল্ডারটি ফাঁকা");
+  } catch (e) { if (my === sNo) B.textContent = e.message; }
+}
+/* এই ফোল্ডার + সব সাব ফোল্ডারে সার্চ */
+async function search(q) {
+  const d = DS[DS.length - 1], my = ++sNo, hits = [], seen = new Set([d.id]);
+  let queue = [{ id: d.id, path: "" }], failed = 0, last = 0;
+  const draw = done => {
+    hits.sort((a, b) => b.s - a.s || zToA(a.f, b.f));
+    $("qn").textContent = (done ? "" : "খোঁজা হচ্ছে... ") + hits.length + " টি পাওয়া গেছে" + (done && failed ? ` (${failed} টি ফোল্ডার খোলা যায়নি)` : "");
+    grid(hits, done ? "কিছু পাওয়া যায়নি" : "খোঁজা হচ্ছে...");
+  };
+  $("drvB").className = "note"; $("drvB").textContent = "খোঁজা হচ্ছে...";
+  while (queue.length && my === sNo) {
+    await Promise.all(queue.splice(0, 5).map(async dir => {
+      try {
+        for (const f of await listDir(dir.id)) {
+          const s = score(q, f.name);
+          if (s) hits.push({ f, s, path: dir.path });
+          if (f.mimeType === DIR && !seen.has(f.id) && seen.size < 500) { seen.add(f.id); queue.push({ id: f.id, path: (dir.path ? dir.path + " / " : "") + f.name }); }
+        }
+      } catch (e) { failed++; }
+    }));
+    if (my === sNo && queue.length && Date.now() - last > 700) { draw(false); last = Date.now(); }
+  }
+  if (my === sNo) draw(true);
+}
+$("q").addEventListener("input", e => {
+  const q = e.target.value.trim(), d = DS[DS.length - 1];
+  clearTimeout(sTimer); sNo++;
+  if (d) sTimer = setTimeout(() => { d.q = q; showDir(); }, 300);
+});
 window.openFolder = (url, title) => {
   const id = (url.match(/folders\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/) || [])[1];
   if (!id) return window.open(url, "_blank", "noopener");
-  DS.push({ id, title }); $("drv").classList.add("open"); showDir();
-  layer(() => { DS.pop(); if (DS.length) showDir(); else $("drv").classList.remove("open"); });
+  clearTimeout(sTimer);
+  DS.push({ id, title }); $("drv").classList.add("open"); $("drv").scrollTop = 0; showDir();
+  layer(() => { clearTimeout(sTimer); DS.pop(); if (DS.length) showDir(); else { sNo++; dirCache.clear(); $("drv").classList.remove("open"); } });
 };
-async function showDir() {
-  const d = DS[DS.length - 1], B = $("drvB");
-  $("drvT").textContent = d.title; B.textContent = "লোড হচ্ছে...";
-  try {
-    let files = [], page = "";
-    do {
-      const p = new URLSearchParams({ q: `'${d.id}' in parents and trashed=false`, fields: "nextPageToken,files(id,name,mimeType,size)", orderBy: "folder,name_natural", pageSize: 200, supportsAllDrives: true, includeItemsFromAllDrives: true, pageToken: page });
-      const j = await (await gfetch(API + "?" + p)).json();
-      files.push(...j.files); page = j.nextPageToken || "";
-    } while (page);
-    if (DS[DS.length - 1] !== d) return;
-    B.innerHTML = files.length ? "" : "ফোল্ডারটি ফাঁকা";
-    files.forEach(f => {
-      const t = f.mimeType, b = document.createElement("button");
-      b.className = "file";
-      b.textContent = (t === DIR ? "📁" : t.startsWith("image/") ? "🖼️" : t.startsWith("video/") ? "🎬" : t.startsWith("audio/") ? "🎵" : "📄") + "  " + f.name;
-      b.onclick = () => t === DIR ? openFolder("folders/" + f.id, f.name) : openFile(f);
-      B.append(b);
-    });
-  } catch (e) { if (DS[DS.length - 1] === d) B.textContent = e.message; }
+
+/* ---------- ফাইল ভিউয়ার ---------- */
+let vUrl = null, vNo = 0, vList = [], vI = 0, vAbort = null, Z = 1, canZoom = false;
+function setZoom(z) {
+  Z = Math.min(5, Math.max(1, z));
+  $("vB").style.setProperty("--z", Z);
+  $("vB").classList.toggle("zoomed", Z > 1);
 }
-let vUrl = null, vNo = 0;
-async function openFile(f) {
-  const my = ++vNo, B = $("vB"), D = $("vD"), t = f.mimeType;
+function clearView() {
+  vNo++; if (vAbort) vAbort.abort();
+  setZoom(1); canZoom = false;
+  $("vZ").innerHTML = ""; $("vF").style.display = "none";
+  if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null;
+}
+function openViewer(f) {
+  vList = shown.slice(); vI = Math.max(0, vList.indexOf(f));
+  $("vw").classList.add("open");
+  layer(() => { clearView(); $("vw").classList.remove("open"); });
+  showFile();
+}
+window.step = n => {
+  if (!$("vw").classList.contains("open") || !vList[vI + n]) return;
+  vI += n; showFile();
+};
+window.fullScreen = () => {
+  const e = $("vZ").querySelector("video,iframe"); if (!e) return;
+  const go = e.requestFullscreen || e.webkitRequestFullscreen || e.webkitEnterFullscreen;
+  if (go) go.call(e); else toast("এই ডিভাইসে ফুল স্ক্রিন সাপোর্ট নেই");
+};
+async function showFile() {
+  clearView();
+  const f = vList[vI], my = vNo, B = $("vZ"), D = $("vD"), t = f.mimeType;
   const native = t.startsWith("application/vnd.google-apps"), pdf = native || t === "application/pdf";
   const media = (t.match(/^(image|video|audio)\//) || [])[1];
-  $("vT").textContent = f.name; D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vw").classList.add("open");
-  layer(() => { vNo++; $("vw").classList.remove("open"); B.innerHTML = ""; if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null; });
-  const preview = () => { B.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" allow="autoplay; fullscreen"></iframe>`; };
+  $("vT").textContent = f.name; $("vC").textContent = `${vI + 1}/${vList.length}`;
+  $("vP").disabled = vI === 0; $("vN").disabled = vI === vList.length - 1;
+  D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vB").scrollTo(0, 0);
+  $("vB").style.setProperty("--h", $("vB").clientHeight + "px");
+  const preview = () => {
+    B.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    if (media === "video") $("vF").style.display = "block";
+  };
   if (+f.size > 2e8) return preview();
   try {
-    const blob = await (await gfetch(`${API}/${f.id}${native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`)).blob();
+    vAbort = new AbortController();
+    const blob = await (await gfetch(`${API}/${f.id}${native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`, vAbort.signal)).blob();
     if (my !== vNo) return;
     vUrl = URL.createObjectURL(blob);
     D.href = vUrl; D.download = native ? f.name + ".pdf" : f.name; D.style.visibility = "visible";
     if (media) {
       const e = document.createElement(media === "image" ? "img" : media);
-      e.src = vUrl; e.controls = true; B.replaceChildren(e);
+      e.src = vUrl; e.controls = true;
+      if (media === "video") { e.playsInline = true; $("vF").style.display = "block"; }
+      canZoom = media === "image";
+      B.replaceChildren(e);
     } else if (pdf && window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
       const doc_ = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
       if (my !== vNo) return;
-      B.innerHTML = "";
+      B.innerHTML = ""; canZoom = true;
       for (let i = 1; i <= doc_.numPages && my === vNo; i++) {
-        const pg = await doc_.getPage(i), vp = pg.getViewport({ scale: 1.6 }), c = document.createElement("canvas");
+        const pg = await doc_.getPage(i), vp = pg.getViewport({ scale: 1400 / pg.getViewport({ scale: 1 }).width }), c = document.createElement("canvas");
         c.width = vp.width; c.height = vp.height; B.append(c);
         await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
       }
     } else preview();
   } catch (e) { if (my === vNo) B.textContent = e.message; }
 }
+
+/* ---------- টাচ: দুই আঙুলে জুম, এক আঙুলে সুইপ ---------- */
+(() => {
+  const B = $("vB");
+  let sw = null, pin = null, multi = false;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => { const r = B.getBoundingClientRect(); return { x: (t[0].clientX + t[1].clientX) / 2 - r.left, y: (t[0].clientY + t[1].clientY) / 2 - r.top }; };
+  B.addEventListener("touchstart", e => {
+    const t = e.touches;
+    if (t.length > 1) {
+      multi = true; sw = null;
+      if (canZoom) { const m = mid(t); pin = { d: dist(t), z: Z, x: (B.scrollLeft + m.x) / Z, y: (B.scrollTop + m.y) / Z }; }
+      return;
+    }
+    multi = false;
+    const v = e.target.closest("video,audio"), onControls = v && (v.tagName === "AUDIO" || t[0].clientY > v.getBoundingClientRect().bottom - 80);
+    sw = Z === 1 && !onControls ? { x: t[0].clientX, y: t[0].clientY } : null;
+  }, { passive: true });
+  B.addEventListener("touchmove", e => {
+    if (e.touches.length < 2) return;
+    e.preventDefault();
+    if (!pin) return;
+    setZoom(pin.z * dist(e.touches) / pin.d);
+    const m = mid(e.touches);
+    B.scrollLeft = pin.x * Z - m.x; B.scrollTop = pin.y * Z - m.y;
+  }, { passive: false });
+  const end = e => {
+    if (e.touches.length < 2) pin = null;
+    if (e.type === "touchend" && sw && !multi && !e.touches.length && Z === 1) {
+      const dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }
+    if (!e.touches.length) sw = null;
+  };
+  B.addEventListener("touchend", end); B.addEventListener("touchcancel", end);
+  document.addEventListener("gesturestart", e => { if ($("vw").classList.contains("open")) e.preventDefault(); });
+  document.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+})();
 
 /* ---------- Admin: member form ---------- */
 const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["smartId", "Smart ID", "text"], ["nidForm", "NID", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
