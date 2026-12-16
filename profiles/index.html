@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--p:#087f83;--p2:#13aaa1;--d:#123b43;--bg:#f3f8f8;--m:#82979b;--bd:#e0ebeb;--line:#94a3b8;--g1:#964B00;--g2:#006400;--g3:#1d4ed8;--g4:#0f4c81;--f:#d80073}
+:root{--p:#087f83;--p2:#13aaa1;--d:#123b43;--bg:#f3f8f8;--m:#82979b;--bd:#e0ebeb;--line:#94a3b8;--g1:#964B00;--g2:#006400;--g3:#1d4ed8;--g4:#7c3aed;--g5:#0e7490;--f:#d80073}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'DM Sans','Hind Siliguri',sans-serif;background:var(--bg);color:var(--d);-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font-family:inherit;font-size:13px}
@@ -29,9 +29,16 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .tree ul ul>li::before{content:'';position:absolute;top:46px;left:-18px;width:18px;height:2px;background:var(--line)}
 .tree ul ul>li:last-child::after{content:'';position:absolute;top:48px;left:-20px;bottom:0;width:4px;background:var(--bg)}
 .node-card{background:#fff;border:1px solid #cbd5e1;padding:14px 12px 10px;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;box-shadow:0 4px 12px #0000000f;position:relative}
-.gen-badge{position:absolute;top:-10px;left:12px;background:#e2e8f0;color:#334155;font-size:10px;font-weight:700;padding:1px 8px;border-radius:10px;border:1px solid #cbd5e1}
+.gen-badge{position:absolute;top:-10px;left:12px;background:#64748b;color:#fff;font-size:10px;font-weight:700;padding:1px 8px;border-radius:10px;border:1px solid #fff}
 .node-card a{font-weight:700;font-size:14px;padding:3px 6px;border-radius:8px;cursor:pointer}
-.g1{color:var(--g1)}.g2{color:var(--g2)}.g3{color:var(--g3)}.g4{color:var(--g4)}.f{color:var(--f)}
+.g1{color:var(--g1)}.g2{color:var(--g2)}.g3{color:var(--g3)}.g4{color:var(--g4)}.g5{color:var(--g5)}.f{color:var(--f)}
+.gb1{background:var(--g1)}.gb2{background:var(--g2)}.gb3{background:var(--g3)}.gb4{background:var(--g4)}.gb5{background:var(--g5)}
+.node-card a.dead{color:#9ca3af}
+.pimg.dead{filter:grayscale(1);opacity:.75}.pav.dead{background:#9ca3af}.card h1.dead{color:#9ca3af}
+.dt{display:flex;gap:6px;align-items:stretch}.dt input[type=text]{flex:1;min-width:0}
+.dt .cal{position:relative;flex:none;width:44px;border:1px solid var(--bd);border-radius:9px;display:grid;place-items:center;font-size:18px;background:#f0faf9;cursor:pointer;overflow:hidden}
+.dt .cal.dis{opacity:.4;pointer-events:none}
+.mb .dt .cal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
 .node-card a.me{background:#e6f6f5;outline:1px solid var(--p2)}
 .amp{background:#fef2f2;color:#ef4444;font-weight:700;font-size:11px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #fecaca}
 .empty{text-align:center;color:var(--m);padding:40px 10px;font-size:13px;line-height:1.8}
@@ -155,7 +162,25 @@ const ssG = k => { try { return sessionStorage.getItem(k); } catch (e) { return 
 const ssS = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
 const ssD = k => { try { sessionStorage.removeItem(k); } catch (e) {} };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = d => { if (!d) return ""; const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "2-digit" }); };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const fmt = d => {
+  if (!d) return "";
+  const p = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d); if (!p) return d;
+  if (p[3]) { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "2-digit" }); }
+  if (p[2]) return MONTHS[+p[2] - 1] ? MONTHS[+p[2] - 1] + " " + p[1] : d;
+  return p[1];
+};
+/* তারিখ ম্যানুয়াল লেখা: YYYY / YYYY-MM / YYYY-MM-DD (dd/mm/yyyy ও বাংলা সংখ্যাও চলবে) */
+const normDate = s => {
+  s = (s || "").replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/\s+/g, ""); if (!s) return "";
+  let m;
+  if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s))) s = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  else if ((m = /^(\d{1,2})[\/.-](\d{4})$/.exec(s))) s = `${m[2]}-${m[1].padStart(2, "0")}`;
+  m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(s); if (!m) return null;
+  if (m[2] && (+m[2] < 1 || +m[2] > 12)) return null;
+  if (m[3] && (+m[3] < 1 || +m[3] > 31)) return null;
+  return s;
+};
 function toast(t) { const e = $("toast"); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 2600); }
 
 let me = null, actAs = null, list = [], M = {}, cur = null, editId = null, itemKind = "", bridging = false, started = false;
@@ -271,13 +296,13 @@ function render() {
   if (!hasAccess()) { T.innerHTML = `<div class="empty">Access denied: ${esc(me)}<br>এই পেইজ শুধু ফ্যামিলি ট্রি-র সদস্যদের জন্য। এডমিনকে আপনার Gmail ট্রি-তে যুক্ত করতে বলুন।</div>`; return; }
   if (!list.length) { T.innerHTML = `<div class="empty">ট্রি এখনো ফাঁকা।${isAdm() ? `<br><br><button class="btn" onclick="openForm()">+ প্রথম সদস্য যোগ করুন</button> <button class="btn o" onclick="seed()">বর্তমান পরিবার লোড করুন</button>` : ""}</div>`; return; }
   const vis = new Set(), ord = n => ["1st", "2nd", "3rd"][n] || (n + 1) + "th", hl = actAs || me;
-  const lk = (m, d) => `<a class="${m.gender === "female" ? "f" : "g" + Math.min(d + 1, 4)}${acc(m).includes(hl) ? " me" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
+  const lk = (m, d) => `<a class="${m.gender === "female" ? "f" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
   
   function unit(a, d) {
     vis.add(a.id); const s = M[a.spouseId]; if (s) vis.add(s.id);
     const ids = [a.id, s && s.id].filter(Boolean);
     const inner = list.filter(c => ids.includes(c.parentId)).sort(bySen).map(c => vis.has(c.id) ? "" : `<li>${unit(c, d + 1)}</li>`).join("");
-    return `<div class="node-card"><span class="gen-badge">${ord(d)} Gen</span>${manFirst(a, s).map(x => lk(x, d)).join(`<span class="amp">&amp;</span>`)}</div>${inner ? `<ul>${inner}</ul>` : ""}`;
+    return `<div class="node-card"><span class="gen-badge gb${Math.min(d + 1, 5)}">${ord(d)} Gen</span>${manFirst(a, s).map(x => lk(x, d)).join(`<span class="amp">&amp;</span>`)}</div>${inner ? `<ul>${inner}</ul>` : ""}`;
   }
   const roots = list.filter(m => !(m.parentId && M[m.parentId])).filter(m => { const s = M[m.spouseId]; return !(s && s.parentId && M[s.parentId]); }).sort(bySen);
   T.innerHTML = `<ul>${roots.map(r => vis.has(r.id) ? "" : `<li>${unit(r, 0)}</li>`).join("")}</ul>`;
@@ -306,8 +331,8 @@ function paint() {
   const contact = (m.mail || m.mobile || m.whatsapp) ? `<ul>${m.mail ? `<li><b>Email:</b> <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a></li>` : ""}${m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""}${m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : ""}</ul>` : "";
   const fam = `<ul>${par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""}${row("Father", "father")}${row("Mother", "mother")}${sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""}${row("Marriage Date", "marr", "marrA", "Actual date")}${kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : ""}</ul>`;
   const extra = (EX[m.id] ?? m.extra ?? []).map(e => `<li><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</li>`).join("");
-  $("pc").innerHTML = (m.photo ? `<img class="pimg" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav">${esc((m.name || "?")[0].toUpperCase())}</div>`)
-    + `<h1>${esc(m.name)}</h1><div class="fg">${folders}</div>`
+  $("pc").innerHTML = (m.photo ? `<img class="pimg${m.dod ? " dead" : ""}" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav${m.dod ? " dead" : ""}">${esc((m.name || "?")[0].toUpperCase())}</div>`)
+    + `<h1${m.dod ? ' class="dead"' : ""}>${esc(m.name)}</h1><div class="fg">${folders}</div>`
     + sec("Contact", contact) + sec("Personal Information", personal) + sec("Education", m.edu ? `<ul><li>${v("edu")}</li></ul>` : "") + sec("Employment", m.job ? `<ul><li>${v("job")}</li></ul>` : "")
     + sec("Family Details", fam)
     + sec("More information", extra && can ? `<ul>${extra}</ul>` : "");
@@ -630,8 +655,25 @@ function fld(k, l, t, val, dis) {
   dis = dis ? " disabled" : "";
   if (t === "ta") return `<label>${l}</label><textarea id="f_${k}" rows="2"${dis}>${esc(val)}</textarea>`;
   if (t === "sel") return `<label>${l}</label><select id="f_${k}"><option value="male"${val !== "female" ? " selected" : ""}>Male</option><option value="female"${val === "female" ? " selected" : ""}>Female</option></select>`;
+  if (t === "date") return `<label>${l}</label><div class="dt"><input id="f_${k}" type="text" inputmode="numeric" placeholder="YYYY-MM-DD / YYYY-MM / শুধু সাল (YYYY)" value="${esc(val)}" autocomplete="off" oninput="delete this.dataset.auto"${dis}><span class="cal${dis ? " dis" : ""}" title="ক্যালেন্ডার থেকে বাছুন">📅<input type="date" tabindex="-1" value="${/^\d{4}-\d{2}-\d{2}$/.test(val) ? val : ""}" onchange="var t=document.getElementById('f_${k}');t.value=this.value;delete t.dataset.auto"></span></div>`;
   return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off"${dis}>`;
 }
+window.relCh = () => {
+  const r = $("f_rel"); if (!r) return;
+  const rel = r.value, m = editId ? M[editId] : {}, w = $("cnw");
+  if (w) w.style.display = (rel === "child" || rel === "sibling" || (rel === "keep" && M[m.parentId])) ? "" : "none";
+  if (rel === "spouse") { // স্বামী/স্ত্রী: যার সাথে সম্পর্ক তার বিবাহের তারিখ অটো ফিলাপ
+    const o = M[$("f_oth") ? $("f_oth").value : ""];
+    [["marr"], ["marrA"]].forEach(([k]) => {
+      const f = $("f_" + k); if (!f || f.disabled) return;
+      const val = o && o[k] || "";
+      if (f.value === "" || f.dataset.auto) {
+        f.value = val; if (val) f.dataset.auto = 1; else delete f.dataset.auto;
+        const c = f.parentNode.querySelector('input[type=date]'); if (c) c.value = /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : "";
+      }
+    });
+  }
+};
 window.editCur = async () => { await loadExtra(cur); openForm(cur); };
 window.openForm = id => {
   if (id ? !canEdit(M[id]) : !hasAccess() && !isAdm()) return;
@@ -642,8 +684,8 @@ window.openForm = id => {
   $("fmb").innerHTML = `<div class="mh"><h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4><button type="button" class="cl" onclick="back()" aria-label="Close">✕</button></div>
   ${full ? "" : `<div class="lockn">🔒 তালাবদ্ধ ঘরগুলো (জন্ম/মৃত্যু/বিবাহ তারিখ, NID, Smart ID, জন্ম নিবন্ধন, সম্পর্ক) শুধু এডমিন বদলাতে পারবেন; ফাঁকা থাকলে আপনি পূরণ করতে পারবেন।</div>`}
   <div class="rel"${relOpen ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
-  ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option>${isAdm() ? `<option value="parent">এর বাবা/মা</option>` : ""}` : ""}</select>
-  <label>Child no (সন্তানের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div>`
+  ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option>${isAdm() ? `<option value="parent">এর বাবা/মা</option>` : ""}` : ""}</select>
+  <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
     + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "", locked(k))).join("")
     + (isAdm() ? rowBox("accounts", "Google Account (লগিনের জন্য, প্রোফাইলে দেখাবে না)") : "")
     + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
@@ -652,6 +694,7 @@ window.openForm = id => {
   if (isAdm()) acc(m).forEach(a => addRow("accounts", a));
   (m.folders || []).forEach(f => addRow("folders", f.title, f.url));
   (EX[id] ?? m.extra ?? []).forEach(e => addRow("extra", e.label, e.value));
+  relCh();
   $("fm").classList.add("open"); $("fmb").scrollTop = 0; layer(() => $("fm").classList.remove("open"));
 };
 window.saveMember = async () => {
@@ -667,18 +710,28 @@ window.saveMember = async () => {
   const folders = [], extra = [];
   for (const [i, [t, u]] of readRows("folders").entries()) { if (!t && !u) continue; const url = parseLink(u); if (!t || !url) return toast("ফোল্ডারের নাম ও সঠিক Drive লিংক দিন"); folders.push({ id: "f" + i, title: t, url }); }
   readRows("extra").forEach(([label, value], i) => { if (label && value) extra.push({ id: "e" + i, label, value }); });
-  v.childNo = $("f_childNo").value;
+  for (const [k, l] of F.filter(x => x[2] === "date")) {
+    const n = normDate(v[k]);
+    if (n === null) return toast(l + ": তারিখ YYYY-MM-DD, YYYY-MM বা শুধু সাল (YYYY) ফরম্যাটে দিন");
+    v[k] = n;
+  }
   const rel = $("f_rel").value, oid = $("f_oth") ? $("f_oth").value : "", old = editId ? M[editId] : null;
+  v.childNo = (rel === "child" || rel === "sibling" || (rel === "keep" && old && M[old.parentId])) ? $("f_childNo").value : (rel === "parent" && old ? old.childNo || "" : "");
   const id = editId || doc(collection(db, "fam_members")).id, other = M[oid];
   const patch = {}, ops = [];
-  if (rel === "child" && !v.childNo) return toast("Child no দিন");
+  if ((rel === "child" || rel === "sibling") && !v.childNo) return toast("Child no দিন");
   if (rel === "spouse") {
     if (!other || other.id === id) return toast("সদস্য নির্বাচন করুন");
     if (other.spouseId && other.spouseId !== id) return toast(other.name + " এর স্বামী/স্ত্রী আগে থেকেই আছে");
-    patch.spouseId = oid; if (isAdm()) ops.push([oid, { spouseId: id }]);
+    patch.spouseId = oid;
+    if (isAdm()) { const sp = { spouseId: id }; if (!other.marr && v.marr) sp.marr = v.marr; if (!other.marrA && v.marrA) sp.marrA = v.marrA; ops.push([oid, sp]); }
   } else if (rel === "child") {
     if (!other) return toast("সদস্য নির্বাচন করুন");
     patch.parentId = oid; patch.spouseId = "";
+  } else if (rel === "sibling") {
+    if (!other) return toast("সদস্য নির্বাচন করুন");
+    if (!other.parentId || !M[other.parentId]) return toast(other.name + " এর বাবা/মা ট্রি-তে নেই; আগে বাবা/মা যোগ করুন");
+    patch.parentId = other.parentId; patch.spouseId = "";
   } else if (rel === "parent") {
     if (!other) return toast("সদস্য নির্বাচন করুন");
     if (other.parentId && other.parentId !== id) return toast(other.name + " এর বাবা/মা আগে থেকেই ট্রি-তে আছে");
