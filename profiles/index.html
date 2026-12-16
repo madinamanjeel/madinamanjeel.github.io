@@ -97,7 +97,7 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 </div>
 
 <div class="modal" id="fm"><div class="mb" id="fmb"></div></div>
-<div class="page" id="drv" style="z-index:40"><div class="bar"><button onclick="back()">← Back</button><b id="drvT"></b><span></span></div><div class="card" id="drvB"></div></div>
+<div class="page" id="drv" style="z-index:55"><div class="bar"><button onclick="back()">← Back</button><b id="drvT"></b><span></span></div><div class="card" id="drvB"></div></div>
 <div id="vw"><div class="bar"><button onclick="back()">← Back</button><b id="vT"></b><a id="vD">⬇ Download</a></div><div id="vB"></div></div>
 <div id="toast"></div>
 
@@ -272,7 +272,9 @@ const API = "https://www.googleapis.com/drive/v3/files", DIR = "application/vnd.
 async function gfetch(url) {
   const k = lsG("hc_drive", null);
   const r = k && k.e > Date.now() ? await fetch(url, { headers: { Authorization: "Bearer " + k.t } }) : null;
-  if (!r || r.status === 401) { ssS("hc_reopen", cur); requestToken(""); throw new Error("Google-এ আবার সংযোগ হচ্ছে..."); }
+  if (!r || r.status === 401) { ssS("hc_reopen", JSON.stringify([cur, DS]));
+    if (L.length) { window.addEventListener("popstate", () => requestToken(""), { once: true }); history.go(-L.length); }
+    else requestToken(""); throw new Error("Google-এ আবার সংযোগ হচ্ছে..."); }
   if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? "এই অ্যাকাউন্টের অনুমতি নেই" : "লোড করা যায়নি (" + r.status + ")");
   return r;
 }
@@ -467,7 +469,7 @@ onAuthStateChanged(auth, async user => {
     if (r.err && !list.length) { $("tree").innerHTML = `<div class="empty">ডেটা লোড করা যায়নি (${esc(r.err.code || r.err.message)}).<br>Firestore rules চেক করুন।</div>`; return; }
     if (!hasAccess()) { list = []; }
     render();
-    const back_ = ssG("hc_reopen"); if (back_) { ssD("hc_reopen"); openP(back_); }
+    const back_ = ssG("hc_reopen"); if (back_) { ssD("hc_reopen"); const [pid, dirs] = JSON.parse(back_); openP(pid); dirs.forEach(d => openFolder("folders/" + d.id, d.title)); }
   } else {
     if (bridging) return;
     try { localStorage.removeItem("fp_user"); } catch (e) {}
