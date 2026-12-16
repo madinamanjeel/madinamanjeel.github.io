@@ -293,7 +293,8 @@ function render() {
   if (!hasAccess()) { T.innerHTML = `<div class="empty">Access denied: ${esc(me)}<br>এই পেইজ শুধু ফ্যামিলি ট্রি-র সদস্যদের জন্য। এডমিনকে আপনার Gmail ট্রি-তে যুক্ত করতে বলুন।</div>`; return; }
   if (!list.length) { T.innerHTML = `<div class="empty">ট্রি এখনো ফাঁকা।${isAdm() ? `<br><br><button class="btn" onclick="openForm()">+ প্রথম সদস্য যোগ করুন</button> <button class="btn o" onclick="seed()">বর্তমান পরিবার লোড করুন</button>` : ""}</div>`; return; }
   const vis = new Set(), ord = n => ["1st", "2nd", "3rd"][n] || (n + 1) + "th", hl = actAs || me;
-  const lk = (m, d) => `<a class="${m.gender === "female" ? "f" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
+  const isWife = m => m.gender === "female" && M[m.spouseId] && !M[m.parentId];
+  const lk = (m, d) => `<a class="${isWife(m) ? "f" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
   
   function unit(a, d) {
     vis.add(a.id); const s = M[a.spouseId]; if (s) vis.add(s.id);
@@ -659,17 +660,14 @@ window.relCh = () => {
   const r = $("f_rel"); if (!r) return;
   const rel = r.value, m = editId ? M[editId] : {}, w = $("cnw");
   if (w) w.style.display = (rel === "child" || rel === "sibling" || (rel === "keep" && M[m.parentId])) ? "" : "none";
-  if (rel === "spouse") { // স্বামী/স্ত্রী: যার সাথে সম্পর্ক তার বিবাহের তারিখ অটো ফিলাপ
-    const o = M[$("f_oth") ? $("f_oth").value : ""];
-    [["marr"], ["marrA"]].forEach(([k]) => {
-      const f = $("f_" + k); if (!f || f.disabled) return;
-      const val = o && o[k] || "";
-      if (f.value === "" || f.dataset.auto) {
-        f.value = val; if (val) f.dataset.auto = 1; else delete f.dataset.auto;
-        const c = f.parentNode.querySelector('input[type=date]'); if (c) c.value = /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : "";
-      }
-    });
-  }
+  const o = rel === "spouse" ? M[$("f_oth") ? $("f_oth").value : ""] : null; // স্বামী/স্ত্রী হলেই কেবল বিবাহের তারিখ অটো ফিলাপ
+  ["marr", "marrA"].forEach(k => {
+    const f = $("f_" + k); if (!f || f.disabled) return;
+    if (f.value !== "" && !f.dataset.auto) return; // হাতে লেখা তারিখ ছোঁয়া হবে না
+    const val = o && o[k] || "";
+    f.value = val; if (val) f.dataset.auto = 1; else delete f.dataset.auto;
+    const c = f.parentNode.querySelector('input[type=date]'); if (c) c.value = /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : "";
+  });
 };
 window.editCur = async () => { await loadExtra(cur); openForm(cur); };
 window.openForm = id => {
