@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#087f83">
 <title>HealthCare | Personal Health Portal</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
 <!-- Font Awesome: non-blocking -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
@@ -27,6 +27,8 @@ a{text-decoration:none;color:inherit}
 #content-wrapper{display:none}
 .login-btn{background:var(--primary);color:white;border:0;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 5px 15px rgba(8,127,131,.2);transition:.2s}
 .login-btn:hover{background:#06696c;transform:translateY(-2px)}
+.login-first{max-width:340px;margin:22px auto 0;padding:12px 14px;border:1px dashed var(--primary);border-radius:12px;background:#eaf7f5;text-align:left;font-size:11.5px;font-weight:500;line-height:1.7;color:var(--dark)}
+.login-first b{color:var(--primary)}
 
 /* HEADER */
 .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
@@ -41,9 +43,7 @@ a{text-decoration:none;color:inherit}
 .hero:before{content:"";position:absolute;width:200px;height:200px;right:-50px;top:-100px;border:30px solid #ffffff12;border-radius:50%}
 .hero-content{position:relative;z-index:1}
 .hero-label{font-size:10px;letter-spacing:1px;color:#b8e9e5;font-weight:700;margin-bottom:8px}
-.hero h1{font-size:clamp(20px,4vw,28px);line-height:1.2;max-width:550px;margin-bottom:8px}
 .hero p{color:#d4eeee;font-size:12px;line-height:1.5;max-width:480px}
-.hero-btn{display:inline-flex;align-items:center;gap:7px;background:white;color:var(--primary);padding:10px 15px;border-radius:9px;font-weight:700;font-size:11px;margin-top:12px}
 
 /* SECTIONS */
 .section{margin-top:35px}
@@ -91,19 +91,10 @@ a{text-decoration:none;color:inherit}
 /* QUICK LINKS */
 .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .quick-card{background:white;padding:20px;border:1px solid var(--border);border-radius:17px;transition:.25s;box-shadow:var(--shadow);display:flex;align-items:center;gap:13px}
-.quick-card:hover,.record-card:hover{transform:translateY(-3px);border-color:#a8dcd6}
+.quick-card:hover{transform:translateY(-3px);border-color:#a8dcd6}
 .quick-icon{min-width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:19px}
 .quick-card h4{font-size:13px}
 .quick-card p{font-size:10px;color:var(--muted);margin-top:4px}
-
-/* RECORDS */
-.records-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.record-card{background:white;border:1px solid var(--border);border-radius:18px;padding:19px;display:flex;align-items:center;gap:13px;transition:.2s;box-shadow:var(--shadow)}
-.avatar{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:18px;font-weight:800;flex-shrink:0}
-.record-info{flex:1;min-width:0}
-.record-info h4{font-size:13px;overflow-wrap:anywhere}
-.record-info p{color:var(--muted);font-size:10px;margin-top:5px}
-.record-arrow{color:#9db2b4;font-size:13px}
 
 /* TOOLS */
 .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -166,11 +157,11 @@ a{text-decoration:none;color:inherit}
 .status-text{font-size:10px;margin-top:9px;color:#587b7d}
 
 /* TOAST */
-#toast-notification{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark);color:white;padding:12px 24px;border-radius:30px;font-size:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:transform .3s ease,opacity .3s ease;opacity:0;z-index:9999;display:flex;align-items:center;gap:8px}
+#toast-notification{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark);color:white;padding:12px 24px;border-radius:30px;font-size:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:transform .3s ease,opacity .3s ease;opacity:0;z-index:99999;display:flex;align-items:center;gap:8px;pointer-events:none}
 #toast-notification.show{transform:translateX(-50%) translateY(0);opacity:1}
 
 /* MODALS */
-.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:99999;display:none;justify-content:center;align-items:center;backdrop-filter:blur(4px)}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:99990;display:none;justify-content:center;align-items:center;backdrop-filter:blur(4px)}
 .modal-box{background:white;padding:25px;border-radius:16px;width:90%;max-width:340px;box-shadow:0 15px 35px rgba(0,0,0,.2)}
 .modal-box h4{font-size:16px;color:var(--dark);margin-bottom:8px}
 .modal-box p{font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.6}
@@ -181,7 +172,7 @@ a{text-decoration:none;color:inherit}
 .modal-btn{padding:9px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:0}
 .modal-cancel{background:#f1f5f5;color:var(--muted)}
 .modal-submit{background:var(--primary);color:white}
-.selector-overlay{z-index:99998;align-items:center}
+.selector-overlay{z-index:99980;align-items:center}
 .selector-box{max-height:75vh;display:flex;flex-direction:column;padding:20px 15px;width:92%;max-width:360px}
 .selector-list{overflow-y:auto;flex:1;margin-top:5px}
 .account-item{padding:11px 12px;border-bottom:1px solid #f1f5f5;font-size:13px;color:var(--dark);cursor:pointer;display:flex;align-items:center;gap:10px;transition:.2s}
@@ -212,16 +203,13 @@ a{text-decoration:none;color:inherit}
  .brand h2{font-size:18px}
  .header-date{font-size:10px;padding:9px}
  .hero{padding:18px 15px;border-radius:16px}
- .hero h1{font-size:22px;margin-bottom:6px}
- .hero p{font-size:11.5px;margin-bottom:8px;line-height:1.4}
- .hero-btn{margin-top:6px;padding:9px 14px}
+ .hero p{font-size:11.5px;margin-bottom:0;line-height:1.4}
  .quick-grid{grid-template-columns:repeat(2,1fr);gap:10px}
  .quick-card{padding:14px 11px;gap:10px}
  .quick-icon{min-width:38px;height:38px;font-size:16px}
  .quick-card h4{font-size:11px}
  .quick-card p{font-size:9px}
- .records-grid,.tools-grid{grid-template-columns:1fr}
- .record-card{padding:15px}
+ .tools-grid{grid-template-columns:1fr}
  .section{margin-top:29px}
  .reminder-card{padding:16px}
  .med-form-grid{grid-template-columns:1fr}
@@ -243,6 +231,66 @@ a{text-decoration:none;color:inherit}
 .day-chip.on{background:#d15c91;color:white;border-color:#d15c91}
 .pd-l{display:block;font-size:10px;color:#647d81;font-weight:700;margin-bottom:4px;text-align:center}
 .profile-info{font-size:11px;color:var(--primary);font-weight:700;margin-bottom:10px}
+
+/* RECORDS BAR (main page) */
+.rec-bar{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.rec-open-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(115deg,#075c65,#087f83 60%,#13aaa1);color:white;border:0;border-radius:11px;padding:12px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px #087f8326}
+.rec-open-btn.add{background:#eaf7f5;color:var(--primary);border:1px dashed var(--primary);box-shadow:none}
+.rec-edit-btn{flex-shrink:0;width:42px;height:42px;border-radius:11px;border:1px solid #a8dcd6;background:white;color:var(--primary);display:grid;place-items:center;cursor:pointer}
+.rec-note{font-size:11px;color:var(--muted)}
+
+/* ============ RECORDS PAGE (full screen overlay) ============ */
+#recPage{--bg:#f2f6f8;--surface:#ffffff;--ink:#10243a;--muted:#5b6f82;--line:#d9e2e8;--accent:#0b6e6e;--accent-ink:#ffffff;--accent-soft:#dff0ee;--danger:#b3261e;--danger-soft:#fbe9e7;--stage:#2b3640;--radius:10px;
+  position:fixed;inset:0;z-index:9000;overflow-y:auto;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","DM Sans",system-ui,sans-serif;line-height:1.6;display:none;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#recPage.open{display:block}
+#recPage[data-theme="dark"]{--bg:#0c1418;--surface:#131e24;--ink:#e4eef2;--muted:#8fa5b3;--line:#24343d;--accent:#3cc4b8;--accent-ink:#05211f;--accent-soft:#12302f;--danger:#ff8a80;--danger-soft:#3a1c1a;--stage:#070c0f}
+#recPage button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#recPage :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#recPage .hidden{display:none!important}
+#recPage .wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+#recPage header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+#recPage .htitle{flex:1;min-width:0}
+#recPage h1{font-family:"Noto Serif Bengali",serif;font-size:1.5rem;line-height:1.3;font-weight:700}
+#recPage .sub{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recPage .icon-btn{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+#recPage .icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#recPage .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}
+#recPage .tab{padding:10px 14px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;font-size:1rem}
+#recPage .tab[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+#recPage .tab .count{margin-left:6px;font-size:.8rem;background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:999px}
+#recPage .search{width:100%;padding:11px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;margin-bottom:16px;outline:none}
+#recPage .group-title{font-family:"Noto Serif Bengali",serif;font-size:.98rem;color:var(--muted);margin:20px 0 8px}
+#recPage .rows{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+#recPage .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+#recPage .row:last-child{border-bottom:0}
+#recPage .row:hover{background:var(--accent-soft)}
+#recPage .badge{flex:none;width:40px;height:48px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:.74rem;border:1px solid var(--line)}
+#recPage .row .meta{min-width:0;flex:1}
+#recPage .row .name{font-weight:500;font-size:1rem;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word;overflow-wrap:anywhere}
+#recPage .row .info{font-size:.84rem;color:var(--muted);margin-top:2px}
+#recPage .chev{flex:none;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+#recPage .empty,#recPage .loading{text-align:center;color:var(--muted);padding:40px 10px;font-size:1rem}
+#recPage .notice{border-radius:var(--radius);padding:16px;background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);font-size:1rem}
+#recPage .notice strong{display:block;margin-bottom:4px}
+#recPage .spinner{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:rcspin .8s linear infinite;margin:0 auto 12px}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+@keyframes rcInNext{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rcInPrev{from{transform:translateX(-48px);opacity:0}to{transform:none;opacity:1}}
+#recPage .viewer{position:fixed;inset:0;z-index:9100;background:var(--stage);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#recPage .vbar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+#recPage .vtitlebox{flex:1;min-width:0}
+#recPage .vtitle{font-weight:500;font-size:.92rem;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;overflow-wrap:anywhere}
+#recPage .vstate{font-size:.78rem;color:var(--muted)}
+#recPage .vbody{flex:1;overflow:auto;padding:14px 10px 40px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#recPage .vpages{display:flex;flex-direction:column;align-items:center;width:max-content;min-width:100%}
+#recPage .vpages.in-next{animation:rcInNext .22s ease-out}
+#recPage .vpages.in-prev{animation:rcInPrev .22s ease-out}
+#recPage .vpages canvas,#recPage .vpages img{display:block;margin:0 0 14px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.4);max-width:none;flex:none}
+#recPage .vpages .loading,#recPage .vpages .notice{width:min(420px,calc(100vw - 40px));margin:40px auto;color:#cfdbe2}
+#recPage .vpages .notice{color:var(--danger)}
+@media (prefers-reduced-motion:reduce){#recPage .spinner{animation-duration:2s}#recPage .vpages.in-next,#recPage .vpages.in-prev{animation:none}}
+@media (max-width:480px){#recPage h1{font-size:1.3rem}#recPage .wrap{padding-top:14px}}
 </style>
 </head>
 
@@ -277,6 +325,23 @@ a{text-decoration:none;color:inherit}
     <div class="modal-btns">
       <button class="modal-btn modal-cancel" onclick="closeProfileModal()">Close</button>
       <button class="modal-btn modal-submit" id="pfSaveBtn" onclick="saveHealthProfile()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Medical Records Folders Modal -->
+<div id="folderOverlay" class="modal-overlay">
+  <div class="modal-box">
+    <h4><i class="fa-solid fa-folder-open"></i> Medical Records Folders</h4>
+    <p id="folderWho"></p>
+    <label class="modal-label">Prescription Folder (Drive link or ID)</label>
+    <input type="text" id="fdPres" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
+    <label class="modal-label">Report Folder (Drive link or ID)</label>
+    <input type="text" id="fdRep" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
+    <div class="modal-btns">
+      <button class="modal-btn modal-cancel" id="fdClearBtn" style="margin-right:auto;color:#d66;background:#fff0f0;" onclick="clearFolders()">Clear</button>
+      <button class="modal-btn modal-cancel" onclick="closeFolderModal()">Cancel</button>
+      <button class="modal-btn modal-submit" onclick="saveFolders()">Save</button>
     </div>
   </div>
 </div>
@@ -339,6 +404,9 @@ a{text-decoration:none;color:inherit}
   <div id="login-box" style="display: none; margin-top: 20px;">
     <p style="font-size: 12px; color: #82979b; margin-bottom: 15px;">Please log in to access your portal</p>
     <button onclick="doGoogleLogin()" class="login-btn"><i class="fa-brands fa-google"></i> Login with Google</button>
+    <div class="login-first">
+      <b>শুধু প্রথমবারের জন্য:</b> Google একটি সতর্কতা দেখাতে পারে: “Google hasn’t verified this app”। এটা স্বাভাবিক। <b>Go to … (unsafe)</b> লিংকে চাপুন (Back to safety নয়), তারপর <b>Continue/Allow</b> চাপুন। এরপর থেকে আর এই ধাপ আসবে না।
+    </div>
   </div>
 </div>
 
@@ -357,7 +425,6 @@ a{text-decoration:none;color:inherit}
   <div class="hero-content">
     <div class="hero-label">YOUR HEALTH, YOUR PRIORITY</div>
     <p>Your personal health space. Manage family medical records, explore medicines and access useful health tools — all in one place.</p>
-    <a href="#records" class="hero-btn"><i class="fa-solid fa-folder-open"></i> Explore Medical Records</a>
   </div>
 </section>
 
@@ -413,6 +480,7 @@ a{text-decoration:none;color:inherit}
     </div>
 
     <div id="ageLine" class="profile-info" style="display:none;margin-bottom:6px;"></div>
+    <div id="recordsBar" class="rec-bar"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <h4 id="todaysOverviewHeading">Today's Overview</h4>
       <button class="med-add-jump" onclick="openProfileModal()"><i class="fa-solid fa-id-card"></i> Profile</button>
@@ -465,42 +533,7 @@ a{text-decoration:none;color:inherit}
   </div>
 </section>
 
-<!-- 3. RECORDS -->
-<section class="section" id="records">
-  <div class="section-head">
-    <div><h3>Family Medical Records</h3><p>Personal medical documents & reports</p></div>
-    <div class="section-icon"><i class="fa-solid fa-file-medical"></i></div>
-  </div>
-  <div class="records-grid">
-    <a class="record-card" href="/health/records/abdulkhaleque.html" target="_blank" rel="noopener">
-      <div class="avatar" style="background:#e4efff;color:#4277c9">AK</div>
-      <div class="record-info"><h4>Md Abdul Khaleque</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
-      <i class="fa-solid fa-chevron-right record-arrow"></i>
-    </a>
-    <a class="record-card" href="/health/records/shariatunnesamadina.html" target="_blank" rel="noopener">
-      <div class="avatar" style="background:#fce9f2;color:#d15c91">SM</div>
-      <div class="record-info"><h4>Shariatunnesa Madina</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
-      <i class="fa-solid fa-chevron-right record-arrow"></i>
-    </a>
-    <a class="record-card" href="/health/records/mashayekh.html" target="_blank" rel="noopener">
-      <div class="avatar" style="background:#e4f5ed;color:#159968">MA</div>
-      <div class="record-info"><h4>Mashayekh Ahmed</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
-      <i class="fa-solid fa-chevron-right record-arrow"></i>
-    </a>
-    <a class="record-card" href="/health/records/lima.html" target="_blank" rel="noopener">
-      <div class="avatar" style="background:#fff0df;color:#d58b37">LA</div>
-      <div class="record-info"><h4>Lima Akter</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
-      <i class="fa-solid fa-chevron-right record-arrow"></i>
-    </a>
-    <a class="record-card" href="/health/records/muttaqeen.html" target="_blank" rel="noopener">
-      <div class="avatar" style="background:#eeeaff;color:#8068c9">AM</div>
-      <div class="record-info"><h4>Ahmad Muttaqeen</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
-      <i class="fa-solid fa-chevron-right record-arrow"></i>
-    </a>
-  </div>
-</section>
-
-<!-- 4. TOOLS -->
+<!-- 3. TOOLS -->
 <section class="section">
   <div class="section-head">
     <div><h3>Smart Health Tools</h3><p>Simple calculators for everyday health tracking</p></div>
@@ -558,7 +591,7 @@ a{text-decoration:none;color:inherit}
   </div>
 </section>
 
-<!-- 5. ADD MEDICINE -->
+<!-- 4. ADD MEDICINE -->
 <section class="section" id="medicineManager">
   <div class="section-head">
     <div><h3>Add New Medicine</h3><p>Manage medicines and daily schedules</p></div>
@@ -659,12 +692,43 @@ a{text-decoration:none;color:inherit}
 </div>
 </div>
 
+<!-- ============ MEDICAL RECORDS (full screen) ============ -->
+<div id="recPage" role="dialog" aria-modal="true">
+  <div class="wrap">
+    <header>
+      <button class="icon-btn" id="rcBack" aria-label="ফিরে যান"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="htitle">
+        <h1>মেডিকেল রেকর্ড</h1>
+        <div class="sub" id="rcWho"></div>
+      </div>
+      <button class="icon-btn" id="rcTheme" aria-label="থিম বদলান"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </header>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="prescriptions" aria-selected="true">প্রেসক্রিপশন<span class="count" id="rcCPres">–</span></button>
+      <button class="tab" role="tab" data-tab="reports" aria-selected="false">রিপোর্ট<span class="count" id="rcCRep">–</span></button>
+    </div>
+    <input class="search" id="rcSearch" type="search" placeholder="নাম বা তারিখ দিয়ে খুঁজুন" aria-label="খুঁজুন">
+    <div id="rcList"></div>
+  </div>
+
+  <div class="viewer hidden" id="rcViewer" role="dialog" aria-modal="true">
+    <div class="vbar">
+      <button class="icon-btn" id="rcVClose" aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div class="vtitlebox">
+        <div class="vtitle" id="rcVTitle"></div>
+        <div class="vstate" id="rcVState"></div>
+      </div>
+      <button class="icon-btn" id="rcVDown" aria-label="ডাউনলোড"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></button>
+    </div>
+    <div class="vbody" id="rcVBody"><div class="vpages" id="rcVPages"></div></div>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
   import {
-    initializeAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect,
-    getRedirectResult, signOut, indexedDBLocalPersistence, browserLocalPersistence,
-    browserPopupRedirectResolver
+    initializeAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut,
+    indexedDBLocalPersistence, browserLocalPersistence
   } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
   import {
     getFirestore, collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, setDoc,
@@ -683,15 +747,8 @@ a{text-decoration:none;color:inherit}
   };
 
   const app = initializeApp(firebaseConfig);
-
-  const auth = initializeAuth(app, {
-    persistence: [indexedDBLocalPersistence, browserLocalPersistence],
-    popupRedirectResolver: browserPopupRedirectResolver
-  });
+  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   const db = getFirestore(app);
-
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
 
   const ADMIN_EMAIL = "madina.manjeel@gmail.com";
 
@@ -730,6 +787,11 @@ a{text-decoration:none;color:inherit}
   const LS_USER = "hc_last_user_v3";
   const LS_CACHE = "hc_data_cache_v3";
 
+  /* ---------- Google OAuth (Drive access + Firebase bridge) ---------- */
+  const OAUTH_CLIENT_ID = "982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
+  const OAUTH_SCOPE = "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
+  const SILENT_FAILS = ["login_required", "interaction_required", "consent_required", "account_selection_required"];
+
   let currentUser = null;
   let actingEmail = null;
   let viewingEmail = null;
@@ -744,10 +806,92 @@ a{text-decoration:none;color:inherit}
   let pendingCycleDays = [];
   const CYCLE_MIN_AGE = 12;
 
+  function lsGet(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function ssGet(key) { try { return sessionStorage.getItem(key); } catch (e) { return null; } }
+  function ssSet(key, val) { try { sessionStorage.setItem(key, val); } catch (e) {} }
+  function ssDel(key) { try { sessionStorage.removeItem(key); } catch (e) {} }
+
+  const $ = id => document.getElementById(id);
+
+  let drive = lsGet("hc_drive", null);
+  function getDriveToken() { return (drive && drive.t && drive.e > Date.now() + 30000) ? drive.t : null; }
+  function setDriveToken(t, secs) { drive = { t, e: Date.now() + secs * 1000 }; lsSet("hc_drive", drive); }
+  function clearDriveToken() { drive = null; try { localStorage.removeItem("hc_drive"); } catch (e) {} }
+
+  function randomState() {
+    const a = new Uint8Array(16);
+    crypto.getRandomValues(a);
+    return Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function requestToken(prompt) {
+    const st = randomState();
+    ssSet("hc_oauth_state", st);
+    try { localStorage.setItem("hc_oauth_state", st); } catch (e) {}
+    const p = new URLSearchParams({
+      client_id: OAUTH_CLIENT_ID,
+      redirect_uri: location.origin + location.pathname,
+      response_type: "token",
+      scope: OAUTH_SCOPE,
+      state: st,
+      include_granted_scopes: "true"
+    });
+    if (prompt) p.set("prompt", prompt);
+    const hint = lsGet("hc_email", "");
+    if (hint && prompt !== "select_account") p.set("login_hint", hint);
+    location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + p.toString();
+  }
+
+  function readAuthResult() {
+    if (!location.hash || location.hash.length < 2) return null;
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has("access_token") && !h.has("error")) return null;
+    history.replaceState(null, "", location.pathname + location.search);
+    const expected = [ssGet("hc_oauth_state")];
+    try { expected.push(localStorage.getItem("hc_oauth_state")); } catch (e) {}
+    ssDel("hc_oauth_state");
+    try { localStorage.removeItem("hc_oauth_state"); } catch (e) {}
+    if (h.has("error")) return { error: h.get("error") };
+    if (!h.get("state") || !expected.includes(h.get("state"))) return { error: "state_mismatch" };
+    return { token: h.get("access_token"), expires: Number(h.get("expires_in")) || 3600 };
+  }
+
+  // নীরবে (বা প্রয়োজনে ইন্টারেক্টিভ) নতুন Drive টোকেন আনা
+  function driveReauth() {
+    const n = Number(ssGet("hc_reauth_n") || 0) + 1;
+    ssSet("hc_reauth_n", String(n));
+    if (n > 3) {
+      ssDel("hc_resume");
+      showToast("Google সেশন নবায়ন করা যাচ্ছে না। আবার লগইন করুন।");
+      return;
+    }
+    requestToken(ssGet("hc_silent_failed") === "1" ? "" : "none");
+  }
+  function saveResume() {
+    ssSet("hc_resume", JSON.stringify({ acting: actingEmail, viewing: viewingEmail, ts: Date.now() }));
+  }
+  function takeResume() {
+    const raw = ssGet("hc_resume");
+    ssDel("hc_resume");
+    if (!raw) return null;
+    try { const r = JSON.parse(raw); return (Date.now() - r.ts < 300000) ? r : null; } catch (e) { return null; }
+  }
+
+  /* ---------- Health profile helpers ---------- */
   function getHealthProfile(email) {
     if (!email) return null;
     const e = email.toLowerCase().trim();
     return (userProfiles[e] && userProfiles[e].health) || null;
+  }
+  function getFolders(email) {
+    const e = (email || "").toLowerCase().trim();
+    const f = (userProfiles[e] && userProfiles[e].folders) || {};
+    return { prescriptions: f.prescriptions || "", reports: f.reports || "" };
   }
   function ageParts(dobStr) {
     if (!dobStr) return null;
@@ -759,6 +903,8 @@ a{text-decoration:none;color:inherit}
     return { y, m, d };
   }
   const profileTried = new Set();
+  const profileLoaded = new Set();
+  let usersBulkLoaded = false;
   function lazyLoadProfile() {
     const k = viewingEmail;
     if (!k || !currentUser || currentUser._stub || getHealthProfile(k) || profileTried.has(k)) return;
@@ -769,6 +915,7 @@ a{text-decoration:none;color:inherit}
     const el = $("ageLine");
     if (!el) return;
     lazyLoadProfile();
+    updateRecordsBar();
     const p = getHealthProfile(viewingEmail);
     const a = p && ageParts(p.dob);
     if (!a) { el.style.display = "none"; return; }
@@ -909,6 +1056,94 @@ a{text-decoration:none;color:inherit}
     }
   };
 
+  /* ---------- Medical records folders (saved in Firestore: users/{email}.folders) ---------- */
+  function updateRecordsBar() {
+    const box = $("recordsBar");
+    if (!box || !viewingEmail || !currentUser) return;
+    const k = viewingEmail;
+    if (!userProfiles[k] && !profileLoaded.has(k) && !usersBulkLoaded) { box.innerHTML = ""; return; }
+    const f = getFolders(k);
+    const has = !!(f.prescriptions || f.reports);
+    const canEdit = canModifyTarget(currentUser.email, k);
+    if (has) {
+      box.innerHTML = `<button class="rec-open-btn" onclick="openRecords()"><i class="fa-solid fa-folder-open"></i> All Medical Records</button>` +
+        (canEdit ? `<button class="rec-edit-btn" onclick="openFolderModal()" title="Edit folders"><i class="fa-solid fa-pen"></i></button>` : "");
+    } else if (canEdit) {
+      box.innerHTML = `<button class="rec-open-btn add" onclick="openFolderModal()"><i class="fa-solid fa-folder-plus"></i> Add Medical Records Folders</button>`;
+    } else {
+      box.innerHTML = `<span class="rec-note"><i class="fa-solid fa-folder-open"></i> No medical records folder added yet.</span>`;
+    }
+  }
+
+  function parseFolderId(v) {
+    v = (v || "").trim();
+    if (!v) return "";
+    const m = v.match(/\/folders\/([\w-]{10,})/) || v.match(/[?&]id=([\w-]{10,})/);
+    if (m) return m[1];
+    if (/^[\w-]{10,}$/.test(v)) return v;
+    return null;
+  }
+  const folderUrl = id => id ? "https://drive.google.com/drive/folders/" + id : "";
+
+  window.openFolderModal = async function () {
+    if (!currentUser || !viewingEmail) return;
+    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission."); return; }
+    await ensureProfile(viewingEmail);
+    const info = getUserInfo(viewingEmail), f = getFolders(viewingEmail);
+    $("folderWho").textContent = `${info.name} (${info.email}) — Google Drive ফোল্ডারের লিংক বা ID দিন। একবার সেভ করলে আর দিতে হবে না।`;
+    $("fdPres").value = folderUrl(f.prescriptions);
+    $("fdRep").value = folderUrl(f.reports);
+    $("fdClearBtn").style.display = (f.prescriptions || f.reports) ? "inline-block" : "none";
+    $("folderOverlay").style.display = "flex";
+  };
+  window.closeFolderModal = function () { $("folderOverlay").style.display = "none"; };
+
+  async function persistFolders(prescriptions, reports, okMsg) {
+    const target = viewingEmail;
+    const folders = { prescriptions, reports, updatedAt: new Date().toISOString() };
+    try {
+      await auth.authStateReady();
+      await setDoc(doc(db, "users", target), { email: target, folders }, { merge: true });
+      mergeProfile(target, { email: target, folders });
+      profileLoaded.add(target);
+      updateRecordsBar();
+      saveCacheSoon();
+      closeFolderModal();
+      showToast(okMsg);
+    } catch (err) {
+      console.error(err);
+      showToast(`Save failed: ${err.code || "unknown error"}`);
+    }
+  }
+  window.saveFolders = async function () {
+    if (!currentUser || !viewingEmail) return;
+    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission."); return; }
+    const p = parseFolderId($("fdPres").value), r = parseFolderId($("fdRep").value);
+    if (p === null || r === null) { showToast("সঠিক Drive ফোল্ডার লিংক বা ID দিন।"); return; }
+    if (!p && !r) { showToast("অন্তত একটি ফোল্ডার দিন, অথবা Clear করুন।"); return; }
+    await persistFolders(p, r, "Folders saved");
+  };
+  window.clearFolders = async function () {
+    if (!currentUser || !viewingEmail) return;
+    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission."); return; }
+    if (!confirm("Remove saved Prescription & Report folders for this account?")) return;
+    await persistFolders("", "", "Folders cleared");
+  };
+
+  window.openRecords = async function () {
+    if (!currentUser || !viewingEmail) return;
+    let f = getFolders(viewingEmail);
+    if (!f.prescriptions && !f.reports) { await ensureProfile(viewingEmail); f = getFolders(viewingEmail); }
+    if (!f.prescriptions && !f.reports) { updateRecordsBar(); showToast("No folders added yet."); return; }
+    if (!getDriveToken()) {
+      saveResume();
+      showToast("Google সেশন নবায়ন হচ্ছে...");
+      driveReauth();
+      return;
+    }
+    Rec.open();
+  };
+
   let sessionStarted = false;
   let loadingData = false;
   let reloadQueued = false;
@@ -940,15 +1175,6 @@ a{text-decoration:none;color:inherit}
     "Esoral 20","Sergel 20","Rabeprazole","Antacid Syrup","Mucaine Gel","Ceevit","Vitamin C","Calci-X","Calcium D3","Evion 400","Vitamin E",
     "B-Complex","Neuro-B","Becosules","Multivitamin","Iron Tablet","Fefol","Chlorhexidine Gluconate 0.2%"
   ];
-
-  function lsGet(key, fallback) {
-    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
-  }
-  function lsSet(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-  }
-
-  const $ = id => document.getElementById(id);
 
   function getUserInfo(email) {
     if (!email) return { name: "", email: "", photoURL: "" };
@@ -1099,11 +1325,13 @@ a{text-decoration:none;color:inherit}
   $("currentDate").textContent = now0.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   $("year").textContent = now0.getFullYear();
 
+  let toastTimerMain = null;
   function showToast(message) {
     const toast = $("toast-notification");
     $("toastText").textContent = message;
     toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2800);
+    clearTimeout(toastTimerMain);
+    toastTimerMain = setTimeout(() => toast.classList.remove("show"), 2800);
   }
 
   /* ---------- Calculators ---------- */
@@ -1156,9 +1384,699 @@ a{text-decoration:none;color:inherit}
     return String(v || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
   }
 
-  /* ---------- Login / Logout ---------- */
-  const isApp = () => typeof window.AndroidDownloader !== 'undefined';
+  /* =====================================================================
+     MEDICAL RECORDS (Google Drive) — full-screen page inside this portal
+     ===================================================================== */
+  const Rec = (() => {
+    const MIN_ZOOM = 1, MAX_ZOOM = 4, MAX_PIXELS = 12e6;
+    const API = "https://www.googleapis.com/drive/v3";
+    const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
+    const S = { tab: "prescriptions", data: {}, folders: { prescriptions: "", reports: "" }, depth: 0, open: false };
+    const V = {
+      list: [], index: 0, file: null, blob: null, pdf: null, sizes: [], zoom: 1,
+      gen: 0, loadId: 0, queue: Promise.resolve(), cache: new Map(), imgUrl: null, observer: null, open: false
+    };
+    const $r = id => document.getElementById(id);
+
+    function el(tag, props, ...kids) {
+      const n = document.createElement(tag);
+      if (props) for (const k in props) {
+        if (k === "class") n.className = props[k];
+        else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
+        else n.setAttribute(k, props[k]);
+      }
+      kids.forEach(c => n.append(c));
+      return n;
+    }
+
+    /* theme */
+    function applyTheme(t) {
+      $r("recPage").dataset.theme = t;
+      try { localStorage.setItem("med-theme", t); } catch (e) {}
+    }
+    (function () {
+      let t = null;
+      try { t = localStorage.getItem("med-theme"); } catch (e) {}
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      applyTheme(t);
+    })();
+    $r("rcTheme").onclick = () => applyTheme($r("recPage").dataset.theme === "dark" ? "light" : "dark");
+
+    /* pdf.js (loaded only when first needed) */
+    let pdfReady = null;
+    function loadPdfJs() {
+      if (window.pdfjsLib) return Promise.resolve();
+      if (pdfReady) return pdfReady;
+      pdfReady = new Promise((res, rej) => {
+        const s = document.createElement("script");
+        s.src = PDFJS;
+        s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; res(); };
+        s.onerror = () => { pdfReady = null; rej(new Error("pdfjs")); };
+        document.head.append(s);
+      });
+      return pdfReady;
+    }
+
+    /* Drive fetch with auto re-auth */
+    async function gfetch(url, opts) {
+      const tok = getDriveToken();
+      if (!tok) { saveResume(); driveReauth(); throw new Error("expired"); }
+      const res = await fetch(url, Object.assign({}, opts, { headers: { Authorization: "Bearer " + tok } }));
+      if (res.status === 401) {
+        clearDriveToken();
+        saveResume();
+        driveReauth();
+        throw new Error("expired");
+      }
+      return res;
+    }
+
+    /* ---------- formatting & search ---------- */
+    function fmtDate(d) { return d.toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" }); }
+    function fmtMonth(d) { return d.toLocaleDateString("bn-BD", { year: "numeric", month: "long" }); }
+    function fmtSize(b) {
+      if (!b) return "";
+      const n = Number(b);
+      return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+    }
+    function cleanName(n) { return n.replace(/\.(pdf|jpe?g|png|webp)$/i, ""); }
+
+    function fileDate(f) {
+      if (f._d) return f._d;
+      const m = /^(\d{4})[-_.]?(\d{2})[-_.]?(\d{2})/.exec(f.name);
+      let d = null;
+      if (m) {
+        const y = +m[1], mo = +m[2], da = +m[3];
+        if (y >= 1990 && y <= 2100 && mo >= 1 && mo <= 12 && da >= 1 && da <= 31) d = new Date(y, mo - 1, da);
+      }
+      f._d = d || new Date(f.modifiedTime);
+      return f._d;
+    }
+
+    const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+    function norm(s) {
+      return s.normalize("NFC")
+        .replace(/ঙ্গ/g, "ংগ")
+        .replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d))
+        .replace(/[\u200c\u200d]/g, "")
+        .toLowerCase()
+        .replace(/[_\-.,()\[\]{}\/\\+:;|]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    function lev(a, b) {
+      const m = a.length, n = b.length;
+      let prev = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        const cur = [i];
+        for (let j = 1; j <= n; j++) {
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        prev = cur;
+      }
+      return prev[n];
+    }
+    function fuzzy(token, words) {
+      const L = token.length;
+      const max = L >= 9 ? 2 : 1;
+      return words.some(w => Math.abs(w.length - L) <= max && lev(token, w) <= max);
+    }
+    function hayOf(f) {
+      if (f._h) return f._h;
+      const d = fileDate(f);
+      const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      const text = cleanName(f.name) + " " + iso + " " + fmtDate(d) + " " + d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+      const n = norm(text);
+      f._h = { n, c: n.replace(/ /g, ""), words: n.split(" ") };
+      return f._h;
+    }
+    function tokenScore(tok, h) {
+      if (h.words.some(w => w.startsWith(tok))) return 5;
+      if (h.n.includes(tok)) return 4;
+      if (/^\d+$/.test(tok) && h.c.includes(tok)) return 3.5;
+      if (tok.length >= 5 && fuzzy(tok, h.words)) return 1.5;
+      return 0;
+    }
+    const SYN = [
+      ["iron", "আয়রন", "ferritin", "ফেরিটিন", "tibc", "transferrin"],
+      ["dengue", "ডেঙ্গু", "ns1", "igm", "igg"],
+      ["cbc", "complete blood count", "blood count", "হিমোগ্লোবিন", "hemoglobin", "hb"],
+      ["sugar", "glucose", "সুগার", "গ্লুকোজ", "hba1c", "rbs", "fbs", "diabetes", "ডায়াবেটিস"],
+      ["urine", "প্রস্রাব", "ইউরিন", "rme", "urinalysis"],
+      ["thyroid", "থাইরয়েড", "tsh", "ft4", "ft3"],
+      ["lipid", "cholesterol", "কোলেস্টেরল", "লিপিড", "triglyceride"],
+      ["liver", "লিভার", "sgpt", "alt", "sgot", "ast", "bilirubin"],
+      ["kidney", "কিডনি", "creatinine", "ক্রিয়েটিনিন", "urea"],
+      ["xray", "x ray", "এক্সরে", "এক্স-রে"],
+      ["ecg", "ইসিজি", "echo", "ইকো"],
+      ["usg", "ultrasonogram", "ultrasound", "আল্ট্রাসনো", "আল্ট্রাসাউন্ড"],
+      ["vitamin", "ভিটামিন", "vit"],
+      ["bleeding time", "coagulation", "ct bt", "clotting"]
+    ].map(g => g.map(norm));
+    function expand(tok) {
+      const out = [tok];
+      SYN.forEach(g => {
+        if (g.some(t => t === tok || (tok.length >= 3 && t.startsWith(tok)))) out.push(...g);
+      });
+      return out;
+    }
+    function prepareQuery(raw) {
+      let q = raw.replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d));
+      q = q.replace(/(\d{4})[-\/. ](\d{1,2})[-\/. ](\d{1,2})/g, (m, y, mo, d) => y + mo.padStart(2, "0") + d.padStart(2, "0"));
+      q = q.replace(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/g, (m, d, mo, y) => y + mo.padStart(2, "0") + d.padStart(2, "0"));
+      return norm(q).split(" ").filter(Boolean).map(t => t.replace(/ /g, ""));
+    }
+    function byDateDesc(a, b) { return fileDate(b) - fileDate(a) || b.name.localeCompare(a.name); }
+    function searchFiles(files, raw) {
+      const tokens = prepareQuery(raw);
+      if (!tokens.length) return [...files].sort(byDateDesc);
+      const scored = [];
+      files.forEach(f => {
+        const h = hayOf(f);
+        let total = 0;
+        for (const t of tokens) {
+          const s = Math.max(...expand(t).map(x => tokenScore(x, h)));
+          if (!s) { total = 0; break; }
+          total += s;
+        }
+        if (total) scored.push({ f, total });
+      });
+      scored.sort((a, b) => b.total - a.total || byDateDesc(a.f, b.f));
+      return scored.map(x => x.f);
+    }
+
+    /* ---------- folders & list ---------- */
+    function dataFor(key) {
+      const id = S.folders[key];
+      if (!id) return { missing: true, files: [] };
+      return S.data[id];
+    }
+
+    async function loadFolder(key) {
+      const id = S.folders[key];
+      if (!id) return { missing: true, files: [] };
+      if (S.data[id]) return S.data[id];
+      let result;
+      try {
+        const meta = await gfetch(`${API}/files/${id}?fields=id,name&supportsAllDrives=true`);
+        if (meta.status === 403 || meta.status === 404) {
+          result = { denied: true, files: [] };
+        } else if (!meta.ok) {
+          result = { error: true, files: [] };
+        } else {
+          const files = [];
+          let pageToken = "";
+          do {
+            const q = encodeURIComponent(`'${id}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
+            const url = `${API}/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size,modifiedTime,createdTime)&orderBy=modifiedTime desc&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true` + (pageToken ? `&pageToken=${pageToken}` : "");
+            const r = await gfetch(url);
+            if (!r.ok) { result = { error: true, files: [] }; break; }
+            const j = await r.json();
+            files.push(...j.files);
+            pageToken = j.nextPageToken || "";
+          } while (pageToken);
+          if (!result) result = { files };
+        }
+      } catch (e) {
+        if (e.message === "expired") throw e;
+        result = { error: true, files: [] };
+      }
+      S.data[id] = result;
+      return result;
+    }
+
+    function updateCounts() {
+      const set = (id, key) => {
+        const d = dataFor(key);
+        $r(id).textContent = d && !d.denied && !d.error && !d.missing ? d.files.length : "–";
+      };
+      set("rcCRep", "reports");
+      set("rcCPres", "prescriptions");
+    }
+
+    function applyTab(key) {
+      S.tab = key;
+      document.querySelectorAll("#recPage .tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === key ? "true" : "false"));
+      $r("rcSearch").value = "";
+      loadTab(key);
+    }
+
+    function setTab(key) {
+      if (key === S.tab) return;
+      const st = history.state;
+      if (key === "prescriptions" && st && st.rc === "list" && st.d >= 2) { history.back(); return; }
+      history.pushState({ rc: "list", tab: key, d: S.depth + 1 }, "");
+      S.depth++;
+      applyTab(key);
+    }
+    document.querySelectorAll("#recPage .tab").forEach(t => t.onclick = () => setTab(t.dataset.tab));
+
+    let searchTimer = null;
+    $r("rcSearch").oninput = () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderList, 120);
+    };
+
+    async function loadTab(key) {
+      const list = $r("rcList");
+      const d0 = dataFor(key);
+      if (!d0) {
+        list.replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner" }), "লোড হচ্ছে..."));
+      }
+      try { await loadFolder(key); } catch (e) { return; }
+      updateCounts();
+      if (S.tab === key && S.open) renderList();
+    }
+
+    function makeRow(files, i) {
+      const f = files[i];
+      const isPdf = f.mimeType === "application/pdf";
+      const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      chev.setAttribute("viewBox", "0 0 24 24");
+      chev.setAttribute("class", "chev");
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", "m9 6 6 6-6 6");
+      chev.append(p);
+      return el("button", { class: "row", onclick: () => openFrom(files, i) },
+        el("div", { class: "badge" }, isPdf ? "PDF" : "ছবি"),
+        el("div", { class: "meta" },
+          el("div", { class: "name" }, cleanName(f.name)),
+          el("div", { class: "info" }, [fmtDate(fileDate(f)), fmtSize(f.size)].filter(Boolean).join(" • "))),
+        chev);
+    }
+
+    function renderList() {
+      const list = $r("rcList");
+      const d = dataFor(S.tab);
+      if (!d) return;
+      if (d.missing) {
+        list.replaceChildren(el("div", { class: "empty" }, "এই বিভাগের জন্য কোনো ফোল্ডার যোগ করা হয়নি।"));
+        return;
+      }
+      if (d.denied) {
+        const who = (currentUser && currentUser.email) || "এই অ্যাকাউন্টের";
+        list.replaceChildren(el("div", { class: "notice" },
+          el("strong", null, "আপনার এই রেকর্ড দেখার অনুমতি নেই"),
+          "এই ফোল্ডারে " + who + " এক্সেস দেওয়া নেই। অনুমতি পাওয়া অ্যাকাউন্ট দিয়ে লগিন করুন।"));
+        return;
+      }
+      if (d.error) {
+        list.replaceChildren(el("div", { class: "notice" },
+          el("strong", null, "লিস্ট আনা যায়নি"),
+          "কিছুক্ষণ পরে আবার খুলে চেষ্টা করুন।"));
+        return;
+      }
+      const raw = $r("rcSearch").value.trim();
+      const files = raw ? searchFiles(d.files, raw) : [...d.files].sort(byDateDesc);
+      if (!files.length) {
+        list.replaceChildren(el("div", { class: "empty" }, raw ? "কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।" : "এই ফোল্ডারে এখনো কোনো ফাইল নেই।"));
+        return;
+      }
+      const out = [];
+      if (raw) {
+        out.push(el("div", { class: "group-title" }, files.length.toLocaleString("bn-BD") + " টি ফলাফল"));
+        const rows = el("div", { class: "rows" });
+        files.forEach((f, i) => rows.append(makeRow(files, i)));
+        out.push(rows);
+      } else {
+        const groups = new Map();
+        files.forEach((f, i) => {
+          const k = fmtMonth(fileDate(f));
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(i);
+        });
+        groups.forEach((idxs, month) => {
+          out.push(el("div", { class: "group-title" }, month));
+          const rows = el("div", { class: "rows" });
+          idxs.forEach(i => rows.append(makeRow(files, i)));
+          out.push(rows);
+        });
+      }
+      list.replaceChildren(...out);
+    }
+
+    /* ---------- document viewer ---------- */
+    function makeObserver() {
+      return new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          const c = en.target;
+          c._vis = en.isIntersecting;
+          if (en.isIntersecting) {
+            if (c._state === "stale" || c._state === "idle") scheduleDraw(c);
+          } else if (c._state === "done") {
+            c.width = 1;
+            c.height = 1;
+            c._state = "idle";
+          }
+        });
+      }, { root: $r("rcVBody"), rootMargin: "800px 0px" });
+    }
+    function scheduleDraw(c) {
+      c._state = "rendering";
+      const gen = V.gen;
+      V.queue = V.queue.then(() => drawCanvas(c, gen));
+    }
+    async function drawCanvas(c, gen) {
+      if (gen !== V.gen) return;
+      if (!c._vis) { c._state = "idle"; return; }
+      try {
+        const page = await V.pdf.getPage(+c.dataset.i + 1);
+        if (gen !== V.gen) return;
+        const cssW = parseFloat(c.style.width);
+        const cssH = parseFloat(c.style.height);
+        const base = page.getViewport({ scale: 1 });
+        const ratio = Math.max(0.5, Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (cssW * cssH))));
+        const vp = page.getViewport({ scale: (cssW / base.width) * ratio });
+        const off = document.createElement("canvas");
+        off.width = Math.floor(vp.width);
+        off.height = Math.floor(vp.height);
+        await page.render({ canvasContext: off.getContext("2d"), viewport: vp }).promise;
+        if (gen !== V.gen) return;
+        c.width = off.width;
+        c.height = off.height;
+        c.getContext("2d").drawImage(off, 0, 0);
+        c._state = "done";
+      } catch (e) {
+        if (gen === V.gen) c._state = "idle";
+      }
+    }
+    function layoutPages() {
+      const box = $r("rcVPages");
+      const w = Math.max(200, $r("rcVBody").clientWidth - 20) * V.zoom;
+      if (!V.pdf) {
+        let img = box.querySelector("img");
+        if (!img) {
+          if (V.imgUrl) URL.revokeObjectURL(V.imgUrl);
+          V.imgUrl = URL.createObjectURL(V.blob);
+          img = el("img", { alt: V.file.name });
+          img.src = V.imgUrl;
+          box.replaceChildren(img);
+        }
+        img.style.width = w + "px";
+        return;
+      }
+      V.gen++;
+      let cs = Array.from(box.querySelectorAll("canvas"));
+      if (cs.length !== V.sizes.length) {
+        box.replaceChildren();
+        cs = V.sizes.map((_, i) => {
+          const c = el("canvas");
+          c.dataset.i = i;
+          box.append(c);
+          return c;
+        });
+      }
+      V.observer.disconnect();
+      cs.forEach((c, i) => {
+        const sz = V.sizes[i];
+        c.style.width = w + "px";
+        c.style.height = (sz.h * w / sz.w) + "px";
+        c._state = "stale";
+        c._vis = false;
+        V.observer.observe(c);
+      });
+    }
+    async function fetchBlob(f) {
+      if (V.cache.has(f.id)) return V.cache.get(f.id);
+      const r = await gfetch(`${API}/files/${f.id}?alt=media&supportsAllDrives=true`);
+      if (!r.ok) {
+        const e = new Error("http");
+        e.status = r.status;
+        throw e;
+      }
+      const b = await r.blob();
+      V.cache.set(f.id, b);
+      if (V.cache.size > 6) V.cache.delete(V.cache.keys().next().value);
+      return b;
+    }
+    function animateIn(dir) {
+      const box = $r("rcVPages");
+      box.classList.remove("in-next", "in-prev");
+      if (!dir) return;
+      void box.offsetWidth;
+      box.classList.add(dir > 0 ? "in-next" : "in-prev");
+    }
+    function showHintOnce() {
+      try {
+        if (!localStorage.getItem("med-hint")) {
+          localStorage.setItem("med-hint", "1");
+          showToast("ডানে-বামে সোয়াইপ করে অন্য ফাইলে যান, দুই আঙুলে জুম করুন");
+        }
+      } catch (e) {}
+    }
+
+    function openFrom(files, i) {
+      V.list = files;
+      V.open = true;
+      $r("rcViewer").classList.remove("hidden");
+      if (!V.observer) V.observer = makeObserver();
+      history.pushState({ rc: "viewer", tab: S.tab, d: S.depth + 1 }, "");
+      S.depth++;
+      openAt(i, 0);
+      showHintOnce();
+    }
+
+    async function openAt(i, dir) {
+      const f = V.list[i];
+      const my = ++V.loadId;
+      V.gen++;
+      V.index = i;
+      V.file = f;
+      V.blob = null;
+      V.pdf = null;
+      V.sizes = [];
+      V.zoom = 1;
+      V.observer.disconnect();
+      const box = $r("rcVPages");
+      box.style.transform = "";
+      $r("rcVTitle").textContent = cleanName(f.name);
+      const pos = (i + 1).toLocaleString("bn-BD") + " / " + V.list.length.toLocaleString("bn-BD");
+      $r("rcVState").textContent = pos;
+      box.replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner" }), "ফাইল খোলা হচ্ছে..."));
+      $r("rcVBody").scrollTop = 0;
+      $r("rcVBody").scrollLeft = 0;
+      animateIn(dir);
+      try {
+        const blob = await fetchBlob(f);
+        if (my !== V.loadId) return;
+        V.blob = blob;
+        if (f.mimeType === "application/pdf") {
+          await loadPdfJs();
+          const pdf = await window.pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+          if (my !== V.loadId) return;
+          const sizes = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const vp = (await pdf.getPage(p)).getViewport({ scale: 1 });
+            sizes.push({ w: vp.width, h: vp.height });
+          }
+          if (my !== V.loadId) return;
+          V.pdf = pdf;
+          V.sizes = sizes;
+          $r("rcVState").textContent = pos + " • " + pdf.numPages.toLocaleString("bn-BD") + " পৃষ্ঠা";
+        }
+        layoutPages();
+      } catch (e) {
+        if (e.message === "expired" || my !== V.loadId) return;
+        const denied = e.status === 403 || e.status === 404;
+        box.replaceChildren(el("div", { class: "notice" },
+          el("strong", null, "ফাইলটি খোলা যায়নি"),
+          denied ? "এই ফাইল দেখার অনুমতি আপনার অ্যাকাউন্টে নেই।" : "কিছুক্ষণ পরে আবার চেষ্টা করুন, অথবা ফাইলটি ডাউনলোড করে দেখুন।"));
+      }
+    }
+
+    function go(dir) {
+      const i = V.index + dir;
+      if (i < 0) { showToast("এটাই প্রথম ফাইল"); return; }
+      if (i >= V.list.length) { showToast("এটাই শেষ ফাইল"); return; }
+      openAt(i, dir);
+    }
+
+    function hideViewer() {
+      V.gen++;
+      V.loadId++;
+      V.open = false;
+      if (V.observer) V.observer.disconnect();
+      $r("rcVPages").replaceChildren();
+      $r("rcVPages").style.transform = "";
+      if (V.imgUrl) { URL.revokeObjectURL(V.imgUrl); V.imgUrl = null; }
+      $r("rcViewer").classList.add("hidden");
+    }
+    function closeViewer() {
+      if (history.state && history.state.rc === "viewer") history.back();
+      else hideViewer();
+    }
+
+    /* ---------- zoom / swipe ---------- */
+    const clampZoom = z => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+    function applyZoom(nz, mx, my) {
+      const body = $r("rcVBody");
+      const r = nz / V.zoom;
+      const sl = body.scrollLeft, st = body.scrollTop;
+      V.zoom = nz;
+      layoutPages();
+      body.scrollLeft = (sl + mx) * r - mx;
+      body.scrollTop = (st + my) * r - my;
+    }
+    const pinch = { active: false, d0: 0, z0: 1, scale: 1, mx: 0, my: 0 };
+    const touch = { x: 0, y: 0, t: 0, multi: false };
+    const touchDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    function beginPreview(cx, cy) {
+      const r = $r("rcVPages").getBoundingClientRect();
+      const b = $r("rcVBody").getBoundingClientRect();
+      pinch.mx = cx - b.left;
+      pinch.my = cy - b.top;
+      $r("rcVPages").style.transformOrigin = (cx - r.left) + "px " + (cy - r.top) + "px";
+    }
+    function endPreview() {
+      $r("rcVPages").style.transform = "";
+      $r("rcVPages").style.transformOrigin = "";
+    }
+    function finishPinch() {
+      pinch.active = false;
+      endPreview();
+      const nz = clampZoom(pinch.z0 * pinch.scale);
+      if (Math.abs(nz - V.zoom) > 0.02 && V.blob) applyZoom(nz, pinch.mx, pinch.my);
+    }
+
+    const vBody = $r("rcVBody");
+    vBody.addEventListener("touchstart", e => {
+      if (e.touches.length === 2) {
+        pinch.active = true;
+        touch.multi = true;
+        pinch.d0 = touchDist(e.touches);
+        pinch.z0 = V.zoom;
+        pinch.scale = 1;
+        beginPreview((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      } else if (e.touches.length === 1 && !pinch.active) {
+        touch.x = e.touches[0].clientX;
+        touch.y = e.touches[0].clientY;
+        touch.t = Date.now();
+        touch.multi = false;
+      } else {
+        touch.multi = true;
+      }
+    }, { passive: true });
+    vBody.addEventListener("touchmove", e => {
+      if (pinch.active && e.touches.length === 2) {
+        e.preventDefault();
+        const s = touchDist(e.touches) / pinch.d0;
+        pinch.scale = Math.min(MAX_ZOOM / pinch.z0, Math.max(MIN_ZOOM / pinch.z0, s));
+        $r("rcVPages").style.transform = "scale(" + pinch.scale + ")";
+      }
+    }, { passive: false });
+    vBody.addEventListener("touchend", e => {
+      if (pinch.active) {
+        if (e.touches.length < 2) finishPinch();
+        return;
+      }
+      if (touch.multi) {
+        if (e.touches.length === 0) touch.multi = false;
+        return;
+      }
+      if (e.touches.length || e.changedTouches.length !== 1 || !V.blob) return;
+      const dx = e.changedTouches[0].clientX - touch.x;
+      const dy = e.changedTouches[0].clientY - touch.y;
+      const dt = Date.now() - touch.t;
+      if (V.zoom <= 1.02 && dt < 700 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) go(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    vBody.addEventListener("touchcancel", () => {
+      if (pinch.active) finishPinch();
+      touch.multi = false;
+    }, { passive: true });
+
+    let wheelTimer = null, wheelScale = 1, wheelStarted = false;
+    vBody.addEventListener("wheel", e => {
+      if (!e.ctrlKey || !V.blob) return;
+      e.preventDefault();
+      if (!wheelStarted) {
+        wheelStarted = true;
+        beginPreview(e.clientX, e.clientY);
+      }
+      wheelScale = Math.min(MAX_ZOOM / V.zoom, Math.max(MIN_ZOOM / V.zoom, wheelScale * Math.exp(-e.deltaY * 0.01)));
+      $r("rcVPages").style.transform = "scale(" + wheelScale + ")";
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => {
+        endPreview();
+        const nz = clampZoom(V.zoom * wheelScale);
+        wheelScale = 1;
+        wheelStarted = false;
+        if (Math.abs(nz - V.zoom) > 0.02) applyZoom(nz, pinch.mx, pinch.my);
+      }, 180);
+    }, { passive: false });
+
+    $r("rcVClose").onclick = closeViewer;
+    document.addEventListener("keydown", e => {
+      if (!S.open) return;
+      if (e.key === "Escape") { V.open ? closeViewer() : close(); }
+      else if (V.open && e.key === "ArrowRight") go(1);
+      else if (V.open && e.key === "ArrowLeft") go(-1);
+    });
+    $r("rcVDown").onclick = () => {
+      if (!V.blob) return;
+      const url = URL.createObjectURL(V.blob);
+      const a = el("a", { href: url, download: V.file.name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
+    window.addEventListener("resize", () => {
+      if (V.open && V.blob) layoutPages();
+    });
+
+    /* ---------- page open / close (history-aware) ---------- */
+    function open() {
+      const info = getUserInfo(viewingEmail);
+      S.folders = getFolders(viewingEmail);
+      S.data = {};
+      V.cache.clear();
+      S.tab = (S.folders.prescriptions || !S.folders.reports) ? "prescriptions" : "reports";
+      $r("rcWho").textContent = info.name + " · " + info.email;
+      $r("rcSearch").value = "";
+      $r("rcCRep").textContent = "–";
+      $r("rcCPres").textContent = "–";
+      document.querySelectorAll("#recPage .tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === S.tab ? "true" : "false"));
+      const page = $r("recPage");
+      page.classList.add("open");
+      page.scrollTop = 0;
+      document.body.style.overflow = "hidden";
+      S.open = true;
+      history.pushState({ rc: "list", tab: S.tab, d: 1 }, "");
+      S.depth = 1;
+      loadTab(S.tab);
+      const other = S.tab === "reports" ? "prescriptions" : "reports";
+      loadFolder(other).then(updateCounts).catch(() => {});
+    }
+
+    function hide() {
+      hideViewer();
+      $r("recPage").classList.remove("open");
+      document.body.style.overflow = "";
+      S.open = false;
+      S.depth = 0;
+    }
+
+    function close() {
+      if (S.depth > 0) history.go(-S.depth);
+      else hide();
+    }
+    $r("rcBack").onclick = close;
+
+    window.addEventListener("popstate", () => {
+      if (!S.open) return;
+      const st = history.state;
+      S.depth = st && st.rc ? (st.d || 0) : 0;
+      if (!st || !st.rc) { hide(); return; }
+      if (st.rc !== "viewer" && V.open) hideViewer();
+      if (st.rc === "list" && st.tab && st.tab !== S.tab) applyTab(st.tab);
+    });
+
+    return { open, close, isOpen: () => S.open };
+  })();
+
+  /* ---------- Login / Logout ---------- */
   function showLoginScreen() {
     $("loading-message").style.display = 'block';
     $("content-wrapper").style.display = 'none';
@@ -1173,29 +2091,46 @@ a{text-decoration:none;color:inherit}
     $("login-box").style.display = 'none';
   }
 
-  function startLogin(onFail) {
-    const p = isApp() ? signInWithRedirect(auth, provider) : signInWithPopup(auth, provider);
-    p.catch(err => {
-      console.error("Login Error:", err);
-      showToast(isApp() ? "Failed to initialize login" : "Login cancelled or blocked");
-      onFail();
-    });
-  }
-
   window.doGoogleLogin = function () {
     showLoadingScreen("Opening Google Sign-In...");
-    startLogin(showLoginScreen);
+    ssDel("hc_silent_failed");
+    ssDel("hc_reauth_n");
+    requestToken("select_account");
   };
 
+  let bridging = false;
   window.switchGoogleAccount = function () {
     showLoadingScreen("Switching account...");
-    signOut(auth).then(() => {
-      localStorage.removeItem(LS_USER);
-      localStorage.removeItem(LS_CACHE);
-      sessionStarted = false;
-      startLogin(showLoginScreen);
-    });
+    bridging = true;
+    ["hc_signed", "hc_email", "hc_drive", LS_USER, LS_CACHE].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    clearDriveToken();
+    sessionStarted = false;
+    signOut(auth).catch(() => {}).finally(() => requestToken("select_account"));
   };
+
+  // Google OAuth টোকেন দিয়ে Firebase (Firestore) এ সাইন-ইন
+  async function bridgeLogin(token) {
+    bridging = true;
+    try {
+      const r = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + token } });
+      if (!r.ok) throw new Error("userinfo " + r.status);
+      const email = ((await r.json()).email || "").toLowerCase().trim();
+      await auth.authStateReady();
+      const cu = auth.currentUser;
+      if (!cu || (cu.email || "").toLowerCase().trim() !== email) {
+        await signInWithCredential(auth, GoogleAuthProvider.credential(null, token));
+      }
+      lsSet("hc_email", email);
+      lsSet("hc_signed", true);
+    } catch (err) {
+      console.error("Login bridge error:", err);
+      clearDriveToken();
+      showToast("Login failed: " + (err.code || err.message || "unknown"));
+    } finally {
+      bridging = false;
+      if (!auth.currentUser) showLoginScreen();
+    }
+  }
 
   async function saveCurrentUserProfile(user) {
     if (!user || !user.email) return;
@@ -1233,11 +2168,6 @@ a{text-decoration:none;color:inherit}
       });
     }, 400);
   }
-  function profilesWithoutHealth() {
-    const out = {};
-    Object.keys(userProfiles).forEach(k => { const { health, ...rest } = userProfiles[k]; out[k] = rest; });
-    return out;
-  }
   function loadCache(email) {
     const c = lsGet(LS_CACHE, null);
     if (!c || c.email !== email) return false;
@@ -1249,12 +2179,25 @@ a{text-decoration:none;color:inherit}
   }
 
   /* ---------- Session ---------- */
+  let resumeChecked = false;
   function startSession(user) {
     currentUser = user;
     const loggedEmail = user.email.toLowerCase().trim();
     actingEmail = loggedEmail;
     viewingEmail = loggedEmail;
     sessionStarted = true;
+
+    // Drive টোকেন নবায়নের জন্য রিডাইরেক্টের পর আগের ভিউ ফিরিয়ে আনা
+    let resumeOpen = false;
+    if (!resumeChecked) {
+      resumeChecked = true;
+      const rs = takeResume();
+      if (rs && getDriveToken()) {
+        if (rs.acting && loggedEmail === ADMIN_EMAIL) actingEmail = rs.acting;
+        if (rs.viewing) viewingEmail = rs.viewing;
+        resumeOpen = true;
+      }
+    }
 
     if (window.AndroidDownloader && window.AndroidDownloader.registerUserEmail) {
       window.AndroidDownloader.registerUserEmail(loggedEmail);
@@ -1277,6 +2220,7 @@ a{text-decoration:none;color:inherit}
       $("medContent").innerHTML = '<div class="empty">Loading your medicines... <i class="fa-solid fa-spinner fa-spin"></i></div>';
     }
     if (!user._stub) loadDataFromFirebase();
+    if (resumeOpen) setTimeout(() => window.openRecords(), 0);
   }
 
   const cachedUser = lsGet(LS_USER, null);
@@ -1286,11 +2230,29 @@ a{text-decoration:none;color:inherit}
     showLoadingScreen("Loading...");
   }
 
-  getRedirectResult(auth).catch(e => console.error("Redirect result error:", e));
+  history.replaceState(null, "");
+  let authResult = readAuthResult();
+  if (authResult && authResult.token) {
+    setDriveToken(authResult.token, authResult.expires);
+    ssDel("hc_silent");
+    ssDel("hc_silent_failed");
+    ssDel("hc_reauth_n");
+    if (!cachedUser) showLoadingScreen("Signing in...");
+    bridgeLogin(authResult.token);
+  } else if (authResult && authResult.error) {
+    if (SILENT_FAILS.includes(authResult.error)) {
+      ssSet("hc_silent_failed", "1");
+    } else {
+      ssDel("hc_resume");
+      showToast(authResult.error === "access_denied" ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।" : "Login failed (" + authResult.error + ")");
+    }
+  }
 
   onAuthStateChanged(auth, (user) => {
     if (user && user.email) {
       lsSet(LS_USER, { email: user.email.toLowerCase().trim(), displayName: user.displayName || "", photoURL: user.photoURL || "" });
+      lsSet("hc_email", user.email.toLowerCase().trim());
+      lsSet("hc_signed", true);
       const sameUser = sessionStarted && currentUser && (currentUser.email || "").toLowerCase().trim() === user.email.toLowerCase().trim();
       if (sameUser) {
         currentUser = user;
@@ -1303,8 +2265,19 @@ a{text-decoration:none;color:inherit}
         saveCurrentUserProfile(user);
       }
     } else {
+      if (bridging) return;
       localStorage.removeItem(LS_USER);
       currentUser = null; actingEmail = null; viewingEmail = null; sessionStarted = false;
+      const wasSigned = lsGet("hc_signed", false);
+      const tried = ssGet("hc_silent") === "1";
+      if (wasSigned && !authResult && !tried) {
+        // আগে লগিন ছিল: নীরবে নতুন টোকেন এনে আবার সাইন-ইন (একবারই)
+        ssSet("hc_silent", "1");
+        showLoadingScreen("Signing in...");
+        requestToken("none");
+        return;
+      }
+      authResult = null;
       showLoginScreen();
     }
   });
@@ -1362,6 +2335,7 @@ a{text-decoration:none;color:inherit}
       await auth.authStateReady();
       const snap = await getDoc(doc(db, "users", k));
       if (snap.exists()) mergeProfile(k, snap.data());
+      profileLoaded.add(k);
       refreshProfileUI();
     } catch (e) { console.error("Profile load error:", e); profileTried.delete(k); }
   }
@@ -1384,6 +2358,7 @@ a{text-decoration:none;color:inherit}
           const data = d.data();
           if (data) mergeProfile(data.email || d.id, data);
         });
+        usersBulkLoaded = true;
       } else {
         await Promise.all([loggedEmail, ...getDefaultFamilyViewList(loggedEmail), ...addedEmails].map(ensureProfile));
       }
