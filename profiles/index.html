@@ -60,6 +60,13 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .mr{display:flex;gap:8px;margin-top:16px}.mr .btn{flex:1;padding:11px}
 .rel{background:#f0faf9;border:1px dashed var(--p);border-radius:10px;padding:10px;margin-bottom:4px}
 #toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--d);color:#fff;padding:11px 22px;border-radius:30px;font-size:12px;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
+.fb a{cursor:pointer}
+.file{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);padding:14px 4px;font-size:14px;overflow-wrap:anywhere;cursor:pointer}
+.rm{background:none;border:0;color:#c33;font-size:12px;padding:6px 0 0}
+#vw{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column}#vw.open{display:flex}
+#vw b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}#vD{color:var(--p);font-weight:800;font-size:13px}
+#vB{flex:1;overflow:auto;text-align:center}#vB img,#vB video,#vB canvas{max-width:100%}#vB canvas{display:block;margin:0 auto 8px;box-shadow:0 1px 6px #0003}
+#vB audio{width:92%;margin-top:40px}#vB iframe{width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
@@ -85,19 +92,16 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 </div>
 
 <div class="page" id="prof">
-  <div class="bar"><button onclick="back()">← Back</button><button id="editBtn" onclick="openForm(cur)" style="display:none">✎ Edit</button></div>
+  <div class="bar"><button onclick="back()">← Back</button><button id="editBtn" onclick="editCur()" style="display:none">✎ Edit</button></div>
   <div class="card" id="pc"></div>
 </div>
 
 <div class="modal" id="fm"><div class="mb" id="fmb"></div></div>
-<div class="modal" id="em"><div class="mb">
-  <h4 id="emT"></h4>
-  <label id="emL1"></label><input id="em1" autocomplete="off">
-  <label id="emL2"></label><textarea id="em2" rows="3"></textarea>
-  <div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" onclick="saveItem()">Save</button></div>
-</div></div>
+<div class="page" id="drv" style="z-index:40"><div class="bar"><button onclick="back()">← Back</button><b id="drvT"></b><span></span></div><div class="card" id="drvB"></div></div>
+<div id="vw"><div class="bar"><button onclick="back()">← Back</button><b id="vT"></b><a id="vD">⬇ Download</a></div><div id="vB"></div></div>
 <div id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { initializeAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
@@ -143,7 +147,7 @@ function requestToken(prompt) {
   if (prompt) p.set("prompt", prompt);
   const hint = lsG("hc_email", "");
   if (hint && prompt !== "select_account") p.set("login_hint", hint);
-  location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + p;
+  location.replace("https://accounts.google.com/o/oauth2/v2/auth?" + p);
 }
 function readAuthResult() {
   if (!location.hash || location.hash.length < 2) return null;
@@ -154,7 +158,7 @@ function readAuthResult() {
   ssD("hc_oauth_state"); try { localStorage.removeItem("hc_oauth_state"); } catch (e) {}
   if (h.has("error")) return { error: h.get("error") };
   if (!h.get("state") || !exp.includes(h.get("state"))) return { error: "state_mismatch" };
-  return { token: h.get("access_token") };
+  return { token: h.get("access_token"), exp: Date.now() + (+h.get("expires_in") || 3600) * 1000 - 60000 };
 }
 function showLoad(t) { $("loading-message").style.display = "block"; $("app").style.display = "none"; $("loading-text").style.display = "inline"; $("loading-text").textContent = t; $("login-box").style.display = "none"; }
 function showLogin() { $("loading-message").style.display = "block"; $("app").style.display = "none"; $("loading-text").style.display = "none"; $("login-box").style.display = "block"; }
@@ -180,7 +184,21 @@ async function bridgeLogin(token) {
 }
 
 /* ---------- Data ---------- */
-function index() { M = {}; list.forEach(m => M[m.id] = m); }
+const acc = m => m.accounts || (m.email ? [m.email] : []);
+function index() {
+  M = {}; list.forEach(m => M[m.id] = m);
+  list.forEach(m => { const s = M[m.spouseId]; if (s && !M[s.spouseId]) s.spouseId = m.id; });
+  const famOf = email => {
+    const set = new Set(list.filter(m => acc(m).includes(email)).map(m => m.id));
+    set.forEach(id => { const m = M[id]; if (M[m.spouseId]) set.add(m.spouseId); list.forEach(c => { if (c.parentId === id) set.add(c.id); }); });
+    return set;
+  };
+  const mine = list.filter(m => acc(m).includes(me)).map(m => m.id);
+  list = list.filter(m => { if (!m.owner || m.owner === me) return true; const f = famOf(m.owner); return mine.some(id => f.has(id)); });
+  M = {}; list.forEach(m => M[m.id] = m);
+}
+const bySen = (a, b) => (+a.childNo || 999) - (+b.childNo || 999) || (a.ord || 0) - (b.ord || 0);
+const manFirst = (a, b) => [a, b].filter(Boolean).sort((x, y) => (x.gender === "female") - (y.gender === "female"));
 async function load() {
   let s;
   try { s = await getDocsFromServer(collection(db, "fam_members")); }
@@ -189,28 +207,30 @@ async function load() {
   index(); lsS("fp_cache", { u: me, list });
   return {};
 }
-const hasAccess = () => isAdm() || list.some(m => (m.email || "") === me);
+const hasAccess = () => isAdm() || list.some(m => acc(m).includes(me));
 
 /* ---------- Tree ---------- */
 function render() {
   $("who").textContent = me || "";
-  $("adm").style.display = isAdm() ? "flex" : "none";
+  $("adm").style.display = "flex";
+  $("adm").querySelector("span").style.display = $("av").style.display = isAdm() ? "" : "none";
+  if (!hasAccess()) $("adm").style.display = "none";
   if (isAdm()) {
-    $("av").innerHTML = `<option value="">Admin (নিজে)</option>` + list.filter(m => m.email).map(m => `<option value="${esc(m.email)}"${actAs === m.email ? " selected" : ""}>${esc(m.name)}</option>`).join("");
+    $("av").innerHTML = `<option value="">Admin (নিজে)</option>` + list.filter(m => acc(m)[0]).map(m => `<option value="${esc(acc(m)[0])}"${actAs === acc(m)[0] ? " selected" : ""}>${esc(m.name)}</option>`).join("");
   }
   const T = $("tree");
   if (!hasAccess()) { T.innerHTML = `<div class="empty">Access denied: ${esc(me)}<br>এই পেইজ শুধু ফ্যামিলি ট্রি-র সদস্যদের জন্য। এডমিনকে আপনার Gmail ট্রি-তে যুক্ত করতে বলুন।</div>`; return; }
   if (!list.length) { T.innerHTML = `<div class="empty">ট্রি এখনো ফাঁকা।${isAdm() ? `<br><br><button class="btn" onclick="openForm()">+ প্রথম সদস্য যোগ করুন</button> <button class="btn o" onclick="seed()">বর্তমান পরিবার লোড করুন</button>` : ""}</div>`; return; }
   const vis = new Set(), ord = n => ["1st", "2nd", "3rd"][n] || (n + 1) + "th", hl = actAs || me;
-  const lk = (m, d) => `<a class="${m.gender === "female" ? "f" : "g" + Math.min(d + 1, 4)}${m.email && m.email === hl ? " me" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
-  const byOrd = (a, b) => (a.ord || 0) - (b.ord || 0);
+  const lk = (m, d) => `<a class="${m.gender === "female" ? "f" : "g" + Math.min(d + 1, 4)}${acc(m).includes(hl) ? " me" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
+  
   function unit(a, d) {
     vis.add(a.id); const s = M[a.spouseId]; if (s) vis.add(s.id);
     const ids = [a.id, s && s.id].filter(Boolean);
-    const inner = list.filter(c => ids.includes(c.parentId)).sort(byOrd).map(c => vis.has(c.id) ? "" : `<li>${unit(c, d + 1)}</li>`).join("");
-    return `<div class="node-card"><span class="gen-badge">${ord(d)} Gen</span>${lk(a, d)}${s ? `<span class="amp">&amp;</span>${lk(s, d)}` : ""}</div>${inner ? `<ul>${inner}</ul>` : ""}`;
+    const inner = list.filter(c => ids.includes(c.parentId)).sort(bySen).map(c => vis.has(c.id) ? "" : `<li>${unit(c, d + 1)}</li>`).join("");
+    return `<div class="node-card"><span class="gen-badge">${ord(d)} Gen</span>${manFirst(a, s).map(x => lk(x, d)).join(`<span class="amp">&amp;</span>`)}</div>${inner ? `<ul>${inner}</ul>` : ""}`;
   }
-  const roots = list.filter(m => !(m.parentId && M[m.parentId])).filter(m => { const s = M[m.spouseId]; return !(s && s.parentId && M[s.parentId]); }).sort(byOrd);
+  const roots = list.filter(m => !(m.parentId && M[m.parentId])).filter(m => { const s = M[m.spouseId]; return !(s && s.parentId && M[s.parentId]); }).sort(bySen);
   T.innerHTML = `<ul>${roots.map(r => vis.has(r.id) ? "" : `<li>${unit(r, 0)}</li>`).join("")}</ul>`;
 }
 window.setAct = v => { actAs = v || null; render(); };
@@ -223,123 +243,191 @@ window.openP = id => {
 };
 function paint() {
   const m = M[cur]; if (!m) return;
-  const can = isAdm() || (m.email && m.email === me);
-  $("editBtn").style.display = isAdm() ? "inline-block" : "none";
-  const v = k => esc(/^(dob|marr)/.test(k) ? fmt(m[k]) : m[k]).replace(/\n/g, "<br>");
+  const can = canEdit(m);
+  $("editBtn").style.display = can ? "inline-block" : "none";
+  const v = k => esc(/^(dob|dod|marr)/.test(k) ? fmt(m[k]) : m[k]).replace(/\n/g, "<br>");
   const row = (l, k, a, al) => m[k] ? `<li><b>${l}:</b> ${v(k)}${m[a] ? `<br><small>(${al}: ${v(a)})</small>` : ""}</li>` : "";
   const Lk = x => `<a class="pl" onclick="openP('${x.id}')">${esc(x.name)}</a>`;
   const sec = (t, b) => b ? `<div class="sec"><h3>${t}</h3>${b}</div>` : "";
   const par = M[m.parentId], parSp = par && M[par.spouseId], sp = M[m.spouseId];
-  const kids = list.filter(c => c.parentId === m.id || (m.spouseId && c.parentId === m.spouseId));
+  const kids = list.filter(c => c.parentId === m.id || (m.spouseId && c.parentId === m.spouseId)).sort(bySen);
   const wa = (m.whatsapp || "").replace(/\D/g, "");
-  const del = (k, it) => (isAdm() || it.by === me) ? `<i onclick="delItem(this,'${k}','${it.id}')">×</i>` : "";
-  const folders = (m.folders || []).map(f => `<span class="fb"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.title)}</a>${del("folders", f)}</span>`).join("");
-  const personal = `<ul><li><b>Full Name:</b> ${esc(m.name)}</li>${row("Date of Birth", "dob", "dobA", "Actual date")}${row("Permanent Address", "address")}${row("Motherland", "motherland")}${row("Birth Registration No", "birthReg")}${row("Smart ID", "smartId", "nidForm", "Form no")}${row("Blood group", "blood")}${row("Nationality", "nation")}${row("Religion", "religion")}</ul>`;
-  const contact = (m.email || m.mobile || m.whatsapp) ? `<ul>${m.email ? `<li><b>Email:</b> <a href="mailto:${esc(m.email)}">${esc(m.email)}</a></li>` : ""}${m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""}${m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : ""}</ul>` : "";
-  const fam = `<ul>${par ? `<li><b>Parents (tree):</b> ${Lk(par)}${parSp ? " &amp; " + Lk(parSp) : ""}</li>` : ""}${row("Father", "father")}${row("Mother", "mother")}${sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""}${row("Marriage Date", "marr", "marrA", "Actual date")}${kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : ""}</ul>`;
-  const extra = (m.extra || []).map(e => `<li><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")} ${del("extra", e)}</li>`).join("");
+  const folders = (m.folders || []).map(f => `<span class="fb"><a data-u="${esc(f.url)}" data-t="${esc(f.title)}" onclick="openFolder(this.dataset.u,this.dataset.t)">📁 ${esc(f.title)}</a></span>`).join("");
+  const personal = `<ul><li><b>Full Name:</b> ${esc(m.name)}</li>${row("Date of Birth", "dob", "dobA", "Actual date")}${row("Date of Death", "dod")}${row("Permanent Address", "address")}${row("Present Address", "present")}${row("Motherland", "motherland")}${row("Birth Registration No", "birthReg")}${row("Smart ID", "smartId")}${row("NID", "nidForm")}${row("Blood group", "blood")}${row("Nationality", "nation")}${row("Religion", "religion")}</ul>`;
+  const contact = (m.mail || m.mobile || m.whatsapp) ? `<ul>${m.mail ? `<li><b>Email:</b> <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a></li>` : ""}${m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""}${m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : ""}</ul>` : "";
+  const fam = `<ul>${par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""}${row("Father", "father")}${row("Mother", "mother")}${sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""}${row("Marriage Date", "marr", "marrA", "Actual date")}${kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : ""}</ul>`;
+  const extra = (m.extra || []).map(e => `<li><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</li>`).join("");
   $("pc").innerHTML = (m.photo ? `<img class="pimg" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav">${esc((m.name || "?")[0].toUpperCase())}</div>`)
-    + `<h1>${esc(m.name)}</h1><div class="fg">${folders}${can ? `<button class="btn o" onclick="openItem('folders')">+ Drive Folder</button>` : ""}</div>`
+    + `<h1>${esc(m.name)}</h1><div class="fg">${folders}</div>`
     + sec("Contact", contact) + sec("Personal Information", personal) + sec("Education", m.edu ? `<ul><li>${v("edu")}</li></ul>` : "") + sec("Employment", m.job ? `<ul><li>${v("job")}</li></ul>` : "")
     + sec("Family Details", fam)
-    + `<div class="sec"><h3>More information</h3>${extra ? `<ul>${extra}</ul>` : ""}${can ? `<button class="btn o" onclick="openItem('extra')">+ Add Info</button>` : (extra ? "" : `<small>কোনো তথ্য নেই</small>`)}</div>`;
+    + sec("More information", extra ? `<ul>${extra}</ul>` : "");
 }
-window.delItem = async (el, k, id) => {
-  if (!el.dataset.s) { el.dataset.s = 1; const o = el.textContent; el.textContent = "মুছবেন?"; setTimeout(() => { delete el.dataset.s; el.textContent = o; }, 3000); return; }
-  const m = M[cur], arr = (m[k] || []).filter(x => !(x.id === id && (isAdm() || x.by === me)));
-  try { await updateDoc(doc(db, "fam_members", m.id), { [k]: arr }); m[k] = arr; lsS("fp_cache", { u: me, list }); paint(); } catch (e) { toast("Error: " + (e.code || e.message)); }
-};
-
-/* ---------- User add entry / folder ---------- */
-window.openItem = k => {
-  itemKind = k;
-  $("emT").textContent = k === "folders" ? "Drive Folder যোগ করুন" : "নতুন তথ্য যোগ করুন";
-  $("emL1").textContent = k === "folders" ? "Title (যেমন: Documents)" : "শিরোনাম (যেমন: Hobby)";
-  $("emL2").textContent = k === "folders" ? "Drive Link বা Folder ID" : "বিবরণ";
-  $("em1").value = ""; $("em2").value = "";
-  $("em2").rows = k === "folders" ? 1 : 3;
-  $("em").classList.add("open"); layer(() => $("em").classList.remove("open"));
-};
+/* ---------- Drive explorer ---------- */
 function parseLink(s) {
   s = s.trim(); if (/^[\w-]{20,}$/.test(s)) return "https://drive.google.com/drive/folders/" + s;
   try { const u = new URL(s); return /(^|\.)google\.com$/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
 }
-window.saveItem = async () => {
-  const m = M[cur], t = $("em1").value.trim(), val = $("em2").value.trim();
-  if (!t || !val) return toast("সব ঘর পূরণ করুন");
-  const id = Date.now().toString(36), base = { id, by: me, ts: Date.now() };
-  let item;
-  if (itemKind === "folders") { const u = parseLink(val); if (!u) return toast("সঠিক Google Drive লিংক দিন"); item = { ...base, title: t, url: u }; }
-  else item = { ...base, label: t, value: val };
-  const arr = [...(m[itemKind] || []), item];
-  try { await updateDoc(doc(db, "fam_members", m.id), { [itemKind]: arr }); m[itemKind] = arr; lsS("fp_cache", { u: me, list }); paint(); history.back(); toast("Saved"); }
-  catch (e) { toast("Error: " + (e.code || e.message)); }
+const API = "https://www.googleapis.com/drive/v3/files", DIR = "application/vnd.google-apps.folder", DS = [];
+async function gfetch(url) {
+  const k = lsG("hc_drive", null);
+  const r = k && k.e > Date.now() ? await fetch(url, { headers: { Authorization: "Bearer " + k.t } }) : null;
+  if (!r || r.status === 401) { ssS("hc_reopen", cur); requestToken(""); throw new Error("Google-এ আবার সংযোগ হচ্ছে..."); }
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? "এই অ্যাকাউন্টের অনুমতি নেই" : "লোড করা যায়নি (" + r.status + ")");
+  return r;
+}
+window.openFolder = (url, title) => {
+  const id = (url.match(/folders\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/) || [])[1];
+  if (!id) return window.open(url, "_blank", "noopener");
+  DS.push({ id, title }); $("drv").classList.add("open"); showDir();
+  layer(() => { DS.pop(); if (DS.length) showDir(); else $("drv").classList.remove("open"); });
 };
+async function showDir() {
+  const d = DS[DS.length - 1], B = $("drvB");
+  $("drvT").textContent = d.title; B.textContent = "লোড হচ্ছে...";
+  try {
+    let files = [], page = "";
+    do {
+      const p = new URLSearchParams({ q: `'${d.id}' in parents and trashed=false`, fields: "nextPageToken,files(id,name,mimeType,size)", orderBy: "folder,name_natural", pageSize: 200, supportsAllDrives: true, includeItemsFromAllDrives: true, pageToken: page });
+      const j = await (await gfetch(API + "?" + p)).json();
+      files.push(...j.files); page = j.nextPageToken || "";
+    } while (page);
+    if (DS[DS.length - 1] !== d) return;
+    B.innerHTML = files.length ? "" : "ফোল্ডারটি ফাঁকা";
+    files.forEach(f => {
+      const t = f.mimeType, b = document.createElement("button");
+      b.className = "file";
+      b.textContent = (t === DIR ? "📁" : t.startsWith("image/") ? "🖼️" : t.startsWith("video/") ? "🎬" : t.startsWith("audio/") ? "🎵" : "📄") + "  " + f.name;
+      b.onclick = () => t === DIR ? openFolder("folders/" + f.id, f.name) : openFile(f);
+      B.append(b);
+    });
+  } catch (e) { if (DS[DS.length - 1] === d) B.textContent = e.message; }
+}
+let vUrl = null, vNo = 0;
+async function openFile(f) {
+  const my = ++vNo, B = $("vB"), D = $("vD"), t = f.mimeType;
+  const native = t.startsWith("application/vnd.google-apps"), pdf = native || t === "application/pdf";
+  const media = (t.match(/^(image|video|audio)\//) || [])[1];
+  $("vT").textContent = f.name; D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vw").classList.add("open");
+  layer(() => { vNo++; $("vw").classList.remove("open"); B.innerHTML = ""; if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null; });
+  const preview = () => { B.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" allow="autoplay; fullscreen"></iframe>`; };
+  if (+f.size > 2e8) return preview();
+  try {
+    const blob = await (await gfetch(`${API}/${f.id}${native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`)).blob();
+    if (my !== vNo) return;
+    vUrl = URL.createObjectURL(blob);
+    D.href = vUrl; D.download = native ? f.name + ".pdf" : f.name; D.style.visibility = "visible";
+    if (media) {
+      const e = document.createElement(media === "image" ? "img" : media);
+      e.src = vUrl; e.controls = true; B.replaceChildren(e);
+    } else if (pdf && window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const doc_ = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+      if (my !== vNo) return;
+      B.innerHTML = "";
+      for (let i = 1; i <= doc_.numPages && my === vNo; i++) {
+        const pg = await doc_.getPage(i), vp = pg.getViewport({ scale: 1.6 }), c = document.createElement("canvas");
+        c.width = vp.width; c.height = vp.height; B.append(c);
+        await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      }
+    } else preview();
+  } catch (e) { if (my === vNo) B.textContent = e.message; }
+}
 
 /* ---------- Admin: member form ---------- */
-const F = [["name", "Full Name *", "text"], ["email", "Google Account (Gmail)", "email"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["address", "Permanent Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["smartId", "Smart ID", "text"], ["nidForm", "NID Form No", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
+const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["smartId", "Smart ID", "text"], ["nidForm", "NID", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
+const DEF = { gender: "male", mobile: "+880", whatsapp: "+880", nation: "Bangladeshi", religion: "Islam" };
+const canEdit = m => isAdm() || m.owner === me || acc(m).includes(me);
+const ROWS = { accounts: ["Gmail"], folders: ["ফোল্ডারের নাম", "Drive Link বা Folder ID"], extra: ["শিরোনাম", "বিবরণ"] };
+window.addRow = (k, a = "", b = "") => {
+  const [p, q] = ROWS[k], d = document.createElement("div");
+  d.className = "rel";
+  d.innerHTML = `<input placeholder="${p}" value="${esc(a)}">${q ? `<textarea rows="1" placeholder="${q}">${esc(b)}</textarea>` : ""}<button type="button" class="rm" onclick="this.parentNode.remove()">বাদ দিন</button>`;
+  $("r_" + k).append(d);
+};
+const readRows = k => [...$("r_" + k).children].map(d => [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()));
+const rowBox = (k, l) => `<label>${l}</label><div id="r_${k}"></div><button type="button" class="btn o" onclick="addRow('${k}')">+ যোগ করুন</button>`;
 function fld(k, l, t, val) {
   if (t === "ta") return `<label>${l}</label><textarea id="f_${k}" rows="2">${esc(val)}</textarea>`;
   if (t === "sel") return `<label>${l}</label><select id="f_${k}"><option value="male"${val !== "female" ? " selected" : ""}>Male</option><option value="female"${val === "female" ? " selected" : ""}>Female</option></select>`;
   return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off">`;
 }
+window.editCur = () => openForm(cur);
 window.openForm = id => {
-  if (!isAdm()) return;
-  editId = id || null; const m = id ? M[id] : {};
+  if (id ? !canEdit(M[id]) : !hasAccess() && !isAdm()) return;
+  editId = id || null; const m = id ? M[id] : {}, full = isAdm() || !id || m.owner === me;
   const others = list.filter(x => x.id !== id).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
   const cr = id ? (M[m.spouseId] ? "বর্তমান: " + esc(M[m.spouseId].name) + " এর স্বামী/স্ত্রী" : M[m.parentId] ? "বর্তমান: " + esc(M[m.parentId].name) + " এর সন্তান" : "বর্তমান: কারো সন্তান/স্ত্রী নয়") : "";
   $("fmb").innerHTML = `<h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4>
-  <div class="rel"><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
-  <select id="f_rel">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
-  ${list.length ? `<label>সদস্য নির্বাচন</label><select id="f_oth">${others}</select>` : ""}</div>`
-    + F.map(([k, l, t]) => fld(k, l, t, m[k] || (k === "gender" ? "male" : ""))).join("")
-    + `<div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" onclick="saveMember()">Save</button></div>`
-    + (id ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
+  <div class="rel"${full ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
+  <select id="f_rel">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option>${isAdm() ? `<option value="parent">এর বাবা/মা</option>` : ""}` : ""}</select>
+  ${list.length ? `<label>সদস্য নির্বাচন</label><select id="f_oth">${others}</select>` : ""}<label>Child no (সন্তানের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div>`
+    + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "")).join("")
+    + (isAdm() ? rowBox("accounts", "Google Account (লগিনের জন্য, প্রোফাইলে দেখাবে না)") : "")
+    + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
+    + `<div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" id="saveBtn" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button></div>`
+    + (id && (isAdm() || m.owner === me) ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
+  if (isAdm()) acc(m).forEach(a => addRow("accounts", a));
+  (m.folders || []).forEach(f => addRow("folders", f.title, f.url));
+  (m.extra || []).forEach(e => addRow("extra", e.label, e.value));
   $("fm").classList.add("open"); $("fmb").scrollTop = 0; layer(() => $("fm").classList.remove("open"));
 };
 window.saveMember = async () => {
   const v = {}; F.forEach(([k]) => v[k] = $("f_" + k).value.trim());
   if (!v.name) return toast("নাম দিন");
-  v.email = v.email.toLowerCase();
-  if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return toast("সঠিক Gmail দিন");
-  if (v.email && list.some(x => x.email === v.email && x.id !== editId)) return toast("এই Gmail আগে থেকেই আছে");
+  if (v.mobile === "+880") v.mobile = "";
+  if (v.whatsapp === "+880") v.whatsapp = "";
+  const prev = editId ? acc(M[editId]) : [];
+  const accounts = isAdm() ? [...new Set(readRows("accounts").map(r => r[0].toLowerCase()).filter(Boolean))] : prev;
+  if (accounts.some(a => !/^\S+@\S+\.\S+$/.test(a))) return toast("সঠিক Gmail দিন");
+  if (accounts.some(a => list.some(x => x.id !== editId && acc(x).includes(a)))) return toast("এই Gmail আগে থেকেই আছে");
+  const folders = [], extra = [];
+  for (const [i, [t, u]] of readRows("folders").entries()) { if (!t && !u) continue; const url = parseLink(u); if (!t || !url) return toast("ফোল্ডারের নাম ও সঠিক Drive লিংক দিন"); folders.push({ id: "f" + i, title: t, url }); }
+  readRows("extra").forEach(([label, value], i) => { if (label && value) extra.push({ id: "e" + i, label, value }); });
+  v.childNo = $("f_childNo").value;
   const rel = $("f_rel").value, oid = $("f_oth") ? $("f_oth").value : "", old = editId ? M[editId] : null;
   const id = editId || doc(collection(db, "fam_members")).id, other = M[oid];
   const patch = {}, ops = [];
+  if (rel === "child" && !v.childNo) return toast("Child no দিন");
   if (rel === "spouse") {
     if (!other || other.id === id) return toast("সদস্য নির্বাচন করুন");
     if (other.spouseId && other.spouseId !== id) return toast(other.name + " এর স্বামী/স্ত্রী আগে থেকেই আছে");
-    patch.spouseId = oid; ops.push([oid, { spouseId: id }]);
+    patch.spouseId = oid; if (isAdm()) ops.push([oid, { spouseId: id }]);
   } else if (rel === "child") {
     if (!other) return toast("সদস্য নির্বাচন করুন");
-    patch.parentId = oid;
+    patch.parentId = oid; patch.spouseId = "";
   } else if (rel === "parent") {
     if (!other) return toast("সদস্য নির্বাচন করুন");
     if (other.parentId && other.parentId !== id) return toast(other.name + " এর বাবা/মা আগে থেকেই ট্রি-তে আছে");
     ops.push([oid, { parentId: id }]);
   } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
-  if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId]) ops.push([old.spouseId, { spouseId: "" }]);
+  if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId] && isAdm()) ops.push([old.spouseId, { spouseId: "" }]);
   const data = { ...v, ...patch, ord: old ? (old.ord || Date.now()) : Date.now() };
-  if (!old) { data.folders = []; data.extra = []; }
+  Object.assign(data, { folders, extra });
+  if (isAdm()) Object.assign(data, { accounts, email: accounts[0] || "" });
+  else if (!old) data.owner = me;
+  const btn = $("saveBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Saving...";
   try {
     await setDoc(doc(db, "fam_members", id), data, { merge: true });
     for (const [o, p] of ops) await updateDoc(doc(db, "fam_members", o), p);
-    if (old && old.email && old.email !== v.email) await deleteDoc(doc(db, "fam_access", old.email)).catch(() => {});
-    if (v.email) await setDoc(doc(db, "fam_access", v.email), { n: v.name });
+    if (isAdm()) {
+      for (const a of prev.filter(a => !accounts.includes(a))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
+      for (const a of accounts) await setDoc(doc(db, "fam_access", a), { n: v.name });
+    }
     await load(); render(); if ($("prof").classList.contains("open") && M[cur]) paint();
     history.back(); toast("Saved");
-  } catch (e) { toast("Error: " + (e.code || e.message)); }
+  } catch (e) { btn.disabled = false; btn.textContent = "Save"; toast("Error: " + (e.code || e.message)); }
 };
 window.delMember = async el => {
   if (!el.dataset.s) { el.dataset.s = 1; el.textContent = "নিশ্চিত? আবার চাপুন"; setTimeout(() => { delete el.dataset.s; el.textContent = "সদস্য মুছুন"; }, 3000); return; }
   const m = M[editId];
   if (list.some(c => c.parentId === m.id)) return toast("আগে এর সন্তানদের লিংক বদলান বা মুছুন");
   try {
-    if (m.spouseId && M[m.spouseId]) await updateDoc(doc(db, "fam_members", m.spouseId), { spouseId: "" });
+    if (isAdm() && m.spouseId && M[m.spouseId]) await updateDoc(doc(db, "fam_members", m.spouseId), { spouseId: "" });
     await deleteDoc(doc(db, "fam_members", m.id));
-    if (m.email) await deleteDoc(doc(db, "fam_access", m.email)).catch(() => {});
+    if (isAdm()) for (const a of acc(m)) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
     await load(); render();
-    while (L.length) history.back();
+    if (L.length) history.go(-L.length);
     toast("মুছে ফেলা হয়েছে");
   } catch (e) { toast("Error: " + (e.code || e.message)); }
 };
@@ -365,7 +453,7 @@ if (cu && cc && cc.u === cu.email) { me = cu.email; list = cc.list || []; index(
 else showLoad("Loading...");
 
 let authResult = readAuthResult();
-if (authResult && authResult.token) { ssD("hc_silent"); ssD("hc_silent_failed"); if (!cu) showLoad("Signing in..."); bridgeLogin(authResult.token); }
+if (authResult && authResult.token) { ssD("hc_silent"); ssD("hc_silent_failed"); if (!cu) showLoad("Signing in..."); lsS("hc_drive", { t: authResult.token, e: authResult.exp }); bridgeLogin(authResult.token); }
 else if (authResult && authResult.error) {
   if (SILENT_FAILS.includes(authResult.error)) ssS("hc_silent_failed", "1");
   else toast(authResult.error === "access_denied" ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।" : "Login failed (" + authResult.error + ")");
@@ -379,6 +467,7 @@ onAuthStateChanged(auth, async user => {
     if (r.err && !list.length) { $("tree").innerHTML = `<div class="empty">ডেটা লোড করা যায়নি (${esc(r.err.code || r.err.message)}).<br>Firestore rules চেক করুন।</div>`; return; }
     if (!hasAccess()) { list = []; }
     render();
+    const back_ = ssG("hc_reopen"); if (back_) { ssD("hc_reopen"); openP(back_); }
   } else {
     if (bridging) return;
     try { localStorage.removeItem("fp_user"); } catch (e) {}
