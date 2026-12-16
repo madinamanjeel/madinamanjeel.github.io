@@ -421,13 +421,6 @@ a{text-decoration:none;color:inherit}
   <div class="header-date" id="currentDate"></div>
 </header>
 
-<section class="hero">
-  <div class="hero-content">
-    <div class="hero-label">YOUR HEALTH, YOUR PRIORITY</div>
-    <p>Your personal health space. Manage family medical records, explore medicines and access useful health tools — all in one place.</p>
-  </div>
-</section>
-
 <!-- 1. OVERVIEW -->
 <section class="section" id="myOverviewSection">
   <div class="section-head">
@@ -1061,7 +1054,7 @@ a{text-decoration:none;color:inherit}
     const box = $("recordsBar");
     if (!box || !viewingEmail || !currentUser) return;
     const k = viewingEmail;
-    if (!userProfiles[k] && !profileLoaded.has(k) && !usersBulkLoaded) { box.innerHTML = ""; return; }
+    if (!profileLoaded.has(k) && !usersBulkLoaded) { box.innerHTML = ""; return; }
     const f = getFolders(k);
     const has = !!(f.prescriptions || f.reports);
     const canEdit = canModifyTarget(currentUser.email, k);
@@ -2175,6 +2168,7 @@ a{text-decoration:none;color:inherit}
     allHistory = c.hist || [];
     allFamilyLinks = c.links || [];
     userProfiles = c.profiles ? { ...c.profiles } : {};
+    Object.keys(userProfiles).forEach(k => { if (userProfiles[k] && (userProfiles[k].health || userProfiles[k].folders)) profileLoaded.add(k); });
     return true;
   }
 
@@ -2214,6 +2208,7 @@ a{text-decoration:none;color:inherit}
     const hasCache = loadCache(loggedEmail);
     updateUserHeaderCard();
     updateTargetAccountNote();
+    updateAgeLine();
     if (hasCache) {
       populateAdminDropdown(); populateFamilyDropdown(); renderPendingRequests(); renderAll();
     } else {
@@ -2328,7 +2323,7 @@ a{text-decoration:none;color:inherit}
     updateAgeLine();
   }
 
-  async function ensureProfile(email) {
+  async function ensureProfile(email, attempt = 0) {
     const k = String(email || "").toLowerCase().trim();
     if (!k || !currentUser) return;
     try {
@@ -2337,7 +2332,14 @@ a{text-decoration:none;color:inherit}
       if (snap.exists()) mergeProfile(k, snap.data());
       profileLoaded.add(k);
       refreshProfileUI();
-    } catch (e) { console.error("Profile load error:", e); profileTried.delete(k); }
+    } catch (e) {
+      console.error("Profile load error:", e);
+      profileTried.delete(k);
+      if (attempt < 3) {
+        await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+        return ensureProfile(k, attempt + 1);
+      }
+    }
   }
 
   async function loadDataFromFirebase() {
@@ -2347,6 +2349,9 @@ a{text-decoration:none;color:inherit}
     try {
       const loggedEmail = currentUser.email.toLowerCase().trim();
       const isAdmin = loggedEmail === ADMIN_EMAIL;
+
+      // নিজের ও বর্তমান ভিউয়ের প্রোফাইল (Age + Medical Records) সবার আগে আনা
+      const earlyProfiles = Promise.all([...new Set([loggedEmail, actingEmail, viewingEmail].filter(Boolean))].map(e => ensureProfile(e)));
 
       const [usersSnap, linksSnap] = await Promise.all([
         getDocs(collection(db, "users")).catch(e => { console.error("Users load error:", e); return null; }),
@@ -2360,10 +2365,10 @@ a{text-decoration:none;color:inherit}
         });
         usersBulkLoaded = true;
       } else {
-        await Promise.all([loggedEmail, ...getDefaultFamilyViewList(loggedEmail), ...addedEmails].map(ensureProfile));
+        await Promise.all([loggedEmail, ...getDefaultFamilyViewList(loggedEmail), ...addedEmails].map(e => ensureProfile(e)));
       }
       // ওষুধ লোডের আগেই নিজের ও বর্তমান ভিউয়ের প্রোফাইল Firestore থেকে নিশ্চিত করে দেখানো
-      await Promise.all([...new Set([loggedEmail, actingEmail, viewingEmail].filter(Boolean))].map(ensureProfile));
+      await earlyProfiles;
       refreshProfileUI();
 
       if (isAdmin) {
