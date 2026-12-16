@@ -299,7 +299,7 @@ a{text-decoration:none;color:inherit}
 <!-- Profile Modal -->
 <div id="profileOverlay" class="modal-overlay">
   <div class="modal-box" style="max-height:90vh;overflow-y:auto;">
-    <h4><i class="fa-solid fa-id-card"></i> Profile</h4>
+    <h4><i class="fa-solid fa-folder-open"></i> Medical Records</h4>
     <p id="profileWho"></p>
     <div id="profileAgeInfo" class="profile-info"></div>
     <label class="modal-label">Date of Birth</label>
@@ -322,26 +322,17 @@ a{text-decoration:none;color:inherit}
       <input type="number" id="pfHeightFt" placeholder="Feet (5)" min="1" max="8" step="1">
       <input type="number" id="pfHeightIn" placeholder="Inch (7)" min="0" max="11.9" step="0.1">
     </div>
+    <div style="border-top:1px dashed #b9d9d6;margin:14px 0 4px;padding-top:10px;">
+      <label class="modal-label" style="font-weight:800;color:var(--primary);"><i class="fa-solid fa-folder-open"></i> Medical Records Folders</label>
+      <label class="modal-label">Prescription Folder (Drive link or ID)</label>
+      <input type="text" id="fdPres" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
+      <label class="modal-label">Report Folder (Drive link or ID)</label>
+      <input type="text" id="fdRep" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
+      <button type="button" id="fdClearBtn" class="modal-btn modal-cancel" style="margin-top:8px;color:#d66;background:#fff0f0;" onclick="clearFolderFields()">Clear folders</button>
+    </div>
     <div class="modal-btns">
       <button class="modal-btn modal-cancel" onclick="closeProfileModal()">Close</button>
       <button class="modal-btn modal-submit" id="pfSaveBtn" onclick="saveHealthProfile()">Save</button>
-    </div>
-  </div>
-</div>
-
-<!-- Medical Records Folders Modal -->
-<div id="folderOverlay" class="modal-overlay">
-  <div class="modal-box">
-    <h4><i class="fa-solid fa-folder-open"></i> Medical Records Folders</h4>
-    <p id="folderWho"></p>
-    <label class="modal-label">Prescription Folder (Drive link or ID)</label>
-    <input type="text" id="fdPres" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
-    <label class="modal-label">Report Folder (Drive link or ID)</label>
-    <input type="text" id="fdRep" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
-    <div class="modal-btns">
-      <button class="modal-btn modal-cancel" id="fdClearBtn" style="margin-right:auto;color:#d66;background:#fff0f0;" onclick="clearFolders()">Clear</button>
-      <button class="modal-btn modal-cancel" onclick="closeFolderModal()">Cancel</button>
-      <button class="modal-btn modal-submit" onclick="saveFolders()">Save</button>
     </div>
   </div>
 </div>
@@ -476,7 +467,6 @@ a{text-decoration:none;color:inherit}
     <div id="recordsBar" class="rec-bar"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <h4 id="todaysOverviewHeading">Today's Overview</h4>
-      <button class="med-add-jump" onclick="openProfileModal()"><i class="fa-solid fa-id-card"></i> Profile</button>
     </div>
 
     <div class="med-stats">
@@ -637,6 +627,9 @@ a{text-decoration:none;color:inherit}
         <div class="field"><label>Start Date</label><input type="date" id="medStart"></div>
         <div class="field"><label>End Date (Leave blank for Continuous)</label><input type="date" id="medEnd"></div>
 
+        <div class="full-field" id="cycleHint" style="display:none;font-size:10.5px;color:#93a6aa;line-height:1.5;">
+          <i class="fa-solid fa-circle-info"></i> "Add Medical Records" থেকে জন্মতারিখ ও জেন্ডার সেট করলে বয়স অনুযায়ী বিশেষ অপশন (যেমন মেয়েদের Monthly Date) এখানে আসবে।
+        </div>
         <div class="full-field" id="cycleSection" style="display:none;">
           <div class="cycle-box">
             <label class="cycle-toggle">
@@ -942,6 +935,12 @@ a{text-decoration:none;color:inherit}
     const sec = $("cycleSection");
     lazyLoadProfile();
     if (sec) sec.style.display = isFemaleOverMinAge(viewingEmail) ? "block" : "none";
+    const hint = $("cycleHint");
+    if (hint) {
+      const p = getHealthProfile(viewingEmail);
+      const missing = !p || !p.dob || !p.gender;
+      hint.style.display = (missing && viewingEmail && currentUser && profileLoaded.has(viewingEmail) && canModifyTarget(currentUser.email, viewingEmail)) ? "block" : "none";
+    }
   }
 
   function buildDayGrid() {
@@ -1012,8 +1011,8 @@ a{text-decoration:none;color:inherit}
   };
   window.openProfileModal = async function () {
     if (!viewingEmail || !currentUser) return;
-    if (!getHealthProfile(viewingEmail)) await ensureProfile(viewingEmail);
-    const info = getUserInfo(viewingEmail), p = getHealthProfile(viewingEmail) || {};
+    if (!profileLoaded.has(viewingEmail)) await ensureProfile(viewingEmail);
+    const info = getUserInfo(viewingEmail), p = getHealthProfile(viewingEmail) || {}, fl = getFolders(viewingEmail);
     const canEdit = canModifyTarget(currentUser.email, viewingEmail);
     $("profileWho").textContent = `${info.name} (${info.email})` + (canEdit ? "" : " — View Only");
     $("pfDob").value = p.dob || "";
@@ -1023,6 +1022,10 @@ a{text-decoration:none;color:inherit}
     pfPrevUnit = "cm";
     setHeightInputs(p.height || null, "cm");
     ["pfDob", "pfGender", "pfWeight", "pfHeight", "pfHeightUnit", "pfHeightFt", "pfHeightIn"].forEach(id => $(id).disabled = !canEdit);
+    $("fdPres").value = folderUrl(fl.prescriptions);
+    $("fdRep").value = folderUrl(fl.reports);
+    ["fdPres", "fdRep"].forEach(id => $(id).disabled = !canEdit);
+    $("fdClearBtn").style.display = (canEdit && (fl.prescriptions || fl.reports)) ? "inline-block" : "none";
     $("pfSaveBtn").style.display = canEdit ? "inline-block" : "none";
     updateProfileAge();
     $("profileOverlay").style.display = "flex";
@@ -1037,6 +1040,9 @@ a{text-decoration:none;color:inherit}
     const w = $("pfWeight").value;
     const hCm = readHeightCm($("pfHeightUnit").value);
     if (hCm !== null && (hCm < 30 || hCm > 250)) { showToast("Enter a valid height."); return; }
+    const fp = parseFolderId($("fdPres").value), fr = parseFolderId($("fdRep").value);
+    if (fp === null || fr === null) { showToast("সঠিক Drive ফোল্ডার লিংক বা ID দিন।"); return; }
+    const folders = { prescriptions: fp, reports: fr, updatedAt: new Date().toISOString() };
     const health = {
       dob: dob || "",
       gender: $("pfGender").value || "",
@@ -1047,12 +1053,15 @@ a{text-decoration:none;color:inherit}
     const target = viewingEmail;
     try {
       await auth.authStateReady();
-      await setDoc(doc(db, "users", target), { email: target, health }, { merge: true });
-      mergeProfile(target, { email: target, health });
+      await setDoc(doc(db, "users", target), { email: target, health, folders }, { merge: true });
+      mergeProfile(target, { email: target, health, folders });
+      profileLoaded.add(target);
       updateCycleVisibility();
       updateAgeLine();
+      updateRecordsBar();
+      saveCacheSoon();
       closeProfileModal();
-      showToast("Profile saved");
+      showToast("Saved");
     } catch (err) {
       console.error(err);
       showToast(`Save failed: ${err.code || "unknown error"}`);
@@ -1071,11 +1080,11 @@ a{text-decoration:none;color:inherit}
     const canEdit = canModifyTarget(currentUser.email, k);
     if (has) {
       box.innerHTML = `<button class="rec-open-btn" onclick="openRecords()"><i class="fa-solid fa-folder-open"></i> All Medical Records</button>` +
-        (canEdit ? `<button class="rec-edit-btn" onclick="openFolderModal()" title="Edit folders"><i class="fa-solid fa-pen"></i></button>` : "");
+        `<button class="rec-edit-btn" onclick="openProfileModal()" title="${canEdit ? "Edit profile & folders" : "View profile"}"><i class="fa-solid ${canEdit ? "fa-pen" : "fa-eye"}"></i></button>`;
     } else if (canEdit) {
-      box.innerHTML = `<button class="rec-open-btn add" onclick="openFolderModal()"><i class="fa-solid fa-folder-plus"></i> Add Medical Records Folders</button>`;
+      box.innerHTML = `<button class="rec-open-btn add" onclick="openProfileModal()"><i class="fa-solid fa-folder-plus"></i> Add Medical Records</button>`;
     } else {
-      box.innerHTML = `<span class="rec-note"><i class="fa-solid fa-folder-open"></i> No medical records folder added yet.</span>`;
+      box.innerHTML = `<span class="rec-note"><i class="fa-solid fa-folder-open"></i> No medical records folder added yet.</span><button class="rec-edit-btn" onclick="openProfileModal()" title="View profile"><i class="fa-solid fa-eye"></i></button>`;
     }
   }
 
@@ -1089,50 +1098,8 @@ a{text-decoration:none;color:inherit}
   }
   const folderUrl = id => id ? "https://drive.google.com/drive/folders/" + id : "";
 
-  window.openFolderModal = async function () {
-    if (!currentUser || !viewingEmail) return;
-    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission."); return; }
-    await ensureProfile(viewingEmail);
-    const info = getUserInfo(viewingEmail), f = getFolders(viewingEmail);
-    $("folderWho").textContent = `${info.name} (${info.email}) — Google Drive ফোল্ডারের লিংক বা ID দিন। একবার সেভ করলে আর দিতে হবে না।`;
-    $("fdPres").value = folderUrl(f.prescriptions);
-    $("fdRep").value = folderUrl(f.reports);
-    $("fdClearBtn").style.display = (f.prescriptions || f.reports) ? "inline-block" : "none";
-    $("folderOverlay").style.display = "flex";
-  };
-  window.closeFolderModal = function () { $("folderOverlay").style.display = "none"; };
-
-  async function persistFolders(prescriptions, reports, okMsg) {
-    const target = viewingEmail;
-    const folders = { prescriptions, reports, updatedAt: new Date().toISOString() };
-    try {
-      await auth.authStateReady();
-      await setDoc(doc(db, "users", target), { email: target, folders }, { merge: true });
-      mergeProfile(target, { email: target, folders });
-      profileLoaded.add(target);
-      updateRecordsBar();
-      saveCacheSoon();
-      closeFolderModal();
-      showToast(okMsg);
-    } catch (err) {
-      console.error(err);
-      showToast(`Save failed: ${err.code || "unknown error"}`);
-    }
-  }
-  window.saveFolders = async function () {
-    if (!currentUser || !viewingEmail) return;
-    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission."); return; }
-    const p = parseFolderId($("fdPres").value), r = parseFolderId($("fdRep").value);
-    if (p === null || r === null) { showToast("সঠিক Drive ফোল্ডার লিংক বা ID দিন।"); return; }
-    if (!p && !r) { showToast("অন্তত একটি ফোল্ডার দিন, অথবা Clear করুন।"); return; }
-    await persistFolders(p, r, "Folders saved");
-  };
-  window.clearFolders = async function () {
-    if (!currentUser || !viewingEmail) return;
-    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission."); return; }
-    if (!confirm("Remove saved Prescription & Report folders for this account?")) return;
-    await persistFolders("", "", "Folders cleared");
-  };
+  window.openFolderModal = window.openProfileModal;
+  window.clearFolderFields = function () { $("fdPres").value = ""; $("fdRep").value = ""; };
 
   window.openRecords = async function () {
     if (!currentUser || !viewingEmail) return;
