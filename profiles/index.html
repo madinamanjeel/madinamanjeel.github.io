@@ -172,14 +172,11 @@ const fmt = d => {
 };
 /* তারিখ ম্যানুয়াল লেখা: YYYY / YYYY-MM / YYYY-MM-DD (dd/mm/yyyy ও বাংলা সংখ্যাও চলবে) */
 const normDate = s => {
-  s = (s || "").replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/\s+/g, ""); if (!s) return "";
+  s = (s || "").trim(); if (!s) return "";
   let m;
-  if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s))) s = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-  else if ((m = /^(\d{1,2})[\/.-](\d{4})$/.exec(s))) s = `${m[2]}-${m[1].padStart(2, "0")}`;
-  m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(s); if (!m) return null;
-  if (m[2] && (+m[2] < 1 || +m[2] > 12)) return null;
-  if (m[3] && (+m[3] < 1 || +m[3] > 31)) return null;
-  return s;
+  if ((m = /^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/.exec(s))) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  if ((m = /^(\d{1,2})\s*[\/.-]\s*(\d{4})$/.exec(s))) return `${m[2]}-${m[1].padStart(2, "0")}`;
+  return s; // যা লেখা হবে তাই থাকবে (যেমন: ১৯৫০ সালের দিকে, abcd)
 };
 function toast(t) { const e = $("toast"); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 2600); }
 
@@ -655,7 +652,7 @@ function fld(k, l, t, val, dis) {
   dis = dis ? " disabled" : "";
   if (t === "ta") return `<label>${l}</label><textarea id="f_${k}" rows="2"${dis}>${esc(val)}</textarea>`;
   if (t === "sel") return `<label>${l}</label><select id="f_${k}"><option value="male"${val !== "female" ? " selected" : ""}>Male</option><option value="female"${val === "female" ? " selected" : ""}>Female</option></select>`;
-  if (t === "date") return `<label>${l}</label><div class="dt"><input id="f_${k}" type="text" inputmode="numeric" placeholder="YYYY-MM-DD / YYYY-MM / শুধু সাল (YYYY)" value="${esc(val)}" autocomplete="off" oninput="delete this.dataset.auto"${dis}><span class="cal${dis ? " dis" : ""}" title="ক্যালেন্ডার থেকে বাছুন">📅<input type="date" tabindex="-1" value="${/^\d{4}-\d{2}-\d{2}$/.test(val) ? val : ""}" onchange="var t=document.getElementById('f_${k}');t.value=this.value;delete t.dataset.auto"></span></div>`;
+  if (t === "date") return `<label>${l}</label><div class="dt"><input id="f_${k}" type="text" value="${esc(val)}" autocomplete="off" oninput="delete this.dataset.auto"${dis}><span class="cal${dis ? " dis" : ""}" title="ক্যালেন্ডার থেকে বাছুন">📅<input type="date" tabindex="-1" value="${/^\d{4}-\d{2}-\d{2}$/.test(val) ? val : ""}" onchange="var t=document.getElementById('f_${k}');t.value=this.value;delete t.dataset.auto"></span></div>`;
   return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off"${dis}>`;
 }
 window.relCh = () => {
@@ -711,9 +708,7 @@ window.saveMember = async () => {
   for (const [i, [t, u]] of readRows("folders").entries()) { if (!t && !u) continue; const url = parseLink(u); if (!t || !url) return toast("ফোল্ডারের নাম ও সঠিক Drive লিংক দিন"); folders.push({ id: "f" + i, title: t, url }); }
   readRows("extra").forEach(([label, value], i) => { if (label && value) extra.push({ id: "e" + i, label, value }); });
   for (const [k, l] of F.filter(x => x[2] === "date")) {
-    const n = normDate(v[k]);
-    if (n === null) return toast(l + ": তারিখ YYYY-MM-DD, YYYY-MM বা শুধু সাল (YYYY) ফরম্যাটে দিন");
-    v[k] = n;
+    v[k] = normDate(v[k]);
   }
   const rel = $("f_rel").value, oid = $("f_oth") ? $("f_oth").value : "", old = editId ? M[editId] : null;
   v.childNo = (rel === "child" || rel === "sibling" || (rel === "keep" && old && M[old.parentId])) ? $("f_childNo").value : (rel === "parent" && old ? old.childNo || "" : "");
