@@ -1,468 +1,393 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Tree (Protected)</title>
-  
-  <!-- ফাস্ট লোডিংয়ের জন্য Preconnect -->
-  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-
-  <style>
-    :root {
-      --bg-color: #f4f7fb;
-      --line-color: #94a3b8;
-      --card-bg: #ffffff;
-      --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-      --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
-      
-      /* আপনার দেওয়া কালার কোডিং */
-      --col-gen1: #964B00;
-      --col-gen2: #006400;
-      --col-gen3: #1d4ed8;
-      --col-gen4: #0f4c81;
-      --col-female: #d80073;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    /* ভেরিফিকেশন না হওয়া পর্যন্ত বডি হাইড থাকবে */
-    body {
-      display: none;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-color);
-      color: #1e293b;
-      min-height: 100vh;
-      padding: 1.5rem 0.75rem 3rem;
-      overflow-x: hidden;
-    }
-
-    #content-wrapper {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    /* Heritage Header Button */
-    .header-box {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    .heritage-btn {
-      display: inline-block;
-      background: linear-gradient(135deg, #1e293b, #334155);
-      color: #ffffff !important;
-      text-decoration: none;
-      padding: 0.7rem 1.8rem;
-      border-radius: 50px;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      box-shadow: 0 4px 15px rgba(30, 41, 59, 0.25);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .heritage-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(30, 41, 59, 0.35);
-    }
-
-    /* মেম্বার কার্ড ডিজাইন */
-    .node-card {
-      background: var(--card-bg);
-      border: 1px solid #cbd5e1;
-      padding: 12px 16px;
-      border-radius: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      box-shadow: var(--shadow);
-      position: relative;
-      transition: all 0.25s ease;
-    }
-
-    .node-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-      border-color: #94a3b8;
-    }
-
-    .node-card a {
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 4px 8px;
-      border-radius: 8px;
-      transition: background 0.2s ease;
-    }
-
-    .node-card a:hover {
-      background: #f1f5f9;
-      text-decoration: underline;
-    }
-
-    /* দম্পতি চিহ্ন (&) */
-    .amp {
-      background: #fef2f2;
-      color: #ef4444;
-      font-weight: 700;
-      font-size: 0.75rem;
-      width: 22px;
-      height: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      border: 1px solid #fecaca;
-      flex-shrink: 0;
-    }
-
-    /* জেনারেশন ব্যাজ */
-    .gen-badge {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #e2e8f0;
-      color: #334155;
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 1px 8px;
-      border-radius: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      white-space: nowrap;
-      border: 1px solid #cbd5e1;
-    }
-
-    /* কালার কোডিং */
-    a[href="Monsur_Munshi.html"] { color: var(--col-gen1); }
-    a[href="Md_Abdul_Khaleque.html"] { color: var(--col-gen2); }
-    a[href="Darul_Ahmed.html"], 
-    a[href="Mashayekh_Ahmed.html"] { color: var(--col-gen3); }
-    a[href="Afia_Ahmed_Adiba.html"], 
-    a[href="Nusaiba_Jannat_Alifa.html"], 
-    a[href="Ahmad_Muttaqeen.html"], 
-    a[href="upcoming.html"] { color: var(--col-gen4); }
-    a[href="Shafia_Khatun.html"], 
-    a[href="Shariatunnesa_Madina.html"], 
-    a[href="Lima_Akter.html"], 
-    a[href="Farjana_Afrin.html"] { color: var(--col-female); }
-
-    /* ==========================================
-       ডেস্কটপ ও বড় স্ক্রিনের জন্য ক্লাসিক ট্রি ভিউ
-       ========================================== */
-    @media (min-width: 769px) {
-      .tree {
-        display: flex;
-        justify-content: center;
-      }
-
-      .tree ul {
-        padding-top: 24px;
-        position: relative;
-        display: flex;
-        justify-content: center;
-      }
-
-      .tree li {
-        text-align: center;
-        list-style-type: none;
-        position: relative;
-        padding: 24px 8px 0 8px;
-      }
-
-      .tree li::before, .tree li::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 50%;
-        border-top: 2px solid var(--line-color);
-        width: 50%;
-        height: 24px;
-      }
-
-      .tree li::after {
-        right: auto;
-        left: 50%;
-        border-left: 2px solid var(--line-color);
-      }
-
-      .tree li:only-child::after, .tree li:only-child::before {
-        display: none;
-      }
-
-      .tree li:only-child {
-        padding-top: 0;
-      }
-
-      .tree li:first-child::before, .tree li:last-child::after {
-        border: 0 none;
-      }
-
-      .tree li:last-child::before {
-        border-right: 2px solid var(--line-color);
-        border-radius: 0 8px 0 0;
-      }
-
-      .tree li:first-child::after {
-        border-radius: 8px 0 0 0;
-      }
-
-      .tree ul ul::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 50%;
-        border-left: 2px solid var(--line-color);
-        width: 0;
-        height: 24px;
-        transform: translateX(-50%);
-      }
-    }
-
-    /* ==========================================
-       মোবাইল স্ক্রিনের জন্য ১০০% রেসপন্সিভ ভার্টিক্যাল ট্রি
-       ========================================== */
-    @media (max-width: 768px) {
-      .tree ul {
-        list-style: none;
-        padding-left: 0;
-      }
-
-      /* পরবর্তী প্রজন্মগুলোর বাম পাশে ইনডেন্ট ও কানেক্টিং লাইন */
-      .tree ul ul {
-        margin-left: 16px;
-        padding-left: 18px;
-        border-left: 2px solid var(--line-color);
-      }
-
-      .tree li {
-        position: relative;
-        padding-top: 18px;
-      }
-
-      /* ১ম প্রজন্মের কার্ডের ওপরে বাড়তি গ্যাপ বাদ */
-      .tree > ul > li {
-        padding-top: 6px;
-      }
-
-      /* বাম পাশের খাড়া লাইন থেকে কার্ডের গায়ে অনুভূমিক সংযোগ রেখা */
-      .tree ul ul li::before {
-        content: '';
-        position: absolute;
-        top: 38px;
-        left: -18px;
-        width: 18px;
-        height: 2px;
-        background-color: var(--line-color);
-      }
-
-      /* প্রতিটি শাখার শেষ সন্তানটির নিচে খাড়া দাগ যেন বাড়তি না নামে */
-      .tree ul ul li:last-child::after {
-        content: '';
-        position: absolute;
-        top: 40px;
-        left: -20px;
-        bottom: 0;
-        width: 4px;
-        background-color: var(--bg-color);
-      }
-
-      .node-card {
-        width: 100%;
-        justify-content: flex-start;
-        padding: 14px 12px 10px;
-        text-align: left;
-        gap: 6px;
-      }
-
-      .node-card a {
-        font-size: 0.92rem;
-        padding: 2px 4px;
-      }
-
-      .gen-badge {
-        left: 12px;
-        transform: none;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#087f83">
+<title>Family Profile</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--p:#087f83;--p2:#13aaa1;--d:#123b43;--bg:#f3f8f8;--m:#82979b;--bd:#e0ebeb;--line:#94a3b8;--g1:#964B00;--g2:#006400;--g3:#1d4ed8;--g4:#0f4c81;--f:#d80073}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans','Hind Siliguri',sans-serif;background:var(--bg);color:var(--d);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;font-size:13px}
+#loading-message{text-align:center;padding-top:150px;font-weight:700;color:var(--p)}
+.login-btn{background:var(--p);color:#fff;border:0;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer}
+.login-first{max-width:340px;margin:20px auto 0;padding:12px;border:1px dashed var(--p);border-radius:12px;background:#eaf7f5;font-size:11.5px;font-weight:500;line-height:1.7;color:var(--d);text-align:left}
+#app{display:none;max-width:900px;margin:auto;padding:14px 12px 90px;padding-top:max(14px,env(safe-area-inset-top))}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top h2{font-size:20px;font-weight:800}.top small{color:var(--m);font-size:11px;display:block}
+.lo{background:#fff;border:1px solid var(--bd);color:var(--p);border-radius:20px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer}
+#adm{display:none;background:#eaf2fb;border:1px solid #cfe0f5;border-radius:12px;padding:10px;margin-bottom:14px;gap:8px;align-items:center;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:#1e4b8f}
+#adm select{flex:1;min-width:150px;padding:7px;border-radius:8px;border:1px solid var(--p)}
+.btn{background:var(--p);color:#fff;border:0;border-radius:9px;padding:8px 13px;font-size:12px;font-weight:700;cursor:pointer;display:inline-block}
+.btn.o{background:#fff;color:var(--p);border:1px solid var(--p)}
+.tree ul{list-style:none;margin-left:14px;padding-left:16px;border-left:2px solid var(--line)}
+.tree>ul{margin:0;padding:0;border:0}
+.tree li{position:relative;padding-top:18px}
+.tree ul ul>li::before{content:'';position:absolute;top:46px;left:-18px;width:18px;height:2px;background:var(--line)}
+.tree ul ul>li:last-child::after{content:'';position:absolute;top:48px;left:-20px;bottom:0;width:4px;background:var(--bg)}
+.node-card{background:#fff;border:1px solid #cbd5e1;padding:14px 12px 10px;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;box-shadow:0 4px 12px #0000000f;position:relative}
+.gen-badge{position:absolute;top:-10px;left:12px;background:#e2e8f0;color:#334155;font-size:10px;font-weight:700;padding:1px 8px;border-radius:10px;border:1px solid #cbd5e1}
+.node-card a{font-weight:700;font-size:14px;padding:3px 6px;border-radius:8px;cursor:pointer}
+.g1{color:var(--g1)}.g2{color:var(--g2)}.g3{color:var(--g3)}.g4{color:var(--g4)}.f{color:var(--f)}
+.node-card a.me{background:#e6f6f5;outline:1px solid var(--p2)}
+.amp{background:#fef2f2;color:#ef4444;font-weight:700;font-size:11px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #fecaca}
+.empty{text-align:center;color:var(--m);padding:40px 10px;font-size:13px;line-height:1.8}
+.page{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;display:none;padding-top:env(safe-area-inset-top)}
+.page.open{display:block}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--bd);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.bar button{background:none;border:0;color:var(--p);font-weight:800;font-size:14px;cursor:pointer;padding:4px 8px}
+.card{max-width:800px;margin:14px auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 14px #0000000d}
+.card h1{text-align:center;font-size:22px;margin-bottom:12px}
+.pimg,.pav{display:block;margin:0 auto 12px;width:120px;height:120px;border-radius:50%;object-fit:cover}
+.pav{background:var(--p);color:#fff;display:grid;place-items:center;font-size:44px;font-weight:800}
+.fg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 14px}
+.fb{display:inline-flex;align-items:center;background:#ba4141;border-radius:8px;overflow:hidden}
+.fb a{color:#fff;padding:9px 14px;font-weight:700;font-size:13px}
+.fb i,.x{font-style:normal;color:#c33;cursor:pointer;padding:0 6px;font-weight:700;font-size:12px}
+.fb i{color:#fff;background:#00000030;padding:9px 8px}
+.sec{margin:18px 0}.sec h3{color:#ba4141;border-bottom:2px solid #ba4141;padding-bottom:5px;margin-bottom:8px;font-size:15px}
+.sec ul{list-style:none}.sec li{padding:5px 0;line-height:1.6;font-size:13.5px}.sec small{color:var(--m)}
+.pl{color:var(--p);font-weight:700;cursor:pointer;text-decoration:underline}
+.sec a{color:#1d4ed8}
+.modal{position:fixed;inset:0;background:#0007;z-index:80;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.mb{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px}
+.mb h4{color:var(--p);margin-bottom:10px}.mb label{display:block;font-size:11px;font-weight:700;color:#647d81;margin:9px 0 4px}
+.mb input,.mb select,.mb textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none}
+.mr{display:flex;gap:8px;margin-top:16px}.mr .btn{flex:1;padding:11px}
+.rel{background:#f0faf9;border:1px dashed var(--p);border-radius:10px;padding:10px;margin-bottom:4px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--d);color:#fff;padding:11px 22px;border-radius:30px;font-size:12px;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
+</style>
 </head>
 <body>
-
-  <div id="content-wrapper">
-    <div class="header-box">
-      <a class="heritage-btn" href="https://madinamanjeel.github.io/profiles/heritage.html">Our Heritage</a>
-    </div>
-
-    <div class="tree">
-      <ul>
-        <li>
-          <!-- ১ম প্রজন্ম -->
-          <div class="node-card">
-            <span class="gen-badge">1st Gen</span>
-            <a href="Monsur_Munshi.html">Monsur Munshi</a>
-            <span class="amp">&amp;</span>
-            <a href="Shafia_Khatun.html">Shafia Khatun</a>
-          </div>
-          <ul>
-            <li>
-              <!-- ২য় প্রজন্ম -->
-              <div class="node-card">
-                <span class="gen-badge">2nd Gen</span>
-                <a href="Md_Abdul_Khaleque.html">Md Abdul Khaleque</a>
-                <span class="amp">&amp;</span>
-                <a href="Shariatunnesa_Madina.html">Shariatunnesa Madina</a>
-              </div>
-              <ul>
-                <!-- ৩য় প্রজন্ম (শাখা ১) -->
-                <li>
-                  <div class="node-card">
-                    <span class="gen-badge">3rd Gen</span>
-                    <a href="Darul_Ahmed.html">Darul Ahmed</a>
-                    <span class="amp">&amp;</span>
-                    <a href="Farjana_Afrin.html">Farjana Afrin</a>
-                  </div>
-                  <ul>
-                    <!-- ৪র্থ প্রজন্ম -->
-                    <li>
-                      <div class="node-card">
-                        <span class="gen-badge">4th Gen</span>
-                        <a href="Afia_Ahmed_Adiba.html">Afia Ahmed Adiba</a>
-                      </div>
-                    </li>
-                    <li>
-                      <div class="node-card">
-                        <span class="gen-badge">4th Gen</span>
-                        <a href="Nusaiba_Jannat_Alifa.html">Nusaiba Jannat Alifa</a>
-                      </div>
-                    </li>
-                  </ul>
-                </li>
-                <!-- ৩য় প্রজন্ম (শাখা ২) -->
-                <li>
-                  <div class="node-card">
-                    <span class="gen-badge">3rd Gen</span>
-                    <a href="Mashayekh_Ahmed.html">Mashayekh Ahmed</a>
-                    <span class="amp">&amp;</span>
-                    <a href="Lima_Akter.html">Lima Akter</a>
-                  </div>
-                  <ul>
-                    <!-- ৪র্থ প্রজন্ম -->
-                    <li>
-                      <div class="node-card">
-                        <span class="gen-badge">4th Gen</span>
-                        <a href="Ahmad_Muttaqeen.html">Ahmed Muttaqeen</a>
-                      </div>
-                    </li>
-                  </ul>
-                </li>
-              </ul>
-            </li>
-          </ul>
-        </li>
-      </ul>
-    </div>
+<div id="loading-message">
+  <span id="loading-text">Loading...</span>
+  <div id="login-box" style="display:none;margin-top:20px">
+    <p style="font-size:12px;color:var(--m);margin-bottom:15px">Please log in to access the family profile</p>
+    <button onclick="doLogin()" class="login-btn">Login with Google</button>
+    <div class="login-first"><b>শুধু প্রথমবারের জন্য:</b> Google একটি সতর্কতা দেখাতে পারে: “Google hasn’t verified this app”। এটা স্বাভাবিক। <b>Go to … (unsafe)</b></div>
   </div>
+</div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithRedirect } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+<div id="app">
+  <div class="top">
+    <div><h2>Family Tree</h2><small id="who"></small></div>
+    <button class="lo" onclick="logout()">Logout ⎋</button>
+  </div>
+  <div id="adm">
+    <span>Admin View:</span><select id="av" onchange="setAct(this.value)"></select>
+    <button class="btn" onclick="openForm()">+ Add Member</button>
+  </div>
+  <div class="tree" id="tree"></div>
+</div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAXZwWx1egnLtdgExUDepoLB6b20CrGwms",
-      authDomain: "family-429c7.firebaseapp.com",
-      projectId: "family-429c7",
-      storageBucket: "family-429c7.firebasestorage.app",
-      messagingSenderId: "982876086618",
-      appId: "1:982876086618:web:0bdcfdf467c31924f2d363"
-    };
+<div class="page" id="prof">
+  <div class="bar"><button onclick="back()">← Back</button><button id="editBtn" onclick="openForm(cur)" style="display:none">✎ Edit</button></div>
+  <div class="card" id="pc"></div>
+</div>
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
+<div class="modal" id="fm"><div class="mb" id="fmb"></div></div>
+<div class="modal" id="em"><div class="mb">
+  <h4 id="emT"></h4>
+  <label id="emL1"></label><input id="em1" autocomplete="off">
+  <label id="emL2"></label><textarea id="em2" rows="3"></textarea>
+  <div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" onclick="saveItem()">Save</button></div>
+</div></div>
+<div id="toast"></div>
 
-    const EMAILS_URL = 'https://raw.githubusercontent.com/madinamanjeel/madinamanjeel.github.io/refs/heads/main/allowed_emails.json';
-    const CACHE_KEY = 'allowed_emails_cache';
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import { initializeAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, getDocsFromServer, doc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    // গিটহাব থেকে সবসময় একদম লেটেস্ট লিস্ট আনার ফাংশন (ব্রাউজার ক্যাশ বাইপাসসহ)
-    async function fetchFreshEmails() {
-      const response = await fetch(`${EMAILS_URL}?t=${Date.now()}`, { cache: 'no-store' });
-      if (!response.ok) throw new Error('Network error');
-      const allowedEmails = await response.json();
-      localStorage.setItem(CACHE_KEY, JSON.stringify(allowedEmails));
-      return allowedEmails;
+const app = initializeApp({
+  apiKey: "AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U", authDomain: "family-429c7.firebaseapp.com",
+  projectId: "family-429c7", storageBucket: "family-429c7.firebasestorage.app",
+  messagingSenderId: "982876086618", appId: "1:982876086618:web:af742e97fd22b4f1f2d363"
+});
+const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+const db = getFirestore(app);
+const ADMIN = "madina.manjeel@gmail.com";
+const OAUTH_CLIENT_ID = "982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
+const OAUTH_SCOPE = "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
+const SILENT_FAILS = ["login_required", "interaction_required", "consent_required", "account_selection_required"];
+
+const $ = id => document.getElementById(id);
+const lsG = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } };
+const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const ssG = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const ssS = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+const ssD = k => { try { sessionStorage.removeItem(k); } catch (e) {} };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = d => { if (!d) return ""; const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "2-digit" }); };
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 2600); }
+
+let me = null, actAs = null, list = [], M = {}, cur = null, editId = null, itemKind = "", bridging = false, started = false;
+const isAdm = () => me === ADMIN;
+
+/* ---------- Layers: back বাটন শুধু মেইন পেইজে ফেরাবে (কখনো আগের অন্য পেইজে নয়) ---------- */
+const L = [];
+function layer(close) { L.push(close); history.pushState({ l: L.length }, ""); }
+window.addEventListener("popstate", () => { const n = (history.state && history.state.l) || 0; while (L.length > n) L.pop()(); });
+window.back = () => history.back();
+history.replaceState(null, "");
+
+/* ---------- Google OAuth login (মেডিকেল পেইজের মতোই) ---------- */
+function requestToken(prompt) {
+  const st = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+  ssS("hc_oauth_state", st); try { localStorage.setItem("hc_oauth_state", st); } catch (e) {}
+  const p = new URLSearchParams({ client_id: OAUTH_CLIENT_ID, redirect_uri: location.origin + location.pathname, response_type: "token", scope: OAUTH_SCOPE, state: st, include_granted_scopes: "true" });
+  if (prompt) p.set("prompt", prompt);
+  const hint = lsG("hc_email", "");
+  if (hint && prompt !== "select_account") p.set("login_hint", hint);
+  location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + p;
+}
+function readAuthResult() {
+  if (!location.hash || location.hash.length < 2) return null;
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has("access_token") && !h.has("error")) return null;
+  history.replaceState(null, "", location.pathname + location.search);
+  const exp = [ssG("hc_oauth_state")]; try { exp.push(localStorage.getItem("hc_oauth_state")); } catch (e) {}
+  ssD("hc_oauth_state"); try { localStorage.removeItem("hc_oauth_state"); } catch (e) {}
+  if (h.has("error")) return { error: h.get("error") };
+  if (!h.get("state") || !exp.includes(h.get("state"))) return { error: "state_mismatch" };
+  return { token: h.get("access_token") };
+}
+function showLoad(t) { $("loading-message").style.display = "block"; $("app").style.display = "none"; $("loading-text").style.display = "inline"; $("loading-text").textContent = t; $("login-box").style.display = "none"; }
+function showLogin() { $("loading-message").style.display = "block"; $("app").style.display = "none"; $("loading-text").style.display = "none"; $("login-box").style.display = "block"; }
+function showApp() { $("loading-message").style.display = "none"; $("app").style.display = "block"; }
+window.doLogin = () => { showLoad("Opening Google Sign-In..."); ssD("hc_silent_failed"); requestToken("select_account"); };
+window.logout = async () => {
+  ["hc_signed", "hc_email", "hc_drive", "fp_user", "fp_cache"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  bridging = true; try { await signOut(auth); } catch (e) {} bridging = false;
+  me = null; actAs = null; started = false; list = []; showLogin();
+};
+async function bridgeLogin(token) {
+  bridging = true;
+  try {
+    const r = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + token } });
+    if (!r.ok) throw new Error("userinfo " + r.status);
+    const email = ((await r.json()).email || "").toLowerCase().trim();
+    await auth.authStateReady();
+    const cu = auth.currentUser;
+    if (!cu || (cu.email || "").toLowerCase().trim() !== email) await signInWithCredential(auth, GoogleAuthProvider.credential(null, token));
+    lsS("hc_email", email); lsS("hc_signed", true);
+  } catch (err) { toast("Login failed: " + (err.code || err.message)); }
+  finally { bridging = false; if (!auth.currentUser) showLogin(); }
+}
+
+/* ---------- Data ---------- */
+function index() { M = {}; list.forEach(m => M[m.id] = m); }
+async function load() {
+  let s;
+  try { s = await getDocsFromServer(collection(db, "fam_members")); }
+  catch (e) { try { s = await getDocs(collection(db, "fam_members")); } catch (e2) { return { err: e2 }; } }
+  list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  index(); lsS("fp_cache", { u: me, list });
+  return {};
+}
+const hasAccess = () => isAdm() || list.some(m => (m.email || "") === me);
+
+/* ---------- Tree ---------- */
+function render() {
+  $("who").textContent = me || "";
+  $("adm").style.display = isAdm() ? "flex" : "none";
+  if (isAdm()) {
+    $("av").innerHTML = `<option value="">Admin (নিজে)</option>` + list.filter(m => m.email).map(m => `<option value="${esc(m.email)}"${actAs === m.email ? " selected" : ""}>${esc(m.name)}</option>`).join("");
+  }
+  const T = $("tree");
+  if (!hasAccess()) { T.innerHTML = `<div class="empty">Access denied: ${esc(me)}<br>এই পেইজ শুধু ফ্যামিলি ট্রি-র সদস্যদের জন্য। এডমিনকে আপনার Gmail ট্রি-তে যুক্ত করতে বলুন।</div>`; return; }
+  if (!list.length) { T.innerHTML = `<div class="empty">ট্রি এখনো ফাঁকা।${isAdm() ? `<br><br><button class="btn" onclick="openForm()">+ প্রথম সদস্য যোগ করুন</button> <button class="btn o" onclick="seed()">বর্তমান পরিবার লোড করুন</button>` : ""}</div>`; return; }
+  const vis = new Set(), ord = n => ["1st", "2nd", "3rd"][n] || (n + 1) + "th", hl = actAs || me;
+  const lk = (m, d) => `<a class="${m.gender === "female" ? "f" : "g" + Math.min(d + 1, 4)}${m.email && m.email === hl ? " me" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
+  const byOrd = (a, b) => (a.ord || 0) - (b.ord || 0);
+  function unit(a, d) {
+    vis.add(a.id); const s = M[a.spouseId]; if (s) vis.add(s.id);
+    const ids = [a.id, s && s.id].filter(Boolean);
+    const inner = list.filter(c => ids.includes(c.parentId)).sort(byOrd).map(c => vis.has(c.id) ? "" : `<li>${unit(c, d + 1)}</li>`).join("");
+    return `<div class="node-card"><span class="gen-badge">${ord(d)} Gen</span>${lk(a, d)}${s ? `<span class="amp">&amp;</span>${lk(s, d)}` : ""}</div>${inner ? `<ul>${inner}</ul>` : ""}`;
+  }
+  const roots = list.filter(m => !(m.parentId && M[m.parentId])).filter(m => { const s = M[m.spouseId]; return !(s && s.parentId && M[s.parentId]); }).sort(byOrd);
+  T.innerHTML = `<ul>${roots.map(r => vis.has(r.id) ? "" : `<li>${unit(r, 0)}</li>`).join("")}</ul>`;
+}
+window.setAct = v => { actAs = v || null; render(); };
+
+/* ---------- Profile (full screen) ---------- */
+window.openP = id => {
+  if (!M[id]) return; cur = id; paint();
+  if (!$("prof").classList.contains("open")) { $("prof").classList.add("open"); document.body.style.overflow = "hidden"; layer(() => { $("prof").classList.remove("open"); document.body.style.overflow = ""; }); }
+  $("prof").scrollTop = 0;
+};
+function paint() {
+  const m = M[cur]; if (!m) return;
+  const can = isAdm() || (m.email && m.email === me);
+  $("editBtn").style.display = isAdm() ? "inline-block" : "none";
+  const v = k => esc(/^(dob|marr)/.test(k) ? fmt(m[k]) : m[k]).replace(/\n/g, "<br>");
+  const row = (l, k, a, al) => m[k] ? `<li><b>${l}:</b> ${v(k)}${m[a] ? `<br><small>(${al}: ${v(a)})</small>` : ""}</li>` : "";
+  const Lk = x => `<a class="pl" onclick="openP('${x.id}')">${esc(x.name)}</a>`;
+  const sec = (t, b) => b ? `<div class="sec"><h3>${t}</h3>${b}</div>` : "";
+  const par = M[m.parentId], parSp = par && M[par.spouseId], sp = M[m.spouseId];
+  const kids = list.filter(c => c.parentId === m.id || (m.spouseId && c.parentId === m.spouseId));
+  const wa = (m.whatsapp || "").replace(/\D/g, "");
+  const del = (k, it) => (isAdm() || it.by === me) ? `<i onclick="delItem(this,'${k}','${it.id}')">×</i>` : "";
+  const folders = (m.folders || []).map(f => `<span class="fb"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.title)}</a>${del("folders", f)}</span>`).join("");
+  const personal = `<ul><li><b>Full Name:</b> ${esc(m.name)}</li>${row("Date of Birth", "dob", "dobA", "Actual date")}${row("Permanent Address", "address")}${row("Motherland", "motherland")}${row("Birth Registration No", "birthReg")}${row("Smart ID", "smartId", "nidForm", "Form no")}${row("Blood group", "blood")}${row("Nationality", "nation")}${row("Religion", "religion")}</ul>`;
+  const contact = (m.email || m.mobile || m.whatsapp) ? `<ul>${m.email ? `<li><b>Email:</b> <a href="mailto:${esc(m.email)}">${esc(m.email)}</a></li>` : ""}${m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""}${m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : ""}</ul>` : "";
+  const fam = `<ul>${par ? `<li><b>Parents (tree):</b> ${Lk(par)}${parSp ? " &amp; " + Lk(parSp) : ""}</li>` : ""}${row("Father", "father")}${row("Mother", "mother")}${sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""}${row("Marriage Date", "marr", "marrA", "Actual date")}${kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : ""}</ul>`;
+  const extra = (m.extra || []).map(e => `<li><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")} ${del("extra", e)}</li>`).join("");
+  $("pc").innerHTML = (m.photo ? `<img class="pimg" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav">${esc((m.name || "?")[0].toUpperCase())}</div>`)
+    + `<h1>${esc(m.name)}</h1><div class="fg">${folders}${can ? `<button class="btn o" onclick="openItem('folders')">+ Drive Folder</button>` : ""}</div>`
+    + sec("Contact", contact) + sec("Personal Information", personal) + sec("Education", m.edu ? `<ul><li>${v("edu")}</li></ul>` : "") + sec("Employment", m.job ? `<ul><li>${v("job")}</li></ul>` : "")
+    + sec("Family Details", fam)
+    + `<div class="sec"><h3>More information</h3>${extra ? `<ul>${extra}</ul>` : ""}${can ? `<button class="btn o" onclick="openItem('extra')">+ Add Info</button>` : (extra ? "" : `<small>কোনো তথ্য নেই</small>`)}</div>`;
+}
+window.delItem = async (el, k, id) => {
+  if (!el.dataset.s) { el.dataset.s = 1; const o = el.textContent; el.textContent = "মুছবেন?"; setTimeout(() => { delete el.dataset.s; el.textContent = o; }, 3000); return; }
+  const m = M[cur], arr = (m[k] || []).filter(x => !(x.id === id && (isAdm() || x.by === me)));
+  try { await updateDoc(doc(db, "fam_members", m.id), { [k]: arr }); m[k] = arr; lsS("fp_cache", { u: me, list }); paint(); } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+
+/* ---------- User add entry / folder ---------- */
+window.openItem = k => {
+  itemKind = k;
+  $("emT").textContent = k === "folders" ? "Drive Folder যোগ করুন" : "নতুন তথ্য যোগ করুন";
+  $("emL1").textContent = k === "folders" ? "Title (যেমন: Documents)" : "শিরোনাম (যেমন: Hobby)";
+  $("emL2").textContent = k === "folders" ? "Drive Link বা Folder ID" : "বিবরণ";
+  $("em1").value = ""; $("em2").value = "";
+  $("em2").rows = k === "folders" ? 1 : 3;
+  $("em").classList.add("open"); layer(() => $("em").classList.remove("open"));
+};
+function parseLink(s) {
+  s = s.trim(); if (/^[\w-]{20,}$/.test(s)) return "https://drive.google.com/drive/folders/" + s;
+  try { const u = new URL(s); return /(^|\.)google\.com$/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
+}
+window.saveItem = async () => {
+  const m = M[cur], t = $("em1").value.trim(), val = $("em2").value.trim();
+  if (!t || !val) return toast("সব ঘর পূরণ করুন");
+  const id = Date.now().toString(36), base = { id, by: me, ts: Date.now() };
+  let item;
+  if (itemKind === "folders") { const u = parseLink(val); if (!u) return toast("সঠিক Google Drive লিংক দিন"); item = { ...base, title: t, url: u }; }
+  else item = { ...base, label: t, value: val };
+  const arr = [...(m[itemKind] || []), item];
+  try { await updateDoc(doc(db, "fam_members", m.id), { [itemKind]: arr }); m[itemKind] = arr; lsS("fp_cache", { u: me, list }); paint(); history.back(); toast("Saved"); }
+  catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+
+/* ---------- Admin: member form ---------- */
+const F = [["name", "Full Name *", "text"], ["email", "Google Account (Gmail)", "email"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["address", "Permanent Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["smartId", "Smart ID", "text"], ["nidForm", "NID Form No", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
+function fld(k, l, t, val) {
+  if (t === "ta") return `<label>${l}</label><textarea id="f_${k}" rows="2">${esc(val)}</textarea>`;
+  if (t === "sel") return `<label>${l}</label><select id="f_${k}"><option value="male"${val !== "female" ? " selected" : ""}>Male</option><option value="female"${val === "female" ? " selected" : ""}>Female</option></select>`;
+  return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off">`;
+}
+window.openForm = id => {
+  if (!isAdm()) return;
+  editId = id || null; const m = id ? M[id] : {};
+  const others = list.filter(x => x.id !== id).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  const cr = id ? (M[m.spouseId] ? "বর্তমান: " + esc(M[m.spouseId].name) + " এর স্বামী/স্ত্রী" : M[m.parentId] ? "বর্তমান: " + esc(M[m.parentId].name) + " এর সন্তান" : "বর্তমান: কারো সন্তান/স্ত্রী নয়") : "";
+  $("fmb").innerHTML = `<h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4>
+  <div class="rel"><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
+  <select id="f_rel">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
+  ${list.length ? `<label>সদস্য নির্বাচন</label><select id="f_oth">${others}</select>` : ""}</div>`
+    + F.map(([k, l, t]) => fld(k, l, t, m[k] || (k === "gender" ? "male" : ""))).join("")
+    + `<div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" onclick="saveMember()">Save</button></div>`
+    + (id ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
+  $("fm").classList.add("open"); $("fmb").scrollTop = 0; layer(() => $("fm").classList.remove("open"));
+};
+window.saveMember = async () => {
+  const v = {}; F.forEach(([k]) => v[k] = $("f_" + k).value.trim());
+  if (!v.name) return toast("নাম দিন");
+  v.email = v.email.toLowerCase();
+  if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return toast("সঠিক Gmail দিন");
+  if (v.email && list.some(x => x.email === v.email && x.id !== editId)) return toast("এই Gmail আগে থেকেই আছে");
+  const rel = $("f_rel").value, oid = $("f_oth") ? $("f_oth").value : "", old = editId ? M[editId] : null;
+  const id = editId || doc(collection(db, "fam_members")).id, other = M[oid];
+  const patch = {}, ops = [];
+  if (rel === "spouse") {
+    if (!other || other.id === id) return toast("সদস্য নির্বাচন করুন");
+    if (other.spouseId && other.spouseId !== id) return toast(other.name + " এর স্বামী/স্ত্রী আগে থেকেই আছে");
+    patch.spouseId = oid; ops.push([oid, { spouseId: id }]);
+  } else if (rel === "child") {
+    if (!other) return toast("সদস্য নির্বাচন করুন");
+    patch.parentId = oid;
+  } else if (rel === "parent") {
+    if (!other) return toast("সদস্য নির্বাচন করুন");
+    if (other.parentId && other.parentId !== id) return toast(other.name + " এর বাবা/মা আগে থেকেই ট্রি-তে আছে");
+    ops.push([oid, { parentId: id }]);
+  } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
+  if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId]) ops.push([old.spouseId, { spouseId: "" }]);
+  const data = { ...v, ...patch, ord: old ? (old.ord || Date.now()) : Date.now() };
+  if (!old) { data.folders = []; data.extra = []; }
+  try {
+    await setDoc(doc(db, "fam_members", id), data, { merge: true });
+    for (const [o, p] of ops) await updateDoc(doc(db, "fam_members", o), p);
+    if (old && old.email && old.email !== v.email) await deleteDoc(doc(db, "fam_access", old.email)).catch(() => {});
+    if (v.email) await setDoc(doc(db, "fam_access", v.email), { n: v.name });
+    await load(); render(); if ($("prof").classList.contains("open") && M[cur]) paint();
+    history.back(); toast("Saved");
+  } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.delMember = async el => {
+  if (!el.dataset.s) { el.dataset.s = 1; el.textContent = "নিশ্চিত? আবার চাপুন"; setTimeout(() => { delete el.dataset.s; el.textContent = "সদস্য মুছুন"; }, 3000); return; }
+  const m = M[editId];
+  if (list.some(c => c.parentId === m.id)) return toast("আগে এর সন্তানদের লিংক বদলান বা মুছুন");
+  try {
+    if (m.spouseId && M[m.spouseId]) await updateDoc(doc(db, "fam_members", m.spouseId), { spouseId: "" });
+    await deleteDoc(doc(db, "fam_members", m.id));
+    if (m.email) await deleteDoc(doc(db, "fam_access", m.email)).catch(() => {});
+    await load(); render();
+    while (L.length) history.back();
+    toast("মুছে ফেলা হয়েছে");
+  } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.seed = async () => {
+  const S = [["a1", "Monsur Munshi", "male", "", "", "a2"], ["a2", "Shafia Khatun", "female", "", "", "a1"], ["b1", "Md Abdul Khaleque", "male", "abdulkhalequebaf@gmail.com", "a1", "b2"], ["b2", "Shariatunnesa Madina", "female", "shariatunnesa.madina@gmail.com", "", "b1"], ["c1", "Darul Ahmed", "male", "darulahmed467170@gmail.com", "b1", "c2"], ["c2", "Farjana Afrin", "female", "", "", "c1"], ["c3", "Mashayekh Ahmed", "male", "mashayekh.ahmed.archives@gmail.com", "b1", "c4"], ["c4", "Lima Akter", "female", "lima.akter.1323@gmail.com", "", "c3"], ["d1", "Afia Ahmed Adiba", "female", "afia.ahmed.adiba@gmail.com", "c1", ""], ["d2", "Nusaiba Jannat Alifa", "female", "nusaiba.jannat.alifa@gmail.com", "c1", ""], ["d3", "Ahmad Muttaqeen", "male", "ahmad.muttaqeen@gmail.com", "c3", ""]];
+  try {
+    let i = 0;
+    for (const [id, name, gender, email, parentId, spouseId] of S) {
+      await setDoc(doc(db, "fam_members", id), { name, gender, email, parentId, spouseId, ord: Date.now() + i++, folders: [], extra: [] });
+      if (email) await setDoc(doc(db, "fam_access", email), { n: name });
     }
+    await load(); render(); toast("পরিবার লোড হয়েছে");
+  } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
 
-    // স্মার্ট ইমেইল ভেরিফিকেশন: ফাস্ট লোডিং + জিরো ওয়েটিং টাইম
-    async function verifyEmailAccess(userEmail) {
-      const cachedData = localStorage.getItem(CACHE_KEY);
-      let cachedEmails = [];
+/* ---------- Session ---------- */
+function start(user) {
+  me = user.email.toLowerCase().trim(); started = true;
+  lsS("fp_user", { email: me }); lsS("hc_email", me); lsS("hc_signed", true);
+}
+const cu = lsG("fp_user", null), cc = lsG("fp_cache", null);
+if (cu && cc && cc.u === cu.email) { me = cu.email; list = cc.list || []; index(); started = true; showApp(); render(); }
+else showLoad("Loading...");
 
-      if (cachedData) {
-        try {
-          cachedEmails = JSON.parse(cachedData);
-        } catch (e) {
-          localStorage.removeItem(CACHE_KEY);
-        }
-      }
+let authResult = readAuthResult();
+if (authResult && authResult.token) { ssD("hc_silent"); ssD("hc_silent_failed"); if (!cu) showLoad("Signing in..."); bridgeLogin(authResult.token); }
+else if (authResult && authResult.error) {
+  if (SILENT_FAILS.includes(authResult.error)) ssS("hc_silent_failed", "1");
+  else toast(authResult.error === "access_denied" ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।" : "Login failed (" + authResult.error + ")");
+}
 
-      // ১. যদি ক্যাশে ইমেইলটি আগে থেকেই থাকে, সাথে সাথে পেইজ শো করবে (Instant Load)
-      if (cachedEmails.includes(userEmail)) {
-        document.body.style.display = 'block';
-        
-        // ব্যাকগ্রাউন্ডে নীরবে লেটেস্ট লিস্ট চেক করবে (যদি কোনো ইমেইল রিমুভ করা হয়ে থাকে)
-        fetchFreshEmails().then(freshEmails => {
-          if (!freshEmails.includes(userEmail)) {
-            localStorage.removeItem(CACHE_KEY);
-            alert("Your access has been revoked: " + userEmail);
-            window.location.href = "https://google.com";
-          }
-        }).catch(() => {});
-        
-        return true;
-      }
-
-      // ২. যদি ক্যাশে না থাকে, ২৪ ঘণ্টার অপেক্ষা না করে সাথে সাথে লাইভ গিটহাব থেকে নতুন লিস্ট আনবে
-      try {
-        const freshEmails = await fetchFreshEmails();
-        if (freshEmails.includes(userEmail)) {
-          document.body.style.display = 'block';
-          return true;
-        } else {
-          return false;
-        }
-      } catch (error) {
-        if (cachedEmails.length > 0) {
-          return cachedEmails.includes(userEmail);
-        }
-        throw error;
-      }
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        try {
-          const hasAccess = await verifyEmailAccess(user.email);
-          if (!hasAccess) {
-            alert("Access denied for: " + user.email);
-            window.location.href = "https://google.com";
-          }
-        } catch (error) {
-          alert("Verification system error.");
-        }
-      } else {
-        signInWithRedirect(auth, provider);
-      }
-    });
-  </script>
+onAuthStateChanged(auth, async user => {
+  if (user && user.email) {
+    const first = !started || me !== user.email.toLowerCase().trim();
+    start(user); if (first) { showApp(); render(); }
+    const r = await load();
+    if (r.err && !list.length) { $("tree").innerHTML = `<div class="empty">ডেটা লোড করা যায়নি (${esc(r.err.code || r.err.message)}).<br>Firestore rules চেক করুন।</div>`; return; }
+    if (!hasAccess()) { list = []; }
+    render();
+  } else {
+    if (bridging) return;
+    try { localStorage.removeItem("fp_user"); } catch (e) {}
+    me = null; started = false;
+    const wasSigned = lsG("hc_signed", false), tried = ssG("hc_silent") === "1";
+    if (wasSigned && !authResult && !tried) { ssS("hc_silent", "1"); showLoad("Signing in..."); requestToken("none"); return; }
+    authResult = null; showLogin();
+  }
+});
+</script>
 </body>
 </html>
