@@ -904,6 +904,14 @@ a{text-decoration:none;color:inherit}
     profileTried.add(k);
     ensureProfile(k);
   }
+  function forceRepaint(...els) {
+    els.forEach(el => {
+      if (!el) return;
+      void el.offsetHeight;
+      el.style.transform = "translateZ(0)";
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transform = ""; }));
+    });
+  }
   function updateAgeLine() {
     const el = $("ageLine");
     if (!el) return;
@@ -914,6 +922,7 @@ a{text-decoration:none;color:inherit}
     if (!a) { el.style.display = "none"; return; }
     el.textContent = `Age: ${a.y} years ${a.m} months ${a.d} days`;
     el.style.display = "block";
+    forceRepaint(el, $("recordsBar"));
   }
   function ageYearsFromDob(dobStr) {
     if (!dobStr) return null;
@@ -1054,7 +1063,8 @@ a{text-decoration:none;color:inherit}
     const box = $("recordsBar");
     if (!box || !viewingEmail || !currentUser) return;
     const k = viewingEmail;
-    if (!profileLoaded.has(k) && !usersBulkLoaded) { box.innerHTML = ""; return; }
+    const hasData = !!(userProfiles[k] && (userProfiles[k].health || userProfiles[k].folders));
+    if (!hasData && !profileLoaded.has(k) && !usersBulkLoaded) { box.innerHTML = ""; return; }
     const f = getFolders(k);
     const has = !!(f.prescriptions || f.reports);
     const canEdit = canModifyTarget(currentUser.email, k);
@@ -2172,6 +2182,26 @@ a{text-decoration:none;color:inherit}
     return true;
   }
 
+  /* ---------- Profile watchdog: লগিনের পর Age/Records নিশ্চিতভাবে দেখানো ---------- */
+  let wdTimer = null;
+  function startProfileWatchdog() {
+    clearInterval(wdTimer);
+    let n = 0, okTicks = 0;
+    wdTimer = setInterval(() => {
+      n++;
+      if (!currentUser || !viewingEmail) { if (n > 40) clearInterval(wdTimer); return; }
+      const k = viewingEmail;
+      const p = userProfiles[k] || {};
+      const loaded = profileLoaded.has(k) && (p.health || p.folders);
+      if (!profileLoaded.has(k) && !currentUser._stub && n % 3 === 0) ensureProfile(k);
+      updateAgeLine();
+      updateRecordsBar();
+      if (loaded) okTicks++;
+      if (okTicks >= 3 || n > 40) clearInterval(wdTimer);
+    }, 700);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && currentUser) { updateAgeLine(); updateRecordsBar(); } });
+
   /* ---------- Session ---------- */
   let resumeChecked = false;
   function startSession(user) {
@@ -2215,6 +2245,7 @@ a{text-decoration:none;color:inherit}
       $("medContent").innerHTML = '<div class="empty">Loading your medicines... <i class="fa-solid fa-spinner fa-spin"></i></div>';
     }
     if (!user._stub) loadDataFromFirebase();
+    startProfileWatchdog();
     if (resumeOpen) setTimeout(() => window.openRecords(), 0);
   }
 
