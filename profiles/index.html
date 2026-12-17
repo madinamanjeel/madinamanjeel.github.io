@@ -38,6 +38,8 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .inl{margin:8px 0 2px 10px}.inl>summary{cursor:pointer;list-style:none;display:inline-block;font-size:12px;font-weight:700;color:#475569;background:#fff;border:1px dashed #94a3b8;border-radius:20px;padding:4px 12px}
 .inl>summary::-webkit-details-marker{display:none}.inl>summary small{font-weight:500;color:var(--m)}.inl[open]>summary{background:#f1f5f9}
 .inl-body{margin-top:6px;padding:4px 0 8px 6px;border-left:2px dashed #94a3b8;background:var(--bg)}.inl-body>ul{margin:0 0 0 6px;padding-left:10px;border:0}.inl-body>ul>li::before,.inl-body>ul>li::after{display:none}
+.fam-ic{border:1px dashed #94a3b8;background:#fff;border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;padding:0;margin-left:8px;cursor:pointer;vertical-align:middle}.fam-ic.on{background:#e2e8f0;border-style:solid}
+.inl-body{margin-left:10px}.inl-body[hidden]{display:none}
 .node-card.inx{background:#fafcfc;border:1px dashed #cbd5e1}
 .pimg.dead{filter:grayscale(1);opacity:.75}.pav.dead{background:#9ca3af}.card h1.dead{color:#9ca3af}
 .dt{display:flex;gap:6px;align-items:stretch}.dt input[type=text]{flex:1;min-width:0}
@@ -335,22 +337,23 @@ function render() {
   const vis = new Set(), ord = n => ["1st", "2nd", "3rd"][n] || (n + 1) + "th", hl = actAs || me;
   const lk = (m, d, wife, mode) => `<a class="${wife ? "f" : mode ? "x" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) && (!list.some(x => ident(x) === hl) || ident(m) === hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
   const anc = m => { let x = m, n = 0; while (M[x.parentId] && n < 30) { x = M[x.parentId]; n++; } return [x, n]; };
-  const inLab = (mode, d) => { if (mode.other) return "পরিবার"; const L = d - mode.h; return L === -1 ? "শ্বশুর-শাশুড়ি" : L < -1 ? "উর্ধ্বতন" : L === 0 ? "ভাই-বোন" : L === 1 ? "ভাই-বোনের সন্তান" : "পরের প্রজন্ম"; };
+  const inLab = (mode, d) => { if (mode.other) return "পরিবার"; const L = d - mode.h; return L === -1 ? "বাবা-মা" : L === -2 ? "দাদা-নানা" : L < -2 ? "পূর্বপুরুষ" : L === 0 ? "ভাই-বোন" : L === 1 ? "ভাই-বোনের সন্তান" : "পরের প্রজন্ম"; };
   /* স্ত্রী/স্বামীর পরিবার (শ্বশুর-শাশুড়ি, ভাই-বোন ইত্যাদি): কার্ডের নিচে ভাঁজ-করা অংশে; ডিফল্টে বন্ধ, তাই মূল ট্রি-র দৈর্ঘ্য বাড়ে না */
   const fold = (title, html, n, open) => `<details class="inl"${open ? " open" : ""}><summary>🏠 ${esc(title)} <small>· ${n} জন</small></summary><div class="inl-body"><ul><li>${html}</li></ul></div></details>`;
+  /* স্বামী/স্ত্রীর নামের ডানে 🏠 আইকন; চাপলে তার পরিবারের ট্রি খোলে/বন্ধ হয় */
   const inlaw = sp => {
-    const [top, h] = anc(sp); if (vis.has(top.id)) return "";
-    const n0 = vis.size, html = unit(top, 0, { h }, true);
-    return fold(sp.name + " এর পরিবার", html, vis.size - n0, /class="[^"]*\bme\b/.test(html));
+    const [top, h] = anc(sp); if (vis.has(top.id)) return null;
+    const html = unit(top, 0, { h }, true), open = /class="[^"]*\bme\b/.test(html);
+    return { open, body: `<div class="inl-body" id="fam_${sp.id}"${open ? "" : " hidden"}><ul><li>${html}</li></ul></div>` };
   };
   function unit(a, d, mode, top) {
     vis.add(a.id); const s = M[a.spouseId]; if (s) vis.add(s.id);
     const ids = [a.id, s && s.id].filter(Boolean);
     const wife = top ? (s && a.gender === "female" ? a : s && s.gender === "female" ? s : null) : (s && s.gender === "female" ? s : null);
     const inner = list.filter(c => ids.includes(c.parentId)).sort(bySen).map(c => vis.has(c.id) ? "" : `<li>${unit(c, d + 1, mode)}</li>`).join("");
-    const fam = !mode && s && M[s.parentId] ? inlaw(s) : "";
+    const fam = !mode && s && M[s.parentId] ? inlaw(s) : null;
     const badge = mode ? `<span class="gen-badge gbx">${inLab(mode, d)}</span>` : `<span class="gen-badge gb${Math.min(d + 1, 5)}">${ord(d)} Gen</span>`;
-    return `<div class="node-card${mode ? " inx" : ""}">${badge}${manFirst(a, s).map(x => lk(x, d, x === wife, mode)).join(`<span class="amp">&amp;</span>`)}</div>${fam}${inner ? `<ul>${inner}</ul>` : ""}`;
+    return `<div class="node-card${mode ? " inx" : ""}">${badge}${manFirst(a, s).map(x => lk(x, d, x === wife, mode) + (fam && x === s ? `<button type="button" class="fam-ic${fam.open ? " on" : ""}" title="${esc(s.name)} এর পরিবার" onclick="toggleFam('${s.id}',this)">🏠</button>` : "")).join(`<span class="amp">&amp;</span>`)}</div>${fam ? fam.body : ""}${inner ? `<ul>${inner}</ul>` : ""}`;
   }
   /* প্রতিটি সংযুক্ত গ্রুপের শুধু প্রাচীনতম (প্রথম যোগ হওয়া) মূল সদস্য মূল ট্রি-র শীর্ষে; বাকিরা কারো স্ত্রী/স্বামীর পরিবার হিসেবে ভেতরে বসে */
   const par = {}, fd = x => par[x] === x ? x : (par[x] = fd(par[x]));
@@ -734,6 +737,7 @@ window.leaveTree = async () => {
     L.length && history.go(-L.length); toast("আপনার account সরানো হয়েছে");
   } catch (e) { toast("Error: " + (e.code || e.message)); }
 };
+window.toggleFam = (id, b) => { const e = document.getElementById("fam_" + id); if (!e) return; e.hidden = !e.hidden; b.classList.toggle("on", !e.hidden); };
 window.relCh = () => {
   const r = $("f_rel"); if (!r) return;
   const rel = r.value, m = editId ? M[editId] : {}, w = $("cnw");
