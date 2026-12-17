@@ -34,6 +34,11 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .g1{color:var(--g1)}.g2{color:var(--g2)}.g3{color:var(--g3)}.g4{color:var(--g4)}.g5{color:var(--g5)}.f{color:var(--f)}
 .gb1{background:var(--g1)}.gb2{background:var(--g2)}.gb3{background:var(--g3)}.gb4{background:var(--g4)}.gb5{background:var(--g5)}
 .node-card a.dead{color:#9ca3af}
+.node-card a.x{color:#475569}.gen-badge.gbx{background:#94a3b8}
+.inl{margin:8px 0 2px 10px}.inl>summary{cursor:pointer;list-style:none;display:inline-block;font-size:12px;font-weight:700;color:#475569;background:#fff;border:1px dashed #94a3b8;border-radius:20px;padding:4px 12px}
+.inl>summary::-webkit-details-marker{display:none}.inl>summary small{font-weight:500;color:var(--m)}.inl[open]>summary{background:#f1f5f9}
+.inl-body{margin-top:6px;padding:4px 0 8px 6px;border-left:2px dashed #94a3b8;background:var(--bg)}.inl-body>ul{margin:0 0 0 6px;padding-left:10px;border:0}.inl-body>ul>li::before,.inl-body>ul>li::after{display:none}
+.node-card.inx{background:#fafcfc;border:1px dashed #cbd5e1}
 .pimg.dead{filter:grayscale(1);opacity:.75}.pav.dead{background:#9ca3af}.card h1.dead{color:#9ca3af}
 .dt{display:flex;gap:6px;align-items:stretch}.dt input[type=text]{flex:1;min-width:0}
 .dt .cal{position:relative;flex:none;width:44px;border:1px solid var(--bd);border-radius:9px;display:grid;place-items:center;font-size:18px;background:#f0faf9;cursor:pointer;overflow:hidden}
@@ -240,7 +245,7 @@ function index() {
   M = {}; list.forEach(m => M[m.id] = m);
   list.forEach(m => { const s = M[m.spouseId]; if (s && !M[s.spouseId]) s.spouseId = m.id; });
   const famOf = email => {
-    const set = new Set(list.filter(m => acc(m).includes(email)).map(m => m.id));
+    const set = new Set(list.filter(m => acc(m).includes(email) || m.owner === email).map(m => m.id)); // নিজের এড করা সদস্যরাও (শ্বশুরবাড়ি/ভাই-বোন সহ) এই গ্রুপে
     set.forEach(id => { const m = M[id]; if (M[m.spouseId]) set.add(m.spouseId); list.forEach(c => { if (c.parentId === id) set.add(c.id); }); });
     return set;
   };
@@ -293,17 +298,37 @@ function render() {
   if (!hasAccess()) { T.innerHTML = `<div class="empty">Access denied: ${esc(me)}<br>এই পেইজ শুধু ফ্যামিলি ট্রি-র সদস্যদের জন্য। এডমিনকে আপনার Gmail ট্রি-তে যুক্ত করতে বলুন।</div>`; return; }
   if (!list.length) { T.innerHTML = `<div class="empty">ট্রি এখনো ফাঁকা।${isAdm() ? `<br><br><button class="btn" onclick="openForm()">+ প্রথম সদস্য যোগ করুন</button> <button class="btn o" onclick="seed()">বর্তমান পরিবার লোড করুন</button>` : ""}</div>`; return; }
   const vis = new Set(), ord = n => ["1st", "2nd", "3rd"][n] || (n + 1) + "th", hl = actAs || me;
-  const isWife = m => m.gender === "female" && M[m.spouseId] && !M[m.parentId];
-  const lk = (m, d) => `<a class="${isWife(m) ? "f" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
-  
-  function unit(a, d) {
+  const lk = (m, d, wife, mode) => `<a class="${wife ? "f" : mode ? "x" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
+  const anc = m => { let x = m, n = 0; while (M[x.parentId] && n < 30) { x = M[x.parentId]; n++; } return [x, n]; };
+  const inLab = (mode, d) => { if (mode.other) return "পরিবার"; const L = d - mode.h; return L === -1 ? "শ্বশুর-শাশুড়ি" : L < -1 ? "উর্ধ্বতন" : L === 0 ? "ভাই-বোন" : L === 1 ? "ভাই-বোনের সন্তান" : "পরের প্রজন্ম"; };
+  /* স্ত্রী/স্বামীর পরিবার (শ্বশুর-শাশুড়ি, ভাই-বোন ইত্যাদি): কার্ডের নিচে ভাঁজ-করা অংশে; ডিফল্টে বন্ধ, তাই মূল ট্রি-র দৈর্ঘ্য বাড়ে না */
+  const fold = (title, html, n, open) => `<details class="inl"${open ? " open" : ""}><summary>🏠 ${esc(title)} <small>· ${n} জন</small></summary><div class="inl-body"><ul><li>${html}</li></ul></div></details>`;
+  const inlaw = sp => {
+    const [top, h] = anc(sp); if (vis.has(top.id)) return "";
+    const n0 = vis.size, html = unit(top, 0, { h }, true);
+    return fold(sp.name + " এর পরিবার", html, vis.size - n0, /class="[^"]*\bme\b/.test(html));
+  };
+  function unit(a, d, mode, top) {
     vis.add(a.id); const s = M[a.spouseId]; if (s) vis.add(s.id);
     const ids = [a.id, s && s.id].filter(Boolean);
-    const inner = list.filter(c => ids.includes(c.parentId)).sort(bySen).map(c => vis.has(c.id) ? "" : `<li>${unit(c, d + 1)}</li>`).join("");
-    return `<div class="node-card"><span class="gen-badge gb${Math.min(d + 1, 5)}">${ord(d)} Gen</span>${manFirst(a, s).map(x => lk(x, d)).join(`<span class="amp">&amp;</span>`)}</div>${inner ? `<ul>${inner}</ul>` : ""}`;
+    const wife = top ? (s && a.gender === "female" ? a : s && s.gender === "female" ? s : null) : (s && s.gender === "female" ? s : null);
+    const inner = list.filter(c => ids.includes(c.parentId)).sort(bySen).map(c => vis.has(c.id) ? "" : `<li>${unit(c, d + 1, mode)}</li>`).join("");
+    const fam = !mode && s && M[s.parentId] ? inlaw(s) : "";
+    const badge = mode ? `<span class="gen-badge gbx">${inLab(mode, d)}</span>` : `<span class="gen-badge gb${Math.min(d + 1, 5)}">${ord(d)} Gen</span>`;
+    return `<div class="node-card${mode ? " inx" : ""}">${badge}${manFirst(a, s).map(x => lk(x, d, x === wife, mode)).join(`<span class="amp">&amp;</span>`)}</div>${fam}${inner ? `<ul>${inner}</ul>` : ""}`;
   }
-  const roots = list.filter(m => !(m.parentId && M[m.parentId])).filter(m => { const s = M[m.spouseId]; return !(s && s.parentId && M[s.parentId]); }).sort(bySen);
-  T.innerHTML = `<ul>${roots.map(r => vis.has(r.id) ? "" : `<li>${unit(r, 0)}</li>`).join("")}</ul>`;
+  /* প্রতিটি সংযুক্ত গ্রুপের শুধু প্রাচীনতম (প্রথম যোগ হওয়া) মূল সদস্য মূল ট্রি-র শীর্ষে; বাকিরা কারো স্ত্রী/স্বামীর পরিবার হিসেবে ভেতরে বসে */
+  const par = {}, fd = x => par[x] === x ? x : (par[x] = fd(par[x]));
+  list.forEach(m => par[m.id] = m.id);
+  list.forEach(m => [m.parentId, m.spouseId].forEach(o => { if (M[o]) par[fd(m.id)] = fd(o); }));
+  const cand = list.filter(m => !(m.parentId && M[m.parentId])).filter(m => { const s = M[m.spouseId]; return !(s && s.parentId && M[s.parentId]); });
+  const seenC = new Set(), roots = cand.slice().sort((x, y) => (x.ord || 0) - (y.ord || 0)).filter(m => { const c = fd(m.id); if (seenC.has(c)) return false; seenC.add(c); return true; }).sort(bySen);
+  let out = `<ul>${roots.map(r => vis.has(r.id) ? "" : `<li>${unit(r, 0, null, true)}</li>`).join("")}</ul>`;
+  /* কোনো কারণে বাদ পড়া সংযুক্ত সদস্য */
+  const left = list.filter(m => !vis.has(m.id)).sort((x, y) => (x.ord || 0) - (y.ord || 0));
+  let extra = "";
+  left.forEach(m => { if (vis.has(m.id)) return; const top = anc(m)[0]; if (vis.has(top.id)) return; const n0 = vis.size, html = unit(top, 0, { h: 0, other: true }, true); extra += fold("অন্যান্য সংযুক্ত পরিবার", html, vis.size - n0, false); });
+  T.innerHTML = out + extra;
   if (!window._treeScrolled) { window._treeScrolled = 1; requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight))); }
 }
 window.setAct = v => { actAs = v || null; render(); };
@@ -680,7 +705,7 @@ window.openForm = id => {
   $("fmb").innerHTML = `<div class="mh"><h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4><button type="button" class="cl" onclick="back()" aria-label="Close">✕</button></div>
   ${full ? "" : `<div class="lockn">🔒 তালাবদ্ধ ঘরগুলো (জন্ম/মৃত্যু/বিবাহ তারিখ, NID, Smart ID, জন্ম নিবন্ধন, সম্পর্ক) শুধু এডমিন বদলাতে পারবেন; ফাঁকা থাকলে আপনি পূরণ করতে পারবেন।</div>`}
   <div class="rel"${relOpen ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
-  ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option>${isAdm() ? `<option value="parent">এর বাবা/মা</option>` : ""}` : ""}</select>
+  ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
   <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
     + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "", locked(k))).join("")
     + (isAdm() ? rowBox("accounts", "Google Account (লগিনের জন্য, প্রোফাইলে দেখাবে না)") : "")
@@ -729,6 +754,7 @@ window.saveMember = async () => {
   } else if (rel === "parent") {
     if (!other) return toast("সদস্য নির্বাচন করুন");
     if (other.parentId && other.parentId !== id) return toast(other.name + " এর বাবা/মা আগে থেকেই ট্রি-তে আছে");
+    if (!isAdm() && other.owner !== me && !acc(other).includes(me)) return toast("এডমিনের যোগ করা সদস্যের বাবা/মা যোগ করতে এডমিনকে বলুন");
     ops.push([oid, { parentId: id }]);
   } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
   if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId] && isAdm()) ops.push([old.spouseId, { spouseId: "" }]);
@@ -739,6 +765,7 @@ window.saveMember = async () => {
   else if (!old) data.owner = me;
   const btn = $("saveBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Saving...";
   try {
+    if (rel === "parent") { for (const [o, p] of ops) await updateDoc(doc(db, "fam_members", o), p); ops.length = 0; } // আগে লিংক, না হলে ফাঁকা প্রোফাইল তৈরি হবে না
     await setDoc(doc(db, "fam_members", id), data, { merge: true });
     if (extra.length || (EX[id] && EX[id].length)) await setDoc(doc(db, "fam_members", id, "private", "extra"), { items: extra });
     EX[id] = extra;
