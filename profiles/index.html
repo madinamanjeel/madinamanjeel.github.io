@@ -243,6 +243,7 @@ async function bridgeLogin(token) {
 const acc = m => m.accounts || (m.email ? [m.email] : []);
 function index() {
   M = {}; list.forEach(m => M[m.id] = m);
+  list.forEach(m => { const o = M[m.parentOf]; if (o && !o.parentId) o.parentId = m.id; }); // "এর বাবা/মা" লিংক নতুন সদস্যের নিজের প্রোফাইলে থাকে
   list.forEach(m => { const s = M[m.spouseId]; if (s && !M[s.spouseId]) s.spouseId = m.id; });
   const famOf = email => {
     const set = new Set(list.filter(m => acc(m).includes(email) || m.owner === email).map(m => m.id)); // নিজের এড করা সদস্যরাও (শ্বশুরবাড়ি/ভাই-বোন সহ) এই গ্রুপে
@@ -708,11 +709,11 @@ window.openForm = id => {
   ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
   <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
     + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "", locked(k))).join("")
-    + (isAdm() ? rowBox("accounts", "Google Account (লগিনের জন্য, প্রোফাইলে দেখাবে না)") : "")
+    + (isAdm() || !id || m.owner === me ? rowBox("accounts", "Google Account (পারমিটেড Gmail: এই Gmail দিয়ে লগিন করে পরিবারের ট্রি দেখা যাবে, প্রোফাইলে দেখাবে না)") : "")
     + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
     + `<div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" id="saveBtn" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button></div>`
     + (id && (isAdm() || m.owner === me) ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
-  if (isAdm()) acc(m).forEach(a => addRow("accounts", a));
+  if (isAdm() || !id || m.owner === me) acc(m).forEach(a => addRow("accounts", a));
   (m.folders || []).forEach(f => addRow("folders", f.title, f.url));
   (EX[id] ?? m.extra ?? []).forEach(e => addRow("extra", e.label, e.value));
   relCh();
@@ -724,8 +725,9 @@ window.saveMember = async () => {
   if (v.mobile === "+880") v.mobile = "";
   if (v.whatsapp === "+880") v.whatsapp = "";
   const prev = editId ? acc(M[editId]) : [];
-  let accounts = isAdm() ? [...new Set(readRows("accounts").map(r => r[0].toLowerCase()).filter(Boolean))] : prev;
-  if (isAdm() && !accounts.length && /^\S+@\S+\.\S+$/.test(v.mail)) accounts = [v.mail.toLowerCase()]; // Google Account না দিলে Email-ই Google Account হবে
+  const canAcc = isAdm() || !editId || M[editId].owner === me; // ইউজার নিজের যোগ করা সদস্যদের পারমিটেড Gmail সেট করতে পারবেন
+  let accounts = canAcc ? [...new Set(readRows("accounts").map(r => r[0].toLowerCase()).filter(Boolean))] : prev;
+  if (canAcc && !accounts.length && /^\S+@\S+\.\S+$/.test(v.mail)) accounts = [v.mail.toLowerCase()]; // Google Account না দিলে Email-ই Google Account হবে
   if (accounts.some(a => !/^\S+@\S+\.\S+$/.test(a))) return toast("সঠিক Gmail দিন");
   if (accounts.some(a => list.some(x => x.id !== editId && acc(x).includes(a)))) return toast("এই Gmail আগে থেকেই আছে");
   const folders = [], extra = [];
@@ -754,28 +756,28 @@ window.saveMember = async () => {
   } else if (rel === "parent") {
     if (!other) return toast("সদস্য নির্বাচন করুন");
     if (other.parentId && other.parentId !== id) return toast(other.name + " এর বাবা/মা আগে থেকেই ট্রি-তে আছে");
-    if (!isAdm() && other.owner !== me && !acc(other).includes(me)) return toast("এডমিনের যোগ করা সদস্যের বাবা/মা যোগ করতে এডমিনকে বলুন");
-    ops.push([oid, { parentId: id }]);
+    patch.parentOf = oid;
   } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
+  if (rel !== "keep" && rel !== "parent") patch.parentOf = "";
   if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId] && isAdm()) ops.push([old.spouseId, { spouseId: "" }]);
   const data = { ...v, ...patch, ord: old ? (old.ord || Date.now()) : Date.now() };
   Object.assign(data, { folders });
   if (old && old.extra !== undefined) data.extra = deleteField();
-  if (isAdm()) Object.assign(data, { accounts, email: accounts[0] || "" });
-  else if (!old) data.owner = me;
+  if (!old && !isAdm()) data.owner = me;
+  if (canAcc) Object.assign(data, { accounts, email: accounts[0] || "" });
   const btn = $("saveBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Saving...";
   try {
-    if (rel === "parent") { for (const [o, p] of ops) await updateDoc(doc(db, "fam_members", o), p); ops.length = 0; } // আগে লিংক, না হলে ফাঁকা প্রোফাইল তৈরি হবে না
     await setDoc(doc(db, "fam_members", id), data, { merge: true });
     if (extra.length || (EX[id] && EX[id].length)) await setDoc(doc(db, "fam_members", id, "private", "extra"), { items: extra });
     EX[id] = extra;
     for (const [o, p] of ops) await updateDoc(doc(db, "fam_members", o), p);
-    if (isAdm()) {
-      for (const a of prev.filter(a => !accounts.includes(a))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
-      for (const a of accounts) await setDoc(doc(db, "fam_access", a), { n: v.name });
+    let accFail = false;
+    if (canAcc) {
+      for (const a of prev.filter(a => !accounts.includes(a))) await deleteDoc(doc(db, "fam_access", a)).catch(() => { if (!isAdm()) accFail = true; });
+      for (const a of accounts) await setDoc(doc(db, "fam_access", a), { n: v.name }).catch(() => { if (!isAdm()) accFail = true; });
     }
     await load(); render(); if ($("prof").classList.contains("open") && M[cur]) paint();
-    history.back(); toast("Saved");
+    history.back(); toast(accFail ? "Saved — তবে Gmail-এর লগিন অনুমতি চালু করতে এডমিনকে জানান" : "Saved");
   } catch (e) { btn.disabled = false; btn.textContent = "Save"; toast("Error: " + (e.code || e.message)); }
 };
 window.delMember = async el => {
