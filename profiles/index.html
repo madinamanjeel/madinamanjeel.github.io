@@ -40,6 +40,21 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .inl-body{margin-top:6px;padding:4px 0 8px 6px;border-left:2px dashed #94a3b8;background:var(--bg)}.inl-body>ul{margin:0 0 0 6px;padding-left:10px;border:0}.inl-body>ul>li::before,.inl-body>ul>li::after{display:none}
 .fam-ic{border:1px dashed #94a3b8;background:#fff;border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;padding:0;margin-left:8px;cursor:pointer;vertical-align:middle}.fam-ic.on{background:#e2e8f0;border-style:solid}
 html,body{overflow-anchor:none}
+.mt{overflow-x:auto;padding:12px 4px 8px;display:block}
+.mt-b{display:flex;flex-direction:column;align-items:center;position:relative;padding:14px 5px 0}
+.mt>.mt-b{padding-top:0;width:max-content;min-width:100%}
+.mt-r{display:flex;justify-content:center;position:relative;padding-top:14px}
+.mt-r::before{content:"";position:absolute;top:0;left:50%;height:14px;border-left:1.5px solid #94a3b8}
+.mt-b::before,.mt-b::after{content:"";position:absolute;top:0;width:50%;height:14px;border-top:1.5px solid #94a3b8}
+.mt-b::before{right:50%}.mt-b::after{left:50%;border-left:1.5px solid #94a3b8}
+.mt>.mt-b::before,.mt>.mt-b::after{display:none}
+.mt-r>.mt-b:first-child::before,.mt-r>.mt-b:only-child::before{border-top:0}
+.mt-r>.mt-b:last-child::after{border-top:0}
+.mt-c{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:4px 8px;font-size:12px;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.mt-c.cn{border:2px solid #0f9d8f;background:#f0faf9}
+.mt-c a{font-weight:700;cursor:pointer}.mt-c a.me{background:#e6f7f5;border-radius:6px;padding:0 4px}.mt-c a.dead{color:#9ca3af}
+.mt-c i{font-style:normal;color:#e11d48;font-size:11px;font-weight:700}
+.mt-c .mg{color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px}
 .fam-wrap{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .3s ease}.fam-wrap.open{grid-template-rows:1fr;opacity:1}
 .fam-in{overflow:hidden;min-height:0}.fam-in>.inl-body{margin:14px 0 4px 10px}
 .node-card.inx{background:#fafcfc;border:1px dashed #cbd5e1}
@@ -344,9 +359,19 @@ function render() {
   const fold = (title, html, n, open) => `<details class="inl"${open ? " open" : ""}><summary>🏠 ${esc(title)} <small>· ${n} জন</small></summary><div class="inl-body"><ul><li>${html}</li></ul></div></details>`;
   /* স্বামী/স্ত্রীর নামের ডানে 🏠 আইকন; চাপলে তার পরিবারের ট্রি খোলে/বন্ধ হয় */
   const inlaw = sp => {
-    const [top, h] = anc(sp); if (vis.has(top.id)) return null;
-    const html = unit(top, 0, { h }, true), open = /class="[^"]*\bme\b/.test(html);
-    return { open, body: `<div class="fam-wrap${open ? " open" : ""}" id="fam_${sp.id}"><div class="fam-in"><div class="inl-body"><ul><li>${html}</li></ul></div></div></div>` };
+    const [top] = anc(sp); if (vis.has(top.id)) return null;
+    /* ছোট আকারের আড়াআড়ি ট্রি: দম্পতি এক লাইনে, সন্তানরা পরের লাইনে...; যার পরিবার সেই স্বামী/স্ত্রী নিজেও (হাইলাইট) এখানে আছেন */
+    const mini = (a, d) => {
+      vis.add(a.id); const conn = a.id === sp.id;
+      let s = conn ? null : M[a.spouseId]; if (s && vis.has(s.id)) s = null; if (s) vis.add(s.id);
+      const ids = [a.id, s && s.id].filter(Boolean);
+      const wife = d === 0 ? (s && a.gender === "female" ? a : s && s.gender === "female" ? s : null) : (s && s.gender === "female" ? s : null);
+      const kids = conn ? "" : list.filter(c => ids.includes(c.parentId)).sort(bySen).map(c => vis.has(c.id) && c.id !== sp.id ? "" : mini(c, d + 1)).join("");
+      const nm = x => `<a class="${x === wife ? "f" : "g" + Math.min(d + 1, 5)}${acc(x).includes(hl) ? " me" : ""}${x.dod ? " dead" : ""}" onclick="openP('${x.id}')">${esc(x.name)}</a>`;
+      return `<div class="mt-b"><div class="mt-c${conn ? " cn" : ""}"><span class="mg gb${Math.min(d + 1, 5)}">${ord(d)}</span>${manFirst(a, s).map(nm).join("<i>&amp;</i>")}</div>${kids ? `<div class="mt-r">${kids}</div>` : ""}</div>`;
+    };
+    const html = mini(top, 0), open = /class="[^"]*\bme\b/.test(html);
+    return { open, body: `<div class="fam-wrap${open ? " open" : ""}" id="fam_${sp.id}"><div class="fam-in"><div class="inl-body"><div class="mt">${html}</div></div></div></div>` };
   };
   function unit(a, d, mode, top) {
     vis.add(a.id); const s = M[a.spouseId]; if (s) vis.add(s.id);
