@@ -240,7 +240,9 @@ async function bridgeLogin(token) {
 }
 
 /* ---------- Data ---------- */
-const acc = m => m.accounts || (m.email ? [m.email] : []);
+const lc = x => (x || "").toLowerCase().trim();
+const acc = m => [...new Set([m.email, m.mail, ...(m.accounts || [])].map(lc).filter(Boolean))]; // প্রোফাইল Email + অতিরিক্ত পারমিটেড Gmail
+const ident = m => lc(m.email) || lc(m.mail); // এই প্রোফাইলটি যে account-এর নিজের
 function index() {
   M = {}; list.forEach(m => M[m.id] = m);
   list.forEach(m => { const o = M[m.parentOf]; if (o && !o.parentId) o.parentId = m.id; }); // "এর বাবা/মা" লিংক নতুন সদস্যের নিজের প্রোফাইলে থাকে
@@ -299,7 +301,7 @@ function render() {
   if (!hasAccess()) { T.innerHTML = `<div class="empty">Access denied: ${esc(me)}<br>এই পেইজ শুধু ফ্যামিলি ট্রি-র সদস্যদের জন্য। এডমিনকে আপনার Gmail ট্রি-তে যুক্ত করতে বলুন।</div>`; return; }
   if (!list.length) { T.innerHTML = `<div class="empty">ট্রি এখনো ফাঁকা।${isAdm() ? `<br><br><button class="btn" onclick="openForm()">+ প্রথম সদস্য যোগ করুন</button> <button class="btn o" onclick="seed()">বর্তমান পরিবার লোড করুন</button>` : ""}</div>`; return; }
   const vis = new Set(), ord = n => ["1st", "2nd", "3rd"][n] || (n + 1) + "th", hl = actAs || me;
-  const lk = (m, d, wife, mode) => `<a class="${wife ? "f" : mode ? "x" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
+  const lk = (m, d, wife, mode) => `<a class="${wife ? "f" : mode ? "x" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) && (!list.some(x => ident(x) === hl) || ident(m) === hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
   const anc = m => { let x = m, n = 0; while (M[x.parentId] && n < 30) { x = M[x.parentId]; n++; } return [x, n]; };
   const inLab = (mode, d) => { if (mode.other) return "পরিবার"; const L = d - mode.h; return L === -1 ? "শ্বশুর-শাশুড়ি" : L < -1 ? "উর্ধ্বতন" : L === 0 ? "ভাই-বোন" : L === 1 ? "ভাই-বোনের সন্তান" : "পরের প্রজন্ম"; };
   /* স্ত্রী/স্বামীর পরিবার (শ্বশুর-শাশুড়ি, ভাই-বোন ইত্যাদি): কার্ডের নিচে ভাঁজ-করা অংশে; ডিফল্টে বন্ধ, তাই মূল ট্রি-র দৈর্ঘ্য বাড়ে না */
@@ -709,11 +711,11 @@ window.openForm = id => {
   ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
   <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
     + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "", locked(k))).join("")
-    + (isAdm() || !id || m.owner === me ? rowBox("accounts", "Google Account (পারমিটেড Gmail: এই Gmail দিয়ে লগিন করে পরিবারের ট্রি দেখা যাবে, প্রোফাইলে দেখাবে না)") : "")
+    + (isAdm() || !id || m.owner === me ? rowBox("accounts", "অতিরিক্ত Google Account (এই Gmail-গুলোও প্রোফাইল Email-এর মতো লগিন করে ট্রি দেখতে পারবে; প্রোফাইলে দেখাবে না)") : "")
     + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
     + `<div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" id="saveBtn" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button></div>`
     + (id && (isAdm() || m.owner === me) ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
-  if (isAdm() || !id || m.owner === me) acc(m).forEach(a => addRow("accounts", a));
+  if (isAdm() || !id || m.owner === me) (m.accounts || []).filter(a => lc(a) !== lc(m.mail) && lc(a) !== lc(m.email)).forEach(a => addRow("accounts", a));
   (m.folders || []).forEach(f => addRow("folders", f.title, f.url));
   (EX[id] ?? m.extra ?? []).forEach(e => addRow("extra", e.label, e.value));
   relCh();
@@ -726,10 +728,11 @@ window.saveMember = async () => {
   if (v.whatsapp === "+880") v.whatsapp = "";
   const prev = editId ? acc(M[editId]) : [];
   const canAcc = isAdm() || !editId || M[editId].owner === me; // ইউজার নিজের যোগ করা সদস্যদের পারমিটেড Gmail সেট করতে পারবেন
-  let accounts = canAcc ? [...new Set(readRows("accounts").map(r => r[0].toLowerCase()).filter(Boolean))] : prev;
-  if (canAcc && !accounts.length && /^\S+@\S+\.\S+$/.test(v.mail)) accounts = [v.mail.toLowerCase()]; // Google Account না দিলে Email-ই Google Account হবে
-  if (accounts.some(a => !/^\S+@\S+\.\S+$/.test(a))) return toast("সঠিক Gmail দিন");
-  if (accounts.some(a => list.some(x => x.id !== editId && acc(x).includes(a)))) return toast("এই Gmail আগে থেকেই আছে");
+  const mailL = lc(v.mail), oldM = editId ? M[editId] : null;
+  if (mailL && !/^\S+@\S+\.\S+$/.test(mailL)) return toast("সঠিক Email দিন");
+  if (mailL && list.some(x => x.id !== editId && ident(x) === mailL)) return toast("এই Email অন্য একটি প্রোফাইলের");
+  let accounts = canAcc ? [...new Set(readRows("accounts").map(r => lc(r[0])).filter(a => a && a !== mailL))] : (oldM && oldM.accounts || []);
+  if (accounts.some(a => !/^\S+@\S+\.\S+$/.test(a))) return toast("সঠিক Gmail দিন"); // একই Gmail একাধিক প্রোফাইলে থাকলে সমস্যা নেই
   const folders = [], extra = [];
   for (const [i, [t, u]] of readRows("folders").entries()) { if (!t && !u) continue; const url = parseLink(u); if (!t || !url) return toast("ফোল্ডারের নাম ও সঠিক Drive লিংক দিন"); folders.push({ id: "f" + i, title: t, url }); }
   readRows("extra").forEach(([label, value], i) => { if (label && value) extra.push({ id: "e" + i, label, value }); });
@@ -764,7 +767,8 @@ window.saveMember = async () => {
   Object.assign(data, { folders });
   if (old && old.extra !== undefined) data.extra = deleteField();
   if (!old && !isAdm()) data.owner = me;
-  if (canAcc) Object.assign(data, { accounts, email: accounts[0] || "" });
+  const idn = mailL || (oldM && oldM.email) || "";
+  if (canAcc) Object.assign(data, { accounts, email: idn });
   const btn = $("saveBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Saving...";
   try {
     await setDoc(doc(db, "fam_members", id), data, { merge: true });
@@ -773,8 +777,9 @@ window.saveMember = async () => {
     for (const [o, p] of ops) await updateDoc(doc(db, "fam_members", o), p);
     let accFail = false;
     if (canAcc) {
-      for (const a of prev.filter(a => !accounts.includes(a))) await deleteDoc(doc(db, "fam_access", a)).catch(() => { if (!isAdm()) accFail = true; });
-      for (const a of accounts) await setDoc(doc(db, "fam_access", a), { n: v.name }).catch(() => { if (!isAdm()) accFail = true; });
+      const grant = [...new Set([idn, ...accounts].filter(Boolean))];
+      for (const a of prev.filter(a => !grant.includes(a) && !list.some(x => x.id !== id && acc(x).includes(a)))) await deleteDoc(doc(db, "fam_access", a)).catch(() => { if (!isAdm()) accFail = true; });
+      for (const a of grant) await setDoc(doc(db, "fam_access", a), { n: v.name }).catch(() => { if (!isAdm()) accFail = true; });
     }
     await load(); render(); if ($("prof").classList.contains("open") && M[cur]) paint();
     history.back(); toast(accFail ? "Saved — তবে Gmail-এর লগিন অনুমতি চালু করতে এডমিনকে জানান" : "Saved");
@@ -788,7 +793,7 @@ window.delMember = async el => {
     if (isAdm() && m.spouseId && M[m.spouseId]) await updateDoc(doc(db, "fam_members", m.spouseId), { spouseId: "" });
     await deleteDoc(doc(db, "fam_members", m.id, "private", "extra")).catch(() => {});
     await deleteDoc(doc(db, "fam_members", m.id));
-    if (isAdm()) for (const a of acc(m)) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
+    if (isAdm()) for (const a of acc(m).filter(a => !list.some(x => x.id !== m.id && acc(x).includes(a)))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
     await load(); render();
     if (L.length) history.go(-L.length);
     toast("মুছে ফেলা হয়েছে");
