@@ -146,7 +146,7 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { initializeAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, getDocsFromServer, getDoc, doc, setDoc, updateDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDocsFromServer, getDoc, doc, setDoc, updateDoc, deleteDoc, deleteField, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U", authDomain: "family-429c7.firebaseapp.com",
@@ -253,7 +253,7 @@ function index() {
     return set;
   };
   const mine = list.filter(m => acc(m).includes(me)).map(m => m.id);
-  list = list.filter(m => { if (!m.owner || m.owner === me) return true; const f = famOf(m.owner); return mine.some(id => f.has(id)); });
+  list = list.filter(m => { if (m._c === "fam_u" || !m.owner || m.owner === me) return true; const f = famOf(m.owner); return mine.some(id => f.has(id)); });
   M = {}; list.forEach(m => M[m.id] = m);
 }
 const bySen = (a, b) => (+a.childNo || 999) - (+b.childNo || 999) || (a.ord || 0) - (b.ord || 0);
@@ -261,17 +261,31 @@ const manFirst = (a, b) => [a, b].filter(Boolean).sort((x, y) => (x.gender === "
 async function load() {
   let s;
   try { s = await getDocsFromServer(collection(db, "fam_members")); }
-  catch (e) { try { s = await getDocs(collection(db, "fam_members")); } catch (e2) { return { err: e2 }; } }
-  list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  catch (e) { try { s = await getDocs(collection(db, "fam_members")); } catch (e2) { if (e2.code === "permission-denied") s = { docs: [] }; else return { err: e2 }; } } // এডমিনের ট্রি-র অনুমতি না থাকলে শুধু নিজের অংশ
+  /* ইউজারদের যোগ করা সদস্য আলাদা কালেকশনে (fam_u): rules শুধু viewers-এ থাকা account-কে পড়তে দেয়, এডমিন সব দেখেন */
+  let u = [];
+  const uq = isAdm() ? collection(db, "fam_u") : query(collection(db, "fam_u"), where("viewers", "array-contains", me));
+  try { u = (await getDocsFromServer(uq)).docs; } catch (e) { try { u = (await getDocs(uq)).docs; } catch (e2) { u = []; } }
+  if (!s.docs.length && !u.length && !isAdm()) return { err: { code: "permission-denied" } };
+  list = [...s.docs.map(d => ({ id: d.id, ...d.data(), _c: "fam_members" })), ...u.map(d => ({ id: d.id, ...d.data(), _c: "fam_u" }))];
   index(); lsS("fp_cache", { u: me, list });
   return {};
 }
 /* More information: আলাদা সাব-কালেকশনে (fam_members/{id}/private/extra), যাতে rules দিয়ে সত্যিই লুকানো যায় */
 const EX = {};
+const colOf = id => (M[id] && M[id]._c) || "fam_members";
+/* একজন ইউজারের যোগ করা সবার viewers = সে নিজে + তাদের সবার Email/অতিরিক্ত Gmail */
+async function syncViewers(o) {
+  if (!o) return;
+  const docs = list.filter(m => m._c === "fam_u" && m.owner === o), V = [...new Set([o, ...docs.flatMap(acc)])].slice(0, 100);
+  const b = writeBatch(db); let n = 0;
+  docs.forEach(m => { if (JSON.stringify([...(m.viewers || [])].sort()) !== JSON.stringify([...V].sort())) { b.update(doc(db, "fam_u", m.id), { viewers: V }); n++; } });
+  if (n) await b.commit();
+}
 async function loadExtra(id) {
   const m = M[id]; if (!m || !canEdit(m)) return [];
   if (id in EX) return EX[id];
-  try { const d = await getDoc(doc(db, "fam_members", id, "private", "extra")); EX[id] = d.exists() ? (d.data().items || []) : (m.extra || []); }
+  try { const d = await getDoc(doc(db, colOf(id), id, "private", "extra")); EX[id] = d.exists() ? (d.data().items || []) : (m.extra || []); }
   catch (e) { EX[id] = m.extra || []; }
   return EX[id];
 }
@@ -280,11 +294,29 @@ async function migrateExtra() {
   if (!old.length) return;
   try {
     for (const m of old) {
-      await setDoc(doc(db, "fam_members", m.id, "private", "extra"), { items: m.extra });
-      await updateDoc(doc(db, "fam_members", m.id), { extra: deleteField() });
+      await setDoc(doc(db, m._c || "fam_members", m.id, "private", "extra"), { items: m.extra });
+      await updateDoc(doc(db, m._c || "fam_members", m.id), { extra: deleteField() });
       EX[m.id] = m.extra;
     }
     await load(); render(); toast(old.length + " টি প্রোফাইলের More information সরানো হয়েছে");
+  } catch (e) { toast("Migrate error: " + (e.code || e.message)); }
+}
+/* এডমিন: আগের ইউজার-যোগ-করা সদস্য (fam_members-এ owner সহ) নিরাপদ fam_u কালেকশনে সরানো */
+async function migrateOwned() {
+  try {
+    const snap = await getDocsFromServer(collection(db, "fam_members"));
+    const owned = snap.docs.filter(d => lc(d.data().owner));
+    if (!owned.length) return;
+    const V = {};
+    owned.forEach(d => { const o = lc(d.data().owner); V[o] = [...new Set([...(V[o] || [o]), ...acc(d.data())])]; });
+    for (const d of owned) {
+      const data = d.data(), o = lc(data.owner);
+      await setDoc(doc(db, "fam_u", d.id), { ...data, owner: o, viewers: V[o].slice(0, 100) });
+      const ex = await getDoc(doc(db, "fam_members", d.id, "private", "extra")).catch(() => null);
+      if (ex && ex.exists()) { await setDoc(doc(db, "fam_u", d.id, "private", "extra"), ex.data()); await deleteDoc(doc(db, "fam_members", d.id, "private", "extra")).catch(() => {}); }
+      await deleteDoc(doc(db, "fam_members", d.id));
+    }
+    await load(); render(); toast(owned.length + " টি ইউজার-যোগ-করা সদস্য নিরাপদ কালেকশনে সরানো হয়েছে");
   } catch (e) { toast("Migrate error: " + (e.code || e.message)); }
 }
 const hasAccess = () => isAdm() || list.some(m => acc(m).includes(me));
@@ -685,6 +717,23 @@ function fld(k, l, t, val, dis) {
   if (t === "date") return `<label>${l}</label><div class="dt"><input id="f_${k}" type="text" value="${esc(val)}" autocomplete="off" oninput="delete this.dataset.auto"${dis}><span class="cal${dis ? " dis" : ""}" title="ক্যালেন্ডার থেকে বাছুন">📅<input type="date" tabindex="-1" value="${/^\d{4}-\d{2}-\d{2}$/.test(val) ? val : ""}" onchange="var t=document.getElementById('f_${k}');t.value=this.value;delete t.dataset.auto"></span></div>`;
   return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off"${dis}>`;
 }
+window.leaveTree = async () => {
+  const m = M[editId]; if (!m || m._c !== "fam_u" || m.owner === me || !acc(m).includes(me)) return;
+  if (!confirm("এই ট্রি থেকে আপনার account সরিয়ে নেবেন? এরপর আপনি এই অংশ আর দেখতে পারবেন না।")) return;
+  try {
+    const b = writeBatch(db);
+    list.filter(x => x._c === "fam_u" && x.owner === m.owner).forEach(x => {
+      const u = {};
+      if ((x.viewers || []).includes(me)) u.viewers = x.viewers.filter(a => a !== me);
+      if ((x.accounts || []).some(a => lc(a) === me)) u.accounts = x.accounts.filter(a => lc(a) !== me);
+      if (lc(x.email) === me) u.email = "";
+      if (lc(x.mail) === me) u.mail = "";
+      if (Object.keys(u).length) b.update(doc(db, "fam_u", x.id), u);
+    });
+    await b.commit(); await load(); render();
+    L.length && history.go(-L.length); toast("আপনার account সরানো হয়েছে");
+  } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
 window.relCh = () => {
   const r = $("f_rel"); if (!r) return;
   const rel = r.value, m = editId ? M[editId] : {}, w = $("cnw");
@@ -712,6 +761,7 @@ window.openForm = id => {
   <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
     + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "", locked(k))).join("")
     + (isAdm() || !id || m.owner === me ? rowBox("accounts", "অতিরিক্ত Google Account (এই Gmail-গুলোও প্রোফাইল Email-এর মতো লগিন করে ট্রি দেখতে পারবে; প্রোফাইলে দেখাবে না)") : "")
+    + (id && m._c === "fam_u" && m.owner !== me && !isAdm() && acc(m).includes(me) ? `<div class="rh"><label style="color:#b91c1c">এই ট্রি-তে আপনার account যুক্ত আছে</label><button type="button" class="btn o sm" style="color:#b91c1c;border-color:#b91c1c" onclick="leaveTree()">নিজেকে সরান</button></div>` : "")
     + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
     + `<div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" id="saveBtn" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button></div>`
     + (id && (isAdm() || m.owner === me) ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
@@ -768,33 +818,48 @@ window.saveMember = async () => {
   if (old && old.extra !== undefined) data.extra = deleteField();
   if (!old && !isAdm()) data.owner = me;
   const idn = mailL || (oldM && oldM.email) || "";
-  if (canAcc) Object.assign(data, { accounts, email: idn });
+  const col = old ? (old._c || "fam_members") : (isAdm() ? "fam_members" : "fam_u"), ownerE = col === "fam_u" ? (old ? old.owner : me) : "";
+  if (canAcc) {
+    Object.assign(data, { accounts, email: idn });
+    if (col === "fam_u") data.viewers = [...new Set([ownerE, idn, ...accounts, ...list.filter(x => x._c === "fam_u" && x.owner === ownerE && x.id !== id).flatMap(acc)].filter(Boolean))].slice(0, 100);
+  }
   const btn = $("saveBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Saving...";
+  let step = "সদস্য সেভ", accFail = false, dropped = false;
   try {
-    await setDoc(doc(db, "fam_members", id), data, { merge: true });
-    if (extra.length || (EX[id] && EX[id].length)) await setDoc(doc(db, "fam_members", id, "private", "extra"), { items: extra });
-    EX[id] = extra;
-    for (const [o, p] of ops) await updateDoc(doc(db, "fam_members", o), p);
-    let accFail = false;
-    if (canAcc) {
-      const grant = [...new Set([idn, ...accounts].filter(Boolean))];
-      for (const a of prev.filter(a => !grant.includes(a) && !list.some(x => x.id !== id && acc(x).includes(a)))) await deleteDoc(doc(db, "fam_access", a)).catch(() => { if (!isAdm()) accFail = true; });
-      for (const a of grant) await setDoc(doc(db, "fam_access", a), { n: v.name }).catch(() => { if (!isAdm()) accFail = true; });
+    try { await setDoc(doc(db, col, id), data, { merge: true }); }
+    catch (e) { // ইউজারের জন্য rules এখনও email/accounts লেখা না দিলে বাকি তথ্য সেভ হবে, Gmail ছাড়া
+      if (isAdm() || e.code !== "permission-denied" || !canAcc) throw e;
+      const d2 = { ...data }; delete d2.accounts; delete d2.email; dropped = true;
+      await setDoc(doc(db, col, id), d2, { merge: true });
     }
-    await load(); render(); if ($("prof").classList.contains("open") && M[cur]) paint();
-    history.back(); toast(accFail ? "Saved — তবে Gmail-এর লগিন অনুমতি চালু করতে এডমিনকে জানান" : "Saved");
-  } catch (e) { btn.disabled = false; btn.textContent = "Save"; toast("Error: " + (e.code || e.message)); }
+    step = "More information";
+    if (extra.length || (EX[id] && EX[id].length)) await setDoc(doc(db, col, id, "private", "extra"), { items: extra });
+    EX[id] = extra;
+    step = "সংযুক্ত সদস্য আপডেট";
+    for (const [o, p] of ops) await updateDoc(doc(db, colOf(o), o), p);
+    step = "লগিন অনুমতি";
+    if (canAcc && !dropped && col === "fam_members" && isAdm()) { // শুধু এডমিনের যোগ করা সদস্যের Gmail-ই পুরো ট্রি-র অনুমতি পায়; ইউজারের দেওয়া Gmail শুধু ইউজারের অংশ দেখে
+      const grant = [...new Set([idn, ...accounts].filter(Boolean))];
+      for (const a of prev.filter(a => !grant.includes(a) && !list.some(x => x.id !== id && x._c !== "fam_u" && acc(x).includes(a)))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
+      for (const a of grant) await setDoc(doc(db, "fam_access", a), { n: v.name });
+    }
+    await load();
+    if (col === "fam_u" && canAcc) { step = "গ্রুপ viewers"; await syncViewers(ownerE); await load(); }
+    render(); if ($("prof").classList.contains("open") && M[cur]) paint();
+    history.back(); toast(dropped ? "Saved — তবে Gmail সেভ হয়নি (rules-এ ইউজারের email/accounts লেখার অনুমতি লাগবে)" : accFail ? "Saved — তবে Gmail-এর লগিন অনুমতি চালু করতে এডমিনকে জানান" : "Saved");
+  } catch (e) { btn.disabled = false; btn.textContent = "Save"; toast("Error (" + step + "): " + (e.code || e.message)); }
 };
 window.delMember = async el => {
   if (!el.dataset.s) { el.dataset.s = 1; el.textContent = "নিশ্চিত? আবার চাপুন"; setTimeout(() => { delete el.dataset.s; el.textContent = "সদস্য মুছুন"; }, 3000); return; }
   const m = M[editId];
   if (list.some(c => c.parentId === m.id)) return toast("আগে এর সন্তানদের লিংক বদলান বা মুছুন");
   try {
-    if (isAdm() && m.spouseId && M[m.spouseId]) await updateDoc(doc(db, "fam_members", m.spouseId), { spouseId: "" });
-    await deleteDoc(doc(db, "fam_members", m.id, "private", "extra")).catch(() => {});
-    await deleteDoc(doc(db, "fam_members", m.id));
-    if (isAdm()) for (const a of acc(m).filter(a => !list.some(x => x.id !== m.id && acc(x).includes(a)))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
-    await load(); render();
+    if (isAdm() && m.spouseId && M[m.spouseId]) await updateDoc(doc(db, colOf(m.spouseId), m.spouseId), { spouseId: "" });
+    await deleteDoc(doc(db, m._c || "fam_members", m.id, "private", "extra")).catch(() => {});
+    await deleteDoc(doc(db, m._c || "fam_members", m.id));
+    if (isAdm() && m._c !== "fam_u") for (const a of acc(m).filter(a => !list.some(x => x.id !== m.id && x._c !== "fam_u" && acc(x).includes(a)))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
+    await load(); if (m._c === "fam_u") { await syncViewers(m.owner).catch(() => {}); await load(); }
+    render();
     if (L.length) history.go(-L.length);
     toast("মুছে ফেলা হয়েছে");
   } catch (e) { toast("Error: " + (e.code || e.message)); }
@@ -835,7 +900,7 @@ onAuthStateChanged(auth, async user => {
     if (r.err && !list.length) { $("tree").innerHTML = `<div class="empty">ডেটা লোড করা যায়নি (${esc(r.err.code || r.err.message)}).<br>Firestore rules চেক করুন।</div>`; return; }
     if (!hasAccess()) { list = []; }
     render();
-    if (isAdm()) migrateExtra();
+    if (isAdm()) migrateExtra().then(migrateOwned);
     const back_ = ssG("hc_reopen"); if (back_) { ssD("hc_reopen"); const [pid, dirs] = JSON.parse(back_); openP(pid); dirs.forEach(d => openFolder("folders/" + d.id, d.title)); }
   } else {
     if (bridging) return;
