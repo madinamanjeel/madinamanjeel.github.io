@@ -769,7 +769,8 @@ window.relCh = () => {
   const r = $("f_rel"); if (!r) return;
   const rel = r.value, m = editId ? M[editId] : {}, w = $("cnw");
   if (w) w.style.display = (rel === "child" || rel === "sibling" || (rel === "keep" && M[m.parentId])) ? "" : "none";
-  const o = rel === "spouse" ? M[$("f_oth") ? $("f_oth").value : ""] : null; // স্বামী/স্ত্রী হলেই কেবল বিবাহের তারিখ অটো ফিলাপ
+  const oo = M[$("f_oth") ? $("f_oth").value : ""], P2 = rel === "parent" && oo && M[oo.parentId] && !M[M[oo.parentId].spouseId] ? M[oo.parentId] : null;
+  const o = rel === "spouse" ? oo : P2; // স্বামী/স্ত্রী হলেই কেবল বিবাহের তারিখ অটো ফিলাপ
   ["marr", "marrA"].forEach(k => {
     const f = $("f_" + k); if (!f || f.disabled) return;
     if (f.value !== "" && !f.dataset.auto) return; // হাতে লেখা তারিখ ছোঁয়া হবে না
@@ -839,8 +840,13 @@ window.saveMember = async () => {
     patch.parentId = other.parentId; patch.spouseId = "";
   } else if (rel === "parent") {
     if (!other) return toast("সদস্য নির্বাচন করুন");
-    if (other.parentId && other.parentId !== id) return toast(other.name + " এর বাবা/মা আগে থেকেই ট্রি-তে আছে");
-    patch.parentOf = oid;
+    const P = other.parentId && other.parentId !== id ? M[other.parentId] : null;
+    if (P) { // একজন বাবা/মা আগেই আছেন: নতুনজন তাঁর স্বামী/স্ত্রী হয়ে দুজন একসাথে বাবা-মা হবেন
+      if (P.spouseId && P.spouseId !== id && M[P.spouseId]) return toast(other.name + " এর বাবা ও মা দুজনই ট্রি-তে আছেন");
+      patch.spouseId = P.id; patch.parentOf = "";
+      if (!v.marr && P.marr) v.marr = patch.marr = P.marr; if (!v.marrA && P.marrA) v.marrA = patch.marrA = P.marrA;
+      if (isAdm()) ops.push([P.id, { spouseId: id }]);
+    } else patch.parentOf = oid;
   } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
   if (rel !== "keep" && rel !== "parent") patch.parentOf = "";
   if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId] && isAdm()) ops.push([old.spouseId, { spouseId: "" }]);
