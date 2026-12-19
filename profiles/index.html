@@ -41,6 +41,12 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .sec h3.hh{display:flex;justify-content:space-between;align-items:center}
 .ab{border:1px solid #ba4141;color:#ba4141;background:#fff;border-radius:50%;width:26px;height:26px;font-size:14px;line-height:1;padding:0;cursor:pointer}
 .nt{font-size:13.5px;line-height:1.7;word-break:break-word}.nt.mu{color:var(--m)}
+.tb{position:sticky;top:50px;z-index:2;background:#fff;border-bottom:1px solid var(--bd);padding:6px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tb button{border:1px solid var(--bd);background:#f4f8f8;border-radius:8px;min-width:34px;height:32px;font-size:14px;cursor:pointer;color:var(--d)}.tb .sw{min-width:24px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--bd)}.tb .sep{width:1px;height:22px;background:var(--bd)}
+#nedit{min-height:60vh;padding:12px;border:1px solid var(--bd);border-radius:10px;outline:none;font-size:15px;line-height:1.6;margin-top:6px;word-break:break-word}
+#nq{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:24px;outline:none;font-size:16px;margin-bottom:10px}
+.nr{padding:8px 4px;border-bottom:1px solid var(--bd);font-size:13.5px;cursor:pointer}.nr small{color:var(--m);display:block}.nr mark{background:#fde68a}
+.nl.hl{background:#fff3c4;border-radius:4px}.hb{display:flex;gap:6px}.np{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.bld{color:#dc2626;font-weight:700}.evb{margin:14px 0 4px}
+#prof{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 #ned textarea{width:100%;min-height:62vh;padding:12px;border:1px solid var(--bd);border-radius:10px;outline:none;font:inherit;font-size:15px;line-height:1.6;resize:vertical}
 .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ch b{font-size:16px;color:var(--d)}
 .ch button{border:1px solid var(--bd);background:#fff;border-radius:10px;width:40px;height:36px;font-size:20px;cursor:pointer;color:var(--p)}
@@ -62,7 +68,7 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .sec .fbk{background:#fff8e6;border:1px solid #f3d58a;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}.sec .fbk b{color:#92400e}
 .sec .evl{list-style:none;padding:0}.sec .evl li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:3px 0}
 .sec .evl .rm{border:0;background:none;color:#b91c1c;font-size:13px;cursor:pointer}
-#ftr{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;gap:8px;overflow-x:auto;white-space:nowrap;background:#fff;border-top:1px solid var(--bd);padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(15,23,42,.07)}
+#ftr{position:fixed;left:0;right:0;bottom:0;z-index:52;display:none;gap:8px;overflow-x:auto;white-space:nowrap;background:#fff;border-top:1px solid var(--bd);padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(15,23,42,.07)}
 #ftr.on{display:flex}#ftr .fc{flex:none;background:#f0faf9;border:1px solid var(--bd);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer}#ftr .fc.t{background:#fff4e0;border-color:#f3d58a}
 .mh .hr{display:flex;align-items:center;gap:8px}.mh .sv{padding:7px 16px;font-size:13px;border-radius:9px}
 .fam-ic{border:1px dashed #94a3b8;background:#fff;border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;padding:0;margin-left:8px;cursor:pointer;vertical-align:middle}.fam-ic.on{background:#e2e8f0;border-style:solid}
@@ -181,7 +187,11 @@ html,body{overflow-anchor:none}
   <div class="card" id="pc"></div>
 </div>
 
-<div class="page" id="ned" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Additional Notes</b><button onclick="saveNote()">Save</button></div><div class="card"><small class="pv">🔒 Only the profile owner can see this section.</small><textarea id="anote" placeholder="Write notes here..."></textarea></div></div>
+<div class="page" id="ned" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Additional Notes</b><button onclick="saveNote()">Save</button></div>
+  <div class="tb"><button type="button" onpointerdown="event.preventDefault()" onclick="nf('bold')"><b>B</b></button><button type="button" onpointerdown="event.preventDefault()" onclick="nf('italic')"><i>I</i></button><button type="button" onpointerdown="event.preventDefault()" onclick="nf('underline')"><u>U</u></button><span class="sep"></span>
+    <button type="button" class="sw" style="background:#111827" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#111827')"></button><button type="button" class="sw" style="background:#dc2626" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#dc2626')"></button><button type="button" class="sw" style="background:#2563eb" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#2563eb')"></button><button type="button" class="sw" style="background:#16a34a" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#16a34a')"></button><button type="button" class="sw" style="background:#ea580c" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#ea580c')"></button><button type="button" class="sw" style="background:#7c3aed" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#7c3aed')"></button><span class="sep"></span><button type="button" onpointerdown="event.preventDefault()" onclick="nf('removeFormat')" title="Clear formatting">Tx</button></div>
+  <div class="card"><small class="pv">🔒 Only the profile owner can see this section.</small><div id="nedit" contenteditable="true" spellcheck="false"></div></div></div>
+<div class="page" id="nsr" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Search notes</b><span></span></div><div class="card"><input id="nq" type="search" placeholder="Search in notes..." autocomplete="off" oninput="noteSearch()"><div id="nres"></div></div></div>
 <div class="page" id="cal" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Events</b><span></span></div><div class="card" id="calB"></div></div>
 <div class="modal" id="fm"><div class="mb" id="fmb"></div></div>
 <div class="page" id="drv" style="z-index:55"><div class="bar"><button onclick="back()">← Back</button><b id="drvT"></b><span></span></div><div class="card"><input id="q" type="search" placeholder="🔍 ফাইল খুঁজুন (বাংলা বা English)" autocomplete="off" enterkeyhint="search"><div id="qn"></div><div id="drvB"></div></div></div>
@@ -432,7 +442,7 @@ window.setAct = v => { actAs = v || null; render(); };
 
 /* ---------- Profile (full screen) ---------- */
 window.openP = id => {
-  if (!M[id]) return; cur = id; paint(); loadExtra(id).then(x => { if (cur === id && x.length) paint(); });
+  if (!M[id]) return; if (cur !== id) { notePg = 0; noteHi = -1; } cur = id; paint(); loadExtra(id).then(x => { if (cur === id && x.length) paint(); });
   if (!$("prof").classList.contains("open")) { $("prof").classList.add("open"); document.body.style.overflow = "hidden"; layer(() => { $("prof").classList.remove("open"); document.body.style.overflow = ""; }); }
   $("prof").scrollTop = 0;
 };
@@ -452,7 +462,7 @@ function paint() {
   const li = (k, h) => [k, h];
   const SECS = [
     ["Contact", [li("mail", m.mail ? `<li><b>Email:</b> <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a></li>` : ""), li("mobile", m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""), li("whatsapp", m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : "")]],
-    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", row("Birth Registration No", "birthReg")), li("smartId", row("Smart ID", "smartId")), li("nidForm", row("NID", "nidForm")), li("blood", row("Blood group", "blood")), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
+    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", row("Birth Registration No", "birthReg")), li("smartId", row("Smart ID", "smartId")), li("nidForm", row("NID", "nidForm")), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
     ["Education", [li("edu", m.edu ? `<li>${v("edu")}</li>` : "")]],
     ["Employment", [li("job", m.job ? `<li>${v("job")}</li>` : "")]],
     ["Family Details", [li("parents", par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""), li("father", row("Father", "father")), li("mother", row("Mother", "mother")), li("spouse", sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""), li("marr", row("Marriage Date", "marr", "marrA", "Actual date")), li("kids", kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : "")]]
@@ -474,8 +484,8 @@ function paint() {
   lastD = D;
   /* Additional Notes ও Events: শুধু প্রোফাইলের মালিক/যারা More information দেখতে পারেন; এখানে শুধু প্রদর্শন, এডিটর পূর্ণ পর্দায় খোলে */
   const priv = !can ? "" :
-    `<div class="sec"><h3 class="hh">Additional Notes<button type="button" class="ab" onclick="editNote()" aria-label="Edit notes">✎</button></h3><small class="pv">🔒 Only the profile owner can see this section.</small>${X.notes ? `<div class="nt">${esc(X.notes).replace(/\n/g, "<br>")}</div>` : `<div class="nt mu">No notes yet.</div>`}</div>`
-    + `<div class="sec"><h3 class="hh">Add Event<button type="button" class="ab" onclick="openCal()" aria-label="Add event">＋</button></h3><small class="pv">🔒 Only the profile owner can see this section.</small></div>`;
+    `<div class="sec" id="nsec"><h3 class="hh">Additional Notes<span class="hb"><button type="button" class="ab" onclick="openNsr()" aria-label="Search notes">🔍</button><button type="button" class="ab" onclick="editNote()" aria-label="Edit notes">✎</button></span></h3><small class="pv">🔒 Only the profile owner can see this section.</small><div id="nbody">${noteBody(X)}</div></div>`
+    + `<div class="evb"><button type="button" class="btn o sm" onclick="openCal()">📅 Events</button></div>`;
   $("pc").innerHTML = (m.photo ? `<img class="pimg${m.dod ? " dead" : ""}" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav${m.dod ? " dead" : ""}">${esc((m.name || "?")[0].toUpperCase())}</div>`)
     + `<h1${m.dod ? ' class="dead"' : ""}>${esc(m.name)}</h1><div class="fg">${folders}</div>`
     + secHtml + priv;
@@ -485,8 +495,85 @@ const saveEx = async (id, patch, msg) => {
   catch (e) { toast("Error: " + (e.code || e.message)); return false; }
 };
 const openPage = id => { if (!$(id).classList.contains("open")) { $(id).classList.add("open"); layer(() => $(id).classList.remove("open")); } };
-window.editNote = () => { const m = M[cur]; if (!m) return; $("anote").value = (EXD[m.id] || {}).notes || ""; openPage("ned"); };
-window.saveNote = async () => { const m = M[cur]; if (!m) return; if (await saveEx(m.id, { notes: $("anote").value.trim() }, "Note saved")) { history.back(); paint(); } };
+const NOTE_PAGE = 20; let notePg = 0, noteHi = -1;
+const rgb2hex = c => { const m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c || ""); return m ? "#" + [m[1], m[2], m[3]].map(n => (+n).toString(16).padStart(2, "0")).join("") : /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : ""; };
+/* যেকোনো HTML থেকে নিরাপদ লাইন-তালিকা (শুধু bold/italic/underline/রঙ) */
+function htmlToLines(root) {
+  const lines = [[]], brk = () => lines.push([]);
+  const walk = (n, st) => {
+    if (n.nodeType === 3) { const t = n.nodeValue.replace(/\u00a0/g, " ").replace(/[\r\n]+/g, " "); if (t) lines[lines.length - 1].push({ t, ...st }); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName; if (tag === "BR") { brk(); return; }
+    if (/^(SCRIPT|STYLE|IFRAME|OBJECT)$/.test(tag)) return;
+    const s2 = { ...st }, css = n.style || {};
+    if (tag === "B" || tag === "STRONG" || /^(bold|[6-9]00)$/.test(css.fontWeight || "")) s2.b = 1;
+    if (tag === "I" || tag === "EM" || css.fontStyle === "italic") s2.i = 1;
+    if (tag === "U" || /underline/.test(css.textDecoration || css.textDecorationLine || "")) s2.u = 1;
+    const col = tag === "FONT" && n.getAttribute("color") ? n.getAttribute("color") : css.color; if (col) { const h = rgb2hex(col); if (h) s2.c = h; }
+    const block = /^(DIV|P|LI|H[1-6]|UL|OL|BLOCKQUOTE)$/.test(tag);
+    if (block && lines[lines.length - 1].length) brk();
+    n.childNodes.forEach(c => walk(c, s2));
+    if (block && lines[lines.length - 1].length) brk();
+  };
+  root.childNodes.forEach(c => walk(c, {}));
+  while (lines.length && !lines[lines.length - 1].length) lines.pop();
+  return {
+    html: lines.map(l => l.map(r => { let h = esc(r.t); if (r.c) h = `<span style="color:${r.c}">${h}</span>`; if (r.u) h = `<u>${h}</u>`; if (r.i) h = `<i>${h}</i>`; if (r.b) h = `<b>${h}</b>`; return h; }).join("")),
+    plain: lines.map(l => l.map(r => r.t).join(""))
+  };
+}
+function noteLines(X) {
+  if (!((X.noteH != null ? X.noteH : X.notes) || "").trim()) return { html: [], plain: [] };
+  if (X.noteH != null) { const t = document.createElement("template"); t.innerHTML = X.noteH.split("\n").map(l => `<div>${l || "<br>"}</div>`).join(""); return htmlToLines(t.content); }
+  const pl = X.notes.split("\n"); return { html: pl.map(esc), plain: pl };
+}
+function noteBody(X) {
+  const L = noteLines(X).html; if (!L.length) return `<div class="nt mu">No notes yet.</div>`;
+  const pages = Math.ceil(L.length / NOTE_PAGE), pg = Math.min(notePg, pages - 1); notePg = pg;
+  return `<div class="nt">${L.slice(pg * NOTE_PAGE, (pg + 1) * NOTE_PAGE).map((h, i) => `<div class="nl${pg * NOTE_PAGE + i === noteHi ? " hl" : ""}">${h || "&nbsp;"}</div>`).join("")}</div>`
+    + (pages > 1 ? `<div class="np">${pg > 0 ? `<button type="button" class="ab" onclick="notePage(-1)" aria-label="Previous page">‹</button>` : ""}${pg < pages - 1 ? `<button type="button" class="ab" onclick="notePage(1)" aria-label="Next page">›</button>` : ""}</div>` : "");
+}
+const drawNote = () => { const m = M[cur], e = $("nbody"); if (m && e) e.innerHTML = noteBody(EXD[m.id] || {}); };
+window.notePage = d => { notePg = Math.max(0, notePg + d); noteHi = -1; drawNote(); };
+window.nf = (c, v) => { $("nedit").focus(); document.execCommand("styleWithCSS", false, true); document.execCommand(c, false, v || null); };
+window.editNote = () => {
+  const m = M[cur]; if (!m) return; const ed = $("nedit");
+  ed.innerHTML = noteLines(EXD[m.id] || {}).html.map(h => `<div>${h || "<br>"}</div>`).join("") || "<div><br></div>";
+  if (!ed.dataset.p) { ed.dataset.p = 1; ed.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); }); }
+  openPage("ned");
+};
+window.saveNote = async () => {
+  const m = M[cur]; if (!m) return; const r = htmlToLines($("nedit"));
+  if (await saveEx(m.id, { noteH: r.html.join("\n"), notes: r.plain.join("\n") }, "Note saved")) { notePg = 0; noteHi = -1; history.back(); paint(); }
+};
+/* ---------- নোটে শক্তিশালী (ভুল/সংক্ষেপ-সহনশীল) সার্চ ---------- */
+const nrm = x => (x || "").toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+const subseq = (a, b) => { let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
+const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); } return d[m][n]; };
+function tokScore(t, words, line) {
+  let best = 0;
+  for (const w of words) {
+    let sc = 0;
+    if (w === t) sc = 5; else if (w.startsWith(t)) sc = 4.5; else if (w.includes(t)) sc = 4;
+    else if (t.length >= 3 && w.length >= t.length && w[0] === t[0] && subseq(t, w)) sc = 3;
+    else { const lim = t.length >= 8 ? 2 : t.length >= 4 ? 1 : 0; if (lim) { const d = Math.min(lev(t, w), lev(t, w.slice(0, t.length + 1)), lev(t, w.slice(0, t.length))); if (d <= lim) sc = 2.6 - d * 0.5; } }
+    if (sc > best) best = sc;
+  }
+  if (!best && /^\d{3,}$/.test(t) && line.replace(/\D/g, "").includes(t)) best = 3.5;
+  if (!best && t.length >= 3 && line.replace(/\s/g, "").includes(t)) best = 2.5;
+  return best;
+}
+window.openNsr = () => { $("nq").value = ""; $("nres").innerHTML = ""; openPage("nsr"); setTimeout(() => $("nq").focus(), 80); };
+window.noteSearch = () => {
+  const m = M[cur]; if (!m) return; const toks = nrm($("nq").value).split(" ").filter(Boolean), out = $("nres");
+  if (!toks.length) { out.innerHTML = ""; return; }
+  const P = noteLines(EXD[m.id] || {}).plain, hits = [];
+  P.forEach((line, i) => { const n = nrm(line), words = n.split(" ").filter(Boolean); const sc = toks.map(t => tokScore(t, words, n)); const ok = sc.filter(x => x > 0).length; if (ok) hits.push({ i, ok, sc: sc.reduce((a, b) => a + b, 0) }); });
+  const full = hits.filter(h => h.ok === toks.length), use = (full.length ? full : hits.filter(h => h.ok >= Math.ceil(toks.length / 2))).sort((a, b) => b.sc - a.sc || a.i - b.i).slice(0, 40);
+  const hi = t => { let h = esc(t); toks.forEach(k => { const r = new RegExp("(" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"); h = h.replace(r, "<mark>$1</mark>"); }); return h; };
+  out.innerHTML = use.length ? use.map(h => `<div class="nr" onclick="noteGo(${h.i})"><small>Line ${h.i + 1}</small>${hi(P[h.i].slice(0, 160)) || "&nbsp;"}</div>`).join("") : `<div class="nt mu">কিছু পাওয়া যায়নি।</div>`;
+};
+window.noteGo = i => { notePg = Math.floor(i / NOTE_PAGE); noteHi = i; history.back(); setTimeout(() => { drawNote(); const e = document.querySelector("#nbody .hl"); (e || $("nsec")).scrollIntoView({ block: "center" }); }, 60); };
 /* ---------- Events: পূর্ণ পর্দার ক্যালেন্ডার ---------- */
 let calY = 0, calM = 0, calSel = "";
 const pad2 = n => String(n).padStart(2, "0"), ymd = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
