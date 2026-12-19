@@ -49,16 +49,18 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 #prof{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 #ned textarea{width:100%;min-height:62vh;padding:12px;border:1px solid var(--bd);border-radius:10px;outline:none;font:inherit;font-size:15px;line-height:1.6;resize:vertical}
 .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ch b{font-size:16px;color:var(--d)}
-.ch button{border:1px solid var(--bd);background:#fff;border-radius:10px;width:40px;height:36px;font-size:20px;cursor:pointer;color:var(--p)}
+.ch .cn{display:flex;gap:6px}.ch button{border:1px solid var(--bd);background:#fff;border-radius:10px;width:38px;height:36px;font-size:20px;cursor:pointer;color:var(--p)}
 .cw,.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cw span{font-size:11px;font-weight:700;color:var(--m);padding:4px 0}
 .cg button.cd{aspect-ratio:1;border:1px solid var(--bd);background:#fff;border-radius:10px;position:relative;font-size:14px;cursor:pointer;color:var(--d);padding:0}
 .cd.sel{background:var(--p)!important;color:#fff!important}.cd.tdy{border:2px solid #ba4141!important}
 .cd u{position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#ba4141}.cd.sel u{background:#fff}
 .cs{margin-top:14px;border-top:1px solid var(--bd);padding-top:10px}.cs h4{color:var(--p);margin-bottom:6px}
 .cs .el{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13.5px}.cs .el button{border:0;background:none;color:#b91c1c;font-size:14px;cursor:pointer}
-.cs input[type=text]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none;margin:6px 0;font-size:14px}.cs .ck{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:4px 0 10px}.cs .ck input{width:auto}
+.cs input[type=text]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none;margin:6px 0;font-size:14px}.cs textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none;margin:0 0 6px;font:inherit;font-size:14px}.cs .ed{display:block;font-size:12px;color:var(--m);margin:1px 0 0 22px;line-height:1.5}
+.cs .ck{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:4px 0 10px}.cs .ck input{width:auto}
 .rel .pos{flex-basis:100%;grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--m);margin-top:4px}.rel .pos span{flex:1}
 .rel .pos button{border:1px solid var(--bd);background:#f4f8f8;color:var(--d);border-radius:6px;width:28px;height:26px;font-size:11px;cursor:pointer;padding:0}
+.lk{font-size:9px;margin-right:4px;opacity:.65;vertical-align:middle}
 .xr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.xr .mv{flex:none;display:flex;gap:3px}
 .xr .mv button{border:1px solid var(--bd);background:#f4f8f8;color:var(--d);border-radius:6px;width:26px;height:24px;font-size:11px;cursor:pointer;padding:0}
 .pv{display:block;font-size:10px;color:var(--m);margin:-2px 0 8px}
@@ -471,7 +473,7 @@ function paint() {
   const valid = new Set(SECS.flatMap(([t, rs]) => ["§" + t, ...rs.map(r => r[0])]));
   const anc2 = e => valid.has(e.after) ? e.after : "kids";
   const D = [];
-  const xli = (e, i) => `<li><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</li>`;
+  const xli = (e, i) => `<li><span class="lk" title="Private">🔒</span><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</li>`;
   const xs = k => items.map((e, i) => [e, i]).filter(([e]) => anc2(e) === k);
   const secHtml = SECS.map(([t, rs]) => {
     const loc = [], lis = [];
@@ -484,8 +486,8 @@ function paint() {
   lastD = D;
   /* Additional Notes ও Events: শুধু প্রোফাইলের মালিক/যারা More information দেখতে পারেন; এখানে শুধু প্রদর্শন, এডিটর পূর্ণ পর্দায় খোলে */
   const priv = !can ? "" :
-    `<div class="sec" id="nsec"><h3 class="hh">Additional Notes<span class="hb"><button type="button" class="ab" onclick="openNsr()" aria-label="Search notes">🔍</button><button type="button" class="ab" onclick="editNote()" aria-label="Edit notes">✎</button></span></h3><small class="pv">🔒 Only the profile owner can see this section.</small><div id="nbody">${noteBody(X)}</div></div>`
-    + `<div class="evb"><button type="button" class="btn o sm" onclick="openCal()">📅 Events</button></div>`;
+    `<div class="evb"><button type="button" class="btn o sm" onclick="openCal()">📅 Events</button></div>`
+    + `<div class="sec" id="nsec"><h3 class="hh">Additional Notes<span class="hb"><button type="button" class="ab" onclick="openNsr()" aria-label="Search notes">🔍</button><button type="button" class="ab" onclick="editNote()" aria-label="Edit notes">✎</button></span></h3><small class="pv">🔒 Only the profile owner can see this section.</small><div id="nbody">${noteBody(X)}</div></div>`;
   $("pc").innerHTML = (m.photo ? `<img class="pimg${m.dod ? " dead" : ""}" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav${m.dod ? " dead" : ""}">${esc((m.name || "?")[0].toUpperCase())}</div>`)
     + `<h1${m.dod ? ' class="dead"' : ""}>${esc(m.name)}</h1><div class="fg">${folders}</div>`
     + secHtml + priv;
@@ -579,21 +581,21 @@ let calY = 0, calM = 0, calSel = "";
 const pad2 = n => String(n).padStart(2, "0"), ymd = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
 const evOn = d => ((EXD[cur] || {}).events || []).filter(e => e.d === d || (e.y && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.d.slice(5) === d.slice(5) && e.d.slice(0, 4) < d.slice(0, 4)));
 window.openCal = () => { const m = M[cur]; if (!m) return; const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = ymd(calY, calM, t.getDate()); drawCal(); openPage("cal"); };
-window.calNav = n => { calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } drawCal(); };
+window.calNav = n => { calM += n; while (calM < 0) { calM += 12; calY--; } while (calM > 11) { calM -= 12; calY++; } drawCal(); };
 window.calPick = d => { calSel = d; drawCal(); };
 function drawCal() {
   const first = new Date(calY, calM, 1).getDay(), dim = new Date(calY, calM + 1, 0).getDate(), n = new Date(), today = ymd(n.getFullYear(), n.getMonth(), n.getDate());
   let cells = ""; for (let i = 0; i < first; i++) cells += "<i></i>";
   for (let d = 1; d <= dim; d++) { const k = ymd(calY, calM, d); cells += `<button type="button" class="cd${k === calSel ? " sel" : ""}${k === today ? " tdy" : ""}" onclick="calPick('${k}')">${d}${evOn(k).length ? "<u></u>" : ""}</button>`; }
   const sel = evOn(calSel), bn = x => x.toLocaleString("bn-BD");
-  $("calB").innerHTML = `<div class="ch"><button type="button" onclick="calNav(-1)">‹</button><b>${MONTHS[calM]} ${calY}</b><button type="button" onclick="calNav(1)">›</button></div>
+  $("calB").innerHTML = `<div class="ch"><span class="cn"><button type="button" onclick="calNav(-12)" aria-label="Previous year">«</button><button type="button" onclick="calNav(-1)" aria-label="Previous month">‹</button></span><b>${MONTHS[calM]} ${calY}</b><span class="cn"><button type="button" onclick="calNav(1)" aria-label="Next month">›</button><button type="button" onclick="calNav(12)" aria-label="Next year">»</button></span></div>
     <div class="cw">${["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(x => `<span>${x}</span>`).join("")}</div><div class="cg">${cells}</div>
-    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} বছর আগের)</small>` : ""}</span><button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button></div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
-    <input type="text" id="evT" placeholder="Event title" autocomplete="off"><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label><button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
+    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.n ? `<small class="ed">${esc(e.n).replace(/\n/g, "<br>")}</small>` : ""}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} বছর আগের)</small>` : ""}</span><button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button></div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
+    <input type="text" id="evT" placeholder="Event title" autocomplete="off"><textarea id="evN" rows="2" placeholder="Description (optional)"></textarea><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label><button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
 }
 window.addEv = async () => {
   const m = M[cur]; if (!m) return; const t = $("evT").value.trim(); if (!t) return toast("Event title দিন");
-  const events = [...((EXD[m.id] || {}).events || []), { id: "v" + Date.now().toString(36), t, d: calSel, y: $("evY").checked ? 1 : 0 }];
+  const events = [...((EXD[m.id] || {}).events || []), { id: "v" + Date.now().toString(36), t, d: calSel, y: $("evY").checked ? 1 : 0, ...($("evN").value.trim() ? { n: $("evN").value.trim() } : {}) }];
   if (await saveEx(m.id, { events }, "Event saved")) { drawCal(); refreshFooter(); }
 };
 window.delEv = async id => {
@@ -1152,12 +1154,17 @@ window.seed = async () => {
 };
 
 /* ---------- Session ---------- */
+function autoOpen() { // লগিন করা ইউজারের Email কোনো প্রোফাইলের মালিক হলে সরাসরি সেই প্রোফাইল (Back করলে ট্রি)
+  if (window._autoOpened || !me || ssG("hc_reopen")) return;
+  const m = list.find(x => ident(x) === me); if (!m) return;
+  window._autoOpened = 1; openP(m.id);
+}
 function start(user) {
   me = user.email.toLowerCase().trim(); started = true;
   lsS("fp_user", { email: me }); lsS("hc_email", me); lsS("hc_signed", true);
 }
 const cu = lsG("fp_user", null), cc = lsG("fp_cache", null);
-if (cu && cc && cc.u === cu.email) { me = cu.email; list = cc.list || []; index(); started = true; showApp(); render(); }
+if (cu && cc && cc.u === cu.email) { me = cu.email; list = cc.list || []; index(); started = true; showApp(); render(); autoOpen(); }
 else showLoad("Loading...");
 
 let authResult = readAuthResult();
@@ -1176,7 +1183,7 @@ onAuthStateChanged(auth, async user => {
     if (!hasAccess()) { list = []; }
     render();
     if (isAdm()) migrateExtra().then(migrateOwned);
-    const back_ = ssG("hc_reopen"); if (back_) { ssD("hc_reopen"); const [pid, dirs] = JSON.parse(back_); openP(pid); dirs.forEach(d => openFolder("folders/" + d.id, d.title)); }
+    const back_ = ssG("hc_reopen"); if (back_) { window._autoOpened = 1; ssD("hc_reopen"); const [pid, dirs] = JSON.parse(back_); openP(pid); dirs.forEach(d => openFolder("folders/" + d.id, d.title)); } else autoOpen();
   } else {
     if (bridging) return;
     try { localStorage.removeItem("fp_user"); } catch (e) {}
