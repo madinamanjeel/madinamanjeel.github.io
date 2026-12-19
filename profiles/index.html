@@ -251,10 +251,19 @@ let me = null, actAs = null, list = [], M = {}, cur = null, editId = null, itemK
 const isAdm = () => me === ADMIN;
 
 /* ---------- Layers: back বাটন শুধু মেইন পেইজে ফেরাবে (কখনো আগের অন্য পেইজে নয়) ---------- */
-const L = [];
-function layer(close) { L.push(close); history.pushState({ l: L.length }, ""); }
-window.addEventListener("popstate", () => { const n = (history.state && history.state.l) || 0; while (L.length > n) L.pop()(); });
-window.back = () => history.back();
+const L = []; let pushed = 0, armed = false;
+/* ব্রাউজার ইউজার-স্পর্শ ছাড়া তৈরি history এন্ট্রি Back-এ বাদ দেয়; তাই পেইজ লোডের সময় নিজে-খোলা স্তরের এন্ট্রি প্রথম স্পর্শে তৈরি হয় */
+const activated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+function flushLayers() { while (pushed < L.length) { pushed++; history.pushState({ l: pushed }, ""); } }
+function armFlush() {
+  if (armed) return; armed = true;
+  const ev = ["click", "touchend", "pointerup", "keydown"];
+  const f = () => { if (!activated()) return; ev.forEach(t => removeEventListener(t, f, true)); armed = false; flushLayers(); };
+  ev.forEach(t => addEventListener(t, f, true));
+}
+function layer(close) { L.push(close); if (activated()) flushLayers(); else armFlush(); }
+window.addEventListener("popstate", () => { const n = (history.state && history.state.l) || 0; while (L.length > n) L.pop()(); pushed = n; });
+window.back = () => { if (L.length > pushed) L.pop()(); else history.back(); };
 history.replaceState(null, "");
 
 /* ---------- Google OAuth login (মেডিকেল পেইজের মতোই) ---------- */
@@ -330,11 +339,12 @@ async function load() {
   try { u = (await getDocsFromServer(uq)).docs; } catch (e) { try { u = (await getDocs(uq)).docs; } catch (e2) { u = []; } }
   if (!s.docs.length && !u.length && !isAdm()) return { err: { code: "permission-denied" } };
   list = [...s.docs.map(d => ({ id: d.id, ...d.data(), _c: "fam_members" })), ...u.map(d => ({ id: d.id, ...d.data(), _c: "fam_u" }))];
+  try { SHARED = (await getDocs(collection(db, "fam_events"))).docs.map(d => ({ id: d.id, ...d.data(), s: 1 })); } catch (e) { SHARED = []; } // এডমিনের সবার জন্য ইভেন্ট
   index(); lsS("fp_cache", { u: me, list });
   return {};
 }
 /* More information: আলাদা সাব-কালেকশনে (fam_members/{id}/private/extra), যাতে rules দিয়ে সত্যিই লুকানো যায় */
-const EX = {}, EXD = {};
+const EX = {}, EXD = {}; let SHARED = [];
 const exRef = id => doc(db, colOf(id), id, "private", "extra");
 let lastD = [];
 const colOf = id => (M[id] && M[id]._c) || "fam_members";
@@ -581,7 +591,7 @@ window.noteGo = i => { notePg = Math.floor(i / NOTE_PAGE); noteHi = i; history.b
 /* ---------- Events: পূর্ণ পর্দার ক্যালেন্ডার ---------- */
 let calY = 0, calM = 0, calSel = "";
 const pad2 = n => String(n).padStart(2, "0"), ymd = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
-const evOn = d => ((EXD[cur] || {}).events || []).filter(e => e.d === d || (e.y && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.d.slice(5) === d.slice(5) && e.d.slice(0, 4) < d.slice(0, 4)));
+const evOn = d => [...((EXD[cur] || {}).events || []), ...SHARED].filter(e => e.d === d || (e.y && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.d.slice(5) === d.slice(5) && e.d.slice(0, 4) < d.slice(0, 4)));
 window.openCal = () => { const m = M[cur]; if (!m) return; const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = ymd(calY, calM, t.getDate()); drawCal(); openPage("cal"); };
 window.calNav = n => { calM += n; while (calM < 0) { calM += 12; calY--; } while (calM > 11) { calM -= 12; calY++; } drawCal(); };
 window.calPick = d => { calSel = d; drawCal(); };
@@ -601,16 +611,26 @@ function drawCal() {
   const sel = evOn(calSel), bn = x => x.toLocaleString("bn-BD");
   $("calB").innerHTML = `<div class="ch"><button type="button" onclick="calNav(-1)" aria-label="Previous month">‹</button><span class="cy"><b>${MONTHS[calM]}</b><button type="button" class="yb" onclick="calYearMode()">${calY} ▾</button></span><button type="button" onclick="calNav(1)" aria-label="Next month">›</button></div>
     <div class="cw">${["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(x => `<span>${x}</span>`).join("")}</div><div class="cg">${cells}</div>
-    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.n ? `<small class="ed">${esc(e.n).replace(/\n/g, "<br>")}</small>` : ""}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} বছর আগের)</small>` : ""}</span><button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button></div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
-    <input type="text" id="evT" placeholder="Event title" autocomplete="off"><textarea id="evN" rows="2" placeholder="Description (optional)"></textarea><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label><button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
+    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.s ? "🏷️ " : e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.n ? `<small class="ed">${esc(e.n).replace(/\n/g, "<br>")}</small>` : ""}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} বছর আগের)</small>` : ""}</span>${!e.s || isAdm() ? `<button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button>` : ""}</div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
+    <input type="text" id="evT" placeholder="Event title" autocomplete="off"><textarea id="evN" rows="2" placeholder="Description (optional)"></textarea><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label>${isAdm() ? `<label class="ck"><input type="checkbox" id="evS" checked> সব account-এ (ফুটারে) দেখাও — Family event</label>` : ""}<button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
 }
 window.addEv = async () => {
   const m = M[cur]; if (!m) return; const t = $("evT").value.trim(); if (!t) return toast("Event title দিন");
-  const events = [...((EXD[m.id] || {}).events || []), { id: "v" + Date.now().toString(36), t, d: calSel, y: $("evY").checked ? 1 : 0, ...($("evN").value.trim() ? { n: $("evN").value.trim() } : {}) }];
-  if (await saveEx(m.id, { events }, "Event saved")) { drawCal(); refreshFooter(); }
+  const ev = { id: "v" + Date.now().toString(36), t, d: calSel, y: $("evY").checked ? 1 : 0, ...($("evN").value.trim() ? { n: $("evN").value.trim() } : {}) };
+  if (isAdm() && $("evS") && $("evS").checked) {
+    try { await setDoc(doc(db, "fam_events", ev.id), { ...ev, by: me }); SHARED.push({ ...ev, s: 1 }); toast("Family event saved"); drawCal(); refreshFooter(); }
+    catch (e) { toast("Error: " + (e.code || e.message)); }
+    return;
+  }
+  if (await saveEx(m.id, { events: [...((EXD[m.id] || {}).events || []), ev] }, "Event saved")) { drawCal(); refreshFooter(); }
 };
 window.delEv = async id => {
   const m = M[cur]; if (!m) return;
+  if (SHARED.some(e => e.id === id)) {
+    if (!isAdm()) return;
+    try { await deleteDoc(doc(db, "fam_events", id)); SHARED = SHARED.filter(e => e.id !== id); drawCal(); refreshFooter(); } catch (e) { toast("Error: " + (e.code || e.message)); }
+    return;
+  }
   if (await saveEx(m.id, { events: ((EXD[m.id] || {}).events || []).filter(e => e.id !== id) })) { drawCal(); refreshFooter(); }
 };
 /* ---------- সম্পাদনায়: More information-এর প্রোফাইলে অবস্থান (▲▼) ---------- */
@@ -665,15 +685,20 @@ async function refreshFooter() {
     if (full(md) && !seen.has(key)) { seen.add(key); const r = soon(md); if (r) out.push({ diff: r.diff, id: m.id, h: `💍 <b>${esc(manFirst(m, sp).map(x => x.name).join(" & "))}</b> · ${on(r.diff)}${r.n > 0 ? " · " + bn2(r.n) + " বছর" : ""}` }); }
     if (full(m.dod)) { const r = soon(m.dod); if (r) out.push({ diff: r.diff, id: m.id, h: `🕊️ <b>${esc(m.name)}</b> · মৃত্যুবার্ষিকী · ${on(r.diff)}${r.n > 0 ? " · " + bn2(r.n) + " বছর" : ""}` }); }
   });
+  const addEv = (e, id) => {
+    if (!full(e.d)) return;
+    const tag = id ? "" : " family";
+    if (e.y) { const r = soon(e.d); if (r && r.n > 0) { out.push({ diff: r.diff, id, t: 1, h: r.diff === 0 ? `🕰️ <b>${esc(e.t)}</b> · ${bn2(r.n)} বছর আগে আজকের দিনে` : `🕰️ <b>${esc(e.t)}</b> · ${on(r.diff)} · ${bn2(r.n)} বছর পূর্তি` }); return; } }
+    const diff = Math.round((new Date(...e.d.split("-").map((n, i) => i === 1 ? n - 1 : +n)) - t0) / 864e5);
+    if (diff >= 0 && diff <= 3) out.push({ diff, id, t: 1, h: `${id ? "📌" : "🏷️"} <b>${esc(e.t)}</b> · ${on(diff)}` });
+  };
   for (const m of list.filter(x => acc(x).includes(me) && canEdit(x))) { // নিজের প্রোফাইলের ব্যক্তিগত ইভেন্ট
     await loadExtra(m.id);
-    ((EXD[m.id] || {}).events || []).forEach(e => {
-      if (!full(e.d)) return;
-      if (e.y) { const r = soon(e.d); if (r && r.n > 0) { out.push({ diff: r.diff, id: m.id, t: 1, h: r.diff === 0 ? `🕰️ <b>${esc(e.t)}</b> · ${bn2(r.n)} বছর আগে আজকের দিনে` : `🕰️ <b>${esc(e.t)}</b> · ${on(r.diff)} · ${bn2(r.n)} বছর পূর্তি` }); return; } }
-      const diff = Math.round((new Date(...e.d.split("-").map((n, i) => i === 1 ? n - 1 : +n)) - t0) / 864e5); if (diff >= 0 && diff <= 3) out.push({ diff, id: m.id, t: 1, h: `📌 <b>${esc(e.t)}</b> · ${on(diff)}` }); });
+    ((EXD[m.id] || {}).events || []).forEach(e => addEv(e, m.id));
   }
+  SHARED.forEach(e => addEv(e, null)); // এডমিনের Family event: সবার ফুটারে
   out.sort((p, q) => p.diff - q.diff);
-  el.innerHTML = out.map(o => `<span class="fc${o.t ? " t" : ""}" onclick="openP('${o.id}')">${o.h}</span>`).join("");
+  el.innerHTML = out.map(o => `<span class="fc${o.t ? " t" : ""}"${o.id ? ` onclick="openP('${o.id}')"` : ""}>${o.h}</span>`).join("");
   el.classList.toggle("on", out.length > 0);
 }
 /* ---------- Drive explorer ---------- */
