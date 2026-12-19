@@ -596,7 +596,7 @@ const autoEvents = () => {
   const out = [], seen = new Set(), full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
   list.filter(m => m._c === "fam_members" && !m.owner).forEach(m => {
     if (!m.dod) { const d = m.dobA || m.dob; if (full(d)) out.push({ id: "ab" + m.id, t: "🎂 " + m.name + " এর জন্মদিন", d, y: 1, auto: 1 }); }
-    const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|"), md = m.marrA || m.marr;
+    const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|"), md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr);
     if (full(md) && !seen.has(key)) { seen.add(key); out.push({ id: "am" + m.id, t: "💍 " + manFirst(m, sp).map(x => x.name).join(" & ") + " এর বিবাহবার্ষিকী", d: md, y: 1, auto: 1 }); }
     if (full(m.dod)) out.push({ id: "ad" + m.id, t: "🕊️ " + m.name + " এর মৃত্যুবার্ষিকী", d: m.dod, y: 1, auto: 1 });
   });
@@ -692,7 +692,7 @@ async function refreshFooter() {
   const out = [], seen = new Set();
   list.filter(m => m._c === "fam_members" && !m.owner).forEach(m => { // শুধু এডমিনের যোগ করা সদস্য; Actual date থাকলে সেটাই
     if (!m.dod) { const d = m.dobA || m.dob; if (full(d)) { const r = soon(d); if (r) out.push({ diff: r.diff, id: m.id, h: `🎂 <b>${esc(m.name)}</b> · ${on(r.diff)}${r.n > 0 ? " · " + bn2(r.n) + " বছর" : ""}` }); } }
-    const md = m.marrA || m.marr, sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|");
+    const sp = M[m.spouseId], md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr), key = [m.id, m.spouseId].sort().join("|");
     if (full(md) && !seen.has(key)) { seen.add(key); const r = soon(md); if (r) out.push({ diff: r.diff, id: m.id, h: `💍 <b>${esc(manFirst(m, sp).map(x => x.name).join(" & "))}</b> · ${on(r.diff)}${r.n > 0 ? " · " + bn2(r.n) + " বছর" : ""}` }); }
     if (full(m.dod)) { const r = soon(m.dod); if (r) out.push({ diff: r.diff, id: m.id, h: `🕊️ <b>${esc(m.name)}</b> · মৃত্যুবার্ষিকী · ${on(r.diff)}${r.n > 0 ? " · " + bn2(r.n) + " বছর" : ""}` }); }
   });
