@@ -38,6 +38,21 @@ button,input,select,textarea{font-family:inherit;font-size:13px}
 .inl{margin:8px 0 2px 10px}.inl>summary{cursor:pointer;list-style:none;display:inline-block;font-size:12px;font-weight:700;color:#475569;background:#fff;border:1px dashed #94a3b8;border-radius:20px;padding:4px 12px}
 .inl>summary::-webkit-details-marker{display:none}.inl>summary small{font-weight:500;color:var(--m)}.inl[open]>summary{background:#f1f5f9}
 .inl-body{margin-top:6px;padding:4px 0 8px 6px;border-left:2px dashed #94a3b8;background:var(--bg)}.inl-body>ul{margin:0 0 0 6px;padding-left:10px;border:0}.inl-body>ul>li::before,.inl-body>ul>li::after{display:none}
+.sec h3.hh{display:flex;justify-content:space-between;align-items:center}
+.ab{border:1px solid #ba4141;color:#ba4141;background:#fff;border-radius:50%;width:26px;height:26px;font-size:14px;line-height:1;padding:0;cursor:pointer}
+.nt{font-size:13.5px;line-height:1.7;word-break:break-word}.nt.mu{color:var(--m)}
+#ned textarea{width:100%;min-height:62vh;padding:12px;border:1px solid var(--bd);border-radius:10px;outline:none;font:inherit;font-size:15px;line-height:1.6;resize:vertical}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ch b{font-size:16px;color:var(--d)}
+.ch button{border:1px solid var(--bd);background:#fff;border-radius:10px;width:40px;height:36px;font-size:20px;cursor:pointer;color:var(--p)}
+.cw,.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cw span{font-size:11px;font-weight:700;color:var(--m);padding:4px 0}
+.cg button.cd{aspect-ratio:1;border:1px solid var(--bd);background:#fff;border-radius:10px;position:relative;font-size:14px;cursor:pointer;color:var(--d);padding:0}
+.cd.sel{background:var(--p)!important;color:#fff!important}.cd.tdy{border:2px solid #ba4141!important}
+.cd u{position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#ba4141}.cd.sel u{background:#fff}
+.cs{margin-top:14px;border-top:1px solid var(--bd);padding-top:10px}.cs h4{color:var(--p);margin-bottom:6px}
+.cs .el{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13.5px}.cs .el button{border:0;background:none;color:#b91c1c;font-size:14px;cursor:pointer}
+.cs input[type=text]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none;margin:6px 0;font-size:14px}.cs .ck{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:4px 0 10px}.cs .ck input{width:auto}
+.rel .pos{flex-basis:100%;grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--m);margin-top:4px}.rel .pos span{flex:1}
+.rel .pos button{border:1px solid var(--bd);background:#f4f8f8;color:var(--d);border-radius:6px;width:28px;height:26px;font-size:11px;cursor:pointer;padding:0}
 .xr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.xr .mv{flex:none;display:flex;gap:3px}
 .xr .mv button{border:1px solid var(--bd);background:#f4f8f8;color:var(--d);border-radius:6px;width:26px;height:24px;font-size:11px;cursor:pointer;padding:0}
 .pv{display:block;font-size:10px;color:var(--m);margin:-2px 0 8px}
@@ -166,6 +181,8 @@ html,body{overflow-anchor:none}
   <div class="card" id="pc"></div>
 </div>
 
+<div class="page" id="ned" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Additional Notes</b><button onclick="saveNote()">Save</button></div><div class="card"><small class="pv">🔒 Only the profile owner can see this section.</small><textarea id="anote" placeholder="Write notes here..."></textarea></div></div>
+<div class="page" id="cal" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Events</b><span></span></div><div class="card" id="calB"></div></div>
 <div class="modal" id="fm"><div class="mb" id="fmb"></div></div>
 <div class="page" id="drv" style="z-index:55"><div class="bar"><button onclick="back()">← Back</button><b id="drvT"></b><span></span></div><div class="card"><input id="q" type="search" placeholder="🔍 ফাইল খুঁজুন (বাংলা বা English)" autocomplete="off" enterkeyhint="search"><div id="qn"></div><div id="drvB"></div></div></div>
 <div id="vw"><div class="bar"><button onclick="back()">← Back</button><b id="vT"></b><span id="vC"></span><a id="vD" title="Download" aria-label="Download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg></a></div>
@@ -444,7 +461,7 @@ function paint() {
   const valid = new Set(SECS.flatMap(([t, rs]) => ["§" + t, ...rs.map(r => r[0])]));
   const anc2 = e => valid.has(e.after) ? e.after : "kids";
   const D = [];
-  const xli = (e, i) => `<li class="xr"><span><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</span>${can ? `<span class="mv"><button type="button" onclick="mvX(${i},-1)" aria-label="Up">▲</button><button type="button" onclick="mvX(${i},1)" aria-label="Down">▼</button></span>` : ""}</li>`;
+  const xli = (e, i) => `<li><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</li>`;
   const xs = k => items.map((e, i) => [e, i]).filter(([e]) => anc2(e) === k);
   const secHtml = SECS.map(([t, rs]) => {
     const loc = [], lis = [];
@@ -455,17 +472,10 @@ function paint() {
     return sec(t, `<ul>${lis.join("")}</ul>`);
   }).join("");
   lastD = D;
-  /* Additional Notes ও Events: শুধু প্রোফাইলের মালিক/যারা More information দেখতে পারেন */
-  const nowD = new Date(), Y = nowD.getFullYear(), md = String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
-  const evs = (X.events || []).slice().sort((p, q) => (q.d || "").localeCompare(p.d || ""));
-  const fb = evs.filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.d.slice(5) === md && +e.d.slice(0, 4) <= Y);
-  const bn = n => n.toLocaleString("bn-BD");
+  /* Additional Notes ও Events: শুধু প্রোফাইলের মালিক/যারা More information দেখতে পারেন; এখানে শুধু প্রদর্শন, এডিটর পূর্ণ পর্দায় খোলে */
   const priv = !can ? "" :
-    `<div class="sec"><h3>Additional Notes</h3><small class="pv">🔒 Only the profile owner can see this section.</small><textarea id="anote" rows="4" placeholder="Write notes here...">${esc(X.notes || "")}</textarea><button type="button" class="btn sm" onclick="saveNote()">Save note</button></div>`
-    + `<div class="sec"><h3>Add Event</h3><small class="pv">🔒 Only the profile owner can see this section.</small>
-      <div class="evf"><input type="text" id="evT" placeholder="Event title" autocomplete="off"><div class="dt"><input type="text" id="evD" placeholder="Date" autocomplete="off"><span class="cal">📅<input type="date" tabindex="-1" onchange="document.getElementById('evD').value=this.value"></span></div><button type="button" class="btn sm" onclick="addEv()">+ Add Event</button></div>
-      ${evs.length ? `<ul class="evl">${evs.map(e => `<li><span><b>${esc(fmt(e.d))}</b> — ${esc(e.t)}</span><button type="button" class="rm" onclick="delEv('${e.id}')" aria-label="Delete">✕</button></li>`).join("")}</ul>` : ""}
-      ${fb.length ? `<div class="fbk"><b>🕰️ Flashback</b>${fb.map(e => { const y = +e.d.slice(0, 4); return `<div>${y === Y ? "আজ" : bn(Y - y) + " বছর আগে আজকের দিনে"}: ${esc(e.t)}</div>`; }).join("")}</div>` : ""}</div>`;
+    `<div class="sec"><h3 class="hh">Additional Notes<button type="button" class="ab" onclick="editNote()" aria-label="Edit notes">✎</button></h3><small class="pv">🔒 Only the profile owner can see this section.</small>${X.notes ? `<div class="nt">${esc(X.notes).replace(/\n/g, "<br>")}</div>` : `<div class="nt mu">No notes yet.</div>`}</div>`
+    + `<div class="sec"><h3 class="hh">Add Event<button type="button" class="ab" onclick="openCal()" aria-label="Add event">＋</button></h3><small class="pv">🔒 Only the profile owner can see this section.</small></div>`;
   $("pc").innerHTML = (m.photo ? `<img class="pimg${m.dod ? " dead" : ""}" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav${m.dod ? " dead" : ""}">${esc((m.name || "?")[0].toUpperCase())}</div>`)
     + `<h1${m.dod ? ' class="dead"' : ""}>${esc(m.name)}</h1><div class="fg">${folders}</div>`
     + secHtml + priv;
@@ -474,28 +484,66 @@ const saveEx = async (id, patch, msg) => {
   try { await setDoc(exRef(id), patch, { merge: true }); EXD[id] = { ...(EXD[id] || {}), ...patch }; if (patch.items) EX[id] = patch.items; if (msg) toast(msg); return true; }
   catch (e) { toast("Error: " + (e.code || e.message)); return false; }
 };
-window.mvX = async (i, dir) => {
-  const m = M[cur]; if (!m) return;
-  const items = [...(EX[m.id] ?? m.extra ?? [])].map(e => ({ ...e })), D = [...lastD], pos = D.indexOf("x" + i), np = pos + dir;
-  if (pos < 0 || np < 1 || np >= D.length) return;
-  [D[pos], D[np]] = [D[np], D[pos]];
-  let last = D[0];
-  D.forEach(t => { if (t[0] === "x") items[+t.slice(1)].after = last; else last = t; });
-  const ordered = D.filter(t => t[0] === "x").map(t => items[+t.slice(1)]);
-  if (await saveEx(m.id, { items: ordered })) paint();
-};
-window.saveNote = () => { const m = M[cur]; if (m) saveEx(m.id, { notes: $("anote").value.trim() }, "Note saved"); };
+const openPage = id => { if (!$(id).classList.contains("open")) { $(id).classList.add("open"); layer(() => $(id).classList.remove("open")); } };
+window.editNote = () => { const m = M[cur]; if (!m) return; $("anote").value = (EXD[m.id] || {}).notes || ""; openPage("ned"); };
+window.saveNote = async () => { const m = M[cur]; if (!m) return; if (await saveEx(m.id, { notes: $("anote").value.trim() }, "Note saved")) { history.back(); paint(); } };
+/* ---------- Events: পূর্ণ পর্দার ক্যালেন্ডার ---------- */
+let calY = 0, calM = 0, calSel = "";
+const pad2 = n => String(n).padStart(2, "0"), ymd = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+const evOn = d => ((EXD[cur] || {}).events || []).filter(e => e.d === d || (e.y && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.d.slice(5) === d.slice(5) && e.d.slice(0, 4) < d.slice(0, 4)));
+window.openCal = () => { const m = M[cur]; if (!m) return; const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = ymd(calY, calM, t.getDate()); drawCal(); openPage("cal"); };
+window.calNav = n => { calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } drawCal(); };
+window.calPick = d => { calSel = d; drawCal(); };
+function drawCal() {
+  const first = new Date(calY, calM, 1).getDay(), dim = new Date(calY, calM + 1, 0).getDate(), n = new Date(), today = ymd(n.getFullYear(), n.getMonth(), n.getDate());
+  let cells = ""; for (let i = 0; i < first; i++) cells += "<i></i>";
+  for (let d = 1; d <= dim; d++) { const k = ymd(calY, calM, d); cells += `<button type="button" class="cd${k === calSel ? " sel" : ""}${k === today ? " tdy" : ""}" onclick="calPick('${k}')">${d}${evOn(k).length ? "<u></u>" : ""}</button>`; }
+  const sel = evOn(calSel), bn = x => x.toLocaleString("bn-BD");
+  $("calB").innerHTML = `<div class="ch"><button type="button" onclick="calNav(-1)">‹</button><b>${MONTHS[calM]} ${calY}</b><button type="button" onclick="calNav(1)">›</button></div>
+    <div class="cw">${["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(x => `<span>${x}</span>`).join("")}</div><div class="cg">${cells}</div>
+    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} বছর আগের)</small>` : ""}</span><button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button></div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
+    <input type="text" id="evT" placeholder="Event title" autocomplete="off"><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label><button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
+}
 window.addEv = async () => {
-  const m = M[cur]; if (!m) return;
-  const t = $("evT").value.trim(), d = normDate($("evD").value);
-  if (!t || !d) return toast("Event title ও date দিন");
-  const events = [...((EXD[m.id] || {}).events || []), { id: "v" + Date.now().toString(36), t, d }];
-  if (await saveEx(m.id, { events })) { paint(); refreshFooter(); }
+  const m = M[cur]; if (!m) return; const t = $("evT").value.trim(); if (!t) return toast("Event title দিন");
+  const events = [...((EXD[m.id] || {}).events || []), { id: "v" + Date.now().toString(36), t, d: calSel, y: $("evY").checked ? 1 : 0 }];
+  if (await saveEx(m.id, { events }, "Event saved")) { drawCal(); refreshFooter(); }
 };
 window.delEv = async id => {
   const m = M[cur]; if (!m) return;
-  const events = ((EXD[m.id] || {}).events || []).filter(e => e.id !== id);
-  if (await saveEx(m.id, { events })) { paint(); refreshFooter(); }
+  if (await saveEx(m.id, { events: ((EXD[m.id] || {}).events || []).filter(e => e.id !== id) })) { drawCal(); refreshFooter(); }
+};
+/* ---------- সম্পাদনায়: More information-এর প্রোফাইলে অবস্থান (▲▼) ---------- */
+const LAY = [["Contact", [["mail", "Email"], ["mobile", "Mobile"], ["whatsapp", "WhatsApp"]]], ["Personal Information", [["name", "Full Name"], ["dob", "Date of Birth"], ["dod", "Date of Death"], ["address", "Permanent Address"], ["present", "Present Address"], ["motherland", "Motherland"], ["birthReg", "Birth Registration No"], ["smartId", "Smart ID"], ["nidForm", "NID"], ["blood", "Blood group"], ["nation", "Nationality"], ["religion", "Religion"]]], ["Education", [["edu", "Education"]]], ["Employment", [["job", "Employment"]]], ["Family Details", [["parents", "Parents (tree)"], ["father", "Father"], ["mother", "Mother"], ["spouse", "Wife/Husband"], ["marr", "Marriage Date"], ["kids", "Children"]]]];
+const visK = (m, k) => k === "name" || (m && (k === "parents" ? !!M[m.parentId] : k === "spouse" ? !!M[m.spouseId] : k === "kids" ? list.some(c => c.parentId === m.id || (m.spouseId && c.parentId === m.spouseId)) : !!m[k]));
+function layoutD(m, items) {
+  const valid = new Set(LAY.flatMap(([t, rs]) => ["§" + t, ...rs.map(r => r[0])])), anc2 = e => valid.has(e.after) ? e.after : "kids", D = [];
+  LAY.forEach(([t, rs]) => {
+    const loc = [], xs = k => items.map((e, i) => [e, i]).filter(([e]) => anc2(e) === k);
+    xs("§" + t).forEach(([, i]) => loc.push({ t: "x" + i }));
+    rs.forEach(([k, l]) => { if (visK(m, k)) loc.push({ t: k, l, sec: t }); xs(k).forEach(([, i]) => loc.push({ t: "x" + i })); });
+    if (loc.length) D.push({ t: "§" + t, l: t, sec: t }, ...loc);
+  });
+  return D;
+}
+const formItems = () => [...$("r_extra").children].map(d => { const [label, value] = [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()); return { label, value, after: d.dataset.after || "" }; });
+window.refreshPos = () => {
+  if (!$("r_extra")) return;
+  const D = layoutD(editId ? M[editId] : null, formItems());
+  [...$("r_extra").children].forEach((r, i) => {
+    const p = D.findIndex(x => x.t === "x" + i); let prev = null;
+    for (let q = p - 1; q >= 0; q--) if (D[q].t[0] !== "x") { prev = D[q]; break; }
+    const el = r.querySelector(".pos span"); if (el) el.textContent = prev ? "📍 " + (prev.t[0] === "§" ? prev.l + " › শুরুতে" : prev.sec + " › " + prev.l + " এর পরে") : "";
+  });
+};
+window.mvRow = (btn, dir) => {
+  const rows = [...$("r_extra").children], i = rows.indexOf(btn.closest(".rel")), D = layoutD(editId ? M[editId] : null, formItems()).map(x => x.t);
+  const pos = D.indexOf("x" + i), np = pos + dir; if (pos < 0 || np < 1 || np >= D.length) return;
+  [D[pos], D[np]] = [D[np], D[pos]];
+  let last = D[0]; const after = {};
+  D.forEach(t => { if (t[0] === "x") after[+t.slice(1)] = last; else last = t; });
+  D.filter(t => t[0] === "x").map(t => +t.slice(1)).forEach(j => { rows[j].dataset.after = after[j]; $("r_extra").append(rows[j]); });
+  refreshPos();
 };
 /* ---------- নিচের স্টিকি ফুটার: আগামী ৩ দিনের ইভেন্ট ---------- */
 async function refreshFooter() {
@@ -519,7 +567,10 @@ async function refreshFooter() {
   });
   for (const m of list.filter(x => acc(x).includes(me) && canEdit(x))) { // নিজের প্রোফাইলের ব্যক্তিগত ইভেন্ট
     await loadExtra(m.id);
-    ((EXD[m.id] || {}).events || []).forEach(e => { if (!full(e.d)) return; const diff = Math.round((new Date(...e.d.split("-").map((n, i) => i === 1 ? n - 1 : +n)) - t0) / 864e5); if (diff >= 0 && diff <= 3) out.push({ diff, id: m.id, t: 1, h: `📌 <b>${esc(e.t)}</b> · ${on(diff)}` }); });
+    ((EXD[m.id] || {}).events || []).forEach(e => {
+      if (!full(e.d)) return;
+      if (e.y) { const r = soon(e.d); if (r && r.n > 0) { out.push({ diff: r.diff, id: m.id, t: 1, h: r.diff === 0 ? `🕰️ <b>${esc(e.t)}</b> · ${bn2(r.n)} বছর আগে আজকের দিনে` : `🕰️ <b>${esc(e.t)}</b> · ${on(r.diff)} · ${bn2(r.n)} বছর পূর্তি` }); return; } }
+      const diff = Math.round((new Date(...e.d.split("-").map((n, i) => i === 1 ? n - 1 : +n)) - t0) / 864e5); if (diff >= 0 && diff <= 3) out.push({ diff, id: m.id, t: 1, h: `📌 <b>${esc(e.t)}</b> · ${on(diff)}` }); });
   }
   out.sort((p, q) => p.diff - q.diff);
   el.innerHTML = out.map(o => `<span class="fc${o.t ? " t" : ""}" onclick="openP('${o.id}')">${o.h}</span>`).join("");
@@ -834,8 +885,8 @@ const ROWS = { accounts: ["Gmail"], folders: ["ফোল্ডারের ন�
 window.addRow = (k, a = "", b = "", after = "") => {
   const [p, q] = ROWS[k], d = document.createElement("div");
   d.className = "rel"; if (after) d.dataset.after = after;
-  d.innerHTML = `<input placeholder="${p}" value="${esc(a)}">${q ? `<textarea rows="1" placeholder="${q}">${esc(b)}</textarea>` : ""}<button type="button" class="rm" onclick="this.parentNode.remove()">বাদ দিন</button>`;
-  $("r_" + k).append(d);
+  d.innerHTML = `<input placeholder="${p}" value="${esc(a)}">${q ? `<textarea rows="1" placeholder="${q}">${esc(b)}</textarea>` : ""}<button type="button" class="rm" onclick="this.parentNode.remove();window.refreshPos&&refreshPos()">বাদ দিন</button>${k === "extra" ? `<div class="pos"><span></span><button type="button" onclick="mvRow(this,-1)" aria-label="Up">▲</button><button type="button" onclick="mvRow(this,1)" aria-label="Down">▼</button></div>` : ""}`;
+  $("r_" + k).append(d); if (k === "extra") refreshPos();
 };
 const readRows = k => [...$("r_" + k).children].map(d => [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()));
 const rowBox = (k, l) => `<div class="rh"><label>${l}</label><button type="button" class="btn o sm" onclick="addRow('${k}')">+ যোগ করুন</button></div><div id="r_${k}"></div>`;
