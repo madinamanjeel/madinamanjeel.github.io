@@ -591,7 +591,18 @@ window.noteGo = i => { notePg = Math.floor(i / NOTE_PAGE); noteHi = i; history.b
 /* ---------- Events: পূর্ণ পর্দার ক্যালেন্ডার ---------- */
 let calY = 0, calM = 0, calSel = "";
 const pad2 = n => String(n).padStart(2, "0"), ymd = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
-const evOn = d => [...((EXD[cur] || {}).events || []), ...SHARED].filter(e => e.d === d || (e.y && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.d.slice(5) === d.slice(5) && e.d.slice(0, 4) < d.slice(0, 4)));
+/* এডমিনের যোগ করা সদস্যদের জন্মদিন (Actual থাকলে সেটা)/বিবাহবার্ষিকী/মৃত্যুবার্ষিকী: নিজে থেকেই প্রতি বছরের ইভেন্ট */
+const autoEvents = () => {
+  const out = [], seen = new Set(), full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  list.filter(m => m._c === "fam_members" && !m.owner).forEach(m => {
+    if (!m.dod) { const d = m.dobA || m.dob; if (full(d)) out.push({ id: "ab" + m.id, t: "🎂 " + m.name + " এর জন্মদিন", d, y: 1, auto: 1 }); }
+    const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|"), md = m.marrA || m.marr;
+    if (full(md) && !seen.has(key)) { seen.add(key); out.push({ id: "am" + m.id, t: "💍 " + manFirst(m, sp).map(x => x.name).join(" & ") + " এর বিবাহবার্ষিকী", d: md, y: 1, auto: 1 }); }
+    if (full(m.dod)) out.push({ id: "ad" + m.id, t: "🕊️ " + m.name + " এর মৃত্যুবার্ষিকী", d: m.dod, y: 1, auto: 1 });
+  });
+  return out;
+};
+const evOn = d => [...((EXD[cur] || {}).events || []), ...SHARED, ...autoEvents()].filter(e => e.d === d || (e.y && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.d.slice(5) === d.slice(5) && e.d.slice(0, 4) < d.slice(0, 4)));
 window.openCal = () => { const m = M[cur]; if (!m) return; const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = ymd(calY, calM, t.getDate()); drawCal(); openPage("cal"); };
 window.calNav = n => { calM += n; while (calM < 0) { calM += 12; calY--; } while (calM > 11) { calM -= 12; calY++; } drawCal(); };
 window.calPick = d => { calSel = d; drawCal(); };
@@ -611,7 +622,7 @@ function drawCal() {
   const sel = evOn(calSel), bn = x => x.toLocaleString("bn-BD");
   $("calB").innerHTML = `<div class="ch"><button type="button" onclick="calNav(-1)" aria-label="Previous month">‹</button><span class="cy"><b>${MONTHS[calM]}</b><button type="button" class="yb" onclick="calYearMode()">${calY} ▾</button></span><button type="button" onclick="calNav(1)" aria-label="Next month">›</button></div>
     <div class="cw">${["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(x => `<span>${x}</span>`).join("")}</div><div class="cg">${cells}</div>
-    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.s ? "🏷️ " : e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.n ? `<small class="ed">${esc(e.n).replace(/\n/g, "<br>")}</small>` : ""}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} বছর আগের)</small>` : ""}</span>${!e.s || isAdm() ? `<button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button>` : ""}</div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
+    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.auto ? "" : e.s ? "🏷️ " : e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.n ? `<small class="ed">${esc(e.n).replace(/\n/g, "<br>")}</small>` : ""}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} ${e.auto ? "বছর" : "বছর আগের"})</small>` : ""}</span>${!e.auto && (!e.s || isAdm()) ? `<button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button>` : ""}</div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
     <input type="text" id="evT" placeholder="Event title" autocomplete="off"><textarea id="evN" rows="2" placeholder="Description (optional)"></textarea><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label>${isAdm() ? `<label class="ck"><input type="checkbox" id="evS" checked> সব account-এ (ফুটারে) দেখাও — Family event</label>` : ""}<button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
 }
 window.addEv = async () => {
