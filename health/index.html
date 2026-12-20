@@ -629,9 +629,6 @@ a{text-decoration:none;color:inherit}
         <div class="field"><label>Start Date</label><input type="date" id="medStart"></div>
         <div class="field"><label>End Date (Leave blank for Continuous)</label><input type="date" id="medEnd"></div>
 
-        <div class="full-field" id="cycleHint" style="display:none;font-size:10.5px;color:#93a6aa;line-height:1.5;">
-          <i class="fa-solid fa-circle-info"></i> "Add Medical Records" থেকে জন্মতারিখ ও জেন্ডার সেট করলে বয়স অনুযায়ী বিশেষ অপশন (যেমন মেয়েদের Monthly Date) এখানে আসবে।
-        </div>
         <div class="full-field" id="cycleSection" style="display:none;">
           <div class="cycle-box">
             <label class="cycle-toggle">
@@ -919,12 +916,6 @@ a{text-decoration:none;color:inherit}
     const sec = $("cycleSection");
     lazyLoadProfile();
     if (sec) sec.style.display = isFemaleOverMinAge(viewingEmail) ? "block" : "none";
-    const hint = $("cycleHint");
-    if (hint) {
-      const p = getHealthProfile(viewingEmail);
-      const missing = !p || !p.dob || !p.gender;
-      hint.style.display = (missing && viewingEmail && currentUser && profileLoaded.has(viewingEmail) && canModifyTarget(currentUser.email, viewingEmail)) ? "block" : "none";
-    }
   }
 
   function buildDayGrid() {
