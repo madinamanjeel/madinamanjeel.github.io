@@ -95,7 +95,30 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 #vZ iframe{flex:1;align-self:stretch;border:0;min-height:var(--h,70vh);background:#fff}
 #vZ canvas{display:block;width:100%;height:auto;flex:none;margin:0 0 8px;box-shadow:0 1px 6px #0003;background:#fff}
 #vZ video{max-width:100%;max-height:var(--h,70vh)}
-#vF{display:none;margin:8px auto calc(8px + env(safe-area-inset-bottom,0px));flex:none}
+#vF{display:none!important}
+#vcp{display:none;flex:none;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(#24150d,#170d07);border-top:2px solid var(--brass)}
+#vw.vid #vcp{display:block}
+#vcT{display:block;font-size:clamp(13px,2vmin,20px);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--paper)}
+.vseek{display:flex;align-items:center;gap:10px;color:var(--paper2);font-size:clamp(12px,1.8vmin,17px)}
+#vsk{flex:1;min-width:0;height:26px;accent-color:var(--brass);outline:0;margin:0}
+.vctl{display:flex;justify-content:center;align-items:center;gap:clamp(10px,2vmin,26px);margin-top:6px}
+.vb{border:2px solid var(--brass);border-radius:50%;background:linear-gradient(#ecdcb4,#cdb17a);color:var(--ink);width:clamp(44px,6vmin,68px);height:clamp(44px,6vmin,68px);font-size:clamp(18px,2.6vmin,28px);cursor:pointer;outline:0;transition:transform .15s}
+.vb.big{background:linear-gradient(#a33a2a,#4f130f);color:#f0e0b8;width:clamp(56px,8vmin,84px);height:clamp(56px,8vmin,84px)}
+.vb:focus,.vb.sel,#vsk.sel{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 34px #ffcf6b;transform:scale(1.06)}
+#vw.vid #vB{overflow:hidden}
+#vw.vid #vZ{height:100%;width:100%}
+#vw.vid #vZ video{width:100%;height:100%;max-height:none;object-fit:contain;background:#000}
+#vw.vid #vZ audio{display:none}
+.aud{font-size:clamp(60px,14vmin,140px)}
+#vw.vfull .vbar{display:none}
+#vw.vfull #vm{position:absolute;inset:0}
+#vw.vfull #vcp{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:8vh 3vw calc(2vh + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.92));border:0;opacity:0;pointer-events:none;transition:opacity .25s}
+#vw.vfull.hud #vcp{opacity:1;pointer-events:auto}
+#vw.vfull.rot{inset:auto;top:0;left:100%;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+html.tv #vw.vfull #vsk{pointer-events:none;height:30px}
+html.tv #vw.vfull .vseek{font-size:clamp(16px,1.6vw,26px)}
+html.tv #vw.vfull #vcT{font-size:clamp(20px,2.4vw,40px)}
+html.tv #vfs{display:none}
 html.tv .vbar .btn,html.tv #vF{display:none!important}
 html.tv .vbar{justify-content:center}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90vw;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;
@@ -136,7 +159,12 @@ html.tv .vbar{justify-content:center}
 <div id="vw">
   <div class="vbar"><button class="btn" data-f type="button" onclick="back()"><i class="fa-solid fa-arrow-left"></i> Back</button><b id="vT"></b><span id="vC"></span><a id="vD" class="btn" data-f tabindex="0" role="button" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></a></div>
   <div id="vm"><div id="vB" tabindex="-1"><div id="vZ"></div></div></div>
-  <button class="btn" id="vF" data-f type="button" onclick="fullScreen()">⛶ Full Screen</button>
+  <div id="vcp">
+    <b id="vcT"></b>
+    <div class="vseek"><span id="vcu">0:00</span><input type="range" id="vsk" min="0" max="100" value="0" step="0.1" aria-label="Seek"><span id="vdu">0:00</span></div>
+    <div class="vctl"><button class="vb" id="vpv" data-f type="button" title="Previous">⏮</button><button class="vb big" id="vpp" data-f type="button" title="Play/Pause">▶</button><button class="vb" id="vnx" data-f type="button" title="Next">⏭</button><button class="vb" id="vfs" data-f type="button" title="Full screen">⛶</button></div>
+  </div>
+  <button id="vF" type="button" style="display:none" tabindex="-1"></button>
 </div>
 <div id="toast"></div>
 
@@ -499,13 +527,13 @@ function setZoom(z) {
 function clearView() {
   vNo++; if (vAbort) vAbort.abort();
   setZoom(1); canZoom = false;
-  $("vZ").innerHTML = ""; $("vF").style.display = "none";
+  $("vZ").innerHTML = ""; $("vF").style.display = "none"; vidReset();
   if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null;
 }
 function openViewer(f) {
   vList = shown.slice(); vI = Math.max(0, vList.indexOf(f));
   $("vw").classList.add("open");
-  layer(() => { const cf = vList[vI]; clearView(); $("vw").classList.remove("open"); refocus(cf && cf.id); });
+  layer(() => { const cf = vList[vI]; clearView(); vfsReset(); $("vw").classList.remove("open"); refocus(cf && cf.id); });
   showFile(); if (!coarse) $("vB").focus({ preventScroll: true });
 }
 window.step = n => {
@@ -519,6 +547,7 @@ window.fullScreen = () => {
 };
 async function showFile() {
   clearView();
+  if (!isVid(vList[vI].mimeType)) exitFS();
   const f = vList[vI], my = vNo, B = $("vZ"), D = $("vD"), t = f.mimeType;
   const native = t.startsWith("application/vnd.google-apps"), pdf = native || t === "application/pdf";
   const media = (t.match(/^(image|video|audio)\//) || [])[1];
@@ -622,28 +651,107 @@ function zoomBy(f) {
   setZoom(target);
   B.scrollLeft = cx * Z - B.clientWidth / 2; B.scrollTop = cy * Z - B.clientHeight / 2;
 }
-/* ভিডিও/অডিও: Drive থেকে স্ট্রিম (পুরো ফাইল নামানো ছাড়াই) — Family Theater-এর মতো; ব্যর্থ হলে বিকল্প লিংক, শেষে Drive প্রিভিউ */
+/* ===== ভিডিও/অডিও প্লেয়ার (Family Theater-এর মতো): Drive থেকে স্ট্রিম, নিজস্ব কন্ট্রোল, ফুলস্ক্রিন HUD ===== */
+const vv = () => $("vZ").querySelector("video,audio");
+const fmT = x => isFinite(x) ? Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0") : "0:00";
+const isVid = t => /^(video|audio)\//.test(t || "");
+let vfs = "", fsLayerOn = false, vHudT = 0, vsel = -1, vHold = 0, vSeeking = false, vSaved = 0, curVid = null, vStore = lsG("arch_pos", {});
+function saveVid() {
+  const e = vv(); if (!e || !curVid || !e.duration || e.currentTime <= 5) return;
+  vStore[curVid] = e.currentTime > e.duration - 30 ? 0 : e.currentTime;
+  const ks = Object.keys(vStore); if (ks.length > 300) delete vStore[ks[0]];
+  lsS("arch_pos", vStore);
+}
+addEventListener("pagehide", saveVid);
+function paintSel() { ["vpv", "vpp", "vnx", "vsk"].forEach((id, i) => $(id).classList.toggle("sel", i === vsel)); }
+function showHud() { const w = $("vw"); if (!w.classList.contains("vfull")) return; w.classList.add("hud"); clearTimeout(vHudT); vHudT = setTimeout(() => { const e = vv(); if (e && !e.paused) hideHud(); }, 4000); }
+function hideHud() { clearTimeout(vHudT); $("vw").classList.remove("hud"); vsel = -1; paintSel(); const a = document.activeElement; if (a && $("vcp").contains(a) && a.blur) a.blur(); }
+function vidReset() { saveVid(); const e = vv(); if (e) { try { e.pause(); } catch (x) {} } $("vw").classList.remove("vid", "hud"); clearTimeout(vHudT); vsel = -1; paintSel(); curVid = null; }
+function leaveFS() {
+  const w = $("vw");
+  if (vfs === "native") { try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (x) {} try { screen.orientation.unlock(); } catch (x) {} }
+  vfs = ""; w.classList.remove("vfull", "hud", "rot"); clearTimeout(vHudT); $("vfs").textContent = "⛶";
+}
+const exitFS = () => { if (fsLayerOn) back(); else leaveFS(); };
+const vfsReset = () => { fsLayerOn = false; leaveFS(); };
+function applyRot() { $("vw").classList.toggle("rot", vfs === "pseudo" && !window.IS_TV && innerHeight > innerWidth); }
+addEventListener("resize", applyRot);
+function enterFS() {
+  if (vfs) return;
+  const w = $("vw");
+  const done = mode => { vfs = mode; w.classList.add("vfull"); $("vfs").textContent = "✕"; if (!window.IS_TV) { fsLayerOn = true; layer(() => { fsLayerOn = false; leaveFS(); }); } applyRot(); showHud(); };
+  if (window.IS_TV) return done("pseudo");                         // টিভি: সরাসরি ফুল স্ক্রিন
+  const rq = w.requestFullscreen || w.webkitRequestFullscreen;
+  if (!rq) return done("pseudo");
+  Promise.resolve(rq.call(w)).then(() => { done("native"); try { screen.orientation.lock("landscape").catch(() => {}); } catch (x) {} }).catch(() => done("pseudo"));
+}
+function nativeGone() { if (!document.fullscreenElement && !document.webkitFullscreenElement && vfs === "native") exitFS(); }
+document.addEventListener("fullscreenchange", nativeGone); document.addEventListener("webkitfullscreenchange", nativeGone);
+function vidNeighbour(dir) { for (let i = vI + dir; i >= 0 && i < vList.length; i += dir) if (isVid(vList[i].mimeType)) return i; return -1; }
+function vidNext() { const i = vidNeighbour(1); if (i > -1) { vI = i; showFile(); } else toast("এটাই শেষ ভিডিও"); }
+function vidPrev() { const e = vv(); if (e && e.currentTime > 4) { e.currentTime = 0; return; } const i = vidNeighbour(-1); if (i > -1) { vI = i; showFile(); } else if (e) e.currentTime = 0; }
+function seekBy(dir, rep) {
+  const e = vv(); if (!e || !e.duration) return;
+  vHold = rep ? vHold + 1 : 0;
+  e.currentTime = Math.max(0, Math.min(e.duration - 1, e.currentTime + dir * Math.min(10 * (1 + Math.floor(vHold / 3)), 120)));  // ধরে রাখলে দ্রুত
+}
+const togglePlay = () => { const e = vv(); if (e) { if (e.paused) { const p = e.play(); if (p && p.catch) p.catch(() => {}); } else e.pause(); } };
+$("vpp").onclick = togglePlay; $("vnx").onclick = vidNext; $("vpv").onclick = vidPrev;
+$("vfs").onclick = () => vfs ? exitFS() : enterFS();
+$("vsk").oninput = e => { vSeeking = true; clearTimeout(window._vs); const x = e.target.value; window._vs = setTimeout(() => { const m = vv(); if (m && m.duration) m.currentTime = m.duration * x / 100; vSeeking = false; }, 250); };
+$("vcp").addEventListener("click", showHud);
 function playStream(f, media, my, B, D, preview) {
   const k = lsG("hc_drive", null), tok = k && k.e > Date.now() ? k.t : "";
-  const base = `${API}/${f.id}?alt=media&supportsAllDrives=true`, urls = [];
-  if (tok) urls.push(base + "&access_token=" + encodeURIComponent(tok));
-  urls.push(base + "&key=" + KEY);
-  const e = document.createElement(media); e.controls = true; e.playsInline = true; e.preload = "metadata";
+  const base = `${API}/${f.id}?alt=media&supportsAllDrives=true`, tries = [];
+  if (tok) tries.push(async () => base + "&access_token=" + encodeURIComponent(tok));   // ১) লগিন টোকেনে স্ট্রিম
+  tries.push(async () => base + "&key=" + KEY);                                        // ২) API key (Anyone-with-link)
+  if (+f.size < 3e8) tries.push(async () => { vAbort = new AbortController(); const b = await (await gfetch(base, vAbort.signal)).blob(); if (vUrl) URL.revokeObjectURL(vUrl); vUrl = URL.createObjectURL(b); return vUrl; }); // ৩) নামিয়ে চালানো
+  const e = document.createElement(media); e.playsInline = true; e.preload = "metadata";
+  curVid = f.id;
   let n = 0;
-  const go = () => {
+  const go = async () => {
     if (my !== vNo) return;
-    if (n >= urls.length) return preview();
-    e.src = urls[n++]; e.load(); const p = e.play(); if (p && p.catch) p.catch(() => {});
+    if (n >= tries.length) { $("vw").classList.remove("vid"); exitFS(); return preview(); }           // ৪) Drive-এর নিজস্ব প্লেয়ার
+    let u; try { u = await tries[n++](); } catch (x) { return go(); }
+    if (my !== vNo) return;
+    e.src = u; e.load(); const p = e.play(); if (p && p.catch) p.catch(() => {});
   };
-  e.addEventListener("error", () => setTimeout(go, 300));
-  canZoom = false; B.replaceChildren(e);
-  if (media === "video") $("vF").style.display = "block";
-  D.href = urls[0]; D.download = f.name; D.style.visibility = "visible";
+  e.addEventListener("error", () => { if (my === vNo) setTimeout(go, 200); });
+  e.addEventListener("loadedmetadata", () => { $("vdu").textContent = fmT(e.duration); const t = vStore[f.id]; if (t && t < e.duration - 30) e.currentTime = t; });
+  e.addEventListener("timeupdate", () => { if (!e.duration) return; if (!vSeeking) { $("vsk").value = e.currentTime / e.duration * 100; $("vcu").textContent = fmT(e.currentTime); } if (Date.now() - vSaved > 5000) { vSaved = Date.now(); saveVid(); } });
+  e.addEventListener("play", () => { $("vpp").textContent = "⏸"; showHud(); });
+  e.addEventListener("pause", () => { $("vpp").textContent = "▶"; saveVid(); });
+  e.addEventListener("ended", () => { if (vidNeighbour(1) > -1) vidNext(); else { $("vpp").textContent = "▶"; showHud(); } });
+  e.addEventListener("click", () => { if ($("vw").classList.contains("vfull")) { $("vw").classList.contains("hud") ? hideHud() : showHud(); } else togglePlay(); });
+  canZoom = false;
+  if (media === "audio") B.replaceChildren(e, Object.assign(document.createElement("div"), { className: "aud", textContent: "🎵" })); else B.replaceChildren(e);
+  $("vcT").textContent = f.name.replace(/\.[a-z0-9]{2,4}$/i, "").replace(/_+/g, " ");
+  $("vcu").textContent = "0:00"; $("vdu").textContent = "0:00"; $("vsk").value = 0; $("vpp").textContent = "▶";
+  $("vw").classList.add("vid");
+  D.href = base + (tok ? "&access_token=" + encodeURIComponent(tok) : "&key=" + KEY); D.download = f.name; D.style.visibility = "visible";
+  if (window.IS_TV) enterFS();
   go();
+}
+function vidRemoteKeys(e, k) {                      /* টিভি/ফুলস্ক্রিন রিমোট: Family Theater-এর মতো */
+  const key = { 37: "L", 21: "L", 39: "R", 22: "R", 38: "U", 19: "U", 40: "D", 20: "D", 13: "OK", 23: "OK" }[k];
+  if (!key) return false;
+  e.preventDefault();
+  const a = document.activeElement; if (a && $("vcp").contains(a) && a.blur) a.blur();
+  const vis = $("vw").classList.contains("hud");
+  showHud();
+  if (!vis) { vsel = -1; paintSel(); if (key === "L" || key === "R") seekBy(key === "R" ? 1 : -1, e.repeat); return true; }
+  if (key === "U") vsel = vsel < 0 ? 1 : 3;                    // ▲ = বাটন, আবার ▲ = সিক বার
+  else if (key === "D") vsel = vsel === 3 ? 1 : -1;
+  else if (key === "L" || key === "R") {
+    if (vsel < 0 || vsel === 3) { seekBy(key === "R" ? 1 : -1, e.repeat); return true; }   // ◀ ▶ = ১০ সেকেন্ড সিক
+    vsel = key === "L" ? Math.max(0, vsel - 1) : Math.min(2, vsel + 1);
+  } else if (key === "OK") { if (vsel >= 0 && vsel < 3) $(["vpv", "vpp", "vnx"][vsel]).click(); else togglePlay(); }
+  paintSel(); return true;
 }
 function viewerKeys(e, k, a) {
   const med = $("vZ").querySelector("video,audio"), B = $("vB");
   const up = k === 38 || k === 19, down = k === 40 || k === 20, left = k === 37 || k === 21, right = k === 39 || k === 22, ok = k === 13 || k === 23;
+  if (med && (window.IS_TV || $("vw").classList.contains("vfull"))) { vidRemoteKeys(e, k); return; }
   const inBar = a && a !== B && a.matches && a.matches("[data-f]") && a.getClientRects().length;
   if (inBar) {                                         // টুলবারে ফোকাস (কিবোর্ড/টাচ ডিভাইস)
     if (ok) { e.preventDefault(); a.click(); return; }
@@ -658,7 +766,7 @@ function viewerKeys(e, k, a) {
     return;
   }
   if (med) {                                           // ভিডিও/অডিও: OK প্লে-পজ, ◀ ▶ ১০ সেকেন্ড
-    if (ok) { e.preventDefault(); if (med.paused) med.play(); else med.pause(); return; }
+    if (ok) { e.preventDefault(); togglePlay(); return; }
     if (left || right) { e.preventDefault(); med.currentTime = Math.max(0, med.currentTime + (right ? 10 : -10)); return; }
     if (up && !window.IS_TV) { e.preventDefault(); const t = $("vw").querySelector(".vbar [data-f]"); if (t) t.focus(); }
     return;
