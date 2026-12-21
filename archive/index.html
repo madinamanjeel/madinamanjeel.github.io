@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family Archive</title>
+<script>
+(function(){var ua=navigator.userAgent||"",q=location.search;
+var auto=/(TV|SmartTV|SMART-TV|AFT[A-Z0-9]*|BRAVIA|Tizen|Web0S|WebOS|HbbTV|CrKey)/i.test(ua)||(innerWidth>=960&&navigator.maxTouchPoints===0&&!matchMedia("(pointer:fine)").matches);
+window.IS_TV=/[?&]tv=1/.test(q)?true:/[?&]tv=0/.test(q)?false:auto;
+if(window.IS_TV)document.documentElement.classList.add("tv");})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -50,11 +56,15 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 .layer{position:fixed;inset:0;display:none;z-index:50;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top,0px)) 3vw calc(22px + env(safe-area-inset-bottom,0px));
   background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75)),var(--wood)}
 .layer.open{display:block}
-.sheet{max-width:1300px;margin:0 auto;padding:clamp(12px,2.2vmin,28px);border-radius:12px;color:var(--ink);min-height:calc(100vh - 48px);
+.sheet{max-width:1300px;margin:0 auto;padding:0;border-radius:12px;color:var(--ink);min-height:calc(100vh - 48px);
   background:radial-gradient(ellipse at center,var(--paper) 45%,var(--paper2));border:3px solid var(--brass);outline:2px solid var(--brass);outline-offset:5px;box-shadow:inset 0 0 60px rgba(90,52,20,.55),0 20px 45px rgba(0,0,0,.7)}
-.tb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-#drvT{flex:1;min-width:120px;text-align:center;font-weight:700;color:var(--wine2);font-size:clamp(16px,3vmin,30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Cinzel,Georgia,"Noto Serif Bengali",serif}
-.sel{display:none;justify-content:center}#drv.selmode .sel{display:flex}
+.hd{position:sticky;top:0;z-index:5;padding:clamp(7px,1.2vmin,12px) clamp(10px,2vmin,22px);background:linear-gradient(#ecdcb4,#dcc58f);border-bottom:2px solid var(--brass);border-radius:9px 9px 0 0;box-shadow:0 3px 8px rgba(60,30,10,.3)}
+.hr{display:flex;align-items:center;gap:8px}.sp{flex:1}
+.ib{padding:6px 14px;min-height:38px;font-size:clamp(13px,2vmin,20px)}
+.ib i{font-size:1.05em}.ib em{font-style:normal;font-size:.85em;margin-left:4px}
+.acts{display:none;gap:8px}#drv.selmode .acts{display:flex}
+#drvT{margin-top:3px;font-weight:700;color:var(--wine2);font-size:clamp(11px,1.6vmin,15px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Cinzel,Georgia,"Noto Serif Bengali",serif}
+.bd{padding:clamp(10px,2vmin,24px)}
 #q{width:100%;padding:clamp(10px,1.8vmin,16px) 18px;font-size:clamp(14px,2.2vmin,22px);font-family:inherit;border:2px solid var(--brass);border-radius:30px;background:#f6ebcb;color:var(--ink);outline:0}
 #qn{font-size:12px;color:var(--ink);opacity:.75;margin:6px 4px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(100px,17vmin,230px),1fr));gap:clamp(8px,1.6vmin,18px);margin-top:14px}
@@ -79,16 +89,15 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 #vC{font-size:12px;color:var(--paper2);white-space:nowrap}
 #vm{flex:1;min-height:0;position:relative}
 #vB{--z:1;position:absolute;inset:0;overflow:auto;text-align:center;touch-action:pan-y;overscroll-behavior:contain;outline:0}
-#vB:focus{box-shadow:inset 0 0 0 4px #ffcf6b}
 #vZ{width:calc(100% * var(--z));min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--paper);font-size:clamp(14px,2.2vmin,22px)}
 .zoomed{touch-action:pan-x pan-y}
 #vZ img{width:100%;height:calc(var(--h,70vh) * var(--z));object-fit:contain;flex:none}
 #vZ iframe{flex:1;align-self:stretch;border:0;min-height:var(--h,70vh);background:#fff}
 #vZ canvas{display:block;width:100%;height:auto;flex:none;margin:0 0 8px;box-shadow:0 1px 6px #0003;background:#fff}
 #vZ video{max-width:100%;max-height:var(--h,70vh)}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:clamp(36px,6vmin,60px);height:clamp(36px,6vmin,60px);border:2px solid var(--brass);border-radius:50%;background:#000a;color:var(--paper);font-size:clamp(22px,4vmin,38px);line-height:1;cursor:pointer;z-index:2}
-#vP{left:8px}#vN{right:8px}.nav:disabled{opacity:.25}
 #vF{display:none;margin:8px auto calc(8px + env(safe-area-inset-bottom,0px));flex:none}
+html.tv .vbar .btn,html.tv #vF{display:none!important}
+html.tv .vbar{justify-content:center}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90vw;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;
   background:#24150d;color:var(--paper);border:2px solid var(--brass);border-radius:10px;padding:10px 18px;font-size:clamp(13px,2vmin,20px);text-align:center}
 </style>
@@ -112,15 +121,21 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 </div>
 
 <section class="layer" id="drv"><div class="sheet">
-  <div class="tb"><button class="btn" data-f type="button" onclick="back()"><i class="fa-solid fa-arrow-left"></i> Back</button><b id="drvT"></b><button class="btn" data-f type="button" id="selBtn"><i class="fa-regular fa-square-check"></i> Select</button></div>
-  <div class="tb sel" id="selBar"><button class="btn" data-f type="button" id="allBtn">Select all</button><button class="btn" data-f type="button" id="dlBtn" disabled><i class="fa-solid fa-download"></i> Download (<span id="selN">0</span>)</button><button class="btn" data-f type="button" id="clrBtn"><i class="fa-solid fa-xmark"></i> Cancel</button></div>
-  <input id="q" data-f type="search" placeholder="🔍 ফাইল খুঁজুন (বাংলা বা English)" autocomplete="off" enterkeyhint="search">
-  <div id="qn"></div><div id="drvB"></div>
+  <div class="hd">
+    <div class="hr">
+      <button class="btn ib" data-f type="button" onclick="back()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i> Back</button>
+      <span class="sp"></span>
+      <span class="acts"><button class="btn ib" data-f type="button" id="allBtn" title="Select all" aria-label="Select all"><i class="fa-solid fa-check-double"></i></button><button class="btn ib" data-f type="button" id="dlBtn" disabled title="Download" aria-label="Download"><i class="fa-solid fa-download"></i><em id="selN">0</em></button></span>
+      <button class="btn ib" data-f type="button" id="selBtn" title="Select" aria-label="Select"><i class="fa-regular fa-square-check"></i></button>
+    </div>
+    <div id="drvT"></div>
+  </div>
+  <div class="bd"><input id="q" data-f type="search" placeholder="🔍 ফাইল খুঁজুন (বাংলা বা English)" autocomplete="off" enterkeyhint="search"><div id="qn"></div><div id="drvB"></div></div>
 </div></section>
 
 <div id="vw">
   <div class="vbar"><button class="btn" data-f type="button" onclick="back()"><i class="fa-solid fa-arrow-left"></i> Back</button><b id="vT"></b><span id="vC"></span><a id="vD" class="btn" data-f tabindex="0" role="button" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></a></div>
-  <div id="vm"><div id="vB" tabindex="-1"><div id="vZ"></div></div><button class="nav" id="vP" data-f type="button" onclick="step(-1)" aria-label="Previous">‹</button><button class="nav" id="vN" data-f type="button" onclick="step(1)" aria-label="Next">›</button></div>
+  <div id="vm"><div id="vB" tabindex="-1"><div id="vZ"></div></div></div>
   <button class="btn" id="vF" data-f type="button" onclick="fullScreen()">⛶ Full Screen</button>
 </div>
 <div id="toast"></div>
@@ -142,6 +157,7 @@ const db = getFirestore(app);
 const ADMIN = "madina.manjeel@gmail.com";
 const OAUTH_CLIENT_ID = "982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
 const OAUTH_SCOPE = "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
+const KEY = "AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw"; // Drive ভিডিও স্ট্রিমের বিকল্প (Anyone-with-link ফাইল)
 const SILENT_FAILS = ["login_required", "interaction_required", "consent_required", "account_selection_required"];
 
 const $ = id => document.getElementById(id);
@@ -366,13 +382,13 @@ function updSel() { $("selN").textContent = sel.size; $("dlBtn").disabled = !sel
 function setSelMode(on) {
   selMode = on; if (!on) sel.clear();
   $("drv").classList.toggle("selmode", on);
-  $("selBtn").innerHTML = on ? '<i class="fa-solid fa-xmark"></i> Done' : '<i class="fa-regular fa-square-check"></i> Select';
+  $("selBtn").innerHTML = on ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-regular fa-square-check"></i>';
+  $("selBtn").title = on ? "Done" : "Select";
   document.querySelectorAll("#drvB .tile").forEach(t => t.classList.toggle("on", sel.has(t.dataset.id)));
   updSel();
 }
 function toggleSel(f, el) { if (sel.has(f.id)) sel.delete(f.id); else sel.set(f.id, f); el.classList.toggle("on", sel.has(f.id)); updSel(); }
 $("selBtn").onclick = () => setSelMode(!selMode);
-$("clrBtn").onclick = () => setSelMode(false);
 $("allBtn").onclick = () => { shown.forEach(f => sel.set(f.id, f)); document.querySelectorAll("#drvB .tile").forEach(t => t.classList.toggle("on", sel.has(t.dataset.id))); updSel(); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function dl(f) {
@@ -507,13 +523,13 @@ async function showFile() {
   const native = t.startsWith("application/vnd.google-apps"), pdf = native || t === "application/pdf";
   const media = (t.match(/^(image|video|audio)\//) || [])[1];
   $("vT").textContent = f.name; $("vC").textContent = `${vI + 1}/${vList.length}`;
-  $("vP").disabled = vI === 0; $("vN").disabled = vI === vList.length - 1;
-  D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vB").scrollTo(0, 0);
+    D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vB").scrollTo(0, 0);
   $("vB").style.setProperty("--h", $("vB").clientHeight + "px");
   const preview = () => {
     B.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
     if (media === "video") $("vF").style.display = "block";
   };
+  if (media === "video" || media === "audio") return playStream(f, media, my, B, D, preview);
   if (+f.size > 2e8) return preview();
   try {
     vAbort = new AbortController();
@@ -599,21 +615,55 @@ function moveFocus(d) {
   });
   if (best) { best.focus(); best.scrollIntoView({ block: "nearest" }); }
 }
+function zoomBy(f) {
+  const B = $("vB"), t = Z * f, target = t < 1.05 ? 1 : Math.min(5, t);
+  if (target === Z) return;
+  const cx = (B.scrollLeft + B.clientWidth / 2) / Z, cy = (B.scrollTop + B.clientHeight / 2) / Z;
+  setZoom(target);
+  B.scrollLeft = cx * Z - B.clientWidth / 2; B.scrollTop = cy * Z - B.clientHeight / 2;
+}
+/* ভিডিও/অডিও: Drive থেকে স্ট্রিম (পুরো ফাইল নামানো ছাড়াই) — Family Theater-এর মতো; ব্যর্থ হলে বিকল্প লিংক, শেষে Drive প্রিভিউ */
+function playStream(f, media, my, B, D, preview) {
+  const k = lsG("hc_drive", null), tok = k && k.e > Date.now() ? k.t : "";
+  const base = `${API}/${f.id}?alt=media&supportsAllDrives=true`, urls = [];
+  if (tok) urls.push(base + "&access_token=" + encodeURIComponent(tok));
+  urls.push(base + "&key=" + KEY);
+  const e = document.createElement(media); e.controls = true; e.playsInline = true; e.preload = "metadata";
+  let n = 0;
+  const go = () => {
+    if (my !== vNo) return;
+    if (n >= urls.length) return preview();
+    e.src = urls[n++]; e.load(); const p = e.play(); if (p && p.catch) p.catch(() => {});
+  };
+  e.addEventListener("error", () => setTimeout(go, 300));
+  canZoom = false; B.replaceChildren(e);
+  if (media === "video") $("vF").style.display = "block";
+  D.href = urls[0]; D.download = f.name; D.style.visibility = "visible";
+  go();
+}
 function viewerKeys(e, k, a) {
-  const med = $("vZ").querySelector("video,audio");
-  const inBar = a && a !== $("vB") && a.matches && a.matches("[data-f]");
-  if (k === 38 || k === 19) { e.preventDefault(); const t = $("vw").querySelector(".vbar [data-f]"); if (t) t.focus(); return; }
-  if (k === 40 || k === 20) { e.preventDefault(); $("vB").focus(); return; }
-  if (k === 13 || k === 23) {
-    if (inBar) { e.preventDefault(); a.click(); return; }
-    if (med) { e.preventDefault(); if (med.paused) med.play(); else med.pause(); }
+  const med = $("vZ").querySelector("video,audio"), B = $("vB");
+  const up = k === 38 || k === 19, down = k === 40 || k === 20, left = k === 37 || k === 21, right = k === 39 || k === 22, ok = k === 13 || k === 23;
+  const inBar = a && a !== B && a.matches && a.matches("[data-f]") && a.getClientRects().length;
+  if (inBar) {                                         // টুলবারে ফোকাস (কিবোর্ড/টাচ ডিভাইস)
+    if (ok) { e.preventDefault(); a.click(); return; }
+    if (down) { e.preventDefault(); B.focus(); return; }
+    if (left || right) { e.preventDefault(); moveFocus([right ? 1 : -1, 0]); }
     return;
   }
-  const dir = k === 37 || k === 21 ? -1 : k === 39 || k === 22 ? 1 : 0; if (!dir) return;
-  e.preventDefault();
-  if (inBar) moveFocus([dir, 0]);
-  else if (med) med.currentTime = Math.max(0, med.currentTime + 10 * dir);
-  else step(dir);
+  if (canZoom) {                                       // ছবি/PDF: ▲ জুম আউট, ▼ জুম ইন; জুম থাকলে ◀ ▶ সরায়, পরের ছবিতে যায় না
+    if (up) { e.preventDefault(); zoomBy(1 / 1.5); return; }
+    if (down) { e.preventDefault(); zoomBy(1.5); return; }
+    if (left || right) { e.preventDefault(); const dir = right ? 1 : -1; if (Z > 1) B.scrollLeft += dir * B.clientWidth * 0.3; else step(dir); }
+    return;
+  }
+  if (med) {                                           // ভিডিও/অডিও: OK প্লে-পজ, ◀ ▶ ১০ সেকেন্ড
+    if (ok) { e.preventDefault(); if (med.paused) med.play(); else med.pause(); return; }
+    if (left || right) { e.preventDefault(); med.currentTime = Math.max(0, med.currentTime + (right ? 10 : -10)); return; }
+    if (up && !window.IS_TV) { e.preventDefault(); const t = $("vw").querySelector(".vbar [data-f]"); if (t) t.focus(); }
+    return;
+  }
+  if (left || right) { e.preventDefault(); step(right ? 1 : -1); }
 }
 addEventListener("keydown", e => {
   const a = document.activeElement, k = e.keyCode;
