@@ -67,7 +67,30 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 .bd{padding:clamp(10px,2vmin,24px)}
 #q{width:100%;padding:clamp(10px,1.8vmin,16px) 18px;font-size:clamp(14px,2.2vmin,22px);font-family:inherit;border:2px solid var(--brass);border-radius:30px;background:#f6ebcb;color:var(--ink);outline:0}
 #qn{font-size:12px;color:var(--ink);opacity:.75;margin:6px 4px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(100px,17vmin,230px),1fr));gap:clamp(8px,1.6vmin,18px);margin-top:14px}
+.grid{margin-top:12px}
+/* গ্রিড: Google Photos-এর মতো — নাম ছাড়া, কাছাকাছি, অনুপাত অনুযায়ী সারি */
+.grid.pg{--rh2:clamp(96px,17vmin,200px);display:flex;flex-wrap:wrap;gap:3px}
+.grid.pg::after{content:"";flex-grow:1000000}
+.grid.pg .tile{flex:calc(var(--r,1)*100) 1 calc(var(--rh2)*var(--r,1));height:var(--rh2);padding:0;gap:0;border:0;border-radius:3px;background:#2a190d;box-shadow:none;overflow:hidden}
+.grid.pg .tile:hover{filter:brightness(1.08)}
+.grid.pg .th{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.grid.pg .nm,.grid.pg .tile small{display:none}
+.grid.pg .tile.dir{background:linear-gradient(#7d2a20,#4f130f)}
+.grid.pg .tile.dir .nm{display:block;position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;color:var(--paper);background:linear-gradient(transparent,rgba(0,0,0,.75));-webkit-line-clamp:2}
+/* লিস্ট */
+.grid.pl{display:flex;flex-direction:column;gap:6px}
+.grid.pl .tile{flex-direction:row;align-items:center;gap:12px;padding:6px 12px 6px 6px}
+.grid.pl .th{width:clamp(52px,9vmin,84px);flex:none;font-size:26px}
+.grid.pl .nm{flex:1;font-size:clamp(12px,1.9vmin,18px);-webkit-line-clamp:2}
+.grid.pl .meta{display:block;flex:none;font-size:clamp(10px,1.5vmin,14px);opacity:.8}
+.grid.pl .tile small:not(.meta){display:none}
+.tile .meta{display:none}
+.hd{position:sticky}
+.vmenu{position:absolute;right:clamp(10px,2vmin,22px);top:100%;margin-top:6px;z-index:7;display:flex;align-items:center;gap:6px;padding:6px;border-radius:10px;background:linear-gradient(#ecdcb4,#dcc58f);border:2px solid var(--brass);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.vmenu[hidden]{display:none}
+.vmenu .sp1{width:1px;height:24px;background:var(--brass);margin:0 3px}
+.mi{appearance:none;font-family:inherit;font-weight:700;cursor:pointer;padding:6px 12px;min-height:36px;font-size:clamp(12px,1.9vmin,17px);color:var(--ink);background:rgba(255,255,255,.35);border:2px solid transparent;border-radius:8px;outline:0;white-space:nowrap}
+.mi.on{background:linear-gradient(#e7c277,#b9883a);border-color:var(--wine1)}
 .note{padding:36px 10px;text-align:center;font-weight:700;font-size:clamp(13px,2.2vmin,20px)}
 .tile{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:6px;cursor:pointer;font-family:inherit;color:var(--ink);text-align:left;
   background:linear-gradient(#f3e5bd,var(--paper2));border:2px solid var(--brass);border-radius:6px;box-shadow:0 3px 7px rgba(60,30,10,.45);outline:0}
@@ -89,8 +112,8 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 #vC{font-size:12px;color:var(--paper2);white-space:nowrap}
 #vm{flex:1;min-height:0;position:relative}
 #vB{--z:1;position:absolute;inset:0;overflow:auto;text-align:center;touch-action:pan-y;overscroll-behavior:contain;outline:0}
+#vB.zoomed{touch-action:pan-x pan-y}
 #vZ{width:calc(100% * var(--z));min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--paper);font-size:clamp(14px,2.2vmin,22px)}
-.zoomed{touch-action:pan-x pan-y}
 #vZ img{width:100%;height:calc(var(--h,70vh) * var(--z));object-fit:contain;flex:none}
 #vZ iframe{flex:1;align-self:stretch;border:0;min-height:var(--h,70vh);background:#fff}
 #vZ canvas{display:block;width:100%;height:auto;flex:none;margin:0 0 8px;box-shadow:0 1px 6px #0003;background:#fff}
@@ -149,7 +172,15 @@ html.tv .vbar{justify-content:center}
       <button class="btn ib" data-f type="button" onclick="back()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i> Back</button>
       <span class="sp"></span>
       <span class="acts"><button class="btn ib" data-f type="button" id="allBtn" title="Select all" aria-label="Select all"><i class="fa-solid fa-check-double"></i></button><button class="btn ib" data-f type="button" id="dlBtn" disabled title="Download" aria-label="Download"><i class="fa-solid fa-download"></i><em id="selN">0</em></button></span>
+      <button class="btn ib" data-f type="button" id="viewBtn" title="View" aria-label="View"><i class="fa-solid fa-table-cells-large"></i></button>
       <button class="btn ib" data-f type="button" id="selBtn" title="Select" aria-label="Select"><i class="fa-regular fa-square-check"></i></button>
+    </div>
+    <div id="vmenu" class="vmenu" hidden>
+      <button class="mi" data-f type="button" data-k="mode" data-m="grid" onclick="setPref('mode','grid')" title="Grid"><i class="fa-solid fa-table-cells-large"></i></button>
+      <button class="mi" data-f type="button" data-k="mode" data-m="list" onclick="setPref('mode','list')" title="List"><i class="fa-solid fa-list"></i></button>
+      <span class="sp1"></span>
+      <button class="mi" data-f type="button" data-k="sort" data-m="az" onclick="setPref('sort','az')" title="A to Z">A–Z</button>
+      <button class="mi" data-f type="button" data-k="sort" data-m="za" onclick="setPref('sort','za')" title="Z to A">Z–A</button>
     </div>
     <div id="drvT"></div>
   </div>
@@ -302,7 +333,7 @@ async function listDir(id) {
   if (dirCache.has(id)) return dirCache.get(id);
   let files = [], page = "";
   do {
-    const p = new URLSearchParams({ q: `'${id}' in parents and trashed=false`, fields: "nextPageToken,files(id,name,mimeType,size,thumbnailLink,shortcutDetails)", pageSize: 200, supportsAllDrives: true, includeItemsFromAllDrives: true, pageToken: page });
+    const p = new URLSearchParams({ q: `'${id}' in parents and trashed=false`, fields: "nextPageToken,files(id,name,mimeType,size,thumbnailLink,shortcutDetails,imageMediaMetadata(width,height,rotation),videoMediaMetadata(width,height))", pageSize: 200, supportsAllDrives: true, includeItemsFromAllDrives: true, pageToken: page });
     const j = await (await gfetch(API + "?" + p)).json();
     files.push(...j.files); page = j.nextPageToken || "";
   } while (page);
@@ -438,15 +469,35 @@ $("dlBtn").onclick = async () => {
   toast(`${ok} টি ডাউনলোড শুরু হয়েছে` + (fail ? `, ${fail} টি হয়নি` : ""));
   updSel();
 };
+const prefs = lsG("arch_view", { mode: "grid", sort: "za" });
+function sortFiles(a) { const d = prefs.sort === "az" ? 1 : -1; return a.slice().sort((x, y) => (y.mimeType === DIR) - (x.mimeType === DIR) || d * coll.compare(x.name, y.name)); }
+function ratioOf(f) {
+  const m = f.imageMediaMetadata || f.videoMediaMetadata;
+  if (!m || !m.width || !m.height) return f.mimeType === DIR ? 1.3 : 1;
+  let w = m.width, h = m.height; if (m.rotation % 2 === 1) [w, h] = [h, w];
+  return Math.min(2.2, Math.max(0.55, w / h)).toFixed(3);
+}
+const human = n => n > 1e9 ? (n / 1e9).toFixed(1) + " GB" : n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : n > 1e3 ? Math.round(n / 1e3) + " KB" : n + " B";
+function paintMenu() {
+  document.querySelectorAll("#vmenu [data-m]").forEach(b => b.classList.toggle("on", prefs[b.dataset.k] === b.dataset.m));
+  $("viewBtn").innerHTML = '<i class="fa-solid ' + (prefs.mode === "list" ? "fa-list" : "fa-table-cells-large") + '"></i>';
+}
+const closeMenu = () => { const m = $("vmenu"); if (m.hidden) return false; m.hidden = true; return true; };
+window.setPref = (k, v) => { prefs[k] = v; lsS("arch_view", prefs); paintMenu(); closeMenu(); showDir(); };
+$("viewBtn").onclick = () => { const m = $("vmenu"); m.hidden = !m.hidden; if (!m.hidden && !coarse) { const b = m.querySelector(".on") || m.querySelector("button"); if (b) b.focus(); } };
+document.addEventListener("click", e => { if (!$("vmenu").hidden && !e.target.closest("#vmenu,#viewBtn")) closeMenu(); });
+{ const _bk = window.back; window.back = () => { if (closeMenu()) return; _bk(); }; }
+paintMenu();
 function tile(f, path) {
   const b = document.createElement("button"), box = document.createElement("span"), n = document.createElement("span");
-  b.type = "button"; b.className = "tile" + (sel.has(f.id) ? " on" : ""); b.setAttribute("data-f", ""); b.dataset.id = f.id; b.title = f.name;
+  b.type = "button"; b.className = "tile" + (sel.has(f.id) ? " on" : "") + (f.mimeType === DIR ? " dir" : ""); b.style.setProperty("--r", ratioOf(f)); b.setAttribute("data-f", ""); b.dataset.id = f.id; b.title = f.name;
   box.className = "th"; n.className = "nm"; n.textContent = f.name;
   thumb(f, box);
   if (f.mimeType.startsWith("video/")) box.insertAdjacentHTML("beforeend", '<i class="play">▶</i>');
   if (f.mimeType !== DIR) box.insertAdjacentHTML("beforeend", '<i class="chk">✓</i>');
   b.append(box, n);
   if (path) { const s = document.createElement("small"); s.textContent = "📁 " + path; b.append(s); }
+  const mt = document.createElement("small"); mt.className = "meta"; mt.textContent = f.mimeType === DIR ? "Folder" : (+f.size ? human(+f.size) : ""); b.append(mt);
   let lp = 0, fired = false;
   if (f.mimeType !== DIR) {
     b.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; fired = false; lp = setTimeout(() => { fired = true; if (!selMode) setSelMode(true); toggleSel(f, b); if (navigator.vibrate) navigator.vibrate(20); }, 550); });
@@ -463,7 +514,7 @@ function tile(f, path) {
 function grid(items, empty) {
   shown = items.filter(x => x.f.mimeType !== DIR).map(x => x.f); // সুইপে এই ক্রমই চলবে
   const B = $("drvB");
-  B.className = items.length ? "grid" : "note";
+  B.className = items.length ? "grid " + (prefs.mode === "list" ? "pl" : "pg") : "note";
   if (!items.length) return void (B.textContent = empty);
   B.replaceChildren(...items.map(x => tile(x.f, x.path)));
 }
@@ -475,7 +526,7 @@ async function showDir() {
   try {
     const files = await listDir(d.id);
     if (my !== sNo) return;
-    grid(files.map(f => ({ f })), "ফোল্ডারটি ফাঁকা"); focusFirst();
+    grid(sortFiles(files).map(f => ({ f })), "ফোল্ডারটি ফাঁকা"); focusFirst();
   } catch (e) { if (my === sNo) B.textContent = e.message; }
 }
 /* এই ফোল্ডার + সব সাব ফোল্ডারে সার্চ */
