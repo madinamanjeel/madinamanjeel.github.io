@@ -70,8 +70,7 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 .grid{margin-top:12px}
 /* গ্রিড: Google Photos-এর মতো — নাম ছাড়া, কাছাকাছি, অনুপাত অনুযায়ী সারি */
 .grid.pg{--rh2:clamp(96px,17vmin,200px);display:flex;flex-wrap:wrap;gap:3px}
-.grid.pg::after{content:"";flex-grow:1000000}
-.grid.pg .tile{flex:calc(var(--r,1)*100) 1 calc(var(--rh2)*var(--r,1));height:var(--rh2);padding:0;gap:0;border:0;border-radius:3px;background:#2a190d;box-shadow:none;overflow:hidden}
+.grid.pg .tile{flex:none;width:calc(33.333% - 2px);height:var(--rh2);padding:0;gap:0;border:0;border-radius:3px;background:#2a190d;box-shadow:none;overflow:hidden}
 .grid.pg .tile:hover{filter:brightness(1.08)}
 .grid.pg .th{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
 .grid.pg .nm,.grid.pg .tile small{display:none}
@@ -511,12 +510,35 @@ function tile(f, path) {
   };
   return b;
 }
+/* জাস্টিফায়েড সারি (Google Photos-এর মতো): প্রতিটি সারি পুরো প্রস্থ ভরে, উচ্চতা প্রায় সমান */
+function layoutGrid() {
+  const B = $("drvB"); if (!B || !B.classList.contains("pg")) return;
+  const W = B.clientWidth; if (!W) return;
+  const gap = 3, T = Math.max(96, Math.min(200, Math.min(innerWidth, innerHeight) * 0.17));
+  let row = [], sum = 0;
+  const put = (h) => row.forEach(([t, r]) => { t.style.width = Math.floor(r * h) + "px"; t.style.height = Math.round(h) + "px"; });
+  [...B.children].forEach(t => {
+    const r = parseFloat(t.style.getPropertyValue("--r")) || 1;
+    row.push([t, r]); sum += r;
+    if (sum * T + gap * (row.length - 1) >= W) {
+      const hw = (W - gap * (row.length - 1)) / sum;                      // শেষ ছবিসহ সারির উচ্চতা
+      if (row.length > 1) {
+        const last = row[row.length - 1], hwo = (W - gap * (row.length - 2)) / (sum - last[1]); // ছাড়া
+        if (Math.abs(hwo - T) < Math.abs(hw - T)) { row.pop(); put(hwo); row = [last]; sum = last[1]; return; }  // যেটা লক্ষ্য-উচ্চতার কাছাকাছি
+      }
+      put(hw); row = []; sum = 0;
+    }
+  });
+  if (row.length) put(T);                       // শেষ অসম্পূর্ণ সারি: টানা হয় না
+}
+{ let rt = 0; const rl = () => { clearTimeout(rt); rt = setTimeout(layoutGrid, 80); }; addEventListener("resize", rl); addEventListener("orientationchange", rl); if (window.ResizeObserver) new ResizeObserver(rl).observe($("drvB")); }
 function grid(items, empty) {
   shown = items.filter(x => x.f.mimeType !== DIR).map(x => x.f); // সুইপে এই ক্রমই চলবে
   const B = $("drvB");
   B.className = items.length ? "grid " + (prefs.mode === "list" ? "pl" : "pg") : "note";
   if (!items.length) return void (B.textContent = empty);
   B.replaceChildren(...items.map(x => tile(x.f, x.path)));
+  layoutGrid();
 }
 async function showDir() {
   const d = DS[DS.length - 1], B = $("drvB"), my = ++sNo;
