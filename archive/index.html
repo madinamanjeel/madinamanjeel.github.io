@@ -17,13 +17,14 @@ if(window.IS_TV)document.documentElement.classList.add("tv");})();
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--wood)}
 body{min-height:100vh;font-family:Cinzel,Georgia,"Noto Serif Bengali","Hind Siliguri",serif;color:var(--paper);
-  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75)),repeating-linear-gradient(92deg,rgba(255,200,130,.04) 0 2px,transparent 2px 9px,rgba(0,0,0,.14) 9px 11px,transparent 11px 23px),var(--wood);background-attachment:fixed}
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75)),repeating-linear-gradient(92deg,rgba(255,200,130,.04) 0 2px,transparent 2px 9px,rgba(0,0,0,.14) 9px 11px,transparent 11px 23px),var(--wood)}
 h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vmin,64px);text-align:center;color:var(--brass);text-shadow:0 2px 0 #000,0 0 24px rgba(199,154,75,.4)}
 .btn{appearance:none;font-family:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
   padding:clamp(8px,1.4vmin,14px) clamp(14px,2.4vmin,26px);font-size:clamp(13px,2.2vmin,22px);color:var(--paper);background:linear-gradient(var(--wine1),var(--wine2));border:2px solid var(--brass);border-radius:8px;outline:0;white-space:nowrap}
 .btn:disabled{opacity:.45;cursor:default}
-.btn:hover:not(:disabled),.btn:focus{background:linear-gradient(#e7c277,#b9883a);color:#2a1508}
-[data-f]:focus{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 26px #ffcf6b}
+@media (hover:hover){.btn:hover:not(:disabled){background:linear-gradient(#e7c277,#b9883a);color:#2a1508}}
+.kb .btn:focus{background:linear-gradient(#e7c277,#b9883a);color:#2a1508}
+.kb [data-f]:focus{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 26px #ffcf6b}
 /* ---- boot / login ---- */
 #boot{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .card{max-width:520px;width:100%;text-align:center;color:var(--ink);padding:clamp(24px,5vmin,48px) clamp(18px,4vmin,40px);border-radius:12px;background:radial-gradient(ellipse at center,var(--paper) 45%,var(--paper2));border:3px solid var(--brass);outline:2px solid var(--brass);outline-offset:5px;box-shadow:inset 0 0 60px rgba(90,52,20,.55),0 20px 45px rgba(0,0,0,.7)}
@@ -48,12 +49,14 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 .book:nth-child(3n+2){height:calc(var(--rh) - 56px)}.book:nth-child(4n+1){height:calc(var(--rh) - 48px)}
 .book i{font-size:clamp(20px,4.4vmin,48px);color:var(--brass)}
 .book b{font-size:clamp(10px,1.9vmin,19px);line-height:1.35;font-weight:700;padding:5px 4px;border-top:1.5px solid rgba(199,154,75,.75);border-bottom:1.5px solid rgba(199,154,75,.75);overflow-wrap:anywhere}
-.book:hover,.book:focus{transform:translateY(-10px);background:linear-gradient(#e7c277,#b9883a);color:#2a1508}
-.book:hover i,.book:focus i{color:#4f130f}
-.book:hover b,.book:focus b{border-color:rgba(79,19,15,.7)}
+.book:active{transform:none}
+@media (hover:hover){.book:hover{transform:translateY(-10px);background:linear-gradient(#e7c277,#b9883a);color:#2a1508}.book:hover i{color:#4f130f}.book:hover b{border-color:rgba(79,19,15,.7)}}
+.kb .book:focus{transform:translateY(-10px);background:linear-gradient(#e7c277,#b9883a);color:#2a1508}
+.kb .book:focus i{color:#4f130f}
+.kb .book:focus b{border-color:rgba(79,19,15,.7)}
 .who{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;color:var(--paper2);font-size:clamp(11px,1.8vmin,17px)}
 /* ---- folder page (open book) ---- */
-.layer{position:fixed;inset:0;display:none;z-index:50;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top,0px)) 3vw calc(22px + env(safe-area-inset-bottom,0px));
+.layer{-webkit-overflow-scrolling:touch;position:fixed;inset:0;display:none;z-index:50;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top,0px)) 3vw calc(22px + env(safe-area-inset-bottom,0px));
   background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75)),var(--wood)}
 .layer.open{display:block}
 .sheet{max-width:1300px;margin:0 auto;padding:0;border-radius:12px;color:var(--ink);min-height:calc(100vh - 48px);
@@ -88,7 +91,7 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 .note{padding:36px 10px;text-align:center;font-weight:700;font-size:clamp(13px,2.2vmin,20px)}
 .tile{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:6px;cursor:pointer;font-family:inherit;color:var(--ink);text-align:left;
   background:linear-gradient(#f3e5bd,var(--paper2));border:2px solid var(--brass);border-radius:6px;box-shadow:0 3px 7px rgba(60,30,10,.45);outline:0}
-.tile:hover{background:linear-gradient(#f9eecb,#d9bf88)}
+@media (hover:hover){.tile:hover{background:linear-gradient(#f9eecb,#d9bf88)}}
 .th{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:3px;overflow:hidden;background:#2a190d;font-size:clamp(30px,5vmin,52px);color:var(--paper)}
 .th img{width:100%;height:100%;object-fit:cover}
 .nm{font-size:clamp(10.5px,1.7vmin,16px);line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-weight:700}
@@ -121,7 +124,7 @@ h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(26px,6vm
 .vctl{display:flex;justify-content:center;align-items:center;gap:clamp(10px,2vmin,26px);margin-top:6px}
 .vb{border:2px solid var(--brass);border-radius:50%;background:linear-gradient(#ecdcb4,#cdb17a);color:var(--ink);width:clamp(44px,6vmin,68px);height:clamp(44px,6vmin,68px);font-size:clamp(18px,2.6vmin,28px);cursor:pointer;outline:0;transition:transform .15s}
 .vb.big{background:linear-gradient(#a33a2a,#4f130f);color:#f0e0b8;width:clamp(56px,8vmin,84px);height:clamp(56px,8vmin,84px)}
-.vb:focus,.vb.sel,#vsk.sel{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 34px #ffcf6b;transform:scale(1.06)}
+.kb .vb:focus,.vb.sel,#vsk.sel{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 34px #ffcf6b;transform:scale(1.06)}
 #vw.vid #vB{overflow:hidden}
 #vw.vid #vZ{height:100%;width:100%}
 #vw.vid #vZ video{width:100%;height:100%;max-height:none;object-fit:contain;background:#000}
@@ -448,7 +451,7 @@ function thumb(f, box) {
   const fallback = () => { box.textContent = icon(f.mimeType); };
   if (f.mimeType === DIR) return fallback();
   const img = document.createElement("img");
-  img.loading = "lazy"; img.referrerPolicy = "no-referrer"; img.alt = "";
+  img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer"; img.alt = "";
   let step = 0;
   img.onerror = async () => {
     step++;
@@ -700,6 +703,10 @@ async function showFile() {
 })();
 
 
+/* ফোকাস-রিং শুধু কিবোর্ড/রিমোটে; আঙুল ছোঁয়া বা সোয়াইপে ফোকাস দেখায় না */
+{ const root = document.documentElement; if (!coarse) root.classList.add("kb");
+  addEventListener("pointerdown", () => root.classList.remove("kb"), true);
+  addEventListener("keydown", () => root.classList.add("kb"), true); }
 /* ---------- রিমোট (TV) বাটন লজিক: gallery.html থেকে ---------- */
 const CODE = { 37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1], 21: [-1, 0], 19: [0, -1], 22: [1, 0], 20: [0, 1] };
 let lastK = -1e9;
