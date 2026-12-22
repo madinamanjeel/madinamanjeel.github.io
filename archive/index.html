@@ -138,6 +138,8 @@ html.tv #vw.vfull #vcT{font-size:clamp(20px,2.4vw,40px)}
 html.tv #vfs{display:none}
 html.tv .vbar .btn,html.tv #vF{display:none!important}
 html.tv .vbar{justify-content:center}
+#vld{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;z-index:2;color:var(--paper);font-size:clamp(14px,2.4vmin,22px);text-shadow:0 1px 6px #000}
+#vw.loadv #vld{display:grid}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90vw;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;
   background:#24150d;color:var(--paper);border:2px solid var(--brass);border-radius:10px;padding:10px 18px;font-size:clamp(13px,2vmin,20px);text-align:center}
 </style>
@@ -183,7 +185,7 @@ html.tv .vbar{justify-content:center}
 
 <div id="vw">
   <div class="vbar"><button class="btn" data-f type="button" onclick="back()"><i class="fa-solid fa-arrow-left"></i> Back</button><b id="vT"></b><span id="vC"></span><a id="vD" class="btn" data-f tabindex="0" role="button" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></a></div>
-  <div id="vm"><div id="vB" tabindex="-1"><div id="vZ"></div></div></div>
+  <div id="vm"><div id="vB" tabindex="-1"><div id="vZ"></div></div><div id="vld">⏳ ভিডিও লোড হচ্ছে…</div></div>
   <div id="vcp">
     <b id="vcT"></b>
     <div class="vseek"><span id="vcu">0:00</span><input type="range" id="vsk" min="0" max="100" value="0" step="0.1" aria-label="Seek"><span id="vdu">0:00</span></div>
@@ -193,6 +195,37 @@ html.tv .vbar{justify-content:center}
 </div>
 <div id="toast"></div>
 
+<script>
+/* দ্রুত খোলা: আগে সফলভাবে ঢুকে থাকলে (ক্যাশ) Firebase/নেটওয়ার্কের জন্য অপেক্ষা না করে সাথে সাথে বইয়ের তাক দেখায়; যাচাই পরে ব্যাকগ্রাউন্ডে */
+window.FOLDERS = [
+  { id: "12jC28ZunxnEXfOn6s8t_OgOLkVCWohlE", t: "Album Photos", i: "fa-images" },
+  { id: "1DVNg96Gvf3QR9v4YgfBpYrA96bqcIj-P", t: "Old Mobile Footages", i: "fa-film" },
+  { id: "10-YNXwvBqW15vhHwvuXnEMuyVCrwuRAl", t: "2014 Wedding: Darul & Afrin", i: "fa-ring" },
+  { id: "1RzBRB5F7EfM_h2joccDm7beiL49HetG7", t: "2015 Sylhet Visit", i: "fa-mountain-sun" },
+  { id: "1mdXiSbBc7CQ_WJ35Q0yc2QllQdtallab", t: "2016 Sylhet Visit", i: "fa-mountain-sun" },
+  { id: "1vVYB7EoDI6753EdNvp4rWgD3yhYNMn5d", t: "2016 Memories", i: "fa-heart" },
+  { id: "14igyRla6ruep8CGiFDzR-snf-EDZJLiz", t: "2017 Memories", i: "fa-heart" },
+  { id: "1sZwJJNxnEaiYgl_63hgy5mg39lcQfDGV", t: "2019 Adiba's 3rd Birthday", i: "fa-cake-candles" },
+  { id: "1htLz_ZJxEdzlOYNshQD7phUMTveJHLWs", t: "2022 Wedding: Mashayekh & Lima", i: "fa-ring" },
+  { id: "1kYhtam-dcrkRZmLkj1Up1V0l8hs8aQMj", t: "2022 Umrah visit", i: "fa-kaaba" },
+  { id: "1O8yWIHSXllRCPp_5vdWTxzihBaymLBqX", t: "2024 Char Algi", i: "fa-tree" },
+  { id: "1Bp8tYna0cNPmrrEy_G49EAKKgjrDb902", t: "Timeline", i: "fa-timeline" }
+];
+(function(){
+  try{
+    var h=location.hash||""; if(h.indexOf("access_token")>-1||h.indexOf("error=")>-1)return;       /* Google থেকে ফেরার সময় নয় */
+    var a=JSON.parse(localStorage.getItem("arch_allow")||"null"), em=String(JSON.parse(localStorage.getItem("hc_email")||'""')||"").toLowerCase();
+    if(!a||!em||a.e!==em||Date.now()-a.t>6048e5||!JSON.parse(localStorage.getItem("hc_signed")||"false"))return;
+    var E=function(x){return String(x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+    var S=document.getElementById("shelf");
+    S.innerHTML=window.FOLDERS.map(function(x,i){return '<button class="book" data-f data-i="'+i+'" type="button"><i class="fa-solid '+x.i+'"></i><b>'+E(x.t)+'</b></button>'}).join("");
+    S.addEventListener("click",function(e){ if(window._ready)return; var b=e.target.closest&&e.target.closest(".book"); if(!b)return; var x=window.FOLDERS[+b.dataset.i]; window._pend=[x.id,x.t]; });
+    document.getElementById("who").textContent=em;
+    document.getElementById("boot").style.display="none"; document.getElementById("app").classList.add("on");
+    window._early=em;
+  }catch(e){}
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
@@ -274,7 +307,7 @@ function showApp() { $("boot").style.display = "none"; $("app").classList.add("o
 window.doLogin = () => { showLoad("Opening Google Sign-In..."); ssD("hc_silent_failed"); requestToken("select_account"); };
 window.switchAcc = () => { showLoad("Opening Google Sign-In..."); requestToken("select_account"); };
 window.logout = async () => {
-  ["hc_signed", "hc_email", "hc_drive", "fp_user", "fp_cache"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  ["hc_signed", "hc_email", "hc_drive", "fp_user", "fp_cache", "arch_allow"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   ssD("arch_ok");
   bridging = true; try { await signOut(auth); } catch (e) {} bridging = false;
   me = null; started = false; showLogin();
@@ -297,9 +330,13 @@ async function bridgeLogin(token) {
 async function allowed(user) {
   const em = lc(user.email);
   if (em === ADMIN) return true;
-  if (ssG("arch_ok") === em) return true;
-  try { const d = await getDoc(doc(db, "fam_access", em)); if (d.exists()) { ssS("arch_ok", em); return true; } return false; }
-  catch (e) { if (e.code === "permission-denied") return false; throw e; }
+  try {
+    const d = await getDoc(doc(db, "fam_access", em));
+    if (d.exists()) { lsS("arch_allow", { e: em, t: Date.now() }); return true; }
+    try { localStorage.removeItem("arch_allow"); } catch (x) {}
+    return false;
+  }
+  catch (e) { if (e.code === "permission-denied") { try { localStorage.removeItem("arch_allow"); } catch (x) {} return false; } throw e; }
 }
 
 /* ---- Drive ---- */
@@ -705,7 +742,7 @@ addEventListener("pagehide", saveVid);
 function paintSel() { ["vpv", "vpp", "vnx", "vsk"].forEach((id, i) => $(id).classList.toggle("sel", i === vsel)); }
 function showHud() { const w = $("vw"); if (!w.classList.contains("vfull")) return; w.classList.add("hud"); clearTimeout(vHudT); vHudT = setTimeout(() => { const e = vv(); if (e && !e.paused) hideHud(); }, 4000); }
 function hideHud() { clearTimeout(vHudT); $("vw").classList.remove("hud"); vsel = -1; paintSel(); const a = document.activeElement; if (a && $("vcp").contains(a) && a.blur) a.blur(); }
-function vidReset() { saveVid(); const e = vv(); if (e) { try { e.pause(); } catch (x) {} } $("vw").classList.remove("vid", "hud"); clearTimeout(vHudT); vsel = -1; paintSel(); curVid = null; }
+function vidReset() { saveVid(); const e = vv(); if (e) { try { e.pause(); } catch (x) {} } $("vw").classList.remove("vid", "hud", "loadv"); clearTimeout(vHudT); vsel = -1; paintSel(); curVid = null; }
 function leaveFS() {
   const w = $("vw");
   if (vfs === "native") { try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (x) {} try { screen.orientation.unlock(); } catch (x) {} }
@@ -742,15 +779,22 @@ $("vcp").addEventListener("click", showHud);
 function playStream(f, media, my, B, D, preview) {
   const k = lsG("hc_drive", null), tok = k && k.e > Date.now() ? k.t : "";
   const base = `${API}/${f.id}?alt=media&supportsAllDrives=true`, tries = [];
-  if (tok) tries.push(async () => base + "&access_token=" + encodeURIComponent(tok));   // ১) লগিন টোকেনে স্ট্রিম
-  tries.push(async () => base + "&key=" + KEY);                                        // ২) API key (Anyone-with-link)
+  const tokU = tok ? base + "&access_token=" + encodeURIComponent(tok) : "", keyU = base + "&key=" + KEY;
+  /* ০) টোকেন ও key — দুটো একসাথে ছোট অনুরোধে যাচাই; যেটা আগে সাড়া দেয় সেটাই চালু (ব্যর্থ লিংকের জন্য অপেক্ষা নেই) */
+  const probe = (u, h) => fetch(u, { headers: Object.assign({ Range: "bytes=0-0" }, h || {}), signal: vAbort && vAbort.signal }).then(r => { if (!r.ok && r.status !== 206) throw new Error(r.status); return u; });
+  tries.push(() => new Promise((res, rej) => {
+    const ps = []; if (tok) ps.push(probe(base, { Authorization: "Bearer " + tok }).then(() => tokU)); ps.push(probe(keyU).then(() => keyU));
+    let n = ps.length, ok = false; ps.forEach(p => p.then(v => { if (!ok) { ok = true; res(v); } }, () => { if (--n === 0 && !ok) rej(new Error("probe")); }));
+  }));
+  if (tok) tries.push(async () => tokU);                                               // ১) লগিন টোকেনে স্ট্রিম
+  tries.push(async () => keyU);                                                        // ২) API key (Anyone-with-link)
   if (+f.size < 3e8) tries.push(async () => { vAbort = new AbortController(); const b = await (await gfetch(base, vAbort.signal)).blob(); if (vUrl) URL.revokeObjectURL(vUrl); vUrl = URL.createObjectURL(b); return vUrl; }); // ৩) নামিয়ে চালানো
-  const e = document.createElement(media); e.playsInline = true; e.preload = "metadata";
-  curVid = f.id;
+  const e = document.createElement(media); e.playsInline = true; e.preload = "auto";
+  curVid = f.id; vAbort = new AbortController(); $("vw").classList.add("loadv");
   let n = 0;
   const go = async () => {
     if (my !== vNo) return;
-    if (n >= tries.length) { $("vw").classList.remove("vid"); exitFS(); return preview(); }           // ৪) Drive-এর নিজস্ব প্লেয়ার
+    if (n >= tries.length) { $("vw").classList.remove("vid", "loadv"); exitFS(); return preview(); }           // ৪) Drive-এর নিজস্ব প্লেয়ার
     let u; try { u = await tries[n++](); } catch (x) { return go(); }
     if (my !== vNo) return;
     e.src = u; e.load(); const p = e.play(); if (p && p.catch) p.catch(() => {});
@@ -759,6 +803,8 @@ function playStream(f, media, my, B, D, preview) {
   e.addEventListener("loadedmetadata", () => { $("vdu").textContent = fmT(e.duration); const t = vStore[f.id]; if (t && t < e.duration - 30) e.currentTime = t; });
   e.addEventListener("timeupdate", () => { if (!e.duration) return; if (!vSeeking) { $("vsk").value = e.currentTime / e.duration * 100; $("vcu").textContent = fmT(e.currentTime); } if (Date.now() - vSaved > 5000) { vSaved = Date.now(); saveVid(); } });
   e.addEventListener("play", () => { $("vpp").textContent = "⏸"; showHud(); });
+  ["playing", "canplay", "loadeddata"].forEach(t => e.addEventListener(t, () => $("vw").classList.remove("loadv")));
+  e.addEventListener("waiting", () => $("vw").classList.add("loadv"));
   e.addEventListener("pause", () => { $("vpp").textContent = "▶"; saveVid(); });
   e.addEventListener("ended", () => { if (vidNeighbour(1) > -1) vidNext(); else { $("vpp").textContent = "▶"; showHud(); } });
   e.addEventListener("click", () => { if ($("vw").classList.contains("vfull")) { $("vw").classList.contains("hud") ? hideHud() : showHud(); } else togglePlay(); });
@@ -831,20 +877,7 @@ addEventListener("keydown", e => {
 }, true);
 
 /* ---------- হোম: বইয়ের তাক ---------- */
-const FOLDERS = [
-  { id: "12jC28ZunxnEXfOn6s8t_OgOLkVCWohlE", t: "Album Photos", i: "fa-images" },
-  { id: "1DVNg96Gvf3QR9v4YgfBpYrA96bqcIj-P", t: "Old Mobile Footages", i: "fa-film" },
-  { id: "10-YNXwvBqW15vhHwvuXnEMuyVCrwuRAl", t: "2014 Wedding: Darul & Afrin", i: "fa-ring" },
-  { id: "1RzBRB5F7EfM_h2joccDm7beiL49HetG7", t: "2015 Sylhet Visit", i: "fa-mountain-sun" },
-  { id: "1mdXiSbBc7CQ_WJ35Q0yc2QllQdtallab", t: "2016 Sylhet Visit", i: "fa-mountain-sun" },
-  { id: "1vVYB7EoDI6753EdNvp4rWgD3yhYNMn5d", t: "2016 Memories", i: "fa-heart" },
-  { id: "14igyRla6ruep8CGiFDzR-snf-EDZJLiz", t: "2017 Memories", i: "fa-heart" },
-  { id: "1sZwJJNxnEaiYgl_63hgy5mg39lcQfDGV", t: "2019 Adiba's 3rd Birthday", i: "fa-cake-candles" },
-  { id: "1htLz_ZJxEdzlOYNshQD7phUMTveJHLWs", t: "2022 Wedding: Mashayekh & Lima", i: "fa-ring" },
-  { id: "1kYhtam-dcrkRZmLkj1Up1V0l8hs8aQMj", t: "2022 Umrah visit", i: "fa-kaaba" },
-  { id: "1O8yWIHSXllRCPp_5vdWTxzihBaymLBqX", t: "2024 Char Algi", i: "fa-tree" },
-  { id: "1Bp8tYna0cNPmrrEy_G49EAKKgjrDb902", t: "Timeline", i: "fa-timeline" }
-];
+const FOLDERS = window.FOLDERS;
 function buildShelf() {
   const S = $("shelf");
   S.innerHTML = FOLDERS.map((f, i) => `<button class="book" data-f data-i="${i}" type="button"><i class="fa-solid ${f.i}"></i><b>${esc(f.t)}</b></button>`).join("");
@@ -865,7 +898,7 @@ async function startFor(user) {
   if (started && me === em) return;
   me = em; started = true;
   $("who").textContent = em;
-  buildShelf(); showApp(); focusBook();
+  buildShelf(); window._ready = true; showApp(); focusBook();
   const r = ssG("arch_reopen");
   if (r) { ssD("arch_reopen"); try { JSON.parse(r).forEach(d => openFolder(d.id, d.title)); } catch (e) {} }
 }
@@ -875,7 +908,12 @@ else if (authResult && authResult.error) {
   if (SILENT_FAILS.includes(authResult.error)) ssS("hc_silent_failed", "1");
   else toast(authResult.error === "access_denied" ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।" : "Login failed (" + authResult.error + ")");
 }
-else showLoad("Loading...");
+else if (!window._early) showLoad("Loading...");
+if (window._early) {                                    // ক্যাশ থেকে আগেই দেখানো হয়েছে: শুধু হ্যান্ডলার জুড়ি
+  me = window._early; started = true; buildShelf(); window._ready = true; focusBook();
+  const r0 = ssG("arch_reopen"); if (r0) { ssD("arch_reopen"); try { JSON.parse(r0).forEach(d => openFolder(d.id, d.title)); } catch (e) {} }
+  else if (window._pend) { const p0 = window._pend; window._pend = null; openFolder(p0[0], p0[1]); }
+}
 
 onAuthStateChanged(auth, async user => {
   if (user && user.email) { startFor(user); }
