@@ -679,7 +679,7 @@ async function showFile() {
       return;
     }
     multi = false;
-    const v = e.target.closest("video,audio"), onControls = v && (v.tagName === "AUDIO" || t[0].clientY > v.getBoundingClientRect().bottom - 80);
+    const onControls = false;
     sw = Z === 1 && !onControls ? { x: t[0].clientX, y: t[0].clientY } : null;
   }, { passive: true });
   B.addEventListener("touchmove", e => {
@@ -694,7 +694,12 @@ async function showFile() {
     if (e.touches.length < 2) pin = null;
     if (e.type === "touchend" && sw && !multi && !e.touches.length && Z === 1) {
       const dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        const m = vv();
+        if (m) {                                   // ভিডিও/অডিও: ডানে সোয়াইপ = এগিয়ে, বামে = পিছিয়ে (সিক); আগের-পরের ফাইলে যায় না
+          if (m.duration) { const sec = Math.max(5, Math.min(90, Math.round(Math.abs(dx) / B.clientWidth * 90))); m.currentTime = Math.max(0, Math.min(m.duration - 1, m.currentTime + (dx > 0 ? sec : -sec))); toast((dx > 0 ? "+" : "−") + sec + "s"); showHud(); }
+        } else step(dx < 0 ? 1 : -1);
+      }
     }
     if (!e.touches.length) sw = null;
   };
@@ -784,37 +789,43 @@ $("vfs").onclick = () => vfs ? exitFS() : enterFS();
 $("vsk").oninput = e => { vSeeking = true; clearTimeout(window._vs); const x = e.target.value; window._vs = setTimeout(() => { const m = vv(); if (m && m.duration) m.currentTime = m.duration * x / 100; vSeeking = false; }, 250); };
 $("vcp").addEventListener("click", showHud);
 function playStream(f, media, my, B, D, preview) {
+  /* Family Theater-এর পদ্ধতি: সরাসরি Drive API লিংক (key) → ব্যর্থ হলে কারণ দেখে একবার আবার/পরের উপায় → লগিন টোকেন → ডাউনলোড → Drive-এর প্লেয়ার */
   const k = lsG("hc_drive", null), tok = k && k.e > Date.now() ? k.t : "";
-  const base = `${API}/${f.id}?alt=media&supportsAllDrives=true`, tries = [];
-  const tokU = tok ? base + "&access_token=" + encodeURIComponent(tok) : "", keyU = base + "&key=" + KEY;
-  /* ০) টোকেন ও key — দুটো একসাথে ছোট অনুরোধে যাচাই; যেটা আগে সাড়া দেয় সেটাই চালু (ব্যর্থ লিংকের জন্য অপেক্ষা নেই) */
-  const probe = (u, h) => fetch(u, { headers: Object.assign({ Range: "bytes=0-0" }, h || {}), signal: vAbort && vAbort.signal }).then(r => { if (!r.ok && r.status !== 206) throw new Error(r.status); return u; });
-  tries.push(() => new Promise((res, rej) => {
-    const ps = []; if (tok) ps.push(probe(base, { Authorization: "Bearer " + tok }).then(() => tokU)); ps.push(probe(keyU).then(() => keyU));
-    let n = ps.length, ok = false; ps.forEach(p => p.then(v => { if (!ok) { ok = true; res(v); } }, () => { if (--n === 0 && !ok) rej(new Error("probe")); }));
-  }));
-  if (tok) tries.push(async () => tokU);                                               // ১) লগিন টোকেনে স্ট্রিম
-  tries.push(async () => keyU);                                                        // ২) API key (Anyone-with-link)
-  if (+f.size < 3e8) tries.push(async () => { vAbort = new AbortController(); const b = await (await gfetch(base, vAbort.signal)).blob(); if (vUrl) URL.revokeObjectURL(vUrl); vUrl = URL.createObjectURL(b); return vUrl; }); // ৩) নামিয়ে চালানো
-  const e = document.createElement(media); e.playsInline = true; e.preload = "auto";
-  curVid = f.id; vAbort = new AbortController(); $("vw").classList.add("loadv");
-  let n = 0;
-  const go = async () => {
+  const base = `${API}/${f.id}?alt=media&supportsAllDrives=true`, why = [], seq = [];
+  if (ssG("arch_keybad") !== "1") seq.push({ n: "key", u: base + "&key=" + KEY });
+  if (tok) seq.push({ n: "টোকেন", u: base + "&access_token=" + encodeURIComponent(tok) });
+  if (+f.size < 3e8) seq.push({ n: "ডাউনলোড", blob: true });
+  const e = document.createElement(media); e.playsInline = true; e.preload = "metadata";
+  curVid = f.id; $("vw").classList.add("loadv");
+  const say = t => { $("vld").textContent = "⏳ " + t; };
+  let cur = -1, retried = false;
+  const fallback = () => { $("vw").classList.remove("vid", "loadv"); exitFS(); toast("সরাসরি প্লে হয়নি (" + why.join("; ").slice(0, 150) + ")"); preview(); };
+  const start = async i => {
     if (my !== vNo) return;
-    if (n >= tries.length) { $("vw").classList.remove("vid", "loadv"); exitFS(); return preview(); }           // ৪) Drive-এর নিজস্ব প্লেয়ার
-    let u; try { u = await tries[n++](); } catch (x) { return go(); }
-    if (my !== vNo) return;
-    e.src = u; e.load(); const p = e.play(); if (p && p.catch) p.catch(() => {});
+    const s2 = seq[i]; if (!s2) return fallback();
+    cur = i; say("ভিডিও লোড হচ্ছে…");
+    let u = s2.u;
+    if (s2.blob) { try { say("ভিডিও নামানো হচ্ছে…"); vAbort = new AbortController(); const bl = await (await gfetch(base, vAbort.signal)).blob(); if (my !== vNo) return; if (vUrl) URL.revokeObjectURL(vUrl); u = vUrl = URL.createObjectURL(bl); } catch (x) { why.push("ডাউনলোড: " + (x.message || x)); return start(i + 1); } }
+    e.src = u; const p = e.play(); if (p && p.catch) p.catch(() => {});
   };
-  e.addEventListener("error", () => { if (my === vNo) setTimeout(go, 200); });
+  e.addEventListener("error", async () => {
+    if (my !== vNo || !e.getAttribute("src") || cur < 0) return;
+    const s2 = seq[cur], ec = e.error ? e.error.code : "?"; let st = 0;
+    if (!s2.blob) { try { st = (await fetch(s2.u, { headers: { Range: "bytes=0-0" } })).status; } catch (x) { st = -1; } }
+    why.push(s2.n + ": media " + ec + (st ? " http " + st : ""));
+    if (s2.n === "key" && (st === 403 || st === 404)) { ssS("arch_keybad", "1"); return start(cur + 1); }   // key চলে না: এই সেশনে আর চেষ্টা নয়, সাথে সাথে পরের উপায়
+    if (my !== vNo) return;
+    if (!retried && !s2.blob && st !== 401 && st !== 403 && st !== 404) { retried = true; setTimeout(() => start(cur), 1200); return; }   // Theater: একবার আবার চেষ্টা
+    start(cur + 1);
+  });
   e.addEventListener("loadedmetadata", () => { $("vdu").textContent = fmT(e.duration); const t = vStore[f.id]; if (t && t < e.duration - 30) e.currentTime = t; });
   e.addEventListener("timeupdate", () => { if (!e.duration) return; if (!vSeeking) { $("vsk").value = e.currentTime / e.duration * 100; $("vcu").textContent = fmT(e.currentTime); } if (Date.now() - vSaved > 5000) { vSaved = Date.now(); saveVid(); } });
   e.addEventListener("play", () => { $("vpp").textContent = "⏸"; showHud(); });
   ["playing", "canplay", "loadeddata"].forEach(t => e.addEventListener(t, () => $("vw").classList.remove("loadv")));
-  e.addEventListener("waiting", () => $("vw").classList.add("loadv"));
+  e.addEventListener("waiting", () => { say("বাফার হচ্ছে…"); $("vw").classList.add("loadv"); });
   e.addEventListener("pause", () => { $("vpp").textContent = "▶"; saveVid(); });
   e.addEventListener("ended", () => { if (vidNeighbour(1) > -1) vidNext(); else { $("vpp").textContent = "▶"; showHud(); } });
-  e.addEventListener("click", () => { if ($("vw").classList.contains("vfull")) { $("vw").classList.contains("hud") ? hideHud() : showHud(); } else togglePlay(); });
+  e.addEventListener("click", () => { const w = $("vw"); if (w.classList.contains("vfull")) { w.classList.contains("hud") ? hideHud() : showHud(); } });   // টাচে পজ হয় না; পজ শুধু ⏯ বাটনে
   canZoom = false;
   if (media === "audio") B.replaceChildren(e, Object.assign(document.createElement("div"), { className: "aud", textContent: "🎵" })); else B.replaceChildren(e);
   $("vcT").textContent = f.name.replace(/\.[a-z0-9]{2,4}$/i, "").replace(/_+/g, " ");
@@ -822,7 +833,7 @@ function playStream(f, media, my, B, D, preview) {
   $("vw").classList.add("vid");
   D.href = base + (tok ? "&access_token=" + encodeURIComponent(tok) : "&key=" + KEY); D.download = f.name; D.style.visibility = "visible";
   if (window.IS_TV) enterFS();
-  go();
+  start(0);                                    // ক্লিকের মধ্যেই সরাসরি শুরু (Theater-এর মতো)
 }
 function vidRemoteKeys(e, k) {                      /* টিভি/ফুলস্ক্রিন রিমোট: Family Theater-এর মতো */
   const key = { 37: "L", 21: "L", 39: "R", 22: "R", 38: "U", 19: "U", 40: "D", 20: "D", 13: "OK", 23: "OK" }[k];
