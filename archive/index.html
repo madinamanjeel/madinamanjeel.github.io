@@ -280,6 +280,7 @@ history.replaceState(null, "");
 function requestToken(prompt) {
   const st = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
   ssS("hc_oauth_state", st); try { localStorage.setItem("hc_oauth_state", st); } catch (e) {}
+  ssS("arch_prompt", prompt || "");
   const p = new URLSearchParams({ client_id: OAUTH_CLIENT_ID, redirect_uri: location.origin + location.pathname, response_type: "token", scope: OAUTH_SCOPE, state: st, include_granted_scopes: "true" });
   if (prompt) p.set("prompt", prompt);
   const hint = lsG("hc_email", "");
@@ -921,7 +922,20 @@ async function startFor(user) {
   if (r) { ssD("arch_reopen"); try { JSON.parse(r).forEach(d => openFolder(d.id, d.title)); } catch (e) {} }
 }
 let authResult = readAuthResult();
-if (authResult && authResult.token) { ssD("hc_silent"); ssD("hc_silent_failed"); showLoad("Signing in..."); lsS("hc_drive", { t: authResult.token, e: authResult.exp }); bridgeLogin(authResult.token); }
+const lastPrompt = ssG("arch_prompt"); ssD("arch_prompt");
+/* আগে সফলভাবে ঢোকা থাকলে (ক্যাশ), Drive-এর টোকেন নবায়ন করে ফিরে এলে "Signing in…" পর্দা না দেখিয়ে সাথে সাথে তাক দেখাই; লগিন মেলানো ব্যাকগ্রাউন্ডে */
+function cachedUser() { const a = lsG("arch_allow", null); return a && Date.now() - a.t < 6048e5 && a.e === lc(lsG("hc_email", "")) && lsG("hc_signed", false) ? a.e : ""; }
+function quickStart(em) {
+  me = em; started = true; $("who").textContent = em;
+  buildShelf(); window._ready = true; showApp(); focusBook();
+  const r1 = ssG("arch_reopen"); if (r1) { ssD("arch_reopen"); try { JSON.parse(r1).forEach(d => openFolder(d.id, d.title)); } catch (e) {} }
+}
+if (authResult && authResult.token) {
+  ssD("hc_silent"); ssD("hc_silent_failed"); lsS("hc_drive", { t: authResult.token, e: authResult.exp });
+  const cu = cachedUser();
+  if (cu && lastPrompt !== "select_account") quickStart(cu); else showLoad("Signing in...");
+  bridgeLogin(authResult.token);
+}
 else if (authResult && authResult.error) {
   if (SILENT_FAILS.includes(authResult.error)) ssS("hc_silent_failed", "1");
   else toast(authResult.error === "access_denied" ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।" : "Login failed (" + authResult.error + ")");
