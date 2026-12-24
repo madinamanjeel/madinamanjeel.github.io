@@ -162,7 +162,7 @@ html,body{overflow-anchor:none}
 .play{position:absolute;font-style:normal;font-size:14px;color:#fff;background:#0008;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
 .nm{font-size:11.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .tile small{font-size:10px;color:var(--m);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.sec li.idr{display:flex;align-items:center;gap:6px;white-space:nowrap}.idr>span{flex:none}.vbtn{flex:none;border:1px solid var(--p);background:#fff;color:var(--p);border-radius:12px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+.sec .idr{display:flex;align-items:center;gap:6px;white-space:nowrap}.idr>span{flex:none}.vbtn{flex:none;border:1px solid var(--p);background:#fff;color:var(--p);border-radius:12px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -340,7 +340,7 @@ function index() {
   list = list.filter(m => { if (m._c === "fam_u" || !m.owner || m.owner === me) return true; const f = famOf(m.owner); return mine.some(id => f.has(id)); });
   M = {}; list.forEach(m => M[m.id] = m);
   syncPics();
-  setTimeout(() => syncDocs(list.flatMap(m => [m.birthRegImg, m.smartIdImg, m.nidFormImg])), 0);
+  setTimeout(() => syncDocs(list.filter(m => isAdm() || isOwner(m)).flatMap(m => [m.birthRegImg, m.smartIdImg, m.nidFormImg])), 0);
 }
 const bySen = (a, b) => (+a.childNo || 999) - (+b.childNo || 999) || (a.ord || 0) - (b.ord || 0);
 const manFirst = (a, b) => [a, b].filter(Boolean).sort((x, y) => (x.gender === "female") - (y.gender === "female"));
@@ -371,6 +371,12 @@ async function syncViewers(o) {
   docs.forEach(m => { if (JSON.stringify([...(m.viewers || [])].sort()) !== JSON.stringify([...V].sort())) { b.update(doc(db, "fam_u", m.id), { viewers: V }); n++; } });
   if (n) await b.commit();
 }
+const isOwner = m => acc(m).includes(me); // ওউনার = প্রোফাইলের নিজের Email বা অতিরিক্ত Email
+const pairKey = p => [p.id, M[p.spouseId] ? p.spouseId : ""].filter(Boolean).sort().join("|"); // স্বামী-স্ত্রী = এক পরিবার
+const famKeys = x => [pairKey(x), M[x.parentId] && pairKey(M[x.parentId])].filter(Boolean);
+const famSees = m => list.filter(isOwner).some(v => famKeys(v).some(k => famKeys(m).includes(k)));
+const links = s => String(s || "").split(/\s+/).filter(Boolean);
+const PRIV = ["tin", "tinImg", "eduImg", "jobImg", "marrImg"]; // শুধু private অংশে থাকে
 async function loadExtra(id) {
   const m = M[id]; if (!m || !canEdit(m)) return [];
   if (id in EXD) return EX[id];
@@ -471,12 +477,12 @@ window.setAct = v => { actAs = v || null; render(); };
 
 /* ---------- Profile (full screen) ---------- */
 window.openP = id => {
-  if (!M[id]) return; if (cur !== id) { notePg = 0; noteHi = -1; } cur = id; paint(); loadExtra(id).then(x => { const d = EXD[id] || {}; if (d.tinImg) syncDocs([d.tinImg]); if (cur === id && (x.length || d.tin || d.tinImg)) paint(); });
+  if (!M[id]) return; if (cur !== id) { notePg = 0; noteHi = -1; } cur = id; paint(); loadExtra(id).then(x => { const d = EXD[id] || {}; if (isAdm() || isOwner(M[id] || {})) syncDocs([d.tinImg, d.eduImg, d.jobImg, d.marrImg, ...x.map(e => e.file)].flatMap(links)); if (cur === id && (x.length || PRIV.some(k => d[k]))) paint(); });
   if (!$("prof").classList.contains("open")) { $("prof").classList.add("open"); document.body.style.overflow = "hidden"; layer(() => { $("prof").classList.remove("open"); document.body.style.overflow = ""; }); }
   $("prof").scrollTop = 0;
 };
 function fitIds() { // শিরোনাম + নাম্বার + View এক লাইনে রাখতে প্রয়োজনে লেখা একটু ছোট করে
-  document.querySelectorAll("#pc li.idr").forEach(li => {
+  document.querySelectorAll("#pc .idr").forEach(li => {
     li.style.fontSize = "";
     let size = parseFloat(getComputedStyle(li).fontSize);
     while (li.scrollWidth > li.clientWidth && size > 9) li.style.fontSize = (size -= 0.5) + "px";
@@ -490,11 +496,20 @@ function paint() {
   const v = k => esc(/^(dob|dod|marr)/.test(k) ? fmt(m[k]) : m[k]).replace(/\n/g, "<br>");
   const row = (l, k, a, al) => m[k] ? `<li><b>${l}:</b> ${v(k)}${m[a] ? `<br><small>(${al}: ${v(a)})</small>` : ""}</li>` : "";
   const idRow = (l, k, o = m, lock) => {
-    const u = o[k + "Img"], n = o[k] ? esc(o[k]) : "";
+    const u = own ? o[k + "Img"] : "", n = (lock ? own : fam) && o[k] ? esc(o[k]) : ""; // View শুধু ওউনার, নাম্বার ফ্যামিলি
     if (!u && !n) return "";
-    const lk = lock ? '<span class="lk" title="Private">🔒</span>' : "", cls = [lock && "xl", u && "idr"].filter(Boolean).join(" ");
-    const txt = `<b>${l}:</b> ${n}`;
-    return `<li class="${cls}">${lk}${u ? `<span>${txt}</span><button type="button" class="vbtn" data-u="${esc(u)}" data-t="${esc(l)}" onclick="openDoc(this.dataset.u,this.dataset.t)">View</button>` : txt}</li>`;
+    const lk = lock ? '<span class="lk" title="Private">🔒</span>' : "", txt = `<b>${l}:</b> ${n}`;
+    return `<li class="${lock ? "xl" : ""}">${lk}${u ? `<div class="idr"><span>${txt}</span>${btns(u, l)}</div>` : txt}</li>`;
+  };
+  const marrRow = () => {
+    const f = own ? links(X.marrImg) : [];
+    if (!f.length) return row("Marriage Date", "marr", "marrA", "Actual date");
+    const txt = `<span><b>Marriage Date:</b> ${m.marr ? v("marr") : ""}</span>`, b = btns(X.marrImg, "Marriage");
+    return `<li>${f.length === 1 ? `<div class="idr">${txt}${b}</div>` : `${txt}<br>${b}`}${m.marrA ? `<br><small>(Actual date: ${v("marrA")})</small>` : ""}</li>`;
+  };
+  const textRow = (k, t) => {
+    const b = own ? btns(X[k + "Img"], t) : "";
+    return m[k] || b ? `<li>${m[k] ? v(k) : ""} ${b}</li>` : "";
   };
   const Lk = x => `<a class="pl" onclick="openP('${x.id}')">${esc(x.name)}</a>`;
   const sec = (t, b) => b ? `<div class="sec"><h3>${t}</h3>${b}</div>` : "";
@@ -503,20 +518,22 @@ function paint() {
   const sibs = par ? list.filter(c => c.id !== m.id && (c.parentId === par.id || (par.spouseId && c.parentId === par.spouseId))).sort(bySen) : [];
   const wa = (m.whatsapp || "").replace(/\D/g, "");
   const folders = (m.folders || []).map(f => `<span class="fb"><a data-u="${esc(f.url)}" data-t="${esc(f.title)}" onclick="openFolder(this.dataset.u,this.dataset.t)">📁 ${esc(f.title)}</a></span>`).join("");
-  const items = can ? (EX[m.id] ?? m.extra ?? []) : [], X = EXD[m.id] || {};
+  const own = isAdm() || isOwner(m), fam = own || famSees(m); // এডমিন সব দেখেন
+  const items = own ? (EX[m.id] ?? m.extra ?? []) : [], X = EXD[m.id] || {};
+  const btns = (val, t) => links(val).map((u, i, a) => `<button type="button" class="vbtn" data-u="${esc(u)}" data-t="${esc(t)}" onclick="openDoc(this.dataset.u,this.dataset.t)">View${a.length > 1 ? " " + (i + 1) : ""}</button>`).join(" ");
   const li = (k, h) => [k, h];
   const SECS = [
     ["Contact", [li("mail", m.mail ? `<li><b>Email:</b> <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a></li>` : ""), li("mobile", m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""), li("whatsapp", m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : "")]],
-    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", idRow("Birth Registration No", "birthReg")), li("smartId", idRow("Smart ID", "smartId")), li("nidForm", idRow("NID", "nidForm")), li("tin", can ? idRow("TIN", "tin", { tin: (EXD[m.id] || {}).tin ?? m.tin, tinImg: (EXD[m.id] || {}).tinImg ?? m.tinImg }, true) : ""), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
-    ["Education", [li("edu", m.edu ? `<li>${v("edu")}</li>` : "")]],
-    ["Employment", [li("job", m.job ? `<li>${v("job")}</li>` : "")]],
-    ["Family Details", [li("parents", par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""), li("siblings", sibs.length ? `<li><b>Siblings:</b> ${sibs.map(Lk).join(", ")}</li>` : ""), li("father", row("Father", "father")), li("mother", row("Mother", "mother")), li("spouse", sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""), li("marr", row("Marriage Date", "marr", "marrA", "Actual date")), li("kids", kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : "")]]
+    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", idRow("Birth Registration No", "birthReg")), li("smartId", idRow("Smart ID", "smartId")), li("nidForm", idRow("NID", "nidForm")), li("tin", own ? idRow("TIN", "tin", { tin: (EXD[m.id] || {}).tin ?? m.tin, tinImg: (EXD[m.id] || {}).tinImg ?? m.tinImg }, true) : ""), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
+    ["Education", [li("edu", textRow("edu", "Education"))]],
+    ["Employment", [li("job", textRow("job", "Employment"))]],
+    ["Family Details", [li("parents", par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""), li("siblings", sibs.length ? `<li><b>Siblings:</b> ${sibs.map(Lk).join(", ")}</li>` : ""), li("father", row("Father", "father")), li("mother", row("Mother", "mother")), li("spouse", sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""), li("marr", marrRow()), li("kids", kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : "")]]
   ];
   /* More information এখন আলাদা সেকশন নয়: প্রতিটি আইটেম প্রোফাইলের যেকোনো জায়গায় ▲▼ দিয়ে সরানো যায় (after = কোন ঘর/সেকশনের পরে) */
   const valid = new Set(SECS.flatMap(([t, rs]) => ["§" + t, ...rs.map(r => r[0])]));
   const anc2 = e => valid.has(e.after) ? e.after : "kids";
   const D = [];
-  const xli = (e, i) => `<li class="xl"><span class="lk" title="Private">🔒</span><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")}</li>`;
+  const xli = (e, i) => `<li class="xl"><span class="lk" title="Private">🔒</span><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")} ${btns(e.file, e.label)}</li>`;
   const xs = k => items.map((e, i) => [e, i]).filter(([e]) => anc2(e) === k);
   const secHtml = SECS.map(([t, rs]) => {
     const loc = [], lis = [];
@@ -528,7 +545,7 @@ function paint() {
   }).join("");
   lastD = D;
   /* Additional Notes ও Events: শুধু প্রোফাইলের মালিক/যারা More information দেখতে পারেন; এখানে শুধু প্রদর্শন, এডিটর পূর্ণ পর্দায় খোলে */
-  const priv = !can ? "" :
+  const priv = !own ? "" :
     `<div class="evb"><button type="button" class="btn o sm" onclick="openCal()">📅 Events</button></div>`
     + `<div class="sec" id="nsec"><h3 class="hh">Additional Notes<span class="hb"><button type="button" class="ab" onclick="openNsr()" aria-label="Search notes">🔍</button><button type="button" class="ab" onclick="editNote()" aria-label="Edit notes">✎</button></span></h3><small class="pv">🔒 Only the profile owner can see this section.</small><div id="nbody">${noteBody(X)}</div></div>`;
   $("pc").innerHTML = (m.photo ? `<img class="pimg${m.dod ? " dead" : ""}" src="${esc(m.photo)}" referrerpolicy="no-referrer" decoding="sync" alt="">` : `<div class="pav${m.dod ? " dead" : ""}">${esc((m.name || "?")[0].toUpperCase())}</div>`)
@@ -1114,15 +1131,15 @@ async function showFile() {
 })();
 
 /* ---------- Admin: member form ---------- */
-const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["birthRegImg", "Birth Registration এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["smartId", "Smart ID", "text"], ["smartIdImg", "Smart ID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["nidForm", "NID", "text"], ["nidFormImg", "NID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["tin", "TIN 🔒", "text"], ["tinImg", "🔒 TIN এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
+const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["birthRegImg", "Birth Registration এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["smartId", "Smart ID", "text"], ["smartIdImg", "Smart ID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["nidForm", "NID", "text"], ["nidFormImg", "NID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["tin", "TIN 🔒", "text"], ["tinImg", "🔒 TIN এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["eduImg", "🔒 Education এর ছবি/PDF লিংক (ঐচ্ছিক, প্রতি লাইনে একটি)", "ta"], ["job", "Employment", "ta"], ["jobImg", "🔒 Employment এর ছবি/PDF লিংক (ঐচ্ছিক, প্রতি লাইনে একটি)", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"], ["marrImg", "🔒 Marriage এর ছবি/PDF লিংক (ঐচ্ছিক, প্রতি লাইনে একটি)", "ta"]];
 const DEF = { gender: "male", mobile: "+880", whatsapp: "+880", nation: "Bangladeshi", religion: "Islam" };
 const LOCK = new Set(["smartId", "nidForm", "dod", "dob", "dobA", "marr", "marrA", "birthReg", "birthRegImg", "smartIdImg", "nidFormImg"]);
 const canEdit = m => isAdm() || m.owner === me || acc(m).includes(me);
 const ROWS = { accounts: ["Gmail"], folders: ["ফোল্ডারের নাম", "Drive Link বা Folder ID"], extra: ["শিরোনাম", "বিবরণ"] };
-window.addRow = (k, a = "", b = "", after = "") => {
+window.addRow = (k, a = "", b = "", after = "", file = "") => {
   const [p, q] = ROWS[k], d = document.createElement("div");
   d.className = "rel"; if (after) d.dataset.after = after;
-  d.innerHTML = `<input placeholder="${p}" value="${esc(a)}">${q ? `<textarea rows="1" placeholder="${q}">${esc(b)}</textarea>` : ""}<button type="button" class="rm" onclick="this.parentNode.remove();window.refreshPos&&refreshPos()">বাদ দিন</button>${k === "extra" ? `<div class="pos"><span></span><button type="button" onclick="mvRow(this,-1)" aria-label="Up">▲</button><button type="button" onclick="mvRow(this,1)" aria-label="Down">▼</button></div>` : ""}`;
+  d.innerHTML = `<input placeholder="${p}" value="${esc(a)}">${q ? `<textarea rows="1" placeholder="${q}">${esc(b)}</textarea>` : ""}${k === "extra" ? `<textarea rows="1" placeholder="ছবি/PDF লিংক (ঐচ্ছিক, প্রতি লাইনে একটি)">${esc(file)}</textarea>` : ""}<button type="button" class="rm" onclick="this.parentNode.remove();window.refreshPos&&refreshPos()">বাদ দিন</button>${k === "extra" ? `<div class="pos"><span></span><button type="button" onclick="mvRow(this,-1)" aria-label="Up">▲</button><button type="button" onclick="mvRow(this,1)" aria-label="Down">▼</button></div>` : ""}`;
   $("r_" + k).append(d); if (k === "extra") refreshPos();
 };
 const readRows = k => [...$("r_" + k).children].map(d => [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()));
@@ -1178,7 +1195,7 @@ window.openForm = id => {
   <div class="rel"${relOpen ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
   ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
   <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
-    + F.map(([k, l, t]) => fld(k, l, t, (/^tin/.test(k) ? (EXD[id] || {})[k] ?? m[k] : m[k]) || DEF[k] || "", locked(k))).join("")
+    + F.map(([k, l, t]) => fld(k, l, t, (PRIV.includes(k) ? (EXD[id] || {})[k] ?? m[k] : m[k]) || DEF[k] || "", locked(k))).join("")
     + (isAdm() || !id || m.owner === me ? rowBox("accounts", "অতিরিক্ত Google Account (এই Gmail-গুলোও প্রোফাইল Email-এর মতো লগিন করে ট্রি দেখতে পারবে; প্রোফাইলে দেখাবে না)") : "")
     + (id && m._c === "fam_u" && m.owner !== me && !isAdm() && acc(m).includes(me) ? `<div class="rh"><label style="color:#b91c1c">এই ট্রি-তে আপনার account যুক্ত আছে</label><button type="button" class="btn o sm" style="color:#b91c1c;border-color:#b91c1c" onclick="leaveTree()">নিজেকে সরান</button></div>` : "")
     + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
@@ -1186,14 +1203,14 @@ window.openForm = id => {
     + (id && (isAdm() || m.owner === me) ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
   if (isAdm() || !id || m.owner === me) (m.accounts || []).filter(a => lc(a) !== lc(m.mail) && lc(a) !== lc(m.email)).forEach(a => addRow("accounts", a));
   (m.folders || []).forEach(f => addRow("folders", f.title, f.url));
-  (EX[id] ?? m.extra ?? []).forEach(e => addRow("extra", e.label, e.value, e.after));
+  (EX[id] ?? m.extra ?? []).forEach(e => addRow("extra", e.label, e.value, e.after, e.file));
   relCh();
   $("fm").classList.add("open"); $("fmb").scrollTop = 0; layer(() => $("fm").classList.remove("open"));
 };
 window.saveMember = async () => {
   const v = {}; F.forEach(([k]) => v[k] = $("f_" + k).value.trim());
   if (!v.name) return toast("নাম দিন");
-  if (["birthRegImg", "smartIdImg", "nidFormImg", "tinImg"].some(k => v[k] && !/^https?:\/\/\S+$/i.test(v[k]))) return toast("ছবির সঠিক লিংক দিন (https://...)");
+  if ([...["birthRegImg", "smartIdImg", "nidFormImg", "tinImg", "eduImg", "jobImg", "marrImg"].map(k => v[k]), ...readRows("extra").map(r => r[2])].flatMap(links).some(u => !/^https?:\/\/\S+$/i.test(u))) return toast("ছবির সঠিক লিংক দিন (https://...)");
   if (v.mobile === "+880") v.mobile = "";
   if (v.whatsapp === "+880") v.whatsapp = "";
   const prev = editId ? acc(M[editId]) : [];
@@ -1206,7 +1223,7 @@ window.saveMember = async () => {
   const folders = [], extra = [];
   for (const [i, [t, u]] of readRows("folders").entries()) { if (!t && !u) continue; const url = parseLink(u); if (!t || !url) return toast("ফোল্ডারের নাম ও সঠিক Drive লিংক দিন"); folders.push({ id: "f" + i, title: t, url }); }
   const exAfter = [...$("r_extra").children].map(d => d.dataset.after || "");
-  readRows("extra").forEach(([label, value], i) => { if (label && value) extra.push({ id: "e" + i, label, value, ...(exAfter[i] ? { after: exAfter[i] } : {}) }); });
+  readRows("extra").forEach(([label, value, file], i) => { if (label && (value || file)) extra.push({ id: "e" + i, label, value, ...(file ? { file } : {}), ...(exAfter[i] ? { after: exAfter[i] } : {}) }); });
   for (const [k, l] of F.filter(x => x[2] === "date")) {
     v[k] = normDate(v[k]);
   }
@@ -1239,7 +1256,7 @@ window.saveMember = async () => {
   } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
   if (rel !== "keep" && rel !== "parent") patch.parentOf = "";
   if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId] && isAdm()) ops.push([old.spouseId, { spouseId: "" }]);
-  const sec = { tin: v.tin, tinImg: v.tinImg }; delete v.tin; delete v.tinImg; // TIN শুধু private অংশে থাকে
+  const sec = {}; PRIV.forEach(k => { sec[k] = v[k]; delete v[k]; });
   const data = { ...v, ...patch, ord: old ? (old.ord || Date.now()) : Date.now() };
   Object.assign(data, { folders });
   if (old && old.extra !== undefined) data.extra = deleteField();
@@ -1262,12 +1279,12 @@ window.saveMember = async () => {
     step = "More information";
     if (extra.length || (EX[id] && EX[id].length)) await setDoc(doc(db, col, id, "private", "extra"), { items: extra }, { merge: true });
     EX[id] = extra; EXD[id] = { ...(EXD[id] || {}), items: extra };
-    step = "TIN";
+    step = "Private তথ্য";
     const was = EXD[id] || {};
-    if (sec.tin || sec.tinImg || was.tin || was.tinImg || (old && (old.tin || old.tinImg))) {
+    if (PRIV.some(k => sec[k] || was[k] || (old && old[k]))) {
       await setDoc(doc(db, col, id, "private", "extra"), sec, { merge: true });
       EXD[id] = { ...EXD[id], ...sec };
-      if (old && (old.tin !== undefined || old.tinImg !== undefined)) await updateDoc(doc(db, col, id), { tin: deleteField(), tinImg: deleteField() });
+      if (old && PRIV.some(k => old[k] !== undefined)) await updateDoc(doc(db, col, id), Object.fromEntries(PRIV.map(k => [k, deleteField()])));
     }
     step = "সংযুক্ত সদস্য আপডেট";
     for (const [o, p] of ops) await updateDoc(doc(db, colOf(o), o), p);
