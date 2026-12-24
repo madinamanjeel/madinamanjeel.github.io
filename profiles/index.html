@@ -990,11 +990,12 @@ const docKey = u => `${location.origin}/__doc__/${encodeURIComponent(me)}/${enco
 const docCache = async () => { try { return await caches.open("fam-docs"); } catch (e) { return null; } };
 async function downloadDoc(url, get, old) {
   const user = me, gid = driveId(url);
-  let res, ver = "";
+  let res, ver = "", name = urlName(url);
   if (gid) { // আগে তথ্য দেখে অনুমতি যাচাই; ফাইল না বদলালে আবার নামায় না
-    const j = await (await get(`${API}/${gid}?fields=mimeType,modifiedTime&supportsAllDrives=true`)).json();
+    const j = await (await get(`${API}/${gid}?fields=name,mimeType,modifiedTime&supportsAllDrives=true`)).json();
     ver = j.modifiedTime || "";
-    if (old && ver && old.headers.get("x-ver") === ver) return old.blob();
+    name = j.mimeType.startsWith("application/vnd.google-apps") ? j.name + ".pdf" : j.name;
+    if (old && ver && old.headers.get("x-ver") === ver && cachedName(old) === name) return named(await old.blob(), name);
     res = await get(`${API}/${gid}${j.mimeType.startsWith("application/vnd.google-apps") ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`);
   } else {
     res = await fetch(url, { referrerPolicy: "no-referrer", cache: "no-cache" });
@@ -1004,9 +1005,13 @@ async function downloadDoc(url, get, old) {
   if (await blob.slice(0, 5).text() === "%PDF-") blob = new Blob([blob], { type: "application/pdf" });
   if (!/^(image\/|application\/pdf)/.test(blob.type)) throw new Error("এটি ছবি বা PDF ফাইল নয়");
   const c = await docCache();
-  if (c && user && user === me) await c.put(docKey(url), new Response(blob, { headers: { "Content-Type": blob.type, "x-ver": ver } })).catch(() => {});
-  return blob;
+  if (c && user && user === me) await c.put(docKey(url), new Response(blob, { headers: { "Content-Type": blob.type, "x-ver": ver, "x-name": encodeURIComponent(name) } })).catch(() => {});
+  return named(blob, name);
 }
+/* ডাউনলোডের জন্য মূল ফাইলের নাম */
+const named = (blob, name) => Object.assign(blob, { fileName: name });
+const cachedName = r => decodeURIComponent((r && r.headers.get("x-name")) || "");
+const urlName = u => { try { const n = decodeURIComponent(new URL(u).pathname.split("/").pop()); return /\.[a-z0-9]{2,5}$/i.test(n) ? n : ""; } catch (e) { return ""; } };
 const syncedDocs = new Set();
 let docQueue = Promise.resolve();
 function syncDocs(urls) { // পেজ লোডে ব্যাকগ্রাউন্ডে নামানো/আপডেট; এখানে কখনো লগিন পেজে পাঠায় না
@@ -1034,9 +1039,9 @@ async function showLink(f, my) {
   const B = $("vZ"), url = f.link;
   try {
     const c = await docCache(), hit = c && await c.match(docKey(url));
-    const blob = hit ? await hit.blob() : await downloadDoc(url, gfetch);
+    const blob = hit && (!driveId(url) || cachedName(hit)) ? named(await hit.blob(), cachedName(hit) || urlName(url)) : await downloadDoc(url, gfetch);
     if (my !== vNo) return;
-    Object.assign(f, { mimeType: blob.type, size: blob.size, blob }); delete f.link;
+    Object.assign(f, { mimeType: blob.type, size: blob.size, blob, fileName: blob.fileName }); delete f.link;
     showFile();
   } catch (e) {
     if (my !== vNo) return;
@@ -1081,7 +1086,7 @@ async function showFile() {
     const blob = f.blob || await (await gfetch(`${API}/${f.id}${native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`, vAbort.signal)).blob();
     if (my !== vNo) return;
     vUrl = URL.createObjectURL(blob);
-    D.href = vUrl; D.download = native || (f.blob && pdf) ? f.name + ".pdf" : f.name; D.style.visibility = "visible";
+    D.href = vUrl; D.download = f.fileName || (native || (f.blob && pdf) ? f.name + ".pdf" : f.blob ? f.name + "." + (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg") : f.name); D.style.visibility = "visible";
     if (media) {
       const e = document.createElement(media === "image" ? "img" : media);
       e.src = vUrl; e.controls = true;
