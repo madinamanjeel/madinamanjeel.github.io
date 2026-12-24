@@ -162,7 +162,7 @@ html,body{overflow-anchor:none}
 .play{position:absolute;font-style:normal;font-size:14px;color:#fff;background:#0008;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
 .nm{font-size:11.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .tile small{font-size:10px;color:var(--m);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.vbtn{border:1px solid var(--p);background:#fff;color:var(--p);border-radius:12px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer;margin-left:6px;vertical-align:middle}
+.sec li.idr{display:flex;align-items:flex-end;gap:8px}.idr>span{flex:1;min-width:0}.vbtn{flex:none;border:1px solid var(--p);background:#fff;color:var(--p);border-radius:12px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -294,7 +294,7 @@ function showApp() { $("loading-message").style.display = "none"; $("app").style
 window.doLogin = () => { showLoad("Opening Google Sign-In..."); ssD("hc_silent_failed"); requestToken("select_account"); };
 window.logout = async () => {
   ["hc_signed", "hc_email", "hc_drive", "fp_user", "fp_cache"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  sentPics.clear(); try { await caches.delete("fam-pics"); } catch (e) {}
+  sentPics.clear(); syncedDocs.clear(); me = null; try { await caches.delete("fam-pics"); await caches.delete("fam-docs"); } catch (e) {}
   bridging = true; try { await signOut(auth); } catch (e) {} bridging = false;
   me = null; actAs = null; started = false; list = []; showLogin();
 };
@@ -340,6 +340,7 @@ function index() {
   list = list.filter(m => { if (m._c === "fam_u" || !m.owner || m.owner === me) return true; const f = famOf(m.owner); return mine.some(id => f.has(id)); });
   M = {}; list.forEach(m => M[m.id] = m);
   syncPics();
+  setTimeout(() => syncDocs(list.flatMap(m => [m.birthRegImg, m.smartIdImg, m.nidFormImg])), 0);
 }
 const bySen = (a, b) => (+a.childNo || 999) - (+b.childNo || 999) || (a.ord || 0) - (b.ord || 0);
 const manFirst = (a, b) => [a, b].filter(Boolean).sort((x, y) => (x.gender === "female") - (y.gender === "female"));
@@ -373,7 +374,7 @@ async function syncViewers(o) {
 async function loadExtra(id) {
   const m = M[id]; if (!m || !canEdit(m)) return [];
   if (id in EXD) return EX[id];
-  try { const d = await getDoc(doc(db, colOf(id), id, "private", "extra")), dd = d.exists() ? d.data() : {}; EXD[id] = dd; EX[id] = d.exists() ? (dd.items || []) : (m.extra || []); }
+  try { const d = await getDoc(doc(db, colOf(id), id, "private", "extra")), dd = d.exists() ? d.data() : {}; EXD[id] = dd; EX[id] = dd.items || m.extra || []; }
   catch (e) { EXD[id] = {}; EX[id] = m.extra || []; }
   return EX[id];
 }
@@ -382,7 +383,7 @@ async function migrateExtra() {
   if (!old.length) return;
   try {
     for (const m of old) {
-      await setDoc(doc(db, m._c || "fam_members", m.id, "private", "extra"), { items: m.extra });
+      await setDoc(doc(db, m._c || "fam_members", m.id, "private", "extra"), { items: m.extra }, { merge: true });
       await updateDoc(doc(db, m._c || "fam_members", m.id), { extra: deleteField() });
       EX[m.id] = m.extra; EXD[m.id] = { items: m.extra };
     }
@@ -470,7 +471,7 @@ window.setAct = v => { actAs = v || null; render(); };
 
 /* ---------- Profile (full screen) ---------- */
 window.openP = id => {
-  if (!M[id]) return; if (cur !== id) { notePg = 0; noteHi = -1; } cur = id; paint(); loadExtra(id).then(x => { if (cur === id && x.length) paint(); });
+  if (!M[id]) return; if (cur !== id) { notePg = 0; noteHi = -1; } cur = id; paint(); loadExtra(id).then(x => { const d = EXD[id] || {}; if (d.tinImg) syncDocs([d.tinImg]); if (cur === id && (x.length || d.tin || d.tinImg)) paint(); });
   if (!$("prof").classList.contains("open")) { $("prof").classList.add("open"); document.body.style.overflow = "hidden"; layer(() => { $("prof").classList.remove("open"); document.body.style.overflow = ""; }); }
   $("prof").scrollTop = 0;
 };
@@ -480,9 +481,12 @@ function paint() {
   $("editBtn").style.display = can ? "inline-block" : "none";
   const v = k => esc(/^(dob|dod|marr)/.test(k) ? fmt(m[k]) : m[k]).replace(/\n/g, "<br>");
   const row = (l, k, a, al) => m[k] ? `<li><b>${l}:</b> ${v(k)}${m[a] ? `<br><small>(${al}: ${v(a)})</small>` : ""}</li>` : "";
-  const idRow = (l, k) => {
-    const u = m[k + "Img"]; if (!u) return row(l, k);
-    return `<li><b>${l}:</b> ${m[k] ? v(k) : ""} <button type="button" class="vbtn" data-u="${esc(u)}" data-t="${esc(l)}" onclick="openDoc(this.dataset.u,this.dataset.t)">View</button></li>`;
+  const idRow = (l, k, o = m, lock) => {
+    const u = o[k + "Img"], n = o[k] ? esc(o[k]) : "";
+    if (!u && !n) return "";
+    const lk = lock ? '<span class="lk" title="Private">🔒</span>' : "", cls = [lock && "xl", u && "idr"].filter(Boolean).join(" ");
+    const txt = `<b>${l}:</b> ${n}`;
+    return `<li class="${cls}">${lk}${u ? `<span>${txt}</span><button type="button" class="vbtn" data-u="${esc(u)}" data-t="${esc(l)}" onclick="openDoc(this.dataset.u,this.dataset.t)">View</button>` : txt}</li>`;
   };
   const Lk = x => `<a class="pl" onclick="openP('${x.id}')">${esc(x.name)}</a>`;
   const sec = (t, b) => b ? `<div class="sec"><h3>${t}</h3>${b}</div>` : "";
@@ -495,7 +499,7 @@ function paint() {
   const li = (k, h) => [k, h];
   const SECS = [
     ["Contact", [li("mail", m.mail ? `<li><b>Email:</b> <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a></li>` : ""), li("mobile", m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""), li("whatsapp", m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : "")]],
-    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", idRow("Birth Registration No", "birthReg")), li("smartId", idRow("Smart ID", "smartId")), li("nidForm", idRow("NID", "nidForm")), li("tin", idRow("TIN", "tin")), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
+    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", idRow("Birth Registration No", "birthReg")), li("smartId", idRow("Smart ID", "smartId")), li("nidForm", idRow("NID", "nidForm")), li("tin", can ? idRow("TIN", "tin", { tin: (EXD[m.id] || {}).tin ?? m.tin, tinImg: (EXD[m.id] || {}).tinImg ?? m.tinImg }, true) : ""), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
     ["Education", [li("edu", m.edu ? `<li>${v("edu")}</li>` : "")]],
     ["Employment", [li("job", m.job ? `<li>${v("job")}</li>` : "")]],
     ["Family Details", [li("parents", par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""), li("siblings", sibs.length ? `<li><b>Siblings:</b> ${sibs.map(Lk).join(", ")}</li>` : ""), li("father", row("Father", "father")), li("mother", row("Mother", "mother")), li("spouse", sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""), li("marr", row("Marriage Date", "marr", "marrA", "Actual date")), li("kids", kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : "")]]
@@ -944,27 +948,73 @@ function openViewer(f) {
   layer(() => { clearView(); $("vw").classList.remove("open"); });
   showFile();
 }
+/* ---------- NID/TIN ইত্যাদির ফাইল (ছবি বা PDF) ক্যাশ ---------- */
+const driveId = u => (/^https?:\/\/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/i.exec(u) || [])[1];
+const docKey = u => `${location.origin}/__doc__/${encodeURIComponent(me)}/${encodeURIComponent(u)}`; // প্রতি Email-এর আলাদা ক্যাশ
+const docCache = async () => { try { return await caches.open("fam-docs"); } catch (e) { return null; } };
+async function downloadDoc(url, get, old) {
+  const user = me, gid = driveId(url);
+  let res, ver = "";
+  if (gid) { // আগে তথ্য দেখে অনুমতি যাচাই; ফাইল না বদলালে আবার নামায় না
+    const j = await (await get(`${API}/${gid}?fields=mimeType,modifiedTime&supportsAllDrives=true`)).json();
+    ver = j.modifiedTime || "";
+    if (old && ver && old.headers.get("x-ver") === ver) return old.blob();
+    res = await get(`${API}/${gid}${j.mimeType.startsWith("application/vnd.google-apps") ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`);
+  } else {
+    res = await fetch(url, { referrerPolicy: "no-referrer", cache: "no-cache" });
+    if (!res.ok) throw new Error("লোড করা যায়নি (" + res.status + ")");
+  }
+  let blob = await res.blob();
+  if (await blob.slice(0, 5).text() === "%PDF-") blob = new Blob([blob], { type: "application/pdf" });
+  if (!/^(image\/|application\/pdf)/.test(blob.type)) throw new Error("এটি ছবি বা PDF ফাইল নয়");
+  const c = await docCache();
+  if (c && user && user === me) await c.put(docKey(url), new Response(blob, { headers: { "Content-Type": blob.type, "x-ver": ver } })).catch(() => {});
+  return blob;
+}
+const syncedDocs = new Set();
+let docQueue = Promise.resolve();
+function syncDocs(urls) { // পেজ লোডে ব্যাকগ্রাউন্ডে নামানো/আপডেট; এখানে কখনো লগিন পেজে পাঠায় না
+  for (const url of urls.filter(u => u && !syncedDocs.has(u))) {
+    const k = lsG("hc_drive", null);
+    if (driveId(url) && !(k && k.e > Date.now())) continue;
+    syncedDocs.add(url);
+    docQueue = docQueue.then(async () => {
+      const c = await docCache(); if (!c || !me) return;
+      const get = async u => {
+        const r = await fetch(u, { headers: { Authorization: "Bearer " + k.t } });
+        if (r.status === 403 || r.status === 404) await c.delete(docKey(url)); // অনুমতি সরালে ক্যাশ থেকেও মুছে যায়
+        if (!r.ok) throw new Error(r.status);
+        return r;
+      };
+      await downloadDoc(url, get, await c.match(docKey(url)));
+    }).catch(() => {});
+  }
+}
 window.openDoc = (url, title) => {
-  const g = /^https?:\/\/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/i.exec(url);
-  const f = { name: title, mimeType: "", link: url, gid: g && g[1] };
+  const f = { name: title, mimeType: "", link: url };
   shown = [f]; openViewer(f);
 };
 async function showLink(f, my) {
-  const B = $("vZ");
-  if (f.gid) { // Drive: লগিন করা Email-এর অনুমতি থাকলেই ফাইল আসবে
-    try {
-      const j = await (await gfetch(`${API}/${f.gid}?fields=mimeType,size&supportsAllDrives=true`)).json();
+  const B = $("vZ"), url = f.link;
+  try {
+    const c = await docCache(), hit = c && await c.match(docKey(url));
+    const blob = hit ? await hit.blob() : await downloadDoc(url, gfetch);
+    if (my !== vNo) return;
+    Object.assign(f, { mimeType: blob.type, size: blob.size, blob }); delete f.link;
+    showFile();
+  } catch (e) {
+    if (my !== vNo) return;
+    if (driveId(url)) { B.textContent = /অনুমতি/.test(e.message) ? "পারমিটেড না — এই অ্যাকাউন্টের অনুমতি নেই" : e.message; return; }
+    const img = new Image(); // যে সার্ভার ক্যাশ করতে দেয় না, সেখান থেকে সরাসরি দেখানো
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => { if (my === vNo) { canZoom = true; B.replaceChildren(img); } };
+    img.onerror = () => {
       if (my !== vNo) return;
-      Object.assign(f, { id: f.gid, mimeType: j.mimeType, size: j.size }); delete f.link;
-      showFile();
-    } catch (e) { if (my === vNo) B.textContent = /অনুমতি/.test(e.message) ? "পারমিটেড না — এই অ্যাকাউন্টের অনুমতি নেই" : e.message; }
-    return;
+      const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "ফাইলটি আলাদা ট্যাবে খুলুন";
+      B.replaceChildren("এখানে দেখানো যাচ্ছে না (লিংক ভুল অথবা পারমিটেড না)। ", a);
+    };
+    img.src = url;
   }
-  const img = new Image();
-  img.referrerPolicy = "no-referrer";
-  img.onload = () => { if (my === vNo) { canZoom = true; B.replaceChildren(img); } };
-  img.onerror = () => { if (my === vNo) B.textContent = "ছবি লোড করা যায়নি (লিংক ভুল অথবা পারমিটেড না)"; };
-  img.src = f.link;
 }
 window.step = n => {
   if (!$("vw").classList.contains("open") || !vList[vI + n]) return;
@@ -992,10 +1042,10 @@ async function showFile() {
   if (+f.size > 2e8) return preview();
   try {
     vAbort = new AbortController();
-    const blob = await (await gfetch(`${API}/${f.id}${native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`, vAbort.signal)).blob();
+    const blob = f.blob || await (await gfetch(`${API}/${f.id}${native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`, vAbort.signal)).blob();
     if (my !== vNo) return;
     vUrl = URL.createObjectURL(blob);
-    D.href = vUrl; D.download = native ? f.name + ".pdf" : f.name; D.style.visibility = "visible";
+    D.href = vUrl; D.download = native || (f.blob && pdf) ? f.name + ".pdf" : f.name; D.style.visibility = "visible";
     if (media) {
       const e = document.createElement(media === "image" ? "img" : media);
       e.src = vUrl; e.controls = true;
@@ -1055,9 +1105,9 @@ async function showFile() {
 })();
 
 /* ---------- Admin: member form ---------- */
-const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["birthRegImg", "Birth Registration এর ছবির লিংক (ঐচ্ছিক)", "text"], ["smartId", "Smart ID", "text"], ["smartIdImg", "Smart ID এর ছবির লিংক (ঐচ্ছিক)", "text"], ["nidForm", "NID", "text"], ["nidFormImg", "NID এর ছবির লিংক (ঐচ্ছিক)", "text"], ["tin", "TIN", "text"], ["tinImg", "TIN এর ছবির লিংক (ঐচ্ছিক)", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
+const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["birthRegImg", "Birth Registration এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["smartId", "Smart ID", "text"], ["smartIdImg", "Smart ID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["nidForm", "NID", "text"], ["nidFormImg", "NID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["tin", "TIN 🔒", "text"], ["tinImg", "🔒 TIN এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
 const DEF = { gender: "male", mobile: "+880", whatsapp: "+880", nation: "Bangladeshi", religion: "Islam" };
-const LOCK = new Set(["smartId", "nidForm", "dod", "dob", "dobA", "marr", "marrA", "birthReg", "birthRegImg", "smartIdImg", "nidFormImg", "tin", "tinImg"]);
+const LOCK = new Set(["smartId", "nidForm", "dod", "dob", "dobA", "marr", "marrA", "birthReg", "birthRegImg", "smartIdImg", "nidFormImg"]);
 const canEdit = m => isAdm() || m.owner === me || acc(m).includes(me);
 const ROWS = { accounts: ["Gmail"], folders: ["ফোল্ডারের নাম", "Drive Link বা Folder ID"], extra: ["শিরোনাম", "বিবরণ"] };
 window.addRow = (k, a = "", b = "", after = "") => {
@@ -1115,11 +1165,11 @@ window.openForm = id => {
   const cr = id ? (M[m.spouseId] ? "বর্তমান: " + esc(M[m.spouseId].name) + " এর স্বামী/স্ত্রী" : M[m.parentId] ? "বর্তমান: " + esc(M[m.parentId].name) + " এর সন্তান" : "বর্তমান: কারো সন্তান/স্ত্রী নয়") : "";
   const relOpen = full || (!M[m.spouseId] && !M[m.parentId]), locked = k => !full && id && LOCK.has(k) && m[k];
   $("fmb").innerHTML = `<div class="mh"><h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4><span class="hr"><button type="button" class="btn sv" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button><button type="button" class="cl" onclick="back()" aria-label="Close">✕</button></span></div>
-  ${full ? "" : `<div class="lockn">🔒 তালাবদ্ধ ঘরগুলো (জন্ম/মৃত্যু/বিবাহ তারিখ, NID, Smart ID, TIN, জন্ম নিবন্ধন ও এগুলোর ছবি, সম্পর্ক) শুধু এডমিন বদলাতে পারবেন; ফাঁকা থাকলে আপনি পূরণ করতে পারবেন।</div>`}
+  ${full ? "" : `<div class="lockn">🔒 তালাবদ্ধ ঘরগুলো (জন্ম/মৃত্যু/বিবাহ তারিখ, NID, Smart ID, জন্ম নিবন্ধন ও এগুলোর ছবি, সম্পর্ক) শুধু এডমিন বদলাতে পারবেন; ফাঁকা থাকলে আপনি পূরণ করতে পারবেন।</div>`}
   <div class="rel"${relOpen ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
   ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
   <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
-    + F.map(([k, l, t]) => fld(k, l, t, m[k] || DEF[k] || "", locked(k))).join("")
+    + F.map(([k, l, t]) => fld(k, l, t, (/^tin/.test(k) ? (EXD[id] || {})[k] ?? m[k] : m[k]) || DEF[k] || "", locked(k))).join("")
     + (isAdm() || !id || m.owner === me ? rowBox("accounts", "অতিরিক্ত Google Account (এই Gmail-গুলোও প্রোফাইল Email-এর মতো লগিন করে ট্রি দেখতে পারবে; প্রোফাইলে দেখাবে না)") : "")
     + (id && m._c === "fam_u" && m.owner !== me && !isAdm() && acc(m).includes(me) ? `<div class="rh"><label style="color:#b91c1c">এই ট্রি-তে আপনার account যুক্ত আছে</label><button type="button" class="btn o sm" style="color:#b91c1c;border-color:#b91c1c" onclick="leaveTree()">নিজেকে সরান</button></div>` : "")
     + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
@@ -1180,6 +1230,7 @@ window.saveMember = async () => {
   } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
   if (rel !== "keep" && rel !== "parent") patch.parentOf = "";
   if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId] && isAdm()) ops.push([old.spouseId, { spouseId: "" }]);
+  const sec = { tin: v.tin, tinImg: v.tinImg }; delete v.tin; delete v.tinImg; // TIN শুধু private অংশে থাকে
   const data = { ...v, ...patch, ord: old ? (old.ord || Date.now()) : Date.now() };
   Object.assign(data, { folders });
   if (old && old.extra !== undefined) data.extra = deleteField();
@@ -1202,6 +1253,13 @@ window.saveMember = async () => {
     step = "More information";
     if (extra.length || (EX[id] && EX[id].length)) await setDoc(doc(db, col, id, "private", "extra"), { items: extra }, { merge: true });
     EX[id] = extra; EXD[id] = { ...(EXD[id] || {}), items: extra };
+    step = "TIN";
+    const was = EXD[id] || {};
+    if (sec.tin || sec.tinImg || was.tin || was.tinImg || (old && (old.tin || old.tinImg))) {
+      await setDoc(doc(db, col, id, "private", "extra"), sec, { merge: true });
+      EXD[id] = { ...EXD[id], ...sec };
+      if (old && (old.tin !== undefined || old.tinImg !== undefined)) await updateDoc(doc(db, col, id), { tin: deleteField(), tinImg: deleteField() });
+    }
     step = "সংযুক্ত সদস্য আপডেট";
     for (const [o, p] of ops) await updateDoc(doc(db, colOf(o), o), p);
     step = "লগিন অনুমতি";
