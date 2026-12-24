@@ -163,6 +163,9 @@ html,body{overflow-anchor:none}
 .nm{font-size:11.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .tile small{font-size:10px;color:var(--m);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sec .idr{display:flex;align-items:center;gap:6px;white-space:nowrap}.idr>span{flex:none}.vbtn{flex:none;border:1px solid var(--p);background:#fff;color:var(--p);border-radius:12px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+.fw{display:flex;gap:6px;align-items:flex-start}.fw>input,.fw>textarea,.fw>.dt{flex:1;min-width:0}.fw>button{flex:none;width:40px;height:38px;border:1px solid var(--bd);background:#fff;border-radius:9px;font-size:17px;cursor:pointer}.fw>button.has{background:#d6f1ee;border-color:var(--p)}
+#ftr .fc{flex:1 0 auto;max-width:100%;white-space:normal;text-align:center;line-height:1.6}
+#app{padding-bottom:130px}
 </style>
 </head>
 <body>
@@ -725,42 +728,48 @@ window.mvRow = (btn, dir) => {
   D.filter(t => t[0] === "x").map(t => +t.slice(1)).forEach(j => { rows[j].dataset.after = after[j]; $("r_extra").append(rows[j]); });
   refreshPos();
 };
-/* ---------- নিচের স্টিকি ফুটার: আগামী ৩ দিনের ইভেন্ট ---------- */
+/* ---------- নিচের স্থায়ী ফুটার: সবচেয়ে কাছের ইভেন্ট (তারিখ সহ) ---------- */
 async function refreshFooter() {
   let el = $("ftr");
   if (!el) { el = document.createElement("div"); el.id = "ftr"; $("app").appendChild(el); }
-  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-  const full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
-  const soon = d => { // এই বা আগামী বছরের একই তারিখ ০–৩ দিনের মধ্যে?
-    const [y, mo, da] = d.split("-").map(Number);
-    for (const yr of [t0.getFullYear(), t0.getFullYear() + 1]) { const diff = Math.round((new Date(yr, mo - 1, da) - t0) / 864e5); if (diff >= 0 && diff <= 3) return { diff, n: yr - y }; }
-    return null;
+  const draw = () => {
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+    const bn2 = n => n.toLocaleString("bn-BD");
+    const out = [];
+    const add = (d, yearly, id, h, t) => { // পরের যে দিন আসছে সেটি ধরে
+      if (!full(d)) return;
+      const [y, mo, da] = d.split("-").map(Number);
+      let at = new Date(y, mo - 1, da);
+      if (yearly && at < t0) { at = new Date(t0.getFullYear(), mo - 1, da); if (at < t0) at = new Date(t0.getFullYear() + 1, mo - 1, da); }
+      const diff = Math.round((at - t0) / 864e5);
+      if (diff >= 0) out.push({ diff, at, id, t, h: h(at.getFullYear() - y) });
+    };
+    const yrs = n => n > 0 ? " · " + bn2(n) + " বছর" : "";
+    const seen = new Set();
+    list.filter(m => m._c === "fam_members" && !m.owner).forEach(m => { // শুধু এডমিনের যোগ করা সদস্য; Actual date থাকলে সেটাই
+      if (!m.dod) add(m.dobA || m.dob, true, m.id, n => `🎂 <b>${esc(m.name)}</b> · জন্মদিন${yrs(n)}`);
+      const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|");
+      const md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr);
+      if (md && !seen.has(key)) { seen.add(key); add(md, true, m.id, n => `💍 <b>${esc(manFirst(m, sp).map(x => x.name).join(" & "))}</b> · বিবাহবার্ষিকী${yrs(n)}`); }
+      add(m.dod, true, m.id, n => `🕊️ <b>${esc(m.name)}</b> · মৃত্যুবার্ষিকী${yrs(n)}`);
+    });
+    const addEv = (e, id) => add(e.d, !!e.y, id, n => `${e.y && n > 0 ? "🕰️" : id ? "📌" : "🏷️"} <b>${esc(e.t)}</b>${e.y && n > 0 ? " · " + bn2(n) + " বছর পূর্তি" : ""}`, 1);
+    list.filter(isOwner).forEach(m => ((EXD[m.id] || {}).events || []).forEach(e => addEv(e, m.id))); // নিজের প্রোফাইলের ব্যক্তিগত ইভেন্ট
+    SHARED.forEach(e => addEv(e, null)); // এডমিনের Family event
+    const min = Math.min(...out.map(o => o.diff));
+    el.innerHTML = out.filter(o => o.diff === min).map(o => {
+      const when = o.diff === 0 ? "আজ" : o.diff === 1 ? "কাল" : bn2(o.diff) + " দিন পর";
+      const date = o.at.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+      return `<span class="fc${o.t ? " t" : ""}"${o.id ? ` onclick="openP('${o.id}')"` : ""}>${o.h}<br>📅 ${date} · ${when}</span>`;
+    }).join("") || `<span class="fc">কোনো আসন্ন ইভেন্ট নেই</span>`;
+    el.classList.add("on");
   };
-  const on = diff => diff === 0 ? "আজ" : diff === 1 ? "কাল" : bn2(diff) + " দিন পর";
-  const bn2 = n => n.toLocaleString("bn-BD");
-  const out = [], seen = new Set();
-  list.filter(m => m._c === "fam_members" && !m.owner).forEach(m => { // শুধু এডমিনের যোগ করা সদস্য; Actual date থাকলে সেটাই
-    if (!m.dod) { const d = m.dobA || m.dob; if (full(d)) { const r = soon(d); if (r) out.push({ diff: r.diff, id: m.id, h: `🎂 <b>${esc(m.name)}</b> · ${on(r.diff)}${r.n > 0 ? " · " + bn2(r.n) + " বছর" : ""}` }); } }
-    const sp = M[m.spouseId], md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr), key = [m.id, m.spouseId].sort().join("|");
-    if (full(md) && !seen.has(key)) { seen.add(key); const r = soon(md); if (r) out.push({ diff: r.diff, id: m.id, h: `💍 <b>${esc(manFirst(m, sp).map(x => x.name).join(" & "))}</b> · ${on(r.diff)}${r.n > 0 ? " · " + bn2(r.n) + " বছর" : ""}` }); }
-    if (full(m.dod)) { const r = soon(m.dod); if (r) out.push({ diff: r.diff, id: m.id, h: `🕊️ <b>${esc(m.name)}</b> · মৃত্যুবার্ষিকী · ${on(r.diff)}${r.n > 0 ? " · " + bn2(r.n) + " বছর" : ""}` }); }
-  });
-  const addEv = (e, id) => {
-    if (!full(e.d)) return;
-    const tag = id ? "" : " family";
-    if (e.y) { const r = soon(e.d); if (r && r.n > 0) { out.push({ diff: r.diff, id, t: 1, h: r.diff === 0 ? `🕰️ <b>${esc(e.t)}</b> · ${bn2(r.n)} বছর আগে আজকের দিনে` : `🕰️ <b>${esc(e.t)}</b> · ${on(r.diff)} · ${bn2(r.n)} বছর পূর্তি` }); return; } }
-    const diff = Math.round((new Date(...e.d.split("-").map((n, i) => i === 1 ? n - 1 : +n)) - t0) / 864e5);
-    if (diff >= 0 && diff <= 3) out.push({ diff, id, t: 1, h: `${id ? "📌" : "🏷️"} <b>${esc(e.t)}</b> · ${on(diff)}` });
-  };
-  for (const m of list.filter(x => acc(x).includes(me) && canEdit(x))) { // নিজের প্রোফাইলের ব্যক্তিগত ইভেন্ট
-    await loadExtra(m.id);
-    ((EXD[m.id] || {}).events || []).forEach(e => addEv(e, m.id));
-  }
-  SHARED.forEach(e => addEv(e, null)); // এডমিনের Family event: সবার ফুটারে
-  out.sort((p, q) => p.diff - q.diff);
-  el.innerHTML = out.map(o => `<span class="fc${o.t ? " t" : ""}"${o.id ? ` onclick="openP('${o.id}')"` : ""}>${o.h}</span>`).join("");
-  el.classList.toggle("on", out.length > 0);
+  draw(); // সাথে সাথে দেখায়, তারপর ব্যক্তিগত ইভেন্ট এলে আবার
+  for (const m of list.filter(isOwner)) await loadExtra(m.id);
+  draw();
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && me) refreshFooter(); });
 /* ---------- Drive explorer ---------- */
 function parseLink(s) {
   s = s.trim(); if (/^[\w-]{20,}$/.test(s)) return "https://drive.google.com/drive/folders/" + s;
@@ -1131,16 +1140,25 @@ async function showFile() {
 })();
 
 /* ---------- Admin: member form ---------- */
-const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["birthRegImg", "Birth Registration এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["smartId", "Smart ID", "text"], ["smartIdImg", "Smart ID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["nidForm", "NID", "text"], ["nidFormImg", "NID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["tin", "TIN 🔒", "text"], ["tinImg", "🔒 TIN এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["eduImg", "🔒 Education এর ছবি/PDF লিংক (ঐচ্ছিক, প্রতি লাইনে একটি)", "ta"], ["job", "Employment", "ta"], ["jobImg", "🔒 Employment এর ছবি/PDF লিংক (ঐচ্ছিক, প্রতি লাইনে একটি)", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"], ["marrImg", "🔒 Marriage এর ছবি/PDF লিংক (ঐচ্ছিক, প্রতি লাইনে একটি)", "ta"]];
+const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["birthRegImg", "Birth Registration এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["smartId", "Smart ID", "text"], ["smartIdImg", "Smart ID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["nidForm", "NID", "text"], ["nidFormImg", "NID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["tin", "TIN 🔒", "text"], ["tinImg", "🔒 TIN এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["eduImg", "🔒 Education এর ছবি/PDF লিংক (ঐচ্ছিক)", "ta"], ["job", "Employment", "ta"], ["jobImg", "🔒 Employment এর ছবি/PDF লিংক (ঐচ্ছিক)", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"], ["marrImg", "🔒 Marriage এর ছবি/PDF লিংক (ঐচ্ছিক)", "ta"]];
 const DEF = { gender: "male", mobile: "+880", whatsapp: "+880", nation: "Bangladeshi", religion: "Islam" };
 const LOCK = new Set(["smartId", "nidForm", "dod", "dob", "dobA", "marr", "marrA", "birthReg", "birthRegImg", "smartIdImg", "nidFormImg"]);
 const canEdit = m => isAdm() || m.owner === me || acc(m).includes(me);
 const ROWS = { accounts: ["Gmail"], folders: ["ফোল্ডারের নাম", "Drive Link বা Folder ID"], extra: ["শিরোনাম", "বিবরণ"] };
+/* ছবি/PDF লিংকের ঘর লুকানো থাকে; পাশের আইকনে চাপলে খোলে */
+function fileIcon(ctrl, box) {
+  const w = document.createElement("div"), b = document.createElement("button");
+  w.className = "fw"; b.type = "button"; b.textContent = "📄"; b.title = "ছবি/PDF লিংক"; b.setAttribute("aria-label", b.title);
+  const mark = () => b.classList.toggle("has", !!box.value.trim());
+  b.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) box.focus(); };
+  box.placeholder = "ছবি/PDF লিংক"; box.hidden = true; box.addEventListener("input", mark); mark();
+  ctrl.before(w); w.append(ctrl, b); w.after(box);
+}
 window.addRow = (k, a = "", b = "", after = "", file = "") => {
   const [p, q] = ROWS[k], d = document.createElement("div");
   d.className = "rel"; if (after) d.dataset.after = after;
-  d.innerHTML = `<input placeholder="${p}" value="${esc(a)}">${q ? `<textarea rows="1" placeholder="${q}">${esc(b)}</textarea>` : ""}${k === "extra" ? `<textarea rows="1" placeholder="ছবি/PDF লিংক (ঐচ্ছিক, প্রতি লাইনে একটি)">${esc(file)}</textarea>` : ""}<button type="button" class="rm" onclick="this.parentNode.remove();window.refreshPos&&refreshPos()">বাদ দিন</button>${k === "extra" ? `<div class="pos"><span></span><button type="button" onclick="mvRow(this,-1)" aria-label="Up">▲</button><button type="button" onclick="mvRow(this,1)" aria-label="Down">▼</button></div>` : ""}`;
-  $("r_" + k).append(d); if (k === "extra") refreshPos();
+  d.innerHTML = `<input placeholder="${p}" value="${esc(a)}">${q ? `<textarea rows="1" placeholder="${q}">${esc(b)}</textarea>` : ""}${k === "extra" ? `<textarea rows="2" class="fl">${esc(file)}</textarea>` : ""}<button type="button" class="rm" onclick="this.parentNode.remove();window.refreshPos&&refreshPos()">বাদ দিন</button>${k === "extra" ? `<div class="pos"><span></span><button type="button" onclick="mvRow(this,-1)" aria-label="Up">▲</button><button type="button" onclick="mvRow(this,1)" aria-label="Down">▼</button></div>` : ""}`;
+  $("r_" + k).append(d); if (k === "extra") { const t = d.querySelectorAll("textarea"); fileIcon(t[0], t[1]); refreshPos(); }
 };
 const readRows = k => [...$("r_" + k).children].map(d => [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()));
 const rowBox = (k, l) => `<div class="rh"><label>${l}</label><button type="button" class="btn o sm" onclick="addRow('${k}')">+ যোগ করুন</button></div><div id="r_${k}"></div>`;
@@ -1204,6 +1222,11 @@ window.openForm = id => {
   if (isAdm() || !id || m.owner === me) (m.accounts || []).filter(a => lc(a) !== lc(m.mail) && lc(a) !== lc(m.email)).forEach(a => addRow("accounts", a));
   (m.folders || []).forEach(f => addRow("folders", f.title, f.url));
   (EX[id] ?? m.extra ?? []).forEach(e => addRow("extra", e.label, e.value, e.after, e.file));
+  ["birthReg", "smartId", "nidForm", "tin", "edu", "job", "marr"].forEach(k => {
+    const f = $("f_" + k), box = $("f_" + k + "Img");
+    if (box.previousElementSibling) box.previousElementSibling.remove(); // আলাদা শিরোনাম লাগে না
+    fileIcon(f.closest(".dt") || f, box);
+  });
   relCh();
   $("fm").classList.add("open"); $("fmb").scrollTop = 0; layer(() => $("fm").classList.remove("open"));
 };
