@@ -293,6 +293,7 @@ function showApp() { $("loading-message").style.display = "none"; $("app").style
 window.doLogin = () => { showLoad("Opening Google Sign-In..."); ssD("hc_silent_failed"); requestToken("select_account"); };
 window.logout = async () => {
   ["hc_signed", "hc_email", "hc_drive", "fp_user", "fp_cache"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  sentPics.clear(); try { await caches.delete("fam-pics"); } catch (e) {}
   bridging = true; try { await signOut(auth); } catch (e) {} bridging = false;
   me = null; actAs = null; started = false; list = []; showLogin();
 };
@@ -314,6 +315,17 @@ async function bridgeLogin(token) {
 const lc = x => (x || "").toLowerCase().trim();
 const acc = m => [...new Set([m.email, m.mail, ...(m.accounts || [])].map(lc).filter(Boolean))]; // প্রোফাইল Email + অতিরিক্ত পারমিটেড Gmail
 const ident = m => lc(m.email) || lc(m.mail); // এই প্রোফাইলটি যে account-এর নিজের
+/* ---------- Photo cache (sw.js) ---------- */
+const sentPics = new Set();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+function syncPics() { // সব প্রোফাইল পিক ব্যাকগ্রাউন্ডে নামিয়ে/আপডেট করে রাখে (প্রতি পেজ লোডে একবার)
+  if (!("serviceWorker" in navigator)) return;
+  const all = [...new Set(list.map(m => m.photo).filter(Boolean).map(u => { try { return new URL(u, location.href).href; } catch (e) { return ""; } }).filter(u => u.startsWith("http")))];
+  const fresh = all.filter(u => !sentPics.has(u));
+  if (!fresh.length) return;
+  fresh.forEach(u => sentPics.add(u));
+  navigator.serviceWorker.ready.then(r => r.active.postMessage({ all, fresh })).catch(() => {});
+}
 function index() {
   M = {}; list.forEach(m => M[m.id] = m);
   list.forEach(m => { const o = M[m.parentOf]; if (o && !o.parentId) o.parentId = m.id; }); // "এর বাবা/মা" লিংক নতুন সদস্যের নিজের প্রোফাইলে থাকে
@@ -326,6 +338,7 @@ function index() {
   const mine = list.filter(m => acc(m).includes(me)).map(m => m.id);
   list = list.filter(m => { if (m._c === "fam_u" || !m.owner || m.owner === me) return true; const f = famOf(m.owner); return mine.some(id => f.has(id)); });
   M = {}; list.forEach(m => M[m.id] = m);
+  syncPics();
 }
 const bySen = (a, b) => (+a.childNo || 999) - (+b.childNo || 999) || (a.ord || 0) - (b.ord || 0);
 const manFirst = (a, b) => [a, b].filter(Boolean).sort((x, y) => (x.gender === "female") - (y.gender === "female"));
@@ -500,7 +513,7 @@ function paint() {
   const priv = !can ? "" :
     `<div class="evb"><button type="button" class="btn o sm" onclick="openCal()">📅 Events</button></div>`
     + `<div class="sec" id="nsec"><h3 class="hh">Additional Notes<span class="hb"><button type="button" class="ab" onclick="openNsr()" aria-label="Search notes">🔍</button><button type="button" class="ab" onclick="editNote()" aria-label="Edit notes">✎</button></span></h3><small class="pv">🔒 Only the profile owner can see this section.</small><div id="nbody">${noteBody(X)}</div></div>`;
-  $("pc").innerHTML = (m.photo ? `<img class="pimg${m.dod ? " dead" : ""}" src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="">` : `<div class="pav${m.dod ? " dead" : ""}">${esc((m.name || "?")[0].toUpperCase())}</div>`)
+  $("pc").innerHTML = (m.photo ? `<img class="pimg${m.dod ? " dead" : ""}" src="${esc(m.photo)}" referrerpolicy="no-referrer" decoding="sync" alt="">` : `<div class="pav${m.dod ? " dead" : ""}">${esc((m.name || "?")[0].toUpperCase())}</div>`)
     + `<h1${m.dod ? ' class="dead"' : ""}>${esc(m.name)}</h1><div class="fg">${folders}</div>`
     + secHtml + priv;
 }
