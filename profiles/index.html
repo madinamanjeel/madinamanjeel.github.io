@@ -483,6 +483,7 @@ function paint() {
   const sec = (t, b) => b ? `<div class="sec"><h3>${t}</h3>${b}</div>` : "";
   const par = M[m.parentId], parSp = par && M[par.spouseId], sp = M[m.spouseId];
   const kids = list.filter(c => c.parentId === m.id || (m.spouseId && c.parentId === m.spouseId)).sort(bySen);
+  const sibs = par ? list.filter(c => c.id !== m.id && (c.parentId === par.id || (par.spouseId && c.parentId === par.spouseId))).sort(bySen) : [];
   const wa = (m.whatsapp || "").replace(/\D/g, "");
   const folders = (m.folders || []).map(f => `<span class="fb"><a data-u="${esc(f.url)}" data-t="${esc(f.title)}" onclick="openFolder(this.dataset.u,this.dataset.t)">📁 ${esc(f.title)}</a></span>`).join("");
   const items = can ? (EX[m.id] ?? m.extra ?? []) : [], X = EXD[m.id] || {};
@@ -492,7 +493,7 @@ function paint() {
     ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", row("Birth Registration No", "birthReg")), li("smartId", row("Smart ID", "smartId")), li("nidForm", row("NID", "nidForm")), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
     ["Education", [li("edu", m.edu ? `<li>${v("edu")}</li>` : "")]],
     ["Employment", [li("job", m.job ? `<li>${v("job")}</li>` : "")]],
-    ["Family Details", [li("parents", par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""), li("father", row("Father", "father")), li("mother", row("Mother", "mother")), li("spouse", sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""), li("marr", row("Marriage Date", "marr", "marrA", "Actual date")), li("kids", kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : "")]]
+    ["Family Details", [li("parents", par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""), li("siblings", sibs.length ? `<li><b>Siblings:</b> ${sibs.map(Lk).join(", ")}</li>` : ""), li("father", row("Father", "father")), li("mother", row("Mother", "mother")), li("spouse", sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""), li("marr", row("Marriage Date", "marr", "marrA", "Actual date")), li("kids", kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : "")]]
   ];
   /* More information এখন আলাদা সেকশন নয়: প্রতিটি আইটেম প্রোফাইলের যেকোনো জায়গায় ▲▼ দিয়ে সরানো যায় (after = কোন ঘর/সেকশনের পরে) */
   const valid = new Set(SECS.flatMap(([t, rs]) => ["§" + t, ...rs.map(r => r[0])]));
