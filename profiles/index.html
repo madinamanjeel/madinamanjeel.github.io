@@ -166,6 +166,7 @@ html,body{overflow-anchor:none}
 .fw{display:flex;gap:6px;align-items:flex-start}.fw>input,.fw>textarea,.fw>.dt{flex:1;min-width:0}.fw>button{flex:none;width:40px;height:38px;border:1px solid var(--bd);background:#fff;border-radius:9px;font-size:17px;cursor:pointer}.fw>button.has{background:#d6f1ee;border-color:var(--p)}
 #ftr .fc{flex:1 0 auto;max-width:100%;white-space:normal;text-align:center;line-height:1.6}
 #app{padding-bottom:130px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1192,6 +1193,14 @@ window.relCh = () => {
   const rel = r.value, m = editId ? M[editId] : {}, w = $("cnw");
   if (w) w.style.display = (rel === "child" || rel === "sibling" || (rel === "keep" && M[m.parentId])) ? "" : "none";
   const oo = M[$("f_oth") ? $("f_oth").value : ""], P2 = rel === "parent" && oo && M[oo.parentId] && !M[M[oo.parentId].spouseId] ? M[oo.parentId] : null;
+  /* Father/Mother ঘর শুধু অন্য পরিবার থেকে আসা স্ত্রীর জন্য (ট্রি-র মেয়ে সন্তানের জন্য নয়) */
+  const treeChild = rel === "child" || rel === "sibling" || (rel === "keep" && !!M[m.parentId]) || (rel === "parent" && !!M[m.parentId]);
+  const married = rel === "spouse" || !!P2 || (rel === "keep" && !!M[m.spouseId]) || (rel === "parent" && !!M[m.spouseId]);
+  const wife = $("f_gender").value === "female" && married && !treeChild;
+  ["father", "mother"].forEach(k => {
+    const f = $("f_" + k); if (!f) return;
+    f.hidden = !wife; if (f.previousElementSibling) f.previousElementSibling.hidden = !wife;
+  });
   const o = rel === "spouse" ? oo : P2; // স্বামী/স্ত্রী হলেই কেবল বিবাহের তারিখ অটো ফিলাপ
   ["marr", "marrA"].forEach(k => {
     const f = $("f_" + k); if (!f || f.disabled) return;
@@ -1227,12 +1236,14 @@ window.openForm = id => {
     if (box.previousElementSibling) box.previousElementSibling.remove(); // আলাদা শিরোনাম লাগে না
     fileIcon(f.closest(".dt") || f, box);
   });
+  $("f_gender").onchange = relCh;
   relCh();
   $("fm").classList.add("open"); $("fmb").scrollTop = 0; layer(() => $("fm").classList.remove("open"));
 };
 window.saveMember = async () => {
   const v = {}; F.forEach(([k]) => v[k] = $("f_" + k).value.trim());
   if (!v.name) return toast("নাম দিন");
+  if (!editId) ["father", "mother"].forEach(k => { if ($("f_" + k).hidden) v[k] = ""; });
   if ([...["birthRegImg", "smartIdImg", "nidFormImg", "tinImg", "eduImg", "jobImg", "marrImg"].map(k => v[k]), ...readRows("extra").map(r => r[2])].flatMap(links).some(u => !/^https?:\/\/\S+$/i.test(u))) return toast("ছবির সঠিক লিংক দিন (https://...)");
   if (v.mobile === "+880") v.mobile = "";
   if (v.whatsapp === "+880") v.whatsapp = "";
