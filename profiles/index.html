@@ -162,6 +162,7 @@ html,body{overflow-anchor:none}
 .play{position:absolute;font-style:normal;font-size:14px;color:#fff;background:#0008;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
 .nm{font-size:11.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .tile small{font-size:10px;color:var(--m);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vbtn{border:1px solid var(--p);background:#fff;color:var(--p);border-radius:12px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -479,6 +480,10 @@ function paint() {
   $("editBtn").style.display = can ? "inline-block" : "none";
   const v = k => esc(/^(dob|dod|marr)/.test(k) ? fmt(m[k]) : m[k]).replace(/\n/g, "<br>");
   const row = (l, k, a, al) => m[k] ? `<li><b>${l}:</b> ${v(k)}${m[a] ? `<br><small>(${al}: ${v(a)})</small>` : ""}</li>` : "";
+  const idRow = (l, k) => {
+    const u = m[k + "Img"]; if (!u) return row(l, k);
+    return `<li><b>${l}:</b> ${m[k] ? v(k) : ""} <button type="button" class="vbtn" data-u="${esc(u)}" data-t="${esc(l)}" onclick="openDoc(this.dataset.u,this.dataset.t)">View</button></li>`;
+  };
   const Lk = x => `<a class="pl" onclick="openP('${x.id}')">${esc(x.name)}</a>`;
   const sec = (t, b) => b ? `<div class="sec"><h3>${t}</h3>${b}</div>` : "";
   const par = M[m.parentId], parSp = par && M[par.spouseId], sp = M[m.spouseId];
@@ -490,7 +495,7 @@ function paint() {
   const li = (k, h) => [k, h];
   const SECS = [
     ["Contact", [li("mail", m.mail ? `<li><b>Email:</b> <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a></li>` : ""), li("mobile", m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""), li("whatsapp", m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : "")]],
-    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", row("Birth Registration No", "birthReg")), li("smartId", row("Smart ID", "smartId")), li("nidForm", row("NID", "nidForm")), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
+    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", idRow("Birth Registration No", "birthReg")), li("smartId", idRow("Smart ID", "smartId")), li("nidForm", idRow("NID", "nidForm")), li("tin", idRow("TIN", "tin")), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
     ["Education", [li("edu", m.edu ? `<li>${v("edu")}</li>` : "")]],
     ["Employment", [li("job", m.job ? `<li>${v("job")}</li>` : "")]],
     ["Family Details", [li("parents", par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""), li("siblings", sibs.length ? `<li><b>Siblings:</b> ${sibs.map(Lk).join(", ")}</li>` : ""), li("father", row("Father", "father")), li("mother", row("Mother", "mother")), li("spouse", sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""), li("marr", row("Marriage Date", "marr", "marrA", "Actual date")), li("kids", kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : "")]]
@@ -659,7 +664,7 @@ window.delEv = async id => {
   if (await saveEx(m.id, { events: ((EXD[m.id] || {}).events || []).filter(e => e.id !== id) })) { drawCal(); refreshFooter(); }
 };
 /* ---------- সম্পাদনায়: More information-এর প্রোফাইলে অবস্থান (▲▼) ---------- */
-const LAY = [["Contact", [["mail", "Email"], ["mobile", "Mobile"], ["whatsapp", "WhatsApp"]]], ["Personal Information", [["name", "Full Name"], ["dob", "Date of Birth"], ["dod", "Date of Death"], ["address", "Permanent Address"], ["present", "Present Address"], ["motherland", "Motherland"], ["birthReg", "Birth Registration No"], ["smartId", "Smart ID"], ["nidForm", "NID"], ["blood", "Blood group"], ["nation", "Nationality"], ["religion", "Religion"]]], ["Education", [["edu", "Education"]]], ["Employment", [["job", "Employment"]]], ["Family Details", [["parents", "Parents (tree)"], ["father", "Father"], ["mother", "Mother"], ["spouse", "Wife/Husband"], ["marr", "Marriage Date"], ["kids", "Children"]]]];
+const LAY = [["Contact", [["mail", "Email"], ["mobile", "Mobile"], ["whatsapp", "WhatsApp"]]], ["Personal Information", [["name", "Full Name"], ["dob", "Date of Birth"], ["dod", "Date of Death"], ["address", "Permanent Address"], ["present", "Present Address"], ["motherland", "Motherland"], ["birthReg", "Birth Registration No"], ["smartId", "Smart ID"], ["nidForm", "NID"], ["tin", "TIN"], ["blood", "Blood group"], ["nation", "Nationality"], ["religion", "Religion"]]], ["Education", [["edu", "Education"]]], ["Employment", [["job", "Employment"]]], ["Family Details", [["parents", "Parents (tree)"], ["father", "Father"], ["mother", "Mother"], ["spouse", "Wife/Husband"], ["marr", "Marriage Date"], ["kids", "Children"]]]];
 const visK = (m, k) => k === "name" || (m && (k === "parents" ? !!M[m.parentId] : k === "spouse" ? !!M[m.spouseId] : k === "kids" ? list.some(c => c.parentId === m.id || (m.spouseId && c.parentId === m.spouseId)) : !!m[k]));
 function layoutD(m, items) {
   const valid = new Set(LAY.flatMap(([t, rs]) => ["§" + t, ...rs.map(r => r[0])])), anc2 = e => valid.has(e.after) ? e.after : "kids", D = [];
@@ -939,6 +944,28 @@ function openViewer(f) {
   layer(() => { clearView(); $("vw").classList.remove("open"); });
   showFile();
 }
+window.openDoc = (url, title) => {
+  const g = /^https?:\/\/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/i.exec(url);
+  const f = { name: title, mimeType: "", link: url, gid: g && g[1] };
+  shown = [f]; openViewer(f);
+};
+async function showLink(f, my) {
+  const B = $("vZ");
+  if (f.gid) { // Drive: লগিন করা Email-এর অনুমতি থাকলেই ফাইল আসবে
+    try {
+      const j = await (await gfetch(`${API}/${f.gid}?fields=mimeType,size&supportsAllDrives=true`)).json();
+      if (my !== vNo) return;
+      Object.assign(f, { id: f.gid, mimeType: j.mimeType, size: j.size }); delete f.link;
+      showFile();
+    } catch (e) { if (my === vNo) B.textContent = /অনুমতি/.test(e.message) ? "পারমিটেড না — এই অ্যাকাউন্টের অনুমতি নেই" : e.message; }
+    return;
+  }
+  const img = new Image();
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => { if (my === vNo) { canZoom = true; B.replaceChildren(img); } };
+  img.onerror = () => { if (my === vNo) B.textContent = "ছবি লোড করা যায়নি (লিংক ভুল অথবা পারমিটেড না)"; };
+  img.src = f.link;
+}
 window.step = n => {
   if (!$("vw").classList.contains("open") || !vList[vI + n]) return;
   vI += n; showFile();
@@ -957,6 +984,7 @@ async function showFile() {
   $("vP").disabled = vI === 0; $("vN").disabled = vI === vList.length - 1;
   D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vB").scrollTo(0, 0);
   $("vB").style.setProperty("--h", $("vB").clientHeight + "px");
+  if (f.link) return showLink(f, my);
   const preview = () => {
     B.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
     if (media === "video") $("vF").style.display = "block";
@@ -1027,9 +1055,9 @@ async function showFile() {
 })();
 
 /* ---------- Admin: member form ---------- */
-const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["smartId", "Smart ID", "text"], ["nidForm", "NID", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
+const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["birthRegImg", "Birth Registration এর ছবির লিংক (ঐচ্ছিক)", "text"], ["smartId", "Smart ID", "text"], ["smartIdImg", "Smart ID এর ছবির লিংক (ঐচ্ছিক)", "text"], ["nidForm", "NID", "text"], ["nidFormImg", "NID এর ছবির লিংক (ঐচ্ছিক)", "text"], ["tin", "TIN", "text"], ["tinImg", "TIN এর ছবির লিংক (ঐচ্ছিক)", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["job", "Employment", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"]];
 const DEF = { gender: "male", mobile: "+880", whatsapp: "+880", nation: "Bangladeshi", religion: "Islam" };
-const LOCK = new Set(["smartId", "nidForm", "dod", "dob", "dobA", "marr", "marrA", "birthReg"]);
+const LOCK = new Set(["smartId", "nidForm", "dod", "dob", "dobA", "marr", "marrA", "birthReg", "birthRegImg", "smartIdImg", "nidFormImg", "tin", "tinImg"]);
 const canEdit = m => isAdm() || m.owner === me || acc(m).includes(me);
 const ROWS = { accounts: ["Gmail"], folders: ["ফোল্ডারের নাম", "Drive Link বা Folder ID"], extra: ["শিরোনাম", "বিবরণ"] };
 window.addRow = (k, a = "", b = "", after = "") => {
@@ -1087,7 +1115,7 @@ window.openForm = id => {
   const cr = id ? (M[m.spouseId] ? "বর্তমান: " + esc(M[m.spouseId].name) + " এর স্বামী/স্ত্রী" : M[m.parentId] ? "বর্তমান: " + esc(M[m.parentId].name) + " এর সন্তান" : "বর্তমান: কারো সন্তান/স্ত্রী নয়") : "";
   const relOpen = full || (!M[m.spouseId] && !M[m.parentId]), locked = k => !full && id && LOCK.has(k) && m[k];
   $("fmb").innerHTML = `<div class="mh"><h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4><span class="hr"><button type="button" class="btn sv" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button><button type="button" class="cl" onclick="back()" aria-label="Close">✕</button></span></div>
-  ${full ? "" : `<div class="lockn">🔒 তালাবদ্ধ ঘরগুলো (জন্ম/মৃত্যু/বিবাহ তারিখ, NID, Smart ID, জন্ম নিবন্ধন, সম্পর্ক) শুধু এডমিন বদলাতে পারবেন; ফাঁকা থাকলে আপনি পূরণ করতে পারবেন।</div>`}
+  ${full ? "" : `<div class="lockn">🔒 তালাবদ্ধ ঘরগুলো (জন্ম/মৃত্যু/বিবাহ তারিখ, NID, Smart ID, TIN, জন্ম নিবন্ধন ও এগুলোর ছবি, সম্পর্ক) শুধু এডমিন বদলাতে পারবেন; ফাঁকা থাকলে আপনি পূরণ করতে পারবেন।</div>`}
   <div class="rel"${relOpen ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
   ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
   <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
@@ -1106,6 +1134,7 @@ window.openForm = id => {
 window.saveMember = async () => {
   const v = {}; F.forEach(([k]) => v[k] = $("f_" + k).value.trim());
   if (!v.name) return toast("নাম দিন");
+  if (["birthRegImg", "smartIdImg", "nidFormImg", "tinImg"].some(k => v[k] && !/^https?:\/\/\S+$/i.test(v[k]))) return toast("ছবির সঠিক লিংক দিন (https://...)");
   if (v.mobile === "+880") v.mobile = "";
   if (v.whatsapp === "+880") v.whatsapp = "";
   const prev = editId ? acc(M[editId]) : [];
