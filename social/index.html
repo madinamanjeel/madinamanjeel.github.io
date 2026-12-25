@@ -1,36 +1,41 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>&#2438;&#2478;&#2494;&#2470;&#2503;&#2480; &#2474;&#2480;&#2495;&#2476;&#2494;&#2480;</title>
+<title>Our Family</title>
 <style>
-:root{--bg:#eef4f3;--c:#fff;--t:#17302d;--m:#5d7370;--p:#0f766e;--l:#d5e3e0;--g:#fff4cc}
-@media(prefers-color-scheme:dark){:root{--bg:#101b1a;--c:#182725;--t:#e5f0ee;--m:#9ab2ae;--p:#2dd4bf;--l:#2c413e;--g:#4a3f12}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 "Hind Siliguri",system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding:12px}header{display:flex;gap:8px;align-items:center}h1{flex:1;font-size:21px}
-.box{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:12px;margin:10px 0}
-button,select,input,textarea{font:inherit;color:inherit;background:var(--c);border:1px solid var(--l);border-radius:8px;padding:6px 10px}
-textarea,.wide{width:100%}select,input{max-width:100%;min-width:0}button{cursor:pointer}.main,.on{border-color:var(--p);color:var(--p);font-weight:700}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}small{color:var(--m)}.text{white-space:pre-wrap;margin:8px 0;overflow-wrap:anywhere}
-.mem{background:var(--g)}label{display:block}[hidden]{display:none!important}
+:root{--bg:#f0f2f5;--c:#fff;--t:#050505;--m:#65676b;--p:#1877f2;--l:#e4e6eb;--f:#f0f2f5}
+@media(prefers-color-scheme:dark){:root{--bg:#18191a;--c:#242526;--t:#e4e6eb;--m:#b0b3b8;--l:#3e4042;--f:#3a3b3c}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;background:var(--c);padding:8px 12px;box-shadow:0 1px 3px #0003}h1{flex:1;margin:0;color:var(--p);font-size:24px}
+main{max-width:600px;margin:auto}#msg{padding:0 12px}
+button,select,input,textarea{font:inherit;color:inherit;border:0;border-radius:18px;background:var(--f);padding:8px 12px;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}.main{background:var(--p);color:#fff}
+.box{background:var(--c);margin:8px 0;padding:12px}.row{display:flex;gap:8px;align-items:center}.wrap{flex-wrap:wrap;margin-top:8px}.grow{flex:1}
+.av{width:40px;height:40px;flex:none;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:700;object-fit:cover}.av.s{width:32px;height:32px}
+textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.dots{background:none;font-size:22px;color:var(--m)}.wrapm{position:relative}.menu{position:absolute;right:0;z-index:3;background:var(--c);box-shadow:0 2px 12px #0005;border-radius:10px;padding:6px;width:150px}.menu button{display:block;width:100%;background:none;text-align:left}
+.bar{display:flex;border-block:1px solid var(--l);margin:8px 0;padding:2px 0}.bar button{flex:1;background:none;color:var(--m)}.bar .on{color:var(--p)}
+.cm{display:flex;gap:8px;margin:8px 0}.bub{background:var(--f);border-radius:16px;padding:6px 12px;overflow-wrap:anywhere}.link{background:none;padding:2px 4px;font-size:12px;color:var(--m)}label{display:block;padding:4px}.mem{border-left:4px solid var(--p)}
 </style>
+
 </head>
-<body><main>
-<header><h1>&#2438;&#2478;&#2494;&#2470;&#2503;&#2480; &#2474;&#2480;&#2495;&#2476;&#2494;&#2480;</h1><button id="bell" hidden></button><button id="out" hidden>&#2482;&#2455;&#2438;&#2441;&#2463;</button></header>
-<p id="msg">&#2482;&#2507;&#2465; &#2489;&#2458;&#2509;&#2459;&#2503;&#8230;</p>
-<button id="in" class="main" hidden>Google &#2470;&#2495;&#2479;&#2492;&#2503; &#2482;&#2455;&#2495;&#2472;</button>
+<body>
+<header><h1>Our Family</h1><button id="bell" hidden></button><button id="out" hidden>Log out</button></header>
+<main>
+<p id="msg">Loading&hellip;</p>
+<button id="in" class="main" hidden>Log in with Google</button>
 <div id="app" hidden>
   <div id="mems" hidden></div>
   <div class="box">
-    <textarea id="text" rows="3" placeholder="&#2474;&#2480;&#2495;&#2476;&#2494;&#2480;&#2453;&#2503; &#2453;&#2495;&#2459;&#2497; &#2460;&#2494;&#2472;&#2494;&#2472;"></textarea>
-    <div class="row"><input type="date" id="date">
-      <select id="who"><option value="all">&#2488;&#2476;&#2494;&#2439; &#2470;&#2503;&#2454;&#2476;&#2503;</option><option value="me">&#2486;&#2497;&#2471;&#2497; &#2438;&#2478;&#2495;</option><option value="some">&#2476;&#2494;&#2459;&#2494;&#2439; &#2453;&#2480;&#2494; &#2488;&#2470;&#2488;&#2509;&#2479;</option></select>
-      <button id="send" class="main">&#2474;&#2507;&#2488;&#2509;&#2463; &#2453;&#2480;&#2497;&#2472;</button></div>
+    <textarea id="text" rows="2" placeholder="What's on your mind?"></textarea>
+    <div class="row wrap"><input type="date" id="date">
+      <select id="who"><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select>
+      <span class="grow"></span><button id="send" class="main">Post</button></div>
     <div id="pick" hidden></div>
   </div>
-  <div class="box" id="adm" hidden>&#2480;&#2507;&#2482; &#2470;&#2495;&#2472;
-    <div class="row"><select id="am"></select><select id="ar"><option value="">&#2488;&#2494;&#2471;&#2494;&#2480;&#2467; &#2488;&#2470;&#2488;&#2509;&#2479;</option><option value="moderator">&#2478;&#2465;&#2494;&#2480;&#2503;&#2463;&#2480;</option><option value="admin">&#2447;&#2465;&#2478;&#2495;&#2472;</option></select><button id="as">&#2488;&#2503;&#2477; &#2453;&#2480;&#2497;&#2472;</button></div>
+  <div class="box" id="adm" hidden><b>Member roles</b>
+    <div class="row wrap"><select id="am"></select><select id="ar"><option value="">Member</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><button id="as">Save</button></div>
   </div>
   <div id="feed"></div>
 </div>
@@ -48,11 +53,11 @@ const CLIENT="982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleuserconte
 const $=id=>document.getElementById(id);
 const low=s=>(s||"").toLowerCase().trim();
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=async()=>{try{await fn()}catch(e){alert("\u09b9\u09af\u09bc\u09a8\u09bf: "+(e.code||e.message))}};return b};
+const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=async()=>{try{await fn()}catch(e){alert("Failed: "+(e.code||e.message))}};return b};
 let me,members=[],names={},isMod=false,posts=[],stop,showMem=false;
 const open=new Set();
 
-/* \u09b2\u0997\u09bf\u09a8: \u09ab\u09cd\u09af\u09be\u09ae\u09bf\u09b2\u09bf \u099f\u09cd\u09b0\u09bf-\u09b0 \u09ae\u09a4\u09cb\u0987 */
+/* login */
 function login(){
   const state=crypto.randomUUID();localStorage.setItem("so_state",state);
   location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CLIENT,redirect_uri:location.origin+location.pathname,response_type:"token",scope:"email profile",state,prompt:"select_account"});
@@ -66,17 +71,17 @@ async function finishLogin(){
 }
 $("in").onclick=login;
 $("out").onclick=()=>signOut(auth);
-try{await finishLogin()}catch(e){alert("\u09b2\u0997\u09bf\u09a8 \u09b9\u09af\u09bc\u09a8\u09bf: "+(e.code||e.message))}
+try{await finishLogin()}catch(e){alert("Login failed: "+(e.code||e.message))}
 
 onAuthStateChanged(auth,async user=>{
   stop?.();$("app").hidden=$("bell").hidden=true;$("feed").replaceChildren();
   $("in").hidden=!!user;$("out").hidden=!user;
-  if(!user){$("msg").textContent="\u09aa\u09b0\u09bf\u09ac\u09be\u09b0\u09c7\u09b0 \u09b8\u09a6\u09b8\u09cd\u09af\u09b0\u09be \u09b2\u0997\u09bf\u09a8 \u0995\u09b0\u09c1\u09a8\u0964";return}
+  if(!user){$("msg").textContent="Family members, please log in.";return}
   me=low(user.email);
   try{
-    if(me!==ADMIN&&!(await getDoc(doc(db,"fam_access",me))).exists()){$("msg").textContent=me+" \u09ab\u09cd\u09af\u09be\u09ae\u09bf\u09b2\u09bf \u099f\u09cd\u09b0\u09bf-\u09b0 \u09b8\u09a6\u09b8\u09cd\u09af \u09a4\u09be\u09b2\u09bf\u0995\u09be\u09af\u09bc \u09a8\u09c7\u0987\u0964 \u098f\u09a1\u09ae\u09bf\u09a8\u0995\u09c7 \u099c\u09be\u09a8\u09be\u09a8\u0964";return}
+    if(me!==ADMIN&&!(await getDoc(doc(db,"fam_access",me))).exists()){$("msg").textContent=me+" is not in the family tree. Please tell the admin.";return}
     await setup();
-  }catch(e){$("msg").textContent="\u09a1\u09c7\u099f\u09be \u09b2\u09cb\u09a1 \u09b9\u09af\u09bc\u09a8\u09bf: "+(e.code||e.message)}
+  }catch(e){$("msg").textContent="Could not load data: "+(e.code||e.message)}
 });
 
 async function setup(){
@@ -84,7 +89,7 @@ async function setup(){
   members=(await getDocs(collection(db,"fam_members"))).docs.map(d=>{
     const m=d.data(),mails=[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))];
     mails.forEach(a=>names[a]=m.name);
-    return{name:m.name,mails};
+    return{name:m.name,photo:m.photo,mails};
   }).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
   const role=(await getDoc(doc(db,"soc_roles",me))).data()?.role;
   isMod=me===ADMIN||role==="admin"||role==="moderator";
@@ -97,70 +102,94 @@ async function setup(){
   stop=onSnapshot(query(collection(db,"soc_posts"),where("audience","array-contains-any",["all",me])),s=>{
     posts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.date.localeCompare(a.date)||(b.at?.seconds||0)-(a.at?.seconds||0));
     render();
-  },e=>$("msg").textContent="\u09aa\u09cb\u09b8\u09cd\u099f \u09b2\u09cb\u09a1 \u09b9\u09af\u09bc\u09a8\u09bf: "+e.code);
+  },e=>$("msg").textContent="Could not load posts: "+e.code);
 }
 
 $("who").onchange=()=>$("pick").hidden=$("who").value!=="some";
 $("send").onclick=async()=>{
   const text=$("text").value.trim(),date=$("date").value,who=$("who").value;
-  if(!text||!date)return alert("\u09b2\u09c7\u0996\u09be \u0993 \u09a4\u09be\u09b0\u09bf\u0996 \u09a6\u09bf\u09a8");
+  if(!text||!date)return alert("Write something and pick a date");
   const chosen=[...$("pick").querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
-  if(who==="some"&&!chosen.length)return alert("\u0985\u09a8\u09cd\u09a4\u09a4 \u098f\u0995\u099c\u09a8 \u09ac\u09be\u099b\u09c1\u09a8");
+  if(who==="some"&&!chosen.length)return alert("Choose at least one person");
   const audience=who==="all"?["all"]:who==="me"?[me]:[me,...chosen];
   $("send").disabled=true;
   try{await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,at:serverTimestamp()});$("text").value=""}
-  catch(e){alert("\u09aa\u09cb\u09b8\u09cd\u099f \u09b9\u09af\u09bc\u09a8\u09bf: "+e.code)}
+  catch(e){alert("Post failed: "+e.code)}
   $("send").disabled=false;
 };
 $("as").onclick=async()=>{
   try{
     const role=$("ar").value;
     for(const a of $("am").value.split(","))await(role?setDoc(doc(db,"soc_roles",a),{role}):deleteDoc(doc(db,"soc_roles",a)));
-    alert("\u09b8\u09c7\u09ad \u09b9\u09af\u09bc\u09c7\u099b\u09c7");
-  }catch(e){alert("\u09b9\u09af\u09bc\u09a8\u09bf: "+e.code)}
+    alert("Saved");
+  }catch(e){alert("Failed: "+e.code)}
 };
 
-/* \u09ae\u09c7\u09ae\u09b0\u09bf: \u0986\u0997\u09c7\u09b0 \u09ac\u099b\u09b0\u09c7\u09b0 \u0986\u099c\u0995\u09c7\u09b0 \u09a6\u09bf\u09a8\u09c7\u09b0 \u09aa\u09cb\u09b8\u09cd\u099f */
+/* feed */
 $("bell").onclick=()=>{showMem=!showMem;render()};
+document.addEventListener("click",()=>document.querySelectorAll(".menu").forEach(m=>m.hidden=true));
 function render(){
   const today=new Date().toLocaleDateString("en-CA");
-  const mem=posts.filter(p=>p.md===today.slice(5)&&p.date.slice(0,4)<today.slice(0,4));
+  const mem=posts.filter(p=>p.md===today.slice(5)&&p.date<today.slice(0,4));
   $("bell").hidden=!mem.length;$("bell").textContent="\ud83d\udd14 "+mem.length;
   $("mems").hidden=!showMem||!mem.length;
-  $("mems").replaceChildren(el("b","\u098f\u0987 \u09a6\u09bf\u09a8\u09c7\u09b0 \u09b8\u09cd\u09ae\u09c3\u09a4\u09bf"),...mem.map(p=>card(p,true)));
+  $("mems").replaceChildren(el("h3","On this day"),...mem.map(p=>card(p,true)));
   const drafts={};document.querySelectorAll("[data-d]").forEach(i=>drafts[i.dataset.d]=i.value);
   $("feed").replaceChildren(...posts.map(p=>card(p)));
   document.querySelectorAll("[data-d]").forEach(i=>i.value=drafts[i.dataset.d]||"");
 }
-
+function avatar(mail,small){
+  const m=members.find(x=>x.mails.includes(mail)),cls="av"+(small?" s":"");
+  if(m?.photo){const i=el("img","",cls);i.src=m.photo;i.alt="";i.onerror=()=>i.replaceWith(el("span",m.name[0],cls));return i}
+  return el("span",(names[mail]||mail)[0].toUpperCase(),cls);
+}
 function card(p,isMem){
-  const c=el("div","","box"+(isMem?" mem":"")),bar=el("div","","row"),more=el("div");
-  const seen=p.audience.includes("all")?"\u09b8\u09ac\u09be\u0987":p.audience.length===1?"\u09b6\u09c1\u09a7\u09c1 \u0986\u09ae\u09bf":"\u09ac\u09be\u099b\u09be\u0987 \u0995\u09b0\u09be";
-  c.append(el("b",names[p.author]||p.author),el("br"),el("small",new Date(p.date+"T00:00").toLocaleDateString("bn-BD",{dateStyle:"long"})+", "+seen),el("div",p.text,"text"),bar,more);
-  const ref=collection(db,"soc_posts",p.id,"reactions");
-  async function reacts(){
-    const all=(await getDocs(ref)).docs,mine=all.find(d=>d.id===me)?.data().e;
-    const list=["\ud83d\udc4d","\u2764\ufe0f","\ud83d\ude02","\ud83d\ude22"].map(e=>{
-      const n=all.filter(d=>d.data().e===e).length;
-      return btn(e+(n?" "+n:""),async()=>{await(mine===e?deleteDoc(doc(ref,me)):setDoc(doc(ref,me),{e}));await reacts()},mine===e?"on":"")});
-    list.push(btn("\u0995\u09ae\u09c7\u09a8\u09cd\u099f",async()=>{if(open.delete(p.id))more.replaceChildren();else{open.add(p.id);await comments()}}));
-    if(p.author===me||isMod)list.push(btn("\u09ae\u09c1\u099b\u09c1\u09a8",async()=>{if(confirm("\u09aa\u09cb\u09b8\u09cd\u099f\u099f\u09bf \u09ae\u09c1\u099b\u09ac\u09c7\u09a8?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
-    bar.replaceChildren(...list);
+  const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div",p.text,"text"),sum=el("small"),bar=el("div","","bar"),list=el("div");
+  const seen=p.audience.includes("all")?"\ud83c\udf10 Everyone":p.audience.length===1?"\ud83d\udd12 Only me":"\ud83d\udc65 Selected";
+  who.append(el("b",names[p.author]||p.author),el("br"),el("small",new Date(p.date+"T00:00").toLocaleDateString("en-GB",{dateStyle:"long"})+"  "+seen));
+  head.append(avatar(p.author),who);
+  const mine=p.author===me;
+  if(mine||isMod){
+    const w=el("div","","wrapm"),menu=el("div","","menu");menu.hidden=true;
+    const dots=el("button","\u22ef","dots");dots.ariaLabel="Post options";
+    dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
+    if(mine)menu.append(btn("\u270f\ufe0f Edit post",edit));
+    menu.append(btn("\ud83d\uddd1\ufe0f Delete post",async()=>{if(confirm("Delete this post?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
+    w.append(dots,menu);head.append(w);
+  }
+  function edit(){
+    const t=el("textarea"),d=el("input"),r=el("div","","row wrap");t.value=p.text;d.type="date";d.value=p.date;
+    r.append(d,btn("Cancel",()=>body.replaceChildren(p.text)),btn("Save",async()=>{
+      const text=t.value.trim();if(!text||!d.value)return;
+      await setDoc(doc(db,"soc_posts",p.id),{text,date:d.value,md:d.value.slice(5)},{merge:true});body.replaceChildren(text)},"main"));
+    body.replaceChildren(t,r);
+  }
+  const rref=collection(db,"soc_posts",p.id,"reactions"),cref=collection(db,"soc_posts",p.id,"comments");
+  const input=el("input","","grow");input.placeholder="Write a comment\u2026";if(!isMem)input.dataset.d=p.id;
+  async function reacts(pick){
+    const all=(await getDocs(rref)).docs,my=all.find(d=>d.id===me)?.data().e;
+    sum.textContent=all.length?[...new Set(all.map(d=>d.data().e))].join("")+" "+all.length:"";
+    const set=async e=>{await(e?setDoc(doc(rref,me),{e}):deleteDoc(doc(rref,me)));await reacts()};
+    if(pick)bar.replaceChildren(...["\ud83d\udc4d","\u2764\ufe0f","\ud83d\ude02","\ud83d\ude2e","\ud83d\ude22"].map(e=>btn(e,()=>set(e))));
+    else bar.replaceChildren(btn((my||"\ud83d\udc4d")+" Like",()=>my?set():reacts(true),my?"on":""),btn("\ud83d\udcac Comment",()=>input.focus()));
   }
   async function comments(){
-    const cref=collection(db,"soc_posts",p.id,"comments");
-    const rows=(await getDocs(cref)).docs.sort((a,b)=>a.data().at-b.data().at).map(d=>{
-      const x=d.data(),r=el("div","","text");r.append(el("b",(names[x.author]||x.author)+": "),x.text+" ");
-      if(x.author===me||isMod)r.append(btn("\u00d7",async()=>{await deleteDoc(d.ref);await comments()}));
-      return r});
-    const i=el("input","","wide");i.placeholder="\u0995\u09ae\u09c7\u09a8\u09cd\u099f \u09b2\u09bf\u0996\u09c1\u09a8";if(!isMem)i.dataset.d=p.id;
-    const old=more.querySelector("input")?.value;if(old)i.value=old;
-    more.replaceChildren(...rows,i,btn("\u09aa\u09be\u09a0\u09be\u09a8",async()=>{
-      const text=i.value.trim();if(!text)return;
-      await addDoc(cref,{author:me,text,at:Date.now()});i.value="";await comments()},"main"));
+    const docs=(await getDocs(cref)).docs.sort((a,b)=>a.data().at-b.data().at);
+    const all=open.has(p.id),rows=(all?docs:docs.slice(-2)).map(d=>{
+      const x=d.data(),r=el("div","","cm"),col=el("div"),bub=el("div","","bub");
+      bub.append(el("b",names[x.author]||x.author),el("div",x.text));col.append(bub);
+      if(x.author===me||isMod)col.append(btn("Delete",async()=>{if(confirm("Delete this comment?")){await deleteDoc(d.ref);await comments()}},"link"));
+      r.append(avatar(x.author,true),col);return r});
+    if(!all&&docs.length>2)rows.unshift(btn("View all "+docs.length+" comments",async()=>{open.add(p.id);await comments()},"link"));
+    list.replaceChildren(...rows);
   }
-  reacts().catch(e=>bar.textContent=e.code);
-  if(open.has(p.id)&&!isMem)comments();
+  const send=btn("\u27a4",async()=>{
+    const text=input.value.trim();if(!text)return;input.value="";
+    await addDoc(cref,{author:me,text,at:Date.now()});await comments()});
+  send.ariaLabel="Send comment";input.onkeydown=e=>{if(e.key==="Enter")send.click()};
+  const foot=el("div","","row");foot.append(avatar(me,true),input,send);
+  c.append(head,body,sum,bar,list,foot);
+  reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
   return c;
 }
 </script>
