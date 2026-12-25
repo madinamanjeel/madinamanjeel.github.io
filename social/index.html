@@ -24,12 +24,15 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
 .dlg{background:var(--c);border-radius:14px;padding:18px;width:100%;max-width:320px;text-align:center;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:14px}
 .spin{width:36px;height:36px;margin:0 auto 10px;border:4px solid var(--l);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
 #side{right:25%;box-shadow:0 0 30px #0008}#side button{display:block;width:100%;text-align:left;margin:6px 0}#viewer{background:#000;text-align:center;z-index:20}#viewer img{max-width:100%}
+.tool{display:grid;place-items:center;padding:0;cursor:pointer}.tool input[type=date],.tool select{position:absolute;inset:0;width:100%;opacity:0}
+#crop{z-index:25;text-align:center}#cv{width:min(90vw,420px);border-radius:50%;margin:16px;touch-action:none;background:#000}#zm{width:80%}.ph{position:relative}.ph>.wrapm{position:absolute;top:6px;right:6px}.ph .dots{background:#0008;color:#fff;border-radius:50%;width:36px;height:36px;padding:0}.big{width:120px;height:120px;font-size:40px;margin:auto}
+#editor{z-index:11}
 </style>
 
 </head>
 <body>
 <header><button id="menu" class="ic" aria-label="Menu">&#9776;</button><h1>Our Family</h1><button id="find" class="ic" aria-label="Search">&#128269;</button><button id="bell" class="ic" aria-label="Notifications">&#128276;<b id="nc" hidden></b></button><button id="msgs" class="ic" aria-label="Messages">&#128172;<b id="mc" hidden></b></button></header>
-<div id="side" class="full" hidden><div class="top"><button data-x="side">&#10005;</button><b>Menu</b></div><div class="box"><button id="mine">&#128100; My posts</button><button id="memb">&#128368;&#65039; Memories</button><button id="home">&#127968; All posts</button><a href="chat.html"><button>&#128101; Group chats</button></a>  <div class="box" id="adm" hidden><b>Member roles</b>
+<div id="side" class="full" hidden><div class="top"><button data-x="side">&#10005;</button><b>Menu</b></div><div class="box"><button id="home">&#127968; Home</button><button id="mine">&#128221; Timeline</button><button id="prof">&#128100; Profile</button><button id="pages">&#128196; Pages</button><button id="groups">&#128106; Groups</button><button id="memb">&#128368;&#65039; Memories</button><a href="chat.html"><button>&#128101; Group chats</button></a>  <div class="box" id="adm" hidden><b>Member roles</b>
     <div class="row wrap"><select id="am"></select><select id="ar"><option value="">Member</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><button id="as">Save</button></div>
     <div class="row wrap"><input id="wurl" class="grow" placeholder="Photo server URL"><button id="ws">Save URL</button></div>
   </div>
@@ -41,16 +44,15 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
   <div id="mems" hidden></div>
   <div class="box row"><span id="myav"></span><button id="compose" class="grow" style="text-align:left">What's on your mind?</button><button id="addph" class="ic" aria-label="Add photo">&#128444;&#65039;</button></div>
   <div id="editor" class="full" hidden><div class="top"><button data-x="editor">&#10005;</button><b class="grow">Create post</b><button id="send" class="main">Post</button></div><div class="box"><textarea id="text" rows="2" placeholder="What's on your mind?"></textarea>
-    <input type="file" id="files" accept="image/*,video/*" multiple aria-label="Add photos or videos">
-    <div class="row wrap"><input type="date" id="date">
-      <select id="who"><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select>
-      </div>
+    <div class="row"><label class="ic tool" title="Photo or video">&#128247;<input type="file" id="files" accept="image/*,video/*" multiple hidden><b id="fc" hidden></b></label>
+    <label class="ic tool" title="Date">&#128197;<input type="date" id="date"></label>
+    <label class="ic tool" title="Privacy"><span id="whoi">&#127760;</span><select id="who"><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select></label><small id="info"></small></div>
     <div id="pick" hidden></div>
   </div></div>
   <div id="feed"></div><button id="more" style="display:block;margin:12px auto">Load more</button>
 </div>
 </main>
-<div id="view" class="full" hidden></div><div id="viewer" class="full" hidden></div>
+<div id="view" class="full" hidden></div><div id="crop" class="full" hidden><div class="top"><button id="cx">&#10005;</button><b class="grow">Crop photo</b><button id="cs" class="main">Save</button></div><canvas id="cv" width="512" height="512"></canvas><input type="range" id="zm" min="1" max="4" step="0.01" aria-label="Zoom"></div><div id="viewer" class="full" hidden></div>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
 const [{initializeApp},{initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,signOut,indexedDBLocalPersistence,browserLocalPersistence},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocsFromCache,getDocFromCache,collection,doc,getDoc,getDocs,limit,orderBy,setDoc,addDoc,deleteDoc,query,where,onSnapshot,serverTimestamp}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
@@ -71,7 +73,15 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textCont
 const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=async()=>{try{await fn()}catch(e){toast("Failed: "+(e.code||e.message))}};return b};
 let me,members=[],names={},isMod=false,posts=[],stop,showMem=false;
 const open=new Set(),cache=new Map();
-let server="",size=20,filter=null,memories=[],notes=[],unsub=[];
+function layers(){const L=[],d=document.querySelector(".shade button"),m=document.querySelector(".menu:not([hidden])");
+  if(d)L.push(()=>d.click());if(m)L.push(()=>m.hidden=true);
+  for(const id of ["crop","viewer","editor","view","side"])if(!$(id).hidden)L.push(()=>$(id).hidden=true);
+  if(filter)L.push(()=>{filter=null;render()});return L}
+let depth=0,skip=false;
+function sync(){if(skip)return;const n=layers().length;while(depth<n)history.pushState({d:++depth},"");if(depth>n){skip=true;const k=n-depth;depth=n;history.go(k)}}
+addEventListener("popstate",()=>{if(skip){skip=false;return sync()}if(depth){depth--;layers()[0]?.()}sync()});
+new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+let guest=false,friends=[],famPosts=[],target=null,tree=[],profiles={},server="",size=20,filter=null,memories=[],notes=[],unsub=[];
 function dialog(content,buttons){const d=el("div","","shade"),box=el("div","","dlg"),row=el("div","","row");
   const link=String(content).match(/https:\/\/\S+/);box.append(el("div",link?"Setup needed: tap to create the index":content));
   if(link){const a=el("a","Open Firebase");a.href=link[0];a.target="_blank";box.append(a)}
@@ -80,8 +90,8 @@ function dialog(content,buttons){const d=el("div","","shade"),box=el("div","","d
 const toast=m=>dialog(m,[["OK",true,"main"]]),ask=m=>dialog(m,[["Cancel",false],["Yes",true,"main"]]);
 let wait;
 function busy(t){wait?.remove();wait=null;if(!t)return;wait=el("div","","shade");const b=el("div","","dlg");b.append(el("div","","spin"),el("div",t));wait.append(b);document.body.append(wait)}
-function viewer(url){const t=el("div","","top"),a=el("a","\u2b07 Download"),img=el("img");a.href=url;a.download="family-photo.jpg";a.className="main";a.style.cssText="padding:8px 14px;border-radius:18px;text-decoration:none";
-  t.append(btn("\u2715",()=>$("viewer").hidden=true),el("span","","grow"),a);img.src=url;$("viewer").replaceChildren(t,img);$("viewer").hidden=false}
+function viewer(url){const t=el("div","","top"),img=el("img");t.append(btn("\u2715",()=>$("viewer").hidden=true));img.src=url;$("viewer").replaceChildren(t,img);$("viewer").hidden=false}
+async function download(p){let n=0;for(const id of p.photos){const m=await media(p.id,id),a=el("a");a.href=m.url;a.download="family-"+p.date+"-"+(++n)+(m.video?".mp4":".jpg");a.click()}}
 function view(p){open.add(p.id);const t=el("div","","top");t.append(btn("\u2190",()=>$("view").hidden=true),el("b","Post"));$("view").replaceChildren(t,card(p,true));$("view").hidden=false}
 function notify(p,text){if(p.author!==me)addDoc(collection(db,"soc_notifs",p.author,"items"),{from:me,post:p.id,text,at:Date.now(),read:false}).catch(()=>{})}
 async function call(path,init={}){
@@ -102,10 +112,15 @@ async function stored(post,id){
   return f;
 }
 function lazy(box,load){return new Promise((ok,no)=>{const o=new IntersectionObserver(x=>{if(x[0].isIntersecting){o.disconnect();load().then(ok,no)}},{rootMargin:"400px"});o.observe(box)})}
-function photo(post,id){
+const media=(post,id)=>cache.get(id)||cache.set(id,stored(post,id).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}))).get(id);
+function photo(p,id,inPost){
   const box=el("div","Loading\u2026");
   box.style.minHeight="220px";
-  lazy(box,()=>cache.get(id)||cache.set(id,stored(post,id).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}))).get(id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>{e.stopPropagation();viewer(m.url)};if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";box.replaceChildren(x)}).catch(()=>box.textContent="Could not load file");
+  lazy(box,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>{e.stopPropagation();inPost?viewer(m.url):view(p)};if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";if(m.video)return box.replaceChildren(x);
+    const w=el("div","","wrapm"),menu=el("div","","menu"),dots=el("button","\u22ef","dots");menu.hidden=true;dots.ariaLabel="Photo options";
+    dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
+    menu.append(btn("Set as profile picture",()=>crop(m.url)),btn("\u2b07 Download",()=>{const a=el("a");a.href=m.url;a.download="family-"+p.date+".jpg";a.click()}));
+    w.append(dots,menu);box.className="ph";box.replaceChildren(x,w)}).catch(()=>box.textContent="Could not load file");
   return box;
 }
 $("ws").onclick=async()=>{
@@ -117,7 +132,7 @@ $("ws").onclick=async()=>{
 /* login */
 function login(){
   const state=crypto.randomUUID();localStorage.setItem("so_state",state);
-  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CLIENT,redirect_uri:location.origin+location.pathname,response_type:"token",scope:"email profile",state,prompt:"select_account"});
+  location.replace("https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CLIENT,redirect_uri:location.origin+location.pathname,response_type:"token",scope:"email profile",state,prompt:"select_account"}));
 }
 async function finishLogin(){
   const h=new URLSearchParams(location.hash.slice(1));
@@ -136,19 +151,23 @@ onAuthStateChanged(auth,async user=>{
   if(!user){$("msg").textContent="Family members, please log in.";return}
   me=low(user.email);
   try{
-    if(me!==ADMIN&&!(await fast(doc(db,"fam_access",me))).exists()&&!(await getDoc(doc(db,"fam_access",me))).exists()){$("msg").textContent=me+" is not in the family tree. Please tell the admin.";return}
+    if(me!==ADMIN&&!(await fast(doc(db,"fam_access",me))).exists()&&!(await getDoc(doc(db,"fam_access",me))).exists())guest=true;
+    else guest=false;
+    setDoc(doc(db,"soc_dir",me),{name:user.displayName||me}).catch(()=>{});
     await setup();
   }catch(e){$("msg").textContent="Could not load data: "+(e.code||e.message)}
 });
 
 async function setup(){
-  names={};
-  members=(await fast(collection(db,"fam_members"))).docs.map(d=>{
-    const m=d.data(),mails=[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))];
+  names=guest?{[me]:auth.currentUser.displayName||me}:{};
+  tree=(guest?[]:(await fast(collection(db,"fam_members"))).docs).map(d=>({id:d.id,...d.data()}));
+  profiles={};await getDocs(collection(db,"soc_profiles")).then(q=>q.forEach(d=>profiles[d.id]=d.data())).catch(()=>{});
+  members=tree.map(m=>{
+    const mails=[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))];
     mails.forEach(a=>names[a]=m.name);
-    return{name:m.name,photo:m.photo,mails};
+    return{id:m.id,name:m.name,photo:m.photo,mails};
   }).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
-  const role=(await fast(doc(db,"soc_roles",me))).data()?.role;
+  const role=guest?null:(await fast(doc(db,"soc_roles",me))).data()?.role;
   isMod=me===ADMIN||role==="admin"||role==="moderator";
   $("pick").replaceChildren(...members.filter(m=>!m.mails.includes(me)).map(m=>{
     const l=el("label"),c=el("input");c.type="checkbox";c.value=m.mails.join(",");l.append(c," "+m.name);return l}));
@@ -156,19 +175,38 @@ async function setup(){
   $("adm").hidden=me!==ADMIN;
   server=(await fast(doc(db,"soc_roles","_worker"))).data()?.url||"";$("wurl").value=server;
   $("date").value=new Date().toLocaleDateString("en-CA");
-  $("msg").textContent="";$("app").hidden=false;
+  $("msg").textContent="";$("app").hidden=false;tools();
+  for(const id of ["pages","groups","memb","addph"])$(id).hidden=guest;$("files").closest("label").hidden=guest;
   $("myav").replaceChildren(avatar(me));$("out").hidden=false;load();
 }
 const seeAll=()=>where("audience","array-contains-any",["all",me]);
-const sorted=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.date.localeCompare(a.date)||(b.at?.seconds||0)-(a.at?.seconds||0));
+const newest=(a,b)=>b.date.localeCompare(a.date)||(b.at?.seconds||0)-(a.at?.seconds||0);
+const sorted=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort(newest);
+const fposts=new Map(),fsubs=new Map();
+function merge(){posts=[...new Map([famPosts,...fposts.values()].flat().map(p=>[p.id,p])).values()].sort(newest);render()}
+const other=f=>f.users.find(u=>u!==me);
+const incoming=()=>friends.filter(f=>f.status==="pending"&&f.to===me);
+const bell=()=>badge("nc",notes.filter(d=>!d.data().read).length+incoming().length);
+async function person(mail){if(!names[mail])names[mail]=(await getDoc(doc(db,"soc_dir",mail))).data()?.name||mail}
+async function onFriends(s){
+  friends=s.docs.map(d=>({id:d.id,...d.data()}));
+  await Promise.all(friends.map(f=>person(other(f)).catch(()=>{})));bell();
+  const ok=friends.filter(f=>f.status==="accepted").map(other);
+  for(const [f,off] of fsubs)if(!ok.includes(f)&&!(guest&&f===me)){off();fsubs.delete(f);fposts.delete(f)}
+  for(const f of guest?[me,...ok]:ok)if(!fsubs.has(f)){
+    getDoc(doc(db,"soc_profiles",f)).then(d=>{if(d.exists()){profiles[f]=d.data();render()}}).catch(()=>{});
+    fsubs.set(f,onSnapshot(query(collection(db,"soc_posts"),where("author","==",f),...(f===me?[]:[where("audience","array-contains-any",["all","friends"])])),q=>{fposts.set(f,sorted(q));merge()},()=>{}))}
+  merge();
+}
 function load(){
-  stop?.();unsub.forEach(f=>f());
+  stop?.();unsub.forEach(f=>f());fsubs.forEach(f=>f());fsubs.clear();fposts.clear();famPosts=[];memories=[];
   const fail=e=>toast(e.message);
-  stop=onSnapshot(query(collection(db,"soc_posts"),seeAll(),orderBy("date","desc"),limit(size)),s=>{posts=sorted(s);$("more").hidden=s.size<size;render()},fail);
+  stop=guest?null:onSnapshot(query(collection(db,"soc_posts"),seeAll(),orderBy("date","desc"),limit(size)),s=>{famPosts=sorted(s);$("more").hidden=s.size<size;merge()},fail);if(guest)$("more").hidden=true;
   const md=new Date().toLocaleDateString("en-CA").slice(5);
-  getDocs(query(collection(db,"soc_posts"),seeAll(),where("md","==",md))).then(s=>memories=sorted(s).filter(p=>p.date.slice(0,4)<String(new Date().getFullYear()))).catch(fail);
-  unsub=[onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;badge("nc",notes.filter(d=>!d.data().read).length)},fail),
-    onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>badge("mc",s.docs.filter(d=>d.data().last&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length))];
+  if(!guest)getDocs(query(collection(db,"soc_posts"),seeAll(),where("md","==",md))).then(s=>memories=sorted(s).filter(p=>p.date.slice(0,4)<String(new Date().getFullYear()))).catch(fail);
+  unsub=[onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell()},fail),
+    onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
+    onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length))];
 }
 function badge(id,n){$(id).textContent=n;$(id).hidden=!n}
 function panel(title,items){const t=el("div","","top");t.append(btn("\u2190",()=>$("view").hidden=true),el("b",title));$("view").replaceChildren(t,...(items.length?items:[el("p","Nothing here yet.","box")]));$("view").hidden=false}
@@ -176,31 +214,71 @@ $("more").onclick=()=>{size+=20;load()};
 $("msgs").onclick=()=>location.href="chat.html";
 $("menu").onclick=()=>$("side").hidden=false;
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>$(b.dataset.x).hidden=true);
-$("compose").onclick=()=>$("editor").hidden=false;
-$("addph").onclick=()=>{$("editor").hidden=false;$("files").click()};
-$("mine").onclick=()=>{$("side").hidden=true;filter=p=>p.author===me;render()};
-$("home").onclick=()=>{$("side").hidden=true;filter=null;render()};
-$("memb").onclick=()=>{$("side").hidden=true;panel("On this day",memories.map(p=>card(p,true)))};
-$("find").onclick=()=>{const i=el("input","","wide");i.placeholder="Search loaded posts";panel("Search",[i]);const out=el("div");$("view").lastChild.after(out);
+$("compose").onclick=()=>(target=null,tools(),$("editor").hidden=false);
+$("addph").onclick=()=>{target=null;tools();$("editor").hidden=false;$("files").click()};
+$("mine").onclick=()=>{$("side").hidden=true;filter=p=>p.author===me;render();sync()};
+$("home").onclick=()=>{$("side").hidden=true;filter=null;render();sync()};
+$("memb").onclick=()=>{panel("On this day",memories.map(p=>card(p,true)))};
+$("prof").onclick=()=>profile(me);
+const myMails=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
+const picks=skip=>members.filter(m=>!m.mails.some(a=>skip.includes(a))).map(m=>{const l=el("label"),c=el("input");c.type="checkbox";c.value=m.mails.join(",");l.append(c," "+m.name);return l});
+const ticked=box=>[...box.querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
+async function spaces(type){
+  const col=collection(db,"soc_spaces"),page=type==="page";
+  const list=(await getDocs(query(col,page?where("type","==","page"):where("members","array-contains",me)))).docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.type===type);
+  const form=el("div","","box"),name=el("input"),who=el("div");name.placeholder=page?"New page name":"New group name";if(!page)who.append(...picks([me]));
+  form.append(name,who,btn("Create",async()=>{const n=name.value.trim();if(!n)return;
+    const v={type,name:n,owner:me,members:[...new Set([...myMails(),...ticked(who)])]};
+    openSpace({id:(await addDoc(col,v)).id,...v})},"main"));
+  panel(page?"Pages":"Groups",[form,...list.map(x=>btn(x.name,()=>openSpace(x),"box grow"))]);
+}
+async function openSpace(x){
+  const page=x.type==="page",own=x.owner===me,ref=doc(db,"soc_spaces",x.id),head=el("div","","box");
+  head.append(el("h2",x.name));
+  if(!page||own)head.append(btn("Write a post",()=>{target=x;tools();$("editor").hidden=false},"main"));
+  if(!page)head.append(el("div",[...new Set(x.members.map(a=>names[a]||a))].join(", ")));
+  if(own&&!page){const who=el("div");who.append(...picks(x.members));head.append(who,btn("Add members",async()=>{const members=[...new Set([...x.members,...ticked(who)])];await setDoc(ref,{members},{merge:true});openSpace({...x,members})}))}
+  if(own)head.append(btn("Delete "+x.type,async()=>{if(await ask("Delete "+x.name+"?")){await deleteDoc(ref);spaces(x.type)}},"link"));
+  else if(!page)head.append(btn("Leave group",async()=>{if(await ask("Leave "+x.name+"?")){await setDoc(ref,{members:x.members.filter(a=>a!==me)},{merge:true});spaces("group")}},"link"));
+  const found=sorted(await getDocs(query(collection(db,"soc_posts"),where("space","==",x.id))));
+  panel(x.name,[head,...found.map(p=>card(p,true))]);
+}
+$("pages").onclick=()=>spaces("page").catch(e=>toast(e.code||e.message));
+$("groups").onclick=()=>spaces("group").catch(e=>toast(e.code||e.message));
+async function findPerson(mail,box){
+  if(!mail.includes("@")||mail===me)return toast("Type another person\u2019s full email");
+  const d=await getDoc(doc(db,"soc_dir",mail));
+  if(!d.exists())return box.replaceChildren(el("p","No one with this email has logged in yet.","box"));
+  names[mail]=d.data().name;const f=friends.find(x=>other(x)===mail),c=el("div","","box");
+  c.append(el("h2",d.data().name),f?el("div",f.status==="accepted"?"Friends":"Request pending"):btn("Add friend",async()=>{await setDoc(doc(db,"soc_friends",me+"|"+mail),{from:me,to:mail,users:[me,mail],status:"pending"});c.replaceChildren(el("div","Request sent"))},"main"),
+    btn("Message",()=>location.href="chat.html?to="+encodeURIComponent(mail)));
+  if(f)c.append(btn(f.status==="accepted"?"Unfriend":"Cancel request",async()=>{await deleteDoc(doc(db,"soc_friends",f.id));box.replaceChildren()},"link"));
+  box.replaceChildren(c);
+}
+$("find").onclick=()=>{const i=el("input","","wide");i.placeholder="Search posts, or type a full email";const hit=el("div");panel("Search",[i,btn("Find person",()=>findPerson(low(i.value),hit),"main"),hit]);const out=el("div");$("view").lastChild.after(out);
   i.oninput=()=>{const q=low(i.value);out.replaceChildren(...(q?posts.filter(p=>low(p.text+" "+names[p.author]).includes(q)):[]).map(p=>card(p,true)))};i.focus()};
-$("bell").onclick=()=>panel("Notifications",[...memories.map(p=>btn("\ud83d\udd70\ufe0f A memory from "+p.date,()=>view(p),"box wide")),...notes.map(d=>{const n=d.data();
+$("bell").onclick=()=>panel("Notifications",[...incoming().map(f=>{const b=el("div","","box");b.append(el("div",names[other(f)]+" ("+other(f)+") sent a friend request"),
+  btn("Accept",async()=>{await setDoc(doc(db,"soc_friends",f.id),{status:"accepted"},{merge:true});$("view").hidden=true},"main"),btn("Decline",async()=>{await deleteDoc(doc(db,"soc_friends",f.id));$("view").hidden=true}));return b}),
+  ...friends.filter(f=>f.status==="accepted"&&f.from===me).map(f=>el("div",names[other(f)]+" accepted your friend request","box")),...memories.map(p=>btn("\ud83d\udd70\ufe0f A memory from "+p.date,()=>view(p),"box wide")),...notes.map(d=>{const n=d.data();
   return btn((n.read?"":"\ud83d\udd35 ")+(names[n.from]||n.from)+" "+n.text,async()=>{setDoc(d.ref,{read:true},{merge:true});const x=await getDoc(doc(db,"soc_posts",n.post));if(x.exists())view({id:x.id,...x.data()})},"box wide")})]);
 
-$("who").onchange=()=>$("pick").hidden=$("who").value!=="some";
+function tools(){const w=$("who");$("pick").hidden=w.value!=="some";$("whoi").textContent={all:"🌐",me:"🔒",some:"👥"}[w.value];$("info").textContent=$("date").value+" · "+w.selectedOptions[0].text;badge("fc",$("files").files.length);$("who").closest("label").hidden=guest||!!target;if(target){$("pick").hidden=true;$("info").textContent=$("date").value+" · "+target.name}}
+$("who").onchange=$("date").onchange=$("files").onchange=tools;
+$("date").onclick=()=>{try{$("date").showPicker()}catch(e){}};
 $("send").onclick=async()=>{
   const text=$("text").value.trim(),date=$("date").value,who=$("who").value;
   const files=[...$("files").files];
   if((!text&&!files.length)||!date)return toast("Write something and pick a date");
   const chosen=[...$("pick").querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
-  if(who==="some"&&!chosen.length)return toast("Choose at least one person");
-  const audience=who==="all"?["all"]:who==="me"?[me]:[me,...chosen];
+  if(!target&&who==="some"&&!chosen.length)return toast("Choose at least one person");
+  const to=target,audience=guest?["friends"]:to?["space:"+to.id]:who==="all"?["all"]:who==="me"?[me]:[me,...chosen];
   $("send").disabled=true;
   try{
     if(files.length&&!server)throw new Error("The admin has not set the photo server URL");
     if(files.some(f=>f.type.startsWith("video/")&&f.size>90e6))throw new Error("Each video must be under 90 MB");
     const photos=[];
     for(const f of files)busy("Uploading "+(photos.length+1)+" of "+files.length+"\u2026"),photos.push(await(await call("/upload",{method:"POST",body:f.type.startsWith("video/")?f:await shrink(f)})).text());
-    await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos,at:serverTimestamp()});$("text").value="";$("files").value="";$("editor").hidden=true}
+    await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos,at:serverTimestamp(),...(to&&{space:to.id})});if(to)openSpace(to);$("text").value="";$("files").value="";tools();$("editor").hidden=true}
   catch(e){toast("Post failed: "+(e.code||e.message))}
   $("send").disabled=false;busy();
 };
@@ -220,21 +298,50 @@ function render(){
 }
 function avatar(mail,small){
   const m=members.find(x=>x.mails.includes(mail)),cls="av"+(small?" s":"");
+  const own=(m?.mails||[mail]).filter(a=>profiles[a]).sort((a,b)=>profiles[b].at-profiles[a].at)[0];
+  if(own){const i=el("img","",cls),id=profiles[own].photo;i.alt="";
+    (cache.get(id)||cache.set(id,call("/avatar?u="+encodeURIComponent(own)+"&id="+id).then(r=>r.blob()).then(f=>({url:URL.createObjectURL(f)}))).get(id)).then(x=>i.src=x.url).catch(()=>{});return i}
   if(m?.photo){const i=el("img","",cls);i.src=m.photo;i.alt="";i.onerror=()=>i.replaceWith(el("span",m.name[0],cls));return i}
   return el("span",(names[mail]||mail)[0].toUpperCase(),cls);
 }
+function profile(mail){
+  const m=members.find(x=>x.mails.includes(mail)),t=tree.find(x=>x.id===m?.id)||{},box=el("div","","box"),face=avatar(mail);
+  face.className+=" big";box.style.textAlign="center";box.append(face,el("h2",m?.name||names[mail]||mail));
+  const list=v=>[].concat(v||[]),named=a=>a.map(x=>x.name).join(", ");
+  const info=[["Born",t.dob],["Married",t.marr],["Parents",named(tree.filter(x=>list(t.parentId).includes(x.id)))],
+    ["Spouse",named(tree.filter(x=>list(t.spouseId).includes(x.id)||(t.id&&list(x.spouseId).includes(t.id))))],
+    ["Children",named(tree.filter(x=>t.id&&list(x.parentId).includes(t.id)))]];
+  info.forEach(([k,v])=>v&&box.append(el("div",k+": "+v)));
+  if(!guest&&(mail===me||m?.mails.includes(me))){const l=el("label","\ud83d\udcf7 Change profile picture","main"),f=el("input");f.type="file";f.accept="image/*";f.hidden=true;
+    f.onchange=()=>f.files[0]&&crop(URL.createObjectURL(f.files[0]));l.append(f);box.append(l)}
+  panel("Profile",[box,...posts.filter(p=>(m?.mails||[mail]).includes(p.author)).map(p=>card(p,true))]);
+}
+let pic,px=0,py=0,last;
+function draw(){const c=$("cv"),k=c.width/Math.min(pic.width,pic.height)*$("zm").value,w=pic.width*k,h=pic.height*k;
+  px=Math.min(0,Math.max(c.width-w,px));py=Math.min(0,Math.max(c.height-h,py));c.getContext("2d").drawImage(pic,px,py,w,h)}
+function crop(url){pic=new Image();pic.onload=()=>{$("zm").value=zoom=1;const k=512/Math.min(pic.width,pic.height);px=(512-pic.width*k)/2;py=(512-pic.height*k)/2;$("crop").hidden=false;draw()};pic.src=url}
+let zoom=1;$("zm").oninput=()=>{const r=$("zm").value/zoom;px=256-(256-px)*r;py=256-(256-py)*r;zoom=+$("zm").value;draw()};
+$("cv").onpointerdown=e=>{last=e;$("cv").setPointerCapture(e.pointerId)};$("cv").onpointerup=$("cv").onpointercancel=()=>last=null;
+$("cv").onpointermove=e=>{if(!last)return;const k=512/$("cv").clientWidth;px+=(e.clientX-last.clientX)*k;py+=(e.clientY-last.clientY)*k;last=e;draw()};
+$("cx").onclick=()=>$("crop").hidden=true;
+$("cs").onclick=async()=>{busy("Saving\u2026");
+  try{const f=await new Promise(ok=>$("cv").toBlob(ok,"image/jpeg",.85));
+    const v={photo:await(await call("/upload",{method:"POST",body:f})).text(),at:Date.now()};
+    await setDoc(doc(db,"soc_profiles",me),v);profiles[me]=v;$("crop").hidden=true;$("myav").replaceChildren(avatar(me));render();profile(me)}
+  catch(e){toast("Failed: "+(e.code||e.message))}busy()};
 function card(p,isMem){
   const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div",p.text,"text"),sum=el("small"),bar=el("div","","bar"),list=el("div");
-  const seen=p.audience.includes("all")?"\ud83c\udf10 Everyone":p.audience.length===1?"\ud83d\udd12 Only me":"\ud83d\udc65 Selected";
+  const seen=p.space?"\ud83d\udc65 Page or group":p.audience.includes("friends")?"\ud83d\udc65 Friends":p.audience.includes("all")?"\ud83c\udf10 Everyone":p.audience.length===1?"\ud83d\udd12 Only me":"\ud83d\udc65 Selected";
   who.append(el("b",names[p.author]||p.author),el("br"),el("small",new Date(p.date+"T00:00").toLocaleDateString("en-GB",{dateStyle:"long"})+"  "+seen));
-  head.append(avatar(p.author),who);
+  const face=avatar(p.author);face.onclick=who.onclick=()=>profile(p.author);head.append(face,who);
   const mine=p.author===me;
-  if(mine||isMod){
+  if(mine||isMod||p.photos?.length){
     const w=el("div","","wrapm"),menu=el("div","","menu");menu.hidden=true;
     const dots=el("button","\u22ef","dots");dots.ariaLabel="Post options";
     dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
     if(mine)menu.append(btn("\u270f\ufe0f Edit post",edit));
-    menu.append(btn("\ud83d\uddd1\ufe0f Delete post",async()=>{if(await ask("Delete this post?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
+    if(p.photos?.length)menu.append(btn("\u2b07 Download",()=>download(p)));
+    if(mine||isMod)menu.append(btn("\ud83d\uddd1\ufe0f Delete post",async()=>{if(await ask("Delete this post?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
     w.append(dots,menu);head.append(w);
   }
   function edit(){
@@ -268,7 +375,7 @@ function card(p,isMem){
     await addDoc(cref,{author:me,text,at:Date.now()});notify(p,"commented on your post");await comments()});
   send.ariaLabel="Send comment";input.onkeydown=e=>{if(e.key==="Enter")send.click()};
   const foot=el("div","","row");foot.append(avatar(me,true),input,send);
-  c.append(head,body,...(p.photos||[]).map(id=>photo(p.id,id)),sum,bar,list,foot);
+  c.append(head,body,...(p.photos||[]).map(id=>photo(p,id,isMem)),sum,bar,list,foot);
   reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
   body.onclick=()=>{if(!isMem&&!body.querySelector("textarea"))view(p)};
   return c;
