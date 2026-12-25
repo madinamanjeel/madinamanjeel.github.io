@@ -268,7 +268,7 @@ html.tv body.playing #app,html.tv body.playing .layer{visibility:hidden}
 
 <div id="vw">
   <div class="vbar"><button class="btn" data-f type="button" onclick="back()"><i class="fa-solid fa-arrow-left"></i> Back</button><b id="vT"></b><span id="vC"></span><a id="vD" class="btn" data-f tabindex="0" role="button" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></a></div>
-  <div id="vm"><div id="vB" tabindex="-1"><div id="vZ"></div></div><div id="vld">⏳ ভিডিও লোড হচ্ছে…</div>
+  <div id="vm"><div id="vB" tabindex="-1"><div id="vZ"></div></div><div id="vld">Loading...</div>
 </div>
   <div id="vcp">
     <b id="vcT"></b>
@@ -768,7 +768,7 @@ async function showDir() {
   const d = DS[DS.length - 1], B = $("drvB"), my = ++sNo;
   $("drvT").textContent = d.title; $("q").value = d.q || ""; $("qn").textContent = "";
   if (d.q) return search(d.q);
-  B.className = "note"; B.textContent = "লোড হচ্ছে...";
+  B.className = "note"; B.textContent = "Loading...";
   try {
     const files = await listDir(d.id);
     if (my !== sNo) return;
@@ -909,7 +909,7 @@ async function showFile() {
   const native = t.startsWith("application/vnd.google-apps"), pdf = native || t === "application/pdf";
   const media = (t.match(/^(image|video|audio)\//) || [])[1];
   $("vT").textContent = f.name; $("vC").textContent = `${vI + 1}/${vList.length}`;
-    D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vB").scrollTo(0, 0);
+    D.style.visibility = "hidden"; B.textContent = "Loading..."; $("vB").scrollTo(0, 0);
   $("vB").style.setProperty("--h", $("vB").clientHeight + "px");
   $("vw").classList.toggle("img", media === "image");
   $("vB").style.setProperty("--h", $("vB").clientHeight + "px");
@@ -1100,24 +1100,25 @@ async function playStream(f, media, my, B, D, preview) {
   if (ssG("arch_keybad") !== "1") seq.push({ n: "key", u: base + "&key=" + KEY });
   if (+f.size < 3e8) seq.push({ n: "ডাউনলোড", blob: true });
   const e = document.createElement(media); e.playsInline = true; e.preload = "auto";
-  let hold = 0;
+  let hold = 0, played = false;
+  e.addEventListener("playing", () => { played = true; });
   const ahead = () => { const b = e.buffered; for (let i = 0; i < b.length; i++) if (b.start(i) <= e.currentTime + 0.5 && b.end(i) > e.currentTime) return b.end(i) - e.currentTime; return 0; };
   const stopHold = () => { clearInterval(hold); hold = 0; };
   const startHold = () => {
-    if (hold || /^blob:/.test(e.src)) return;
+    if (hold || !played || e.seeking || /^blob:/.test(e.src)) return;
     const t0 = Date.now();
     hold = setInterval(() => {
       if (my !== vNo) return stopHold();
-      const a = ahead(); say("বাফার হচ্ছে… " + Math.floor(a) + " সেকেন্ড জমেছে");
-      if (a >= 12 || (e.duration && e.currentTime + a >= e.duration - 0.5) || Date.now() - t0 > 30000) {
+      const a = ahead(); say("Buffering...");
+      if (a >= 4 || (e.duration && e.currentTime + a >= e.duration - 0.5) || Date.now() - t0 > 8000) {
         stopHold(); $("vw").classList.remove("loadv");
         const p = e.play(); if (p && p.catch) p.catch(() => {});
       }
-    }, 500);
+    }, 250);
     e.pause();
   };
   curVid = f.id; $("vw").classList.add("loadv");
-  const say = t => { $("vld").textContent = "⏳ " + t; };
+  const say = t => { $("vld").textContent = t; };
   let cur = -1, retried = false;
   let perm = false;
   const fallback = () => {
@@ -1128,9 +1129,9 @@ async function playStream(f, media, my, B, D, preview) {
   const start = async i => {
     if (my !== vNo) return;
     const s2 = seq[i]; if (!s2) return fallback();
-    cur = i; say("ভিডিও লোড হচ্ছে…");
+    cur = i; say("Loading...");
     let u = s2.u;
-    if (s2.blob) { try { say("ভিডিও নামানো হচ্ছে…"); vAbort = new AbortController(); const bl = await (await gfetch(base, vAbort.signal)).blob(); if (my !== vNo) return; if (vUrl) URL.revokeObjectURL(vUrl); u = vUrl = URL.createObjectURL(bl); } catch (x) { why.push("ডাউনলোড: " + (x.message || x)); return start(i + 1); } }
+    if (s2.blob) { try { say("Loading..."); vAbort = new AbortController(); const bl = await (await gfetch(base, vAbort.signal)).blob(); if (my !== vNo) return; if (vUrl) URL.revokeObjectURL(vUrl); u = vUrl = URL.createObjectURL(bl); } catch (x) { why.push("ডাউনলোড: " + (x.message || x)); return start(i + 1); } }
     e.src = u; const p = e.play(); if (p && p.catch) p.catch(() => {});
   };
   e.addEventListener("error", async () => {
@@ -1150,7 +1151,7 @@ async function playStream(f, media, my, B, D, preview) {
   e.addEventListener("timeupdate", () => { if (!e.duration) return; if (!vSeeking) { $("vsk").value = e.currentTime / e.duration * 100; $("vcu").textContent = fmT(e.currentTime); } if (Date.now() - vSaved > 5000) { vSaved = Date.now(); saveVid(); } });
   e.addEventListener("play", () => { stopHold(); $("vpp").textContent = "⏸"; showHud(); });
   ["playing", "canplay", "loadeddata"].forEach(t => e.addEventListener(t, () => { if (!hold) $("vw").classList.remove("loadv"); }));
-  e.addEventListener("waiting", () => { say("বাফার হচ্ছে…"); $("vw").classList.add("loadv"); startHold(); });
+  e.addEventListener("waiting", () => { say("Buffering..."); $("vw").classList.add("loadv"); startHold(); });
   e.addEventListener("pause", () => { $("vpp").textContent = "▶"; saveVid(); });
   e.addEventListener("ended", () => { if (vidNeighbour(1) > -1) vidNext(); else { $("vpp").textContent = "▶"; showHud(); } });
   e.addEventListener("click", () => { const w = $("vw"); if (w.classList.contains("vfull")) { w.classList.contains("hud") ? hideHud() : showHud(); } });
