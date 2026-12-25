@@ -1087,6 +1087,14 @@ async function showFile() {
     if (my !== vNo) return;
     vUrl = URL.createObjectURL(blob);
     D.href = vUrl; D.download = f.fileName || (native || (f.blob && pdf) ? f.name + ".pdf" : f.blob ? f.name + "." + (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg") : f.name); D.style.visibility = "visible";
+    const dlName = D.download;
+    D.onclick = e => { // HealthCare পেজের মতো: অস্থায়ী লিংক বানিয়ে কোড থেকে ক্লিক, তাতে অ্যাপ ফাইলের নাম পায়
+      e.preventDefault();
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = dlName;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
     if (media) {
       const e = document.createElement(media === "image" ? "img" : media);
       e.src = vUrl; e.controls = true;
