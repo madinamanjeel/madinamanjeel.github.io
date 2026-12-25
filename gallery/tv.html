@@ -192,10 +192,12 @@ body.playing #player{display:block}
 .mr .btn{padding:6px 10px}
 .mf{display:grid;gap:8px;margin-top:16px}
 .mf input{width:100%;padding:12px;font-size:16px;border:2px solid var(--brass);border-radius:8px;background:#f6ebcb;color:var(--ink)}
-#sBtn{display:none}
-#vw.img #sBtn{display:inline-flex}
-#sp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;display:grid;gap:12px;min-width:260px;padding:18px;text-align:center;background:#24150d;border:2px solid var(--brass);border-radius:12px}
+#sp{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:65;display:grid;gap:12px;min-width:260px;padding:18px;text-align:center;background:#24150d;border:2px solid var(--brass);border-radius:12px}
 #sp[hidden]{display:none}
+html.tv #vw.img .vbar{display:none}
+html.tv #vw.img #vB{background:#000}
+.foot{display:flex;gap:16px;justify-content:center}
+#out{width:44px;height:44px;padding:0;border-radius:50%}
 #sp div{display:flex;align-items:center;justify-content:center;gap:12px}
 html.tv *{box-shadow:none!important;text-shadow:none!important;transition:none!important}
 html.tv body,html.tv .layer{background:var(--wood)}
@@ -205,8 +207,6 @@ html.tv .tile{background:#efe0b6;content-visibility:auto;contain-intrinsic-size:
 html.tv .grid.pl .tile{contain-intrinsic-size:auto 96px}
 html.tv.kb [data-f]:focus{outline:6px solid #fff;outline-offset:0}
 html.tv #q,html.tv #qn{display:none}
-html.tv .vbar #sBtn{display:none!important}
-html.tv #vw.img .vbar #sBtn{display:inline-flex!important}
 html.tv body.playing #app,html.tv body.playing .layer{visibility:hidden}
 </style>
 </head>
@@ -227,7 +227,7 @@ html.tv body.playing #app,html.tv body.playing .layer{visibility:hidden}
   <main>
     <nav id="nav"></nav>
   </main>
-  <button class="btn" id="gear" type="button" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button>
+  <div class="foot"><button class="btn" id="gear" type="button" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button><button class="btn" id="out" type="button" aria-label="Log out" title="Log out" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></button></div>
 </div>
 <div id="player" tabindex="-1" aria-hidden="true">
   <button id="close" type="button"><i class="fa-solid fa-xmark"></i> Close</button>
@@ -239,6 +239,7 @@ html.tv body.playing #app,html.tv body.playing .layer{visibility:hidden}
       <button class="btn ib" data-f type="button" onclick="back()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i> Back</button>
       <span class="sp"></span>
       <span class="acts"><button class="btn ib" data-f type="button" id="allBtn" title="Select all" aria-label="Select all"><i class="fa-solid fa-check-double"></i></button><button class="btn ib" data-f type="button" id="dlBtn" disabled title="Download" aria-label="Download"><i class="fa-solid fa-download"></i><em id="selN">0</em></button></span>
+      <button class="btn ib" data-f type="button" id="sBtn" title="Auto play" aria-label="Auto play"><i class="fa-solid fa-gear"></i></button>
       <button class="btn ib" data-f type="button" id="viewBtn" title="View" aria-label="View"><i class="fa-solid fa-table-cells-large"></i></button>
       <button class="btn ib" data-f type="button" id="selBtn" title="Select" aria-label="Select"><i class="fa-regular fa-square-check"></i></button>
     </div>
@@ -265,13 +266,9 @@ html.tv body.playing #app,html.tv body.playing .layer{visibility:hidden}
 </div></div></section>
 
 <div id="vw">
-  <div class="vbar"><button class="btn" data-f type="button" onclick="back()"><i class="fa-solid fa-arrow-left"></i> Back</button><b id="vT"></b><span id="vC"></span><button class="btn" id="sBtn" data-f type="button" title="Auto play" aria-label="Auto play"><i class="fa-solid fa-gear"></i></button><a id="vD" class="btn" data-f tabindex="0" role="button" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></a></div>
+  <div class="vbar"><button class="btn" data-f type="button" onclick="back()"><i class="fa-solid fa-arrow-left"></i> Back</button><b id="vT"></b><span id="vC"></span><a id="vD" class="btn" data-f tabindex="0" role="button" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></a></div>
   <div id="vm"><div id="vB" tabindex="-1"><div id="vZ"></div></div><div id="vld">⏳ ভিডিও লোড হচ্ছে…</div>
-  <div id="sp" hidden>
-    <button class="btn" id="spOn" data-f type="button"></button>
-    <div><button class="btn" id="spM" data-f type="button">−</button><b id="spS"></b><button class="btn" id="spP" data-f type="button">+</button></div>
-    <button class="btn" id="spX" data-f type="button">Close</button>
-  </div></div>
+</div>
   <div id="vcp">
     <b id="vcT"></b>
     <div class="vseek"><span id="vcu">0:00</span><input type="range" id="vsk" min="0" max="100" value="0" step="0.1" aria-label="Seek"><span id="vdu">0:00</span></div>
@@ -279,6 +276,11 @@ html.tv body.playing #app,html.tv body.playing .layer{visibility:hidden}
   </div>
   <button id="vF" type="button" style="display:none" tabindex="-1"></button>
 </div>
+  <div id="sp" hidden>
+    <button class="btn" id="spOn" data-f type="button"></button>
+    <div><button class="btn" id="spM" data-f type="button">−</button><b id="spS"></b><button class="btn" id="spP" data-f type="button">+</button></div>
+    <button class="btn" id="spX" data-f type="button">Close</button>
+  </div>
 <div id="toast"></div>
 
 <script>
@@ -292,7 +294,7 @@ html.tv body.playing #app,html.tv body.playing .layer{visibility:hidden}
     pl("events","Events","PL1wlAgq3XR1qkQmHzMiqOAh1Kz08Py6uK","fa-champagne-glasses"),
     pl("pets","Garden & Pets","PL1wlAgq3XR1rrzxLy0dA4xa1uRkmdKjbP","fa-paw")
   ];
-  const items=()=>[...document.querySelectorAll("#app .item")];
+  const items=()=>[...document.querySelectorAll("#app .item,#out")];
   const player=document.getElementById("player"),closeBtn=document.getElementById("close");
   let src="",opener=null;
   let pick=0,last=-1e9,frame=null,cur=0,state=-1;
@@ -507,7 +509,7 @@ function boot(mode, text) {
   $("bootText").style.display = mode === "load" ? "block" : "none"; if (text) $("bootText").textContent = text;
   $("loginBox").style.display = mode === "login" ? "block" : "none";
   $("denied").style.display = mode === "denied" ? "block" : "none";
-  if (mode === "login" && !coarse) $("loginBtn").focus();
+  if (mode === "login" && (!coarse || window.IS_TV)) $("loginBtn").focus();
   if (mode === "denied" && !coarse) $("denied").querySelector("button").focus();
 }
 const showLoad = t => boot("load", t), showLogin = () => boot("login");
@@ -799,7 +801,7 @@ function focusBook() { if (window.familyReady) window.familyReady(); }
 window.openFolder = (id, title) => {
   clearTimeout(sTimer);
   DS.push({ id, title }); $("drv").classList.add("open"); $("drv").scrollTop = 0; showDir();
-  layer(() => { clearTimeout(sTimer); DS.pop(); if (DS.length) showDir(); else { sNo++; dirCache.clear(); setSelMode(false); $("drv").classList.remove("open"); focusBook(); } });
+  layer(() => { clearTimeout(sTimer); DS.pop(); $("sp").hidden = true; if (DS.length) showDir(); else { sNo++; dirCache.clear(); setSelMode(false); $("drv").classList.remove("open"); focusBook(); } });
 };
 
 let vUrl = null, vNo = 0, vList = [], vI = 0, vAbort = null, Z = 1, canZoom = false;
@@ -860,7 +862,7 @@ function setSlide(on, sec) {
 function openSlide() { clearTimeout(slideT); paintSlide(); $("sp").hidden = false; $("spOn").focus(); }
 function closeSlide() {
   if ($("sp").hidden) return false;
-  $("sp").hidden = true; if (!coarse || window.IS_TV) $("vB").focus({ preventScroll: true }); schedule(); return true;
+  $("sp").hidden = true; if (!coarse || window.IS_TV) $("sBtn").focus(); schedule(); return true;
 }
 $("sBtn").onclick = () => $("sp").hidden ? openSlide() : closeSlide();
 $("spOn").onclick = () => setSlide(!slide.on, slide.sec);
@@ -900,6 +902,8 @@ async function showFile() {
     D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vB").scrollTo(0, 0);
   $("vB").style.setProperty("--h", $("vB").clientHeight + "px");
   $("vw").classList.toggle("img", media === "image");
+  $("vB").style.setProperty("--h", $("vB").clientHeight + "px");
+  if (window.IS_TV && media === "image") $("vB").focus({ preventScroll: true });
   if (media !== "image") $("sp").hidden = true;
   const preview = () => {
     B.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
@@ -915,7 +919,6 @@ async function showFile() {
       if (!im.naturalWidth) { isImg = false; return preview(); }
       B.replaceChildren(im); canZoom = true;
       D.href = im.src; D.download = f.name; D.style.visibility = "visible";
-      if (window.IS_TV && !showFile.hinted) { showFile.hinted = true; toast("OK চাপুন: অটো প্লে সেটিং"); }
       preloadNear(); schedule();
     } catch (e) { if (my === vNo) { B.textContent = e.message; schedule(); } }
     return;
@@ -1075,12 +1078,16 @@ $("vpp").onclick = togglePlay; $("vnx").onclick = vidNext; $("vpv").onclick = vi
 $("vfs").onclick = () => vfs ? exitFS() : enterFS();
 $("vsk").oninput = e => { vSeeking = true; clearTimeout(window._vs); const x = e.target.value; window._vs = setTimeout(() => { const m = vv(); if (m && m.duration) m.currentTime = m.duration * x / 100; vSeeking = false; }, 250); };
 $("vcp").addEventListener("click", showHud);
-function playStream(f, media, my, B, D, preview) {
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("drive-sw.js").catch(() => {});
+async function playStream(f, media, my, B, D, preview) {
 
   const k = lsG("hc_drive", null), tok = k && k.e > Date.now() ? k.t : "";
   const base = `${API}/${f.id}?alt=media&supportsAllDrives=true`, why = [], seq = [];
+  let size = +f.size || 0;
+  const sw = "serviceWorker" in navigator && navigator.serviceWorker.controller;
+  if (sw && tok && !size) { try { size = +(await (await gfetch(`${API}/${f.id}?fields=size&supportsAllDrives=true`)).json()).size || 0; } catch (x) {} if (my !== vNo) return; }
+  if (sw && tok && size) seq.push({ n: "sw", u: "drive-stream?" + new URLSearchParams({ id: f.id, s: size, m: f.mimeType, t: tok }) });
   if (ssG("arch_keybad") !== "1") seq.push({ n: "key", u: base + "&key=" + KEY });
-  if (tok) seq.push({ n: "টোকেন", u: base + "&access_token=" + encodeURIComponent(tok) });
   if (+f.size < 3e8) seq.push({ n: "ডাউনলোড", blob: true });
   const e = document.createElement(media); e.playsInline = true; e.preload = "metadata";
   curVid = f.id; $("vw").classList.add("loadv");
@@ -1105,7 +1112,8 @@ function playStream(f, media, my, B, D, preview) {
     const s2 = seq[cur], ec = e.error ? e.error.code : "?"; let st = 0;
     if (!s2.blob) { try { st = (await fetch(s2.u, { headers: { Range: "bytes=0-0" } })).status; } catch (x) { st = -1; } }
     why.push(s2.n + ": media " + ec + (st ? " http " + st : ""));
-    if (s2.n === "টোকেন" && (st === 403 || st === 404)) perm = true;
+    if (s2.n === "sw" && (st === 403 || st === 404)) perm = true;
+    if (s2.n === "sw" && (st === 200 || st === 206) && (ec === 3 || ec === 4) && retried) return fallback();
     if (s2.n === "key" && (st === 403 || st === 404)) { ssS("arch_keybad", "1"); return start(cur + 1); }
     if (my !== vNo) return;
     if (!retried && !s2.blob && st !== 401 && st !== 403 && st !== 404) { retried = true; setTimeout(() => start(cur), 1200); return; }
@@ -1155,7 +1163,13 @@ function viewerKeys(e, k, a) {
     else if (left || right) moveFocus([right ? 1 : -1, 0]);
     return;
   }
-  if (isImg && ok && (a === B || a === document.body)) { e.preventDefault(); openSlide(); return; }
+  if (window.IS_TV && $("vw").classList.contains("img")) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (a !== B) B.focus({ preventScroll: true });
+    if (up || down) { if (canZoom && !(isImg && slide.on)) zoomBy(up ? 1.5 : 1 / 1.5); }
+    else if (left || right) { const dir = right ? 1 : -1; if (Z > 1) B.scrollLeft += dir * B.clientWidth * 0.3; else step(dir); }
+    return;
+  }
   const inBar = a && a !== B && a.matches && a.matches("[data-f]") && a.getClientRects().length;
   if (inBar) {
     if (ok) { e.preventDefault(); a.click(); return; }
@@ -1258,7 +1272,7 @@ function paintList() {
     add("▲", () => move(list, i, -1)); add("▼", () => move(list, i, 1));
     if (admin() || own.has(x.key)) {
       add("✎", () => { editKey = x.key; $("mgT").value = x.t; $("mgU").value = linkOf(x); $("mgS").textContent = "Save"; $("mgT").focus(); });
-      add("✕", () => remove(x));
+      add("✕", e => { const b = e.currentTarget; if (b.textContent === "✕") { b.textContent = "✕?"; return; } remove(x); });
     }
     return row;
   }));
@@ -1274,7 +1288,6 @@ async function move(list, i, d) {
   lsS("gal_order", list.map(x => x.key)); refresh(); pushUser();
 }
 async function remove(x) {
-  if (!confirm(x.t + " রিমুভ করবেন?")) return;
   const not = y => y.key !== x.key;
   if (mine().some(y => y.key === x.key)) lsS("gal_mine", mine().filter(not));
   else if (!admin() || !await saveShared(shared().filter(not))) return;
