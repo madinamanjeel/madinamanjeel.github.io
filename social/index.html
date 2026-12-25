@@ -207,8 +207,10 @@ function load(){
   const spaceSub=guest?null:onSnapshot(collection(db,"soc_spaces"),onSpaces,fail);
   unsub=[()=>spaceSub?.(),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell()},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
-    onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length))];
+    onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
 }
+function delivered(d){const c=d.data();if(c.last?.by&&c.last.by!==me&&c.lastAt>+(localStorage.getItem("dl_"+d.id)||0))
+  setDoc(doc(db,"soc_chats",d.id,"state",me),{d:c.lastAt},{merge:true}).then(()=>localStorage.setItem("dl_"+d.id,c.lastAt)).catch(()=>{})}
 function badge(id,n){$(id).textContent=n;$(id).hidden=!n}
 function panel(title,items){const t=el("div","","top");t.append(btn("\u2190",()=>$("view").hidden=true),el("b",title));$("view").replaceChildren(t,...(items.length?items:[el("p","Nothing here yet.","box")]));$("view").hidden=false}
 $("more").onclick=()=>{size+=20;load()};
@@ -267,6 +269,7 @@ async function openSpace(x){
 }
 $("pages").onclick=()=>spaces("page");
 $("groups").onclick=()=>spaces("group");
+document.addEventListener("click",e=>{if(!$("side").hidden&&!e.target.closest("#side,.shade")){e.preventDefault();e.stopPropagation();$("side").hidden=true}},true);
 for(const id of ["memb","prof","pages","groups"])$(id).addEventListener("click",()=>$("side").hidden=true);
 document.querySelector('a[href="chat.html"]').onclick=e=>{e.preventDefault();depth=0;$("side").hidden=true;location.replace("chat.html")};
 async function findPerson(mail,box){
@@ -329,23 +332,28 @@ function render(){
 }
 function avatar(mail,small){
   const m=members.find(x=>x.mails.includes(mail)),cls="av"+(small?" s":"");
-  const own=(m?.mails||[mail]).filter(a=>profiles[a]).sort((a,b)=>profiles[b].at-profiles[a].at)[0];
+  const own=(m?.mails||[mail]).filter(a=>profiles[a]?.photo).sort((a,b)=>profiles[b].at-profiles[a].at)[0];
   if(own){const i=el("img","",cls),id=profiles[own].photo;i.alt="";
     (cache.get(id)||cache.set(id,call("/avatar?u="+encodeURIComponent(own)+"&id="+id).then(r=>r.blob()).then(f=>({url:URL.createObjectURL(f)}))).get(id)).then(x=>i.src=x.url).catch(()=>{});return i}
   if(m?.photo){const i=el("img","",cls);i.src=m.photo;i.alt="";i.onerror=()=>i.replaceWith(el("span",m.name[0],cls));return i}
   return el("span",(names[mail]||mail)[0].toUpperCase(),cls);
 }
-function profile(mail){
+async function profile(mail){
   const m=members.find(x=>x.mails.includes(mail)),t=tree.find(x=>x.id===m?.id)||{},box=el("div","","box"),face=avatar(mail);
+  const self=mail===me||!!m?.mails.includes(me),ref=doc(db,"soc_info",self?me:mail);
+  const saved=(await getDoc(ref).catch(()=>null))?.data()||{};
   face.className+=" big";box.style.textAlign="center";box.append(face,el("h2",m?.name||names[mail]||mail));
   const list=v=>[].concat(v||[]),named=a=>a.map(x=>x.name).join(", ");
-  const info=[["Born",t.dob],["Married",t.marr],["Parents",named(tree.filter(x=>list(t.parentId).includes(x.id)))],
-    ["Spouse",named(tree.filter(x=>list(t.spouseId).includes(x.id)||(t.id&&list(x.spouseId).includes(t.id))))],
-    ["Children",named(tree.filter(x=>t.id&&list(x.parentId).includes(t.id)))]];
-  info.forEach(([k,v])=>v&&box.append(el("div",k+": "+v)));
-  if(!guest&&(mail===me||m?.mails.includes(me))){const l=el("label","\ud83d\udcf7 Change profile picture","main"),f=el("input");f.type="file";f.accept="image/*";f.hidden=true;
-    f.onchange=()=>f.files[0]&&crop(URL.createObjectURL(f.files[0]));l.append(f);box.append(l)}
-  panel("Profile",[box,...posts.filter(p=>(m?.mails||[mail]).includes(p.author)).map(p=>card(p,true))]);
+  const fields=[["about","About"],["born","Born",t.dob],["married","Married",t.marr],["parents","Parents",named(tree.filter(x=>list(t.parentId).includes(x.id)))],
+    ["spouse","Spouse",named(tree.filter(x=>list(t.spouseId).includes(x.id)||(t.id&&list(x.spouseId).includes(t.id))))],
+    ["children","Children",named(tree.filter(x=>t.id&&list(x.parentId).includes(t.id)))],["lives","Lives in"],["work","Work"],["study","Education"],["phone","Phone"]]
+    .map(([k,label,def])=>({k,label,v:saved[k]??def??""}));
+  fields.forEach(f=>f.v&&box.append(el("div",f.label+": "+f.v)));
+  if(self){const l=el("label","\ud83d\udcf7 Change profile picture","main"),f=el("input");f.type="file";f.accept="image/*";f.hidden=true;l.style.cssText="border-radius:18px;margin:12px 0;cursor:pointer";
+    f.onchange=()=>f.files[0]&&crop(URL.createObjectURL(f.files[0]));l.append(f);
+    box.append(l,btn("\u270f\ufe0f Edit info",()=>{const form=el("div","","box"),inputs=fields.map(x=>{const i=el("input");i.value=x.v;i.style.width="100%";form.append(el("small",x.label),i);return[x.k,i]});
+      form.append(btn("Save",async()=>{await setDoc(ref,Object.fromEntries(inputs.map(([k,i])=>[k,i.value.trim()])));await profile(me)},"main"));box.replaceWith(form)}))}
+  panel("Profile",[box]);
 }
 let pic,px=0,py=0,last;
 function draw(){const c=$("cv"),k=c.width/Math.min(pic.width,pic.height)*$("zm").value,w=pic.width*k,h=pic.height*k;
@@ -358,7 +366,7 @@ $("cx").onclick=()=>$("crop").hidden=true;
 $("cs").onclick=async()=>{busy("Saving\u2026");
   try{const f=await new Promise(ok=>$("cv").toBlob(ok,"image/jpeg",.85));
     const v={photo:await(await call("/upload",{method:"POST",body:f})).text(),at:Date.now()};
-    await setDoc(doc(db,"soc_profiles",me),v);profiles[me]=v;$("crop").hidden=true;$("myav").replaceChildren(avatar(me));render();profile(me)}
+    await setDoc(doc(db,"soc_profiles",me),v,{merge:true});profiles[me]=v;$("crop").hidden=true;$("myav").replaceChildren(avatar(me));render();profile(me)}
   catch(e){toast("Failed: "+(e.code||e.message))}busy()};
 const TAGS=["B","I","U","BR","DIV","P","STRONG","EM","FONT"];
 function clean(html){const walk=n=>[...n.childNodes].flatMap(c=>{
