@@ -18,6 +18,7 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 #form{position:fixed;bottom:0;left:0;right:0;max-width:600px;margin:auto;background:var(--c);padding:8px}
 #msgs img,#msgs video{display:block;max-width:100%;border-radius:12px}#form label{cursor:pointer;padding:8px}
 .shade{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center;padding:24px}.dlg{background:var(--c);border-radius:22px;border-top:5px solid var(--p);padding:22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 16px 48px #0007;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:18px}.dlg .row button{flex:1;padding:11px}
+#msgs .m{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.m small{display:block}.tick{text-align:right;color:var(--m);letter-spacing:-3px;padding-right:4px}.tick.seen{color:#1da1f2}.dlg .row{flex-direction:column;align-items:stretch}
 </style></head><body>
 <header><button id="back" aria-label="Back">&#8592;</button><h1 id="title">Messages</h1></header>
 <main><p id="msg">Loading&hellip;</p>
@@ -28,7 +29,7 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 </main>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
-const [{initializeApp},{initializeAuth,onAuthStateChanged,indexedDBLocalPersistence,browserLocalPersistence},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocsFromCache,getDoc,getDocFromServer,setDoc,getDocFromCache,collection,doc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limitToLast,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+const [{initializeApp},{initializeAuth,onAuthStateChanged,indexedDBLocalPersistence,browserLocalPersistence},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocsFromCache,getDoc,getDocFromServer,setDoc,getDocFromCache,collection,doc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limitToLast,onSnapshot,arrayUnion}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
 const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -65,7 +66,8 @@ async function call(path,init={}){const r=await fetch(server+path,{...init,heade
 function row(id,d){
   const x=d.data(),own=x.from===me,r=el("div","","m"+(own?" me":"")),b=el("div",x.text||"\u2026","bub");
   r.append(el("small",(own?"":(names[x.from]||x.from)+" \u00b7 ")+new Date(x.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})),b);
-  if(own){const del=el("button","Delete","link");del.onclick=async()=>{if(await ask("Delete this message?"))deleteDoc(d.ref).catch(fail)};r.append(del)}
+  if(own)r.append(el("div","\u2713","tick"));
+  hold(r,()=>menu(id,d,r));
   if(x.data)(async()=>{
     const key=x.k?await chatKey(id):await C.decrypt({name:"RSA-OAEP"},priv,un(x.keys[me])).then(k=>C.importKey("raw",k,"AES-GCM",false,["decrypt"]));
     const m=JSON.parse(new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(x.iv)},key,un(x.data))));
@@ -74,8 +76,8 @@ function row(id,d){
     const note=el("small","Loading file\u2026");r.append(note);
     const enc=await(await call("/chatfile?chat="+id+"&msg="+d.id+"&id="+x.file)).arrayBuffer();
     const url=URL.createObjectURL(new Blob([await C.decrypt({name:"AES-GCM",iv:un(x.fiv)},key,enc)],{type:m.type})),video=m.type.startsWith("video/");
-    const v=el(video?"video":"img"),a=el("a","\u2b07 Download");v.src=url;if(video)v.controls=true;a.href=url;a.download="family-"+x.at+(video?".mp4":".jpg");
-    note.replaceWith(v,a);
+    const v=el(video?"video":"img");v.src=url;if(video)v.controls=true;r.file={url,name:"family-"+x.at+(video?".mp4":".jpg")};
+    note.replaceWith(v);
   })().catch(()=>{b.hidden=false;b.textContent="\ud83d\udd12 Cannot open this message"});
   return r;
 }
@@ -88,8 +90,10 @@ async function send(){
     const a=gcm(),at=Date.now(),msg={from:me,at,k:2,iv:b64(a.iv),data:b64(await C.encrypt(a,key,new TextEncoder().encode(JSON.stringify({t:text,type:f?.type||""}))))};
     if(f){if(!server)throw new Error("Photo server URL is not set");const fa=gcm();$("send").textContent="\u2026";
       msg.file=await(await call("/upload",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:await C.encrypt(fa,key,await f.arrayBuffer())})).text();msg.fiv=b64(fa.iv)}
-    await addDoc(collection(db,"soc_chats",id,"messages"),msg);
-    await updateDoc(doc(db,"soc_chats",id),{last:{by:me,t:"\ud83d\udd12 Message"},lastAt:at});
+    const ref=await addDoc(collection(db,"soc_chats",id,"messages"),msg),pa=gcm();
+    const short=f?(f.type.startsWith("video/")?"\ud83c\udfa5 video":"\ud83d\udcf7 photo"):text.slice(0,50);
+    const last={by:me,id:ref.id,iv:b64(pa.iv),data:b64(await C.encrypt(pa,key,new TextEncoder().encode(short)))};
+    await updateDoc(doc(db,"soc_chats",id),{last,lastAt:at});
     $("text").value="";$("file").value="";$("text").placeholder="Message";
   }catch(e){say(e.code||e.message)}
   $("send").disabled=false;$("send").textContent="Send";
@@ -103,18 +107,57 @@ async function chatKey(id){
 }
 function dialog(text,buttons){return new Promise(ok=>{const d=el("div","","shade"),box=el("div","","dlg"),r=el("div","","row");
   buttons.forEach(([t,v,c])=>{const b=el("button",t,c);b.onclick=()=>{d.remove();ok(v)};r.append(b)});box.append(el("div",text),r);d.append(box);document.body.append(d)})}
-const say=t=>dialog(t,[["OK",true,"main"]]),ask=t=>dialog(t,[["Cancel",false],["Delete",true,"main"]]);
+const say=t=>dialog(t,[["OK",true,"main"]]);
+let states={},shown=[];
+const stateRef=(id,m=me)=>doc(db,"soc_chats",id,"state",m);
+const mark=(id,v)=>setDoc(stateRef(id),v,{merge:true}).catch(()=>{});
+// each other person counts once, whichever of their accounts they use
+function reached(id,at,k){const own=mine(),to=(chats.find(c=>c.id===id)?.members||[]).filter(a=>!own.includes(a));
+  const people=new Map();to.forEach(a=>{const p=names[a]||a;people.set(p,people.get(p)||(states[a]?.[k]||0)>=at)});
+  return people.size>0&&[...people.values()].every(Boolean)}
+function ticks(id){for(const [r,x] of shown)if(x.from===me){const seen=reached(id,x.at,"s"),got=seen||reached(id,x.at,"d"),t=r.querySelector(".tick");t.textContent=got?"\u2713\u2713":"\u2713";t.classList.toggle("seen",seen)}}
+async function menu(id,d,r){
+  const x=d.data(),own=x.from===me,f=r.file,text=r.querySelector(".bub").textContent;
+  const c=await dialog("Message",[...(f?[["Save","save","main"]]:text?[["Copy","copy","main"]]:[]),["Delete","del"],["Cancel"]]);
+  if(c==="save"){const a=el("a");a.href=f.url;a.download=f.name;a.click()}
+  if(c==="copy")navigator.clipboard?.writeText(text);
+  if(c!=="del")return;
+  const all=own&&!reached(id,x.at,"s");
+  const k=await dialog("Delete message?",[["Only for me","me","main"],...(all?[["Delete for all","all"]]:[]),["Cancel"]]);
+  if(k==="me"){await mark(id,{hidden:arrayUnion(d.id)});r.hidden=true}
+  if(k==="all"){if(reached(id,x.at,"s"))return say("This message has already been seen");
+    await deleteDoc(d.ref).catch(fail);if(shown.at(-1)?.[0]===r)await updateDoc(doc(db,"soc_chats",id),{last:{by:me,t:"Message deleted"}}).catch(()=>{})}
+}
+function hold(node,fn){let t;const stop=()=>clearTimeout(t),go=()=>{stop();if(!document.querySelector(".shade"))fn()};
+  node.onpointerdown=()=>t=setTimeout(go,500);node.onpointerup=node.onpointerleave=node.onpointercancel=node.onpointermove=stop;node.oncontextmenu=e=>{e.preventDefault();go()}}
 let me,members=[],names={},chats=[],cur,stopList,stopRoom;
 const title=c=>c.group?c.name:[...new Set(c.members.filter(m=>!mine(c).includes(m)).map(m=>names[m]||m))].join(", ");
 const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
 function home(){stopRoom?.();cur=null;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Messages"}
 $("back").onclick=()=>cur||!$("maker").hidden?history.back():location.href="./";
 function room(id,name){
-  stopRoom?.();cur=id;localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
-  stopRoom=onSnapshot(query(collection(db,"soc_chats",id,"messages"),orderBy("at"),limitToLast(100)),s=>{
-    $("msgs").replaceChildren(...s.docs.map(d=>nodes.get(d.id)||nodes.set(d.id,row(id,d)).get(d.id)));
-    scrollTo(0,document.body.scrollHeight);localStorage.setItem("seen_"+id,Date.now());
-  },fail);
+  stopRoom?.();cur=id;states={};shown=[];nodes.clear();localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
+  let docs=[],down=true;
+  const draw=()=>{
+    const gone=states[me]?.hidden||[];
+    shown=docs.filter(d=>!gone.includes(d.id)).map(d=>[nodes.get(d.id)||nodes.set(d.id,row(id,d)).get(d.id),d.data()]);
+    $("msgs").replaceChildren(...shown.map(p=>p[0]));ticks(id);
+    if(down){scrollTo(0,document.body.scrollHeight);down=false}
+    const last=docs.filter(d=>d.data().from!==me).at(-1)?.data().at;
+    if(last&&document.visibilityState==="visible"&&!((states[me]?.s||0)>=last)){states[me]={...states[me],s:last,d:last};mark(id,{s:last,d:last})}
+    localStorage.setItem("seen_"+id,Date.now());
+  };
+  const a=onSnapshot(collection(db,"soc_chats",id,"state"),q=>{q.forEach(d=>states[d.id]=d.data());draw()},fail);
+  const b=onSnapshot(query(collection(db,"soc_chats",id,"messages"),orderBy("at"),limitToLast(100)),q=>{down=true;docs=q.docs;draw()},fail);
+  document.onvisibilitychange=draw;
+  stopRoom=()=>{a();b();document.onvisibilitychange=null};
+}
+async function preview(c,node){
+  const l=c.last;if(!l)return node.textContent="No messages yet";
+  if(!l.data)return node.textContent=l.t||l;
+  const gone=(await getDoc(stateRef(c.id)).catch(()=>null))?.data()?.hidden;
+  if(gone?.includes(l.id))return node.textContent="Message deleted";
+  node.textContent=new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(l.iv)},await chatKey(c.id),un(l.data)));
 }
 $("send").onclick=send;
 $("file").onchange=()=>$("text").placeholder=$("file").files[0]?.name||"Message";
@@ -153,7 +196,8 @@ onAuthStateChanged(auth,async user=>{
     let to=low(new URLSearchParams(location.search).get("to"));
     stopList=onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>{
       chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.lastAt-a.lastAt);
-      $("chats").replaceChildren(...chats.map(c=>{const b=el("button");b.append(el("b",title(c)),el("br"),el("small",c.last?.t||c.last||"No messages yet"));b.onclick=()=>room(c.id,title(c));return b}));
+      $("chats").replaceChildren(...chats.map(c=>{const b=el("button"),p=el("small","\u2026");b.append(el("b",title(c)),el("br"),p);b.onclick=()=>room(c.id,title(c));preview(c,p).catch(()=>p.textContent="Message");
+        if(c.last?.by&&c.last.by!==me&&cur!==c.id)mark(c.id,{d:c.lastAt});return b}));
       if(to){const x=to;to="";history.replaceState(null,"",location.pathname);direct(x)}
     },fail);
   }catch(e){fail(e)}
