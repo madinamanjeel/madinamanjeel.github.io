@@ -1,5 +1,3 @@
-const CHUNK = 4 * 1024 * 1024;
-
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
@@ -17,7 +15,7 @@ async function stream(request, q) {
   if (range) {
     if (range[1]) {
       start = +range[1];
-      end = Math.min(range[2] ? +range[2] : size - 1, start + CHUNK - 1, size - 1);
+      end = Math.min(range[2] ? +range[2] : size - 1, size - 1);
     } else {
       start = Math.max(0, size - +range[2]);
     }
