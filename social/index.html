@@ -53,12 +53,16 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
 <div id="view" class="full" hidden></div><div id="viewer" class="full" hidden></div>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
-const {initializeApp}=await import(V+"firebase-app.js");
-const {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,signOut,indexedDBLocalPersistence,browserLocalPersistence}=await import(V+"firebase-auth.js");
-const {getFirestore,collection,doc,getDoc,getDocs,limit,orderBy,setDoc,addDoc,deleteDoc,query,where,onSnapshot,serverTimestamp}=await import(V+"firebase-firestore.js");
+const [{initializeApp},{initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,signOut,indexedDBLocalPersistence,browserLocalPersistence},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocsFromCache,getDocFromCache,collection,doc,getDoc,getDocs,limit,orderBy,setDoc,addDoc,deleteDoc,query,where,onSnapshot,serverTimestamp}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
 const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
-const db=getFirestore(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+navigator.serviceWorker?.register("sw.js");
+async function fast(ref){
+  const isDoc=ref.type==="document";
+  try{const c=await(isDoc?getDocFromCache(ref):getDocsFromCache(ref));if(isDoc||!c.empty){(isDoc?getDoc(ref):getDocs(ref)).catch(()=>{});return c}}catch(e){}
+  return isDoc?getDoc(ref):getDocs(ref);
+}
 const ADMIN="madina.manjeel@gmail.com";
 const CLIENT="982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
 const $=id=>document.getElementById(id);
@@ -90,10 +94,18 @@ async function shrink(file){
   c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
   return new Promise(ok=>c.toBlob(ok,"image/jpeg",.82));
 }
+async function stored(post,id){
+  const key=location.origin+"/__photo/"+id,c=await caches.open("photos"),hit=await c.match(key);
+  if(hit)return hit.blob();
+  const f=await(await call("/photo?post="+post+"&id="+id)).blob();
+  if(f.size<15e6)c.put(key,new Response(f,{headers:{"Content-Type":f.type}})).catch(()=>{});
+  return f;
+}
+function lazy(box,load){return new Promise((ok,no)=>{const o=new IntersectionObserver(x=>{if(x[0].isIntersecting){o.disconnect();load().then(ok,no)}},{rootMargin:"400px"});o.observe(box)})}
 function photo(post,id){
   const box=el("div","Loading\u2026");
-  if(!cache.has(id)){const u=call("/photo?post="+post+"&id="+id).then(r=>r.blob()).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}));cache.set(id,u);u.catch(()=>cache.delete(id))}
-  cache.get(id).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>{e.stopPropagation();viewer(m.url)};if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";box.replaceChildren(x)}).catch(()=>box.textContent="Could not load file");
+  box.style.minHeight="220px";
+  lazy(box,()=>cache.get(id)||cache.set(id,stored(post,id).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}))).get(id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>{e.stopPropagation();viewer(m.url)};if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";box.replaceChildren(x)}).catch(()=>box.textContent="Could not load file");
   return box;
 }
 $("ws").onclick=async()=>{
@@ -115,7 +127,7 @@ async function finishLogin(){
   await signInWithCredential(auth,GoogleAuthProvider.credential(null,h.get("access_token")));
 }
 $("in").onclick=login;
-$("out").onclick=()=>signOut(auth);
+$("out").onclick=async()=>{await caches.delete("photos");cache.clear();await signOut(auth)};
 try{await finishLogin()}catch(e){toast("Login failed: "+(e.code||e.message))}
 
 onAuthStateChanged(auth,async user=>{
@@ -124,25 +136,25 @@ onAuthStateChanged(auth,async user=>{
   if(!user){$("msg").textContent="Family members, please log in.";return}
   me=low(user.email);
   try{
-    if(me!==ADMIN&&!(await getDoc(doc(db,"fam_access",me))).exists()){$("msg").textContent=me+" is not in the family tree. Please tell the admin.";return}
+    if(me!==ADMIN&&!(await fast(doc(db,"fam_access",me))).exists()&&!(await getDoc(doc(db,"fam_access",me))).exists()){$("msg").textContent=me+" is not in the family tree. Please tell the admin.";return}
     await setup();
   }catch(e){$("msg").textContent="Could not load data: "+(e.code||e.message)}
 });
 
 async function setup(){
   names={};
-  members=(await getDocs(collection(db,"fam_members"))).docs.map(d=>{
+  members=(await fast(collection(db,"fam_members"))).docs.map(d=>{
     const m=d.data(),mails=[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))];
     mails.forEach(a=>names[a]=m.name);
     return{name:m.name,photo:m.photo,mails};
   }).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
-  const role=(await getDoc(doc(db,"soc_roles",me))).data()?.role;
+  const role=(await fast(doc(db,"soc_roles",me))).data()?.role;
   isMod=me===ADMIN||role==="admin"||role==="moderator";
   $("pick").replaceChildren(...members.filter(m=>!m.mails.includes(me)).map(m=>{
     const l=el("label"),c=el("input");c.type="checkbox";c.value=m.mails.join(",");l.append(c," "+m.name);return l}));
   $("am").replaceChildren(...members.map(m=>{const o=el("option",m.name);o.value=m.mails.join(",");return o}));
   $("adm").hidden=me!==ADMIN;
-  server=(await getDoc(doc(db,"soc_roles","_worker"))).data()?.url||"";$("wurl").value=server;
+  server=(await fast(doc(db,"soc_roles","_worker"))).data()?.url||"";$("wurl").value=server;
   $("date").value=new Date().toLocaleDateString("en-CA");
   $("msg").textContent="";$("app").hidden=false;
   $("myav").replaceChildren(avatar(me));$("out").hidden=false;load();
