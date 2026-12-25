@@ -20,13 +20,13 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:var(--f);border-radius:50%;width:38px;height:38px;padding:0;font-size:18px}
 .ic b{position:absolute;top:-4px;right:-4px;background:#e41e3f;color:#fff;border-radius:10px;font-size:11px;padding:0 5px}
 .full{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto}.top{display:flex;gap:10px;align-items:center;background:var(--c);padding:10px;position:sticky;top:0;z-index:4}
-#text{min-height:35vh;background:none;font-size:20px}#files{width:100%;margin:8px 0}.shade{position:fixed;inset:0;z-index:30;background:#0008;display:grid;place-items:center;padding:24px}
-.dlg{background:var(--c);border-radius:14px;padding:18px;width:100%;max-width:320px;text-align:center;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:14px}
-.spin{width:36px;height:36px;margin:0 auto 10px;border:4px solid var(--l);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+#text{min-height:35vh;background:none;font-size:20px}#files{width:100%;margin:8px 0}.spin{width:36px;height:36px;margin:0 auto 10px;border:4px solid var(--l);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
 #side{right:25%;box-shadow:0 0 30px #0008}#side button{display:block;width:100%;text-align:left;margin:6px 0}#viewer{background:#000;text-align:center;z-index:20}#viewer img{max-width:100%}
 .tool{display:grid;place-items:center;padding:0;cursor:pointer}.tool input[type=date],.tool select{position:absolute;inset:0;width:100%;opacity:0}
 #crop{z-index:25;text-align:center}#cv{width:min(90vw,420px);border-radius:50%;margin:16px;touch-action:none;background:#000}#zm{width:80%}.ph{position:relative}.ph>.wrapm{position:absolute;top:6px;right:6px}.ph .dots{background:#0008;color:#fff;border-radius:50%;width:36px;height:36px;padding:0}.big{width:120px;height:120px;font-size:40px;margin:auto}
 #editor{z-index:11}
+.shade{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center;padding:24px}.dlg{background:var(--c);border-radius:22px;border-top:5px solid var(--p);padding:22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 16px 48px #0007;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:18px}.dlg .row button{flex:1;padding:11px}
+.ed{outline:0;min-height:30vh;font-size:18px;padding:10px 0;overflow-wrap:anywhere}.ed:empty:before{content:attr(data-ph);color:var(--m)}.tb button{min-width:42px}
 </style>
 
 </head>
@@ -43,10 +43,10 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
 <div id="app" hidden>
   <div id="mems" hidden></div>
   <div class="box row"><span id="myav"></span><button id="compose" class="grow" style="text-align:left">What's on your mind?</button><button id="addph" class="ic" aria-label="Add photo">&#128444;&#65039;</button></div>
-  <div id="editor" class="full" hidden><div class="top"><button data-x="editor">&#10005;</button><b class="grow">Create post</b><button id="send" class="main">Post</button></div><div class="box"><textarea id="text" rows="2" placeholder="What's on your mind?"></textarea>
+  <div id="editor" class="full" hidden><div class="top"><button data-x="editor">&#10005;</button><b class="grow">Create post</b><button id="send" class="main">Post</button></div><div class="box"><div id="tb" class="row"></div><div id="text" class="ed" contenteditable="true" data-ph="What's on your mind?"></div>
     <div class="row"><label class="ic tool" title="Photo or video">&#128247;<input type="file" id="files" accept="image/*,video/*" multiple hidden><b id="fc" hidden></b></label>
     <label class="ic tool" title="Date">&#128197;<input type="date" id="date"></label>
-    <label class="ic tool" title="Privacy"><span id="whoi">&#127760;</span><select id="who"><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select></label><small id="info"></small></div>
+    <label class="ic tool" title="Privacy"><span id="whoi">&#127760;</span><select id="who"><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select></label><small id="info" hidden></small></div>
     <div id="pick" hidden></div>
   </div></div>
   <div id="feed"></div><button id="more" style="display:block;margin:12px auto">Load more</button>
@@ -186,7 +186,7 @@ const fposts=new Map(),fsubs=new Map();
 function merge(){posts=[...new Map([famPosts,...fposts.values()].flat().map(p=>[p.id,p])).values()].sort(newest);render()}
 const other=f=>f.users.find(u=>u!==me);
 const incoming=()=>friends.filter(f=>f.status==="pending"&&f.to===me);
-const bell=()=>badge("nc",notes.filter(d=>!d.data().read).length+incoming().length);
+const bell=()=>badge("nc",notes.filter(d=>!d.data().read).length+incoming().length+waiting().length);
 async function person(mail){if(!names[mail])names[mail]=(await getDoc(doc(db,"soc_dir",mail))).data()?.name||mail}
 async function onFriends(s){
   friends=s.docs.map(d=>({id:d.id,...d.data()}));
@@ -199,12 +199,13 @@ async function onFriends(s){
   merge();
 }
 function load(){
-  stop?.();unsub.forEach(f=>f());fsubs.forEach(f=>f());fsubs.clear();fposts.clear();famPosts=[];memories=[];
+  stop?.();unsub.forEach(f=>f());fsubs.forEach(f=>f());fsubs.clear();fposts.clear();famPosts=[];memories=[];psubs.forEach(f=>f());psubs.clear();spaceMap.clear();
   const fail=e=>toast(e.message);
   stop=guest?null:onSnapshot(query(collection(db,"soc_posts"),seeAll(),orderBy("date","desc"),limit(size)),s=>{famPosts=sorted(s);$("more").hidden=s.size<size;merge()},fail);if(guest)$("more").hidden=true;
   const md=new Date().toLocaleDateString("en-CA").slice(5);
   if(!guest)getDocs(query(collection(db,"soc_posts"),seeAll(),where("md","==",md))).then(s=>memories=sorted(s).filter(p=>p.date.slice(0,4)<String(new Date().getFullYear()))).catch(fail);
-  unsub=[onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell()},fail),
+  const spaceSub=guest?null:onSnapshot(collection(db,"soc_spaces"),onSpaces,fail);
+  unsub=[()=>spaceSub?.(),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell()},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
     onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length))];
 }
@@ -223,28 +224,51 @@ $("prof").onclick=()=>profile(me);
 const myMails=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
 const picks=skip=>members.filter(m=>!m.mails.some(a=>skip.includes(a))).map(m=>{const l=el("label"),c=el("input");c.type="checkbox";c.value=m.mails.join(",");l.append(c," "+m.name);return l});
 const ticked=box=>[...box.querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
-async function spaces(type){
-  const col=collection(db,"soc_spaces"),page=type==="page";
-  const list=(await getDocs(query(col,page?where("type","==","page"):where("members","array-contains",me)))).docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.type===type);
-  const form=el("div","","box"),name=el("input"),who=el("div");name.placeholder=page?"New page name":"New group name";if(!page)who.append(...picks([me]));
+const spaceMap=new Map(),psubs=new Map();
+const has=(x,k)=>(x[k]||[]).includes(me),isBoss=x=>x.owner===me||has(x,"admins"),isStaff=x=>isBoss(x)||has(x,"mods");
+const waiting=()=>[...spaceMap.values()].filter(x=>x.type==="group"&&isStaff(x)&&x.requests?.length);
+function onSpaces(q){
+  spaceMap.clear();q.forEach(d=>spaceMap.set(d.id,{id:d.id,...d.data()}));
+  for(const [id,off] of psubs)if(!has(spaceMap.get(id)||{},"followers")){off();psubs.delete(id);fposts.delete("p:"+id)}
+  for(const x of spaceMap.values())if(x.type==="page"&&has(x,"followers")&&!psubs.has(x.id))
+    psubs.set(x.id,onSnapshot(query(collection(db,"soc_posts"),where("space","==",x.id)),r=>{fposts.set("p:"+x.id,sorted(r));merge()},()=>{}));
+  bell();merge();
+}
+function spaces(type){
+  const page=type==="page",form=el("div","","box"),name=el("input"),who=el("div");name.placeholder=page?"New page name":"New group name";if(!page)who.append(...picks([me]));
   form.append(name,who,btn("Create",async()=>{const n=name.value.trim();if(!n)return;
-    const v={type,name:n,owner:me,members:[...new Set([...myMails(),...ticked(who)])]};
-    openSpace({id:(await addDoc(col,v)).id,...v})},"main"));
-  panel(page?"Pages":"Groups",[form,...list.map(x=>btn(x.name,()=>openSpace(x),"box grow"))]);
+    const v={type,name:n,owner:me,members:[...new Set([...myMails(),...ticked(who)])],admins:[],mods:[],requests:[],followers:[]},r=doc(collection(db,"soc_spaces"));
+    await setDoc(r,v);openSpace({id:r.id,...v})},"main"));
+  const list=[...spaceMap.values()].filter(x=>x.type===type).map(x=>btn(x.name+(has(x,page?"followers":"members")?" \u2713":""),()=>openSpace(x),"box grow"));
+  panel(page?"Pages":"Groups",[form,...list]);
 }
 async function openSpace(x){
-  const page=x.type==="page",own=x.owner===me,ref=doc(db,"soc_spaces",x.id),head=el("div","","box");
+  x=spaceMap.get(x.id)||x;
+  const page=x.type==="page",ref=doc(db,"soc_spaces",x.id),head=el("div","","box"),inside=page||has(x,"members");
+  const up=async v=>{await setDoc(ref,v,{merge:true});const n={...x,...v};spaceMap.set(x.id,n);await openSpace(n)};
+  const flip=k=>up({[k]:has(x,k)?x[k].filter(a=>a!==me):[...(x[k]||[]),me]});
+  const person=a=>members.find(m=>m.mails.includes(a))?.mails||[a],label=a=>[...new Set((a||[]).map(m=>names[m]||m))].join(", ");
   head.append(el("h2",x.name));
-  if(!page||own)head.append(btn("Write a post",()=>{target=x;tools();$("editor").hidden=false},"main"));
-  if(!page)head.append(el("div",[...new Set(x.members.map(a=>names[a]||a))].join(", ")));
-  if(own&&!page){const who=el("div");who.append(...picks(x.members));head.append(who,btn("Add members",async()=>{const members=[...new Set([...x.members,...ticked(who)])];await setDoc(ref,{members},{merge:true});openSpace({...x,members})}))}
-  if(own)head.append(btn("Delete "+x.type,async()=>{if(await ask("Delete "+x.name+"?")){await deleteDoc(ref);spaces(x.type)}},"link"));
-  else if(!page)head.append(btn("Leave group",async()=>{if(await ask("Leave "+x.name+"?")){await setDoc(ref,{members:x.members.filter(a=>a!==me)},{merge:true});spaces("group")}},"link"));
-  const found=sorted(await getDocs(query(collection(db,"soc_posts"),where("space","==",x.id))));
+  if(page&&x.owner!==me)head.append(btn(has(x,"followers")?"Unfollow":"Follow",()=>flip("followers"),"main"));
+  if(!inside)head.append(btn(has(x,"requests")?"Cancel join request":"Request to join",()=>flip("requests"),"main"));
+  if(page?isBoss(x):inside)head.append(btn("Write a post",()=>{target=x;tools();$("editor").hidden=false},"main"));
+  if(!page&&inside)head.append(el("div","Members: "+label(x.members)));
+  if(x.admins?.length)head.append(el("div","Admins: "+label(x.admins)));
+  if(x.mods?.length)head.append(el("div","Moderators: "+label(x.mods)));
+  if(!page&&isStaff(x))for(const a of x.requests||[]){const r=el("div","","row wrap"),done=x.requests.filter(v=>v!==a);
+    r.append(el("span",(names[a]||a)+" wants to join","grow"),btn("Accept",()=>up({members:[...new Set([...x.members,...person(a)])],requests:done}),"main"),btn("Reject",()=>up({requests:done})));head.append(r)}
+  if(isBoss(x)){const sel=el("select"),r=el("div","","row wrap");sel.append(...members.filter(m=>!m.mails.includes(x.owner)).map(m=>{const o=el("option",m.name);o.value=m.mails.join(",");return o}));
+    const role=k=>{const a=sel.value.split(","),drop=v=>(v||[]).filter(e=>!a.includes(e)),v={admins:drop(x.admins),mods:drop(x.mods)};if(k){v[k].push(...a);if(!page)v.members=[...new Set([...x.members,...a])]}return up(v)};
+    r.append(sel,btn("Make admin",()=>role("admins")),...(page?[]:[btn("Make moderator",()=>role("mods")),btn("Add member",()=>up({members:[...new Set([...x.members,...sel.value.split(",")])]}))]),btn("Remove role",()=>role()));head.append(r)}
+  if(x.owner===me)head.append(btn("Delete "+x.type,async()=>{if(await ask("Delete "+x.name+"?")){await deleteDoc(ref);spaceMap.delete(x.id);spaces(x.type)}},"link"));
+  else if(!page&&inside)head.append(btn("Leave group",async()=>{if(await ask("Leave "+x.name+"?"))await up({members:x.members.filter(a=>a!==me)})},"link"));
+  const found=inside?sorted(await getDocs(query(collection(db,"soc_posts"),where("space","==",x.id)))):[];
   panel(x.name,[head,...found.map(p=>card(p,true))]);
 }
-$("pages").onclick=()=>spaces("page").catch(e=>toast(e.code||e.message));
-$("groups").onclick=()=>spaces("group").catch(e=>toast(e.code||e.message));
+$("pages").onclick=()=>spaces("page");
+$("groups").onclick=()=>spaces("group");
+for(const id of ["memb","prof","pages","groups"])$(id).addEventListener("click",()=>$("side").hidden=true);
+document.querySelector('a[href="chat.html"]').onclick=e=>{e.preventDefault();depth=0;$("side").hidden=true;location.replace("chat.html")};
 async function findPerson(mail,box){
   if(!mail.includes("@")||mail===me)return toast("Type another person\u2019s full email");
   const d=await getDoc(doc(db,"soc_dir",mail));
@@ -255,9 +279,16 @@ async function findPerson(mail,box){
   if(f)c.append(btn(f.status==="accepted"?"Unfriend":"Cancel request",async()=>{await deleteDoc(doc(db,"soc_friends",f.id));box.replaceChildren()},"link"));
   box.replaceChildren(c);
 }
-$("find").onclick=()=>{const i=el("input","","wide");i.placeholder="Search posts, or type a full email";const hit=el("div");panel("Search",[i,btn("Find person",()=>findPerson(low(i.value),hit),"main"),hit]);const out=el("div");$("view").lastChild.after(out);
-  i.oninput=()=>{const q=low(i.value);out.replaceChildren(...(q?posts.filter(p=>low(p.text+" "+names[p.author]).includes(q)):[]).map(p=>card(p,true)))};i.focus()};
-$("bell").onclick=()=>panel("Notifications",[...incoming().map(f=>{const b=el("div","","box");b.append(el("div",names[other(f)]+" ("+other(f)+") sent a friend request"),
+$("find").onclick=async()=>{const i=el("input"),hit=el("div"),out=el("div");i.placeholder="Name, page, group, post or full email";
+  panel("Search",[i,btn("Find by email",()=>findPerson(low(i.value),hit),"main"),hit,out]);i.focus();
+  const dir=new Map();if(!guest){members.forEach(m=>dir.set(m.mails[0],m.name));await getDocs(collection(db,"soc_dir")).then(q=>q.forEach(d=>{if(!members.some(m=>m.mails.includes(d.id)))dir.set(d.id,d.data().name)})).catch(()=>{})}
+  dir.delete(me);
+  i.oninput=()=>{const q=low(i.value);hit.replaceChildren();out.replaceChildren(...(q?[
+    ...[...dir].filter(([,n])=>low(n).includes(q)).map(([a,n])=>btn("\ud83d\udc64 "+n,()=>findPerson(a,hit).then(()=>{if(!hit.querySelector("h2"))profile(a)}),"box grow")),
+    ...[...spaceMap.values()].filter(x=>low(x.name).includes(q)).map(x=>btn((x.type==="page"?"\ud83d\udcc4 ":"\ud83d\udc6a ")+x.name,()=>openSpace(x),"box grow")),
+    ...posts.filter(p=>low(p.text+" "+names[p.author]).includes(q)).map(p=>card(p,true))]:[]))};
+};
+$("bell").onclick=()=>panel("Notifications",[...waiting().map(x=>btn(x.requests.length+" join request(s): "+x.name,()=>openSpace(x),"box grow")),...incoming().map(f=>{const b=el("div","","box");b.append(el("div",names[other(f)]+" ("+other(f)+") sent a friend request"),
   btn("Accept",async()=>{await setDoc(doc(db,"soc_friends",f.id),{status:"accepted"},{merge:true});$("view").hidden=true},"main"),btn("Decline",async()=>{await deleteDoc(doc(db,"soc_friends",f.id));$("view").hidden=true}));return b}),
   ...friends.filter(f=>f.status==="accepted"&&f.from===me).map(f=>el("div",names[other(f)]+" accepted your friend request","box")),...memories.map(p=>btn("\ud83d\udd70\ufe0f A memory from "+p.date,()=>view(p),"box wide")),...notes.map(d=>{const n=d.data();
   return btn((n.read?"":"\ud83d\udd35 ")+(names[n.from]||n.from)+" "+n.text,async()=>{setDoc(d.ref,{read:true},{merge:true});const x=await getDoc(doc(db,"soc_posts",n.post));if(x.exists())view({id:x.id,...x.data()})},"box wide")})]);
@@ -266,7 +297,7 @@ function tools(){const w=$("who");$("pick").hidden=w.value!=="some";$("whoi").te
 $("who").onchange=$("date").onchange=$("files").onchange=tools;
 $("date").onclick=()=>{try{$("date").showPicker()}catch(e){}};
 $("send").onclick=async()=>{
-  const text=$("text").value.trim(),date=$("date").value,who=$("who").value;
+  const text=$("text").innerText.trim(),html=$("text").innerHTML,date=$("date").value,who=$("who").value;
   const files=[...$("files").files];
   if((!text&&!files.length)||!date)return toast("Write something and pick a date");
   const chosen=[...$("pick").querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
@@ -278,7 +309,7 @@ $("send").onclick=async()=>{
     if(files.some(f=>f.type.startsWith("video/")&&f.size>90e6))throw new Error("Each video must be under 90 MB");
     const photos=[];
     for(const f of files)busy("Uploading "+(photos.length+1)+" of "+files.length+"\u2026"),photos.push(await(await call("/upload",{method:"POST",body:f.type.startsWith("video/")?f:await shrink(f)})).text());
-    await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos,at:serverTimestamp(),...(to&&{space:to.id})});if(to)openSpace(to);$("text").value="";$("files").value="";tools();$("editor").hidden=true}
+    await addDoc(collection(db,"soc_posts"),{author:me,text,html,date,md:date.slice(5),audience,photos,at:serverTimestamp(),...(to&&{space:to.id})});if(to)openSpace(to);$("text").innerHTML="";$("files").value="";tools();$("editor").hidden=true}
   catch(e){toast("Post failed: "+(e.code||e.message))}
   $("send").disabled=false;busy();
 };
@@ -329,11 +360,24 @@ $("cs").onclick=async()=>{busy("Saving\u2026");
     const v={photo:await(await call("/upload",{method:"POST",body:f})).text(),at:Date.now()};
     await setDoc(doc(db,"soc_profiles",me),v);profiles[me]=v;$("crop").hidden=true;$("myav").replaceChildren(avatar(me));render();profile(me)}
   catch(e){toast("Failed: "+(e.code||e.message))}busy()};
+const TAGS=["B","I","U","BR","DIV","P","STRONG","EM","FONT"];
+function clean(html){const walk=n=>[...n.childNodes].flatMap(c=>{
+  if(c.nodeType===3)return[document.createTextNode(c.data)];if(c.nodeType!==1||/^(SCRIPT|STYLE)$/i.test(c.tagName))return[];
+  if(!TAGS.includes(c.tagName))return walk(c);
+  const e=document.createElement(c.tagName),z=c.getAttribute("size");if(c.tagName==="FONT"&&/^[1-7]$/.test(z))e.setAttribute("size",z);e.append(...walk(c));return[e]});
+  return walk(new DOMParser().parseFromString(html||"","text/html").body)}
+function toolbar(){const t=el("div","","row tb");for(const [label,cmd,val] of [["B","bold"],["I","italic"],["U","underline"],["A\u2212","fontSize",2],["A","fontSize",3],["A+","fontSize",5]]){
+  const b=el("button",label);b.type="button";if(cmd!=="fontSize")b.style.cssText={bold:"font-weight:900",italic:"font-style:italic",underline:"text-decoration:underline"}[cmd];
+  b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=()=>document.execCommand(cmd,false,val);t.append(b)}return t}
+$("tb").replaceWith(toolbar());
 function card(p,isMem){
-  const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div",p.text,"text"),sum=el("small"),bar=el("div","","bar"),list=el("div");
+  const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div","","text"),sum=el("small"),bar=el("div","","bar"),list=el("div");
+  if(p.html)body.append(...clean(p.html));else body.textContent=p.text;
   const seen=p.space?"\ud83d\udc65 Page or group":p.audience.includes("friends")?"\ud83d\udc65 Friends":p.audience.includes("all")?"\ud83c\udf10 Everyone":p.audience.length===1?"\ud83d\udd12 Only me":"\ud83d\udc65 Selected";
   who.append(el("b",names[p.author]||p.author),el("br"),el("small",new Date(p.date+"T00:00").toLocaleDateString("en-GB",{dateStyle:"long"})+"  "+seen));
-  const face=avatar(p.author);face.onclick=who.onclick=()=>profile(p.author);head.append(face,who);
+  const sp=p.space&&spaceMap.get(p.space),asPage=sp?.type==="page";
+  const face=asPage?el("span",sp.name[0].toUpperCase(),"av"):avatar(p.author);face.onclick=who.onclick=()=>asPage?openSpace(sp):profile(p.author);
+  if(sp)who.querySelector("b").textContent=asPage?sp.name:(names[p.author]||p.author)+" \u25b8 "+sp.name;head.append(face,who);
   const mine=p.author===me;
   if(mine||isMod||p.photos?.length){
     const w=el("div","","wrapm"),menu=el("div","","menu");menu.hidden=true;
@@ -345,11 +389,12 @@ function card(p,isMem){
     w.append(dots,menu);head.append(w);
   }
   function edit(){
-    const t=el("textarea"),d=el("input"),r=el("div","","row wrap");t.value=p.text;d.type="date";d.value=p.date;
-    r.append(d,btn("Cancel",()=>body.replaceChildren(p.text)),btn("Save",async()=>{
-      const text=t.value.trim();if(!text||!d.value)return;
-      await setDoc(doc(db,"soc_posts",p.id),{text,date:d.value,md:d.value.slice(5)},{merge:true});body.replaceChildren(text)},"main"));
-    body.replaceChildren(t,r);
+    const t=el("div","","ed"),d=el("input"),r=el("div","","row wrap"),old=[...body.childNodes];if(p.html)t.append(...clean(p.html));else t.textContent=p.text;
+    t.contentEditable="true";t.style.minHeight="90px";d.type="date";d.value=p.date;
+    r.append(d,btn("Cancel",()=>body.replaceChildren(...old)),btn("Save",async()=>{
+      const text=t.innerText.trim(),html=t.innerHTML;if(!text||!d.value)return;
+      await setDoc(doc(db,"soc_posts",p.id),{text,html,date:d.value,md:d.value.slice(5)},{merge:true});body.replaceChildren(...clean(html))},"main"));
+    body.replaceChildren(toolbar(),t,r);
   }
   const rref=collection(db,"soc_posts",p.id,"reactions"),cref=collection(db,"soc_posts",p.id,"comments");
   const input=el("input","","grow");input.placeholder="Write a comment\u2026";if(!isMem)input.dataset.d=p.id;
@@ -377,7 +422,7 @@ function card(p,isMem){
   const foot=el("div","","row");foot.append(avatar(me,true),input,send);
   c.append(head,body,...(p.photos||[]).map(id=>photo(p,id,isMem)),sum,bar,list,foot);
   reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
-  body.onclick=()=>{if(!isMem&&!body.querySelector("textarea"))view(p)};
+  body.onclick=()=>{if(!isMem&&!body.querySelector("[contenteditable]"))view(p)};
   return c;
 }
 </script>
