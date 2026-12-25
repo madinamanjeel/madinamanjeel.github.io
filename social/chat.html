@@ -26,12 +26,16 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 </main>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
-const {initializeApp}=await import(V+"firebase-app.js");
-const {initializeAuth,onAuthStateChanged,indexedDBLocalPersistence,browserLocalPersistence}=await import(V+"firebase-auth.js");
-const {getFirestore,collection,doc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limitToLast,onSnapshot}=await import(V+"firebase-firestore.js");
+const [{initializeApp},{initializeAuth,onAuthStateChanged,indexedDBLocalPersistence,browserLocalPersistence},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocsFromCache,getDoc,getDocFromCache,collection,doc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limitToLast,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
 const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
-const db=getFirestore(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+navigator.serviceWorker?.register("sw.js");
+async function fast(ref){
+  const isDoc=ref.type==="document";
+  try{const c=await(isDoc?getDocFromCache(ref):getDocsFromCache(ref));if(isDoc||!c.empty){(isDoc?getDoc(ref):getDocs(ref)).catch(()=>{});return c}}catch(e){}
+  return isDoc?getDoc(ref):getDocs(ref);
+}
 const $=id=>document.getElementById(id),low=s=>(s||"").toLowerCase().trim();
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const fail=e=>{$("msg").textContent="Error: "+(e.code||e.message)};
@@ -75,7 +79,7 @@ onAuthStateChanged(auth,async user=>{
   if(!user){$("home").hidden=true;$("msg").textContent="Please log in on the home page first.";return}
   me=low(user.email);
   try{
-    members=(await getDocs(collection(db,"fam_members"))).docs.map(d=>{const m=d.data();return{name:m.name,mails:[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))]}}).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
+    members=(await fast(collection(db,"fam_members"))).docs.map(d=>{const m=d.data();return{name:m.name,mails:[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))]}}).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
     members.forEach(m=>m.mails.forEach(a=>names[a]=m.name));
     $("pick").replaceChildren(...members.flatMap((m,i)=>{if(m.mails.includes(me))return[];const l=el("label"),c=el("input");c.type="checkbox";c.value=i;l.append(c," "+m.name);return[l]}));
     $("msg").textContent="";
