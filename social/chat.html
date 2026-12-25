@@ -41,14 +41,14 @@ const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
 function home(){stopRoom?.();cur=null;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Messages"}
 $("back").onclick=()=>cur?home():location.href="./";
 function room(id,name){
-  stopRoom?.();cur=id;$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
+  stopRoom?.();cur=id;localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
   stopRoom=onSnapshot(query(collection(db,"soc_chats",id,"messages"),orderBy("at"),limitToLast(100)),s=>{
     $("msgs").replaceChildren(...s.docs.map(d=>{
       const x=d.data(),own=x.from===me,r=el("div","","m"+(own?" me":"")),b=el("div",x.text,"bub");
       r.append(el("small",(own?"":(names[x.from]||x.from)+" \u00b7 ")+new Date(x.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})),b);
       if(own)b.onclick=()=>{if(confirm("Delete this message?"))deleteDoc(d.ref).catch(fail)};
       return r}));
-    scrollTo(0,document.body.scrollHeight);
+    scrollTo(0,document.body.scrollHeight);localStorage.setItem("seen_"+id,Date.now());
   },fail);
 }
 $("send").onclick=async()=>{
