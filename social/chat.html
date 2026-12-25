@@ -17,6 +17,7 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 #msgs{padding:8px 12px 80px}.m{max-width:80%;margin:4px 0;width:fit-content}.m.me{margin-left:auto}.m.me .bub{background:var(--p);color:#fff}.m .bub{white-space:pre-wrap}
 #form{position:fixed;bottom:0;left:0;right:0;max-width:600px;margin:auto;background:var(--c);padding:8px}
 #msgs img,#msgs video{display:block;max-width:100%;border-radius:12px}#form label{cursor:pointer;padding:8px}
+.shade{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center;padding:24px}.dlg{background:var(--c);border-radius:22px;border-top:5px solid var(--p);padding:22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 16px 48px #0007;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:18px}.dlg .row button{flex:1;padding:11px}
 </style></head><body>
 <header><button id="back" aria-label="Back">&#8592;</button><h1 id="title">Messages</h1></header>
 <main><p id="msg">Loading&hellip;</p>
@@ -40,7 +41,7 @@ async function fast(ref){
 const $=id=>document.getElementById(id),low=s=>(s||"").toLowerCase().trim();
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const fail=e=>{$("msg").textContent="Error: "+(e.code||e.message)};
-function layers(){const L=[];if(cur)L.push(home);if(!$("maker").hidden)L.push(()=>$("maker").hidden=true);return L}
+function layers(){const L=[],q=document.querySelector(".shade button");if(q)L.push(()=>q.click());if(cur)L.push(home);if(!$("maker").hidden)L.push(()=>$("maker").hidden=true);return L}
 let depth=0,skip=false;
 function sync(){if(skip)return;const n=layers().length;while(depth<n)history.pushState({d:++depth},"");if(depth>n){skip=true;const k=n-depth;depth=n;history.go(k)}}
 addEventListener("popstate",()=>{if(skip){skip=false;return sync()}if(depth){depth--;layers()[0]?.()}sync()});
@@ -64,9 +65,9 @@ async function call(path,init={}){const r=await fetch(server+path,{...init,heade
 function row(id,d){
   const x=d.data(),own=x.from===me,r=el("div","","m"+(own?" me":"")),b=el("div",x.text||"\u2026","bub");
   r.append(el("small",(own?"":(names[x.from]||x.from)+" \u00b7 ")+new Date(x.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})),b);
-  if(own){const del=el("button","Delete","link");del.onclick=()=>{if(confirm("Delete this message?"))deleteDoc(d.ref).catch(fail)};r.append(del)}
+  if(own){const del=el("button","Delete","link");del.onclick=async()=>{if(await ask("Delete this message?"))deleteDoc(d.ref).catch(fail)};r.append(del)}
   if(x.data)(async()=>{
-    const key=await C.decrypt({name:"RSA-OAEP"},priv,un(x.keys[me])).then(k=>C.importKey("raw",k,"AES-GCM",false,["decrypt"]));
+    const key=x.k?await chatKey(id):await C.decrypt({name:"RSA-OAEP"},priv,un(x.keys[me])).then(k=>C.importKey("raw",k,"AES-GCM",false,["decrypt"]));
     const m=JSON.parse(new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(x.iv)},key,un(x.data))));
     b.textContent=m.t;b.hidden=!m.t;
     if(!x.file)return;
@@ -83,23 +84,26 @@ async function send(){
   $("send").disabled=true;
   try{
     if(f&&f.size>50e6)throw new Error("File must be under 50 MB");
-    const to=chats.find(c=>c.id===id)?.members||(await getDoc(doc(db,"soc_chats",id))).data().members;
-    const pubs=await Promise.all(to.map(async m=>[m,(await getDoc(doc(db,"soc_keys",m))).data()?.pub]));
-    const have=pubs.filter(p=>p[1]),mineAll=mine();
-    const missing=members.filter(p=>!p.mails.includes(me)&&p.mails.some(m=>to.includes(m))&&!have.some(h=>p.mails.includes(h[0])));
-    if(!have.some(h=>!mineAll.includes(h[0])))throw new Error("The other person has not opened Messages yet");
-    if(missing.length&&!confirm(missing.map(p=>p.name).join(", ")+" will not be able to read this. Send anyway?"))throw new Error("Not sent");
-    const key=await C.generateKey({name:"AES-GCM",length:256},true,["encrypt"]),raw=await C.exportKey("raw",key),keys={};
-    for(const [m,p] of have)keys[m]=b64(await C.encrypt({name:"RSA-OAEP"},await C.importKey("spki",un(p),RSA,false,["encrypt"]),raw));
-    const a=gcm(),at=Date.now(),msg={from:me,at,keys,iv:b64(a.iv),data:b64(await C.encrypt(a,key,new TextEncoder().encode(JSON.stringify({t:text,type:f?.type||""}))))};
+    const key=await chatKey(id);
+    const a=gcm(),at=Date.now(),msg={from:me,at,k:2,iv:b64(a.iv),data:b64(await C.encrypt(a,key,new TextEncoder().encode(JSON.stringify({t:text,type:f?.type||""}))))};
     if(f){if(!server)throw new Error("Photo server URL is not set");const fa=gcm();$("send").textContent="\u2026";
       msg.file=await(await call("/upload",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:await C.encrypt(fa,key,await f.arrayBuffer())})).text();msg.fiv=b64(fa.iv)}
     await addDoc(collection(db,"soc_chats",id,"messages"),msg);
     await updateDoc(doc(db,"soc_chats",id),{last:{by:me,t:"\ud83d\udd12 Message"},lastAt:at});
     $("text").value="";$("file").value="";$("text").placeholder="Message";
-  }catch(e){alert(e.code||e.message)}
+  }catch(e){say(e.code||e.message)}
   $("send").disabled=false;$("send").textContent="Send";
 }
+const chatKeys=new Map();
+async function chatKey(id){
+  if(chatKeys.has(id))return chatKeys.get(id);
+  const ref=doc(db,"soc_chats",id,"private","key");let d=await getDoc(ref).catch(()=>null);
+  if(!d?.exists()){await setDoc(ref,{k:b64(crypto.getRandomValues(new Uint8Array(32)))}).catch(()=>{});d=await getDocFromServer(ref)}
+  const k=await C.importKey("raw",un(d.data().k),"AES-GCM",false,["encrypt","decrypt"]);chatKeys.set(id,k);return k;
+}
+function dialog(text,buttons){return new Promise(ok=>{const d=el("div","","shade"),box=el("div","","dlg"),r=el("div","","row");
+  buttons.forEach(([t,v,c])=>{const b=el("button",t,c);b.onclick=()=>{d.remove();ok(v)};r.append(b)});box.append(el("div",text),r);d.append(box);document.body.append(d)})}
+const say=t=>dialog(t,[["OK",true,"main"]]),ask=t=>dialog(t,[["Cancel",false],["Delete",true,"main"]]);
 let me,members=[],names={},chats=[],cur,stopList,stopRoom;
 const title=c=>c.group?c.name:[...new Set(c.members.filter(m=>!mine(c).includes(m)).map(m=>names[m]||m))].join(", ");
 const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
@@ -120,20 +124,20 @@ async function direct(mail){
   if(!names[mail])names[mail]=(await getDoc(doc(db,"soc_dir",mail)).catch(()=>null))?.data()?.name||mail;
   const old=chats.find(c=>!c.group&&c.members.includes(mail));if(old)return room(old.id,names[mail]);
   try{const r=await addDoc(collection(db,"soc_chats"),{createdBy:me,group:false,name:"",members:[...new Set([...mine(),mail])],last:"",lastAt:Date.now()});$("maker").hidden=true;room(r.id,names[mail])}
-  catch(e){alert("Could not start chat: "+e.code)}
+  catch(e){say("Could not start chat: "+e.code)}
 }
 $("start").onclick=async()=>{
   const mail=low($("email").value);if(mail.includes("@")&&mail!==me){$("email").value="";return direct(mail)}
   const sel=[...$("pick").querySelectorAll(":checked")].map(c=>members[c.value]);
-  if(!sel.length)return alert("Choose at least one person");
+  if(!sel.length)return say("Choose at least one person");
   const group=sel.length>1,name=$("gname").value.trim();
-  if(group&&!name)return alert("Enter a group name");
+  if(group&&!name)return say("Enter a group name");
   const old=!group&&chats.find(c=>!c.group&&sel[0].mails.some(m=>c.members.includes(m)));
   if(old)return room(old.id,sel[0].name);
   try{
     const r=await addDoc(collection(db,"soc_chats"),{createdBy:me,group,name:group?name:"",members:[...new Set([...mine(),...sel.flatMap(m=>m.mails)])],last:"",lastAt:Date.now()});
     $("maker").hidden=true;room(r.id,group?name:sel[0].name);
-  }catch(e){alert("Could not start chat: "+e.code)}
+  }catch(e){say("Could not start chat: "+e.code)}
 };
 onAuthStateChanged(auth,async user=>{
   stopList?.();home();$("home").hidden=true;
@@ -144,7 +148,7 @@ onAuthStateChanged(auth,async user=>{
     members.forEach(m=>m.mails.forEach(a=>names[a]=m.name));
     $("pick").replaceChildren(...members.flatMap((m,i)=>{if(m.mails.includes(me))return[];const l=el("label"),c=el("input");c.type="checkbox";c.value=i;l.append(c," "+m.name);return[l]}));
     $("msg").textContent="";
-    await unlock();$("home").hidden=!!cur;
+    await unlock().catch(()=>{});$("home").hidden=!!cur;
     server=(await getDoc(doc(db,"soc_roles","_worker")).catch(()=>null))?.data()?.url||"";
     let to=low(new URLSearchParams(location.search).get("to"));
     stopList=onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>{
