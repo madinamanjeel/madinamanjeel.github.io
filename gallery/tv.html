@@ -196,6 +196,7 @@ body.playing #player{display:block}
 #sp[hidden]{display:none}
 html.tv #vw.img .vbar{display:none}
 html.tv #vw.img #vB{background:#000}
+html.tv #out,html.tv #selBtn,html.tv .acts{display:none!important}
 .foot{display:flex;gap:16px;justify-content:center}
 #out{width:44px;height:44px;padding:0;border-radius:50%}
 #sp div{display:flex;align-items:center;justify-content:center;gap:12px}
@@ -294,7 +295,7 @@ html.tv body.playing #app,html.tv body.playing .layer{visibility:hidden}
     pl("events","Events","PL1wlAgq3XR1qkQmHzMiqOAh1Kz08Py6uK","fa-champagne-glasses"),
     pl("pets","Garden & Pets","PL1wlAgq3XR1rrzxLy0dA4xa1uRkmdKjbP","fa-paw")
   ];
-  const items=()=>[...document.querySelectorAll("#app .item,#out")];
+  const items=()=>[...document.querySelectorAll("#app .item,#out")].filter(x=>x.getClientRects().length);
   const player=document.getElementById("player"),closeBtn=document.getElementById("close");
   let src="",opener=null;
   let pick=0,last=-1e9,frame=null,cur=0,state=-1;
@@ -710,11 +711,20 @@ function paintMenu() {
   document.querySelectorAll("#vmenu [data-m]").forEach(b => b.classList.toggle("on", prefs[b.dataset.k] === b.dataset.m));
   $("viewBtn").innerHTML = '<i class="fa-solid ' + (prefs.mode === "list" ? "fa-list" : "fa-table-cells-large") + '"></i>';
 }
-const closeMenu = () => { const m = $("vmenu"); if (m.hidden) return false; m.hidden = true; return true; };
+const closeMenu = () => { if ($("vmenu").hidden) return false; window.back(); return true; };
 window.setPref = (k, v) => { prefs[k] = v; lsS("arch_view", prefs); pushUser(); paintMenu(); closeMenu(); showDir(); };
-$("viewBtn").onclick = () => { const m = $("vmenu"); m.hidden = !m.hidden; if (!m.hidden && !coarse) { const b = m.querySelector(".on") || m.querySelector("button"); if (b) b.focus(); } };
-document.addEventListener("click", e => { if (!$("vmenu").hidden && !e.target.closest("#vmenu,#viewBtn")) closeMenu(); });
-{ const _bk = window.back; window.back = () => { if (closeMenu()) return; _bk(); }; }
+$("viewBtn").onclick = () => {
+  const m = $("vmenu"); if (!m.hidden) return closeMenu();
+  m.hidden = false;
+  layer(() => { m.hidden = true; if (m.contains(document.activeElement) || document.activeElement === document.body) $("viewBtn").focus(); });
+  if (!coarse || window.IS_TV) (m.querySelector(".on") || m.querySelector("button")).focus();
+};
+document.addEventListener("click", e => {
+  const menu = !$("vmenu").hidden && !e.target.closest("#vmenu,#viewBtn");
+  const panel = !$("sp").hidden && !e.target.closest("#sp,#sBtn");
+  if (menu || panel) { e.preventDefault(); e.stopPropagation(); window.back(); }
+}, true);
+
 paintMenu();
 function tile(f, path) {
   const b = document.createElement("button"), box = document.createElement("span"), n = document.createElement("span");
@@ -859,17 +869,17 @@ function setSlide(on, sec) {
   lsS("arch_slide", slide); pushUser(); paintSlide();
   if (on) setZoom(1);
 }
-function openSlide() { clearTimeout(slideT); paintSlide(); $("sp").hidden = false; $("spOn").focus(); }
-function closeSlide() {
-  if ($("sp").hidden) return false;
-  $("sp").hidden = true; if (!coarse || window.IS_TV) $("sBtn").focus(); schedule(); return true;
+function openSlide() {
+  clearTimeout(slideT); paintSlide(); $("sp").hidden = false; $("spOn").focus();
+  layer(() => { $("sp").hidden = true; if (!coarse || window.IS_TV) $("sBtn").focus(); schedule(); });
 }
+function closeSlide() { if (!$("sp").hidden) window.back(); }
 $("sBtn").onclick = () => $("sp").hidden ? openSlide() : closeSlide();
 $("spOn").onclick = () => setSlide(!slide.on, slide.sec);
 $("spM").onclick = () => setSlide(slide.on, slide.sec - 1);
 $("spP").onclick = () => setSlide(slide.on, slide.sec + 1);
 $("spX").onclick = closeSlide;
-{ const _bk = window.back; window.back = () => { if (closeSlide()) return; _bk(); }; }
+
 function clearView() {
   clearTimeout(slideT); isImg = false;
   vNo++; if (vAbort) vAbort.abort();
@@ -997,7 +1007,7 @@ async function showFile() {
 const CODE = { 37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1], 21: [-1, 0], 19: [0, -1], 22: [1, 0], 20: [0, 1] };
 let lastK = -1e9;
 const typing = a => a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA");
-const activeRoot = () => !$("sp").hidden ? $("sp") : $("vw").classList.contains("open") ? $("vw") : $("drv").classList.contains("open") ? $("drv") : $("app");
+const activeRoot = () => !$("sp").hidden ? $("sp") : !$("vmenu").hidden ? $("vmenu") : $("vw").classList.contains("open") ? $("vw") : $("drv").classList.contains("open") ? $("drv") : $("app");
 const visibleF = root => [...root.querySelectorAll("[data-f]")].filter(x => !x.disabled && x.getClientRects().length);
 function moveFocus(d) {
   const list = visibleF(activeRoot()), a = document.activeElement;
@@ -1089,7 +1099,23 @@ async function playStream(f, media, my, B, D, preview) {
   if (sw && tok && size) seq.push({ n: "sw", u: "drive-stream?" + new URLSearchParams({ id: f.id, s: size, m: f.mimeType, t: tok }) });
   if (ssG("arch_keybad") !== "1") seq.push({ n: "key", u: base + "&key=" + KEY });
   if (+f.size < 3e8) seq.push({ n: "ডাউনলোড", blob: true });
-  const e = document.createElement(media); e.playsInline = true; e.preload = "metadata";
+  const e = document.createElement(media); e.playsInline = true; e.preload = "auto";
+  let hold = 0;
+  const ahead = () => { const b = e.buffered; for (let i = 0; i < b.length; i++) if (b.start(i) <= e.currentTime + 0.5 && b.end(i) > e.currentTime) return b.end(i) - e.currentTime; return 0; };
+  const stopHold = () => { clearInterval(hold); hold = 0; };
+  const startHold = () => {
+    if (hold || /^blob:/.test(e.src)) return;
+    const t0 = Date.now();
+    hold = setInterval(() => {
+      if (my !== vNo) return stopHold();
+      const a = ahead(); say("বাফার হচ্ছে… " + Math.floor(a) + " সেকেন্ড জমেছে");
+      if (a >= 12 || (e.duration && e.currentTime + a >= e.duration - 0.5) || Date.now() - t0 > 30000) {
+        stopHold(); $("vw").classList.remove("loadv");
+        const p = e.play(); if (p && p.catch) p.catch(() => {});
+      }
+    }, 500);
+    e.pause();
+  };
   curVid = f.id; $("vw").classList.add("loadv");
   const say = t => { $("vld").textContent = "⏳ " + t; };
   let cur = -1, retried = false;
@@ -1108,6 +1134,7 @@ async function playStream(f, media, my, B, D, preview) {
     e.src = u; const p = e.play(); if (p && p.catch) p.catch(() => {});
   };
   e.addEventListener("error", async () => {
+    stopHold();
     if (my !== vNo || !e.getAttribute("src") || cur < 0) return;
     const s2 = seq[cur], ec = e.error ? e.error.code : "?"; let st = 0;
     if (!s2.blob) { try { st = (await fetch(s2.u, { headers: { Range: "bytes=0-0" } })).status; } catch (x) { st = -1; } }
@@ -1121,9 +1148,9 @@ async function playStream(f, media, my, B, D, preview) {
   });
   e.addEventListener("loadedmetadata", () => { $("vdu").textContent = fmT(e.duration); const t = vStore[f.id]; if (t && t < e.duration - 30) e.currentTime = t; });
   e.addEventListener("timeupdate", () => { if (!e.duration) return; if (!vSeeking) { $("vsk").value = e.currentTime / e.duration * 100; $("vcu").textContent = fmT(e.currentTime); } if (Date.now() - vSaved > 5000) { vSaved = Date.now(); saveVid(); } });
-  e.addEventListener("play", () => { $("vpp").textContent = "⏸"; showHud(); });
-  ["playing", "canplay", "loadeddata"].forEach(t => e.addEventListener(t, () => $("vw").classList.remove("loadv")));
-  e.addEventListener("waiting", () => { say("বাফার হচ্ছে…"); $("vw").classList.add("loadv"); });
+  e.addEventListener("play", () => { stopHold(); $("vpp").textContent = "⏸"; showHud(); });
+  ["playing", "canplay", "loadeddata"].forEach(t => e.addEventListener(t, () => { if (!hold) $("vw").classList.remove("loadv"); }));
+  e.addEventListener("waiting", () => { say("বাফার হচ্ছে…"); $("vw").classList.add("loadv"); startHold(); });
   e.addEventListener("pause", () => { $("vpp").textContent = "▶"; saveVid(); });
   e.addEventListener("ended", () => { if (vidNeighbour(1) > -1) vidNext(); else { $("vpp").textContent = "▶"; showHud(); } });
   e.addEventListener("click", () => { const w = $("vw"); if (w.classList.contains("vfull")) { w.classList.contains("hud") ? hideHud() : showHud(); } });
