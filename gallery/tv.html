@@ -687,12 +687,22 @@ $("allBtn").onclick = () => { shown.forEach(f => sel.set(f.id, f)); document.que
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function dl(f) {
   const native = f.mimeType.startsWith("application/vnd.google-apps"), name = native ? f.name + ".pdf" : f.name;
-  const url = API + "/" + f.id + (native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true");
-  const a = document.createElement("a"); a.download = name; a.rel = "noopener"; a.style.display = "none";
-  if (+f.size > 1.5e8) { const k = lsG("hc_drive", null); if (!k || k.e < Date.now()) throw new Error("login"); a.href = url + "&access_token=" + encodeURIComponent(k.t); }
-  else { const u = URL.createObjectURL(await (await gfetch(url)).blob()); a.href = u; setTimeout(() => URL.revokeObjectURL(u), 90000); }
-  document.body.append(a); a.click(); a.remove();
+  const blob = await (await gfetch(API + "/" + f.id + (native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"))).blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+$("vD").onclick = async e => {
+  e.preventDefault();
+  const f = vList[vI], D = $("vD");
+  if (!f || D.dataset.busy) return;
+  D.dataset.busy = "1"; D.style.opacity = 0.4; toast("Downloading...");
+  try { await dl(f); } catch (x) { toast("Download failed: " + x.message); }
+  delete D.dataset.busy; D.style.opacity = "";
+};
 $("dlBtn").onclick = async () => {
   const files = [...sel.values()]; if (!files.length) return;
   $("dlBtn").disabled = true; let ok = 0, fail = 0;
@@ -928,7 +938,7 @@ async function showFile() {
       if (my !== vNo) return;
       if (!im.naturalWidth) { isImg = false; return preview(); }
       B.replaceChildren(im); canZoom = true;
-      D.href = im.src; D.download = f.name; D.style.visibility = "visible";
+      D.style.visibility = "visible";
       preloadNear(); schedule();
     } catch (e) { if (my === vNo) { B.textContent = e.message; schedule(); } }
     return;
@@ -938,7 +948,7 @@ async function showFile() {
     const blob = await (await gfetch(`${API}/${f.id}${native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`, vAbort.signal)).blob();
     if (my !== vNo) return;
     vUrl = URL.createObjectURL(blob);
-    D.href = vUrl; D.download = native ? f.name + ".pdf" : f.name; D.style.visibility = "visible";
+    D.style.visibility = "visible";
     if (media) {
       const e = document.createElement(media === "image" ? "img" : media);
       e.src = vUrl; e.controls = true;
@@ -1160,7 +1170,7 @@ async function playStream(f, media, my, B, D, preview) {
   $("vcT").textContent = f.name.replace(/\.[a-z0-9]{2,4}$/i, "").replace(/_+/g, " ");
   $("vcu").textContent = "0:00"; $("vdu").textContent = "0:00"; $("vsk").value = 0; $("vpp").textContent = "▶";
   $("vw").classList.add("vid");
-  D.href = base + (tok ? "&access_token=" + encodeURIComponent(tok) : "&key=" + KEY); D.download = f.name; D.style.visibility = "visible";
+  D.style.visibility = "visible";
   if (window.IS_TV) enterFS();
   start(0);
 }
