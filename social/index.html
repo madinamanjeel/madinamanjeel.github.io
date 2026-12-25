@@ -17,36 +17,45 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 .dots{background:none;font-size:22px;color:var(--m)}.wrapm{position:relative}.menu{position:absolute;right:0;z-index:3;background:var(--c);box-shadow:0 2px 12px #0005;border-radius:10px;padding:6px;width:150px}.menu button{display:block;width:100%;background:none;text-align:left}
 .bar{display:flex;border-block:1px solid var(--l);margin:8px 0;padding:2px 0}.bar button{flex:1;background:none;color:var(--m)}.bar .on{color:var(--p)}
 .cm{display:flex;gap:8px;margin:8px 0}.bub{background:var(--f);border-radius:16px;padding:6px 12px;overflow-wrap:anywhere}.link{background:none;padding:2px 4px;font-size:12px;color:var(--m)}label{display:block;padding:4px}.mem{border-left:4px solid var(--p)}
+header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:var(--f);border-radius:50%;width:38px;height:38px;padding:0;font-size:18px}
+.ic b{position:absolute;top:-4px;right:-4px;background:#e41e3f;color:#fff;border-radius:10px;font-size:11px;padding:0 5px}
+.full{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto}.top{display:flex;gap:10px;align-items:center;background:var(--c);padding:10px;position:sticky;top:0;z-index:4}
+#text{min-height:35vh;background:none;font-size:20px}#files{width:100%;margin:8px 0}.shade{position:fixed;inset:0;z-index:30;background:#0008;display:grid;place-items:center;padding:24px}
+.dlg{background:var(--c);border-radius:14px;padding:18px;width:100%;max-width:320px;text-align:center;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:14px}
+.spin{width:36px;height:36px;margin:0 auto 10px;border:4px solid var(--l);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+#side{right:25%;box-shadow:0 0 30px #0008}#side button{display:block;width:100%;text-align:left;margin:6px 0}#viewer{background:#000;text-align:center;z-index:20}#viewer img{max-width:100%}
 </style>
 
 </head>
 <body>
-<header><h1>Our Family</h1><a href="chat.html" aria-label="Messages" style="text-decoration:none;font-size:22px">&#128172;</a><button id="bell" hidden></button><button id="out" hidden>Log out</button></header>
+<header><button id="menu" class="ic" aria-label="Menu">&#9776;</button><h1>Our Family</h1><button id="find" class="ic" aria-label="Search">&#128269;</button><button id="bell" class="ic" aria-label="Notifications">&#128276;<b id="nc" hidden></b></button><button id="msgs" class="ic" aria-label="Messages">&#128172;<b id="mc" hidden></b></button></header>
+<div id="side" class="full" hidden><div class="top"><button data-x="side">&#10005;</button><b>Menu</b></div><div class="box"><button id="mine">&#128100; My posts</button><button id="memb">&#128368;&#65039; Memories</button><button id="home">&#127968; All posts</button><a href="chat.html"><button>&#128101; Group chats</button></a>  <div class="box" id="adm" hidden><b>Member roles</b>
+    <div class="row wrap"><select id="am"></select><select id="ar"><option value="">Member</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><button id="as">Save</button></div>
+    <div class="row wrap"><input id="wurl" class="grow" placeholder="Photo server URL"><button id="ws">Save URL</button></div>
+  </div>
+<button id="out" hidden>&#128682; Log out</button></div></div>
 <main>
 <p id="msg">Loading&hellip;</p>
 <button id="in" class="main" hidden>Log in with Google</button>
 <div id="app" hidden>
   <div id="mems" hidden></div>
-  <div class="box">
-    <textarea id="text" rows="2" placeholder="What's on your mind?"></textarea>
+  <div class="box row"><span id="myav"></span><button id="compose" class="grow" style="text-align:left">What's on your mind?</button><button id="addph" class="ic" aria-label="Add photo">&#128444;&#65039;</button></div>
+  <div id="editor" class="full" hidden><div class="top"><button data-x="editor">&#10005;</button><b class="grow">Create post</b><button id="send" class="main">Post</button></div><div class="box"><textarea id="text" rows="2" placeholder="What's on your mind?"></textarea>
     <input type="file" id="files" accept="image/*,video/*" multiple aria-label="Add photos or videos">
     <div class="row wrap"><input type="date" id="date">
       <select id="who"><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select>
-      <span class="grow"></span><button id="send" class="main">Post</button></div>
+      </div>
     <div id="pick" hidden></div>
-  </div>
-  <div class="box" id="adm" hidden><b>Member roles</b>
-    <div class="row wrap"><select id="am"></select><select id="ar"><option value="">Member</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><button id="as">Save</button></div>
-    <div class="row wrap"><input id="wurl" class="grow" placeholder="Photo server URL"><button id="ws">Save URL</button></div>
-  </div>
-  <div id="feed"></div>
+  </div></div>
+  <div id="feed"></div><button id="more" style="display:block;margin:12px auto">Load more</button>
 </div>
 </main>
+<div id="view" class="full" hidden></div><div id="viewer" class="full" hidden></div>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
 const {initializeApp}=await import(V+"firebase-app.js");
 const {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,signOut,indexedDBLocalPersistence,browserLocalPersistence}=await import(V+"firebase-auth.js");
-const {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc,query,where,onSnapshot,serverTimestamp}=await import(V+"firebase-firestore.js");
+const {getFirestore,collection,doc,getDoc,getDocs,limit,orderBy,setDoc,addDoc,deleteDoc,query,where,onSnapshot,serverTimestamp}=await import(V+"firebase-firestore.js");
 const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
 const db=getFirestore(app);
@@ -55,10 +64,22 @@ const CLIENT="982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleuserconte
 const $=id=>document.getElementById(id);
 const low=s=>(s||"").toLowerCase().trim();
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=async()=>{try{await fn()}catch(e){alert("Failed: "+(e.code||e.message))}};return b};
+const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=async()=>{try{await fn()}catch(e){toast("Failed: "+(e.code||e.message))}};return b};
 let me,members=[],names={},isMod=false,posts=[],stop,showMem=false;
 const open=new Set(),cache=new Map();
-let server="";
+let server="",size=20,filter=null,memories=[],notes=[],unsub=[];
+function dialog(content,buttons){const d=el("div","","shade"),box=el("div","","dlg"),row=el("div","","row");
+  const link=String(content).match(/https:\/\/\S+/);box.append(el("div",link?"Setup needed: tap to create the index":content));
+  if(link){const a=el("a","Open Firebase");a.href=link[0];a.target="_blank";box.append(a)}
+  box.append(row);d.append(box);document.body.append(d);
+  return new Promise(ok=>buttons.forEach(([t,v,c])=>row.append(btn(t,()=>{d.remove();ok(v)},c))));}
+const toast=m=>dialog(m,[["OK",true,"main"]]),ask=m=>dialog(m,[["Cancel",false],["Yes",true,"main"]]);
+let wait;
+function busy(t){wait?.remove();wait=null;if(!t)return;wait=el("div","","shade");const b=el("div","","dlg");b.append(el("div","","spin"),el("div",t));wait.append(b);document.body.append(wait)}
+function viewer(url){const t=el("div","","top"),a=el("a","\u2b07 Download"),img=el("img");a.href=url;a.download="family-photo.jpg";a.className="main";a.style.cssText="padding:8px 14px;border-radius:18px;text-decoration:none";
+  t.append(btn("\u2715",()=>$("viewer").hidden=true),el("span","","grow"),a);img.src=url;$("viewer").replaceChildren(t,img);$("viewer").hidden=false}
+function view(p){open.add(p.id);const t=el("div","","top");t.append(btn("\u2190",()=>$("view").hidden=true),el("b","Post"));$("view").replaceChildren(t,card(p,true));$("view").hidden=false}
+function notify(p,text){if(p.author!==me)addDoc(collection(db,"soc_notifs",p.author,"items"),{from:me,post:p.id,text,at:Date.now(),read:false}).catch(()=>{})}
 async function call(path,init={}){
   const r=await fetch(server+path,{...init,headers:{Authorization:"Bearer "+await auth.currentUser.getIdToken()}});
   if(!r.ok)throw new Error((await r.text())||r.status);
@@ -72,13 +93,13 @@ async function shrink(file){
 function photo(post,id){
   const box=el("div","Loading\u2026");
   if(!cache.has(id)){const u=call("/photo?post="+post+"&id="+id).then(r=>r.blob()).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}));cache.set(id,u);u.catch(()=>cache.delete(id))}
-  cache.get(id).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";box.replaceChildren(x)}).catch(()=>box.textContent="Could not load file");
+  cache.get(id).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>{e.stopPropagation();viewer(m.url)};if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";box.replaceChildren(x)}).catch(()=>box.textContent="Could not load file");
   return box;
 }
 $("ws").onclick=async()=>{
   const url=$("wurl").value.trim().replace(/\/+$/,"");
-  if(!url.startsWith("https://"))return alert("Enter the full https:// address");
-  try{await setDoc(doc(db,"soc_roles","_worker"),{url});server=url;alert("Saved")}catch(e){alert("Failed: "+e.code)}
+  if(!url.startsWith("https://"))return toast("Enter the full https:// address");
+  try{await setDoc(doc(db,"soc_roles","_worker"),{url});server=url;toast("Saved")}catch(e){toast("Failed: "+e.code)}
 };
 
 /* login */
@@ -95,10 +116,10 @@ async function finishLogin(){
 }
 $("in").onclick=login;
 $("out").onclick=()=>signOut(auth);
-try{await finishLogin()}catch(e){alert("Login failed: "+(e.code||e.message))}
+try{await finishLogin()}catch(e){toast("Login failed: "+(e.code||e.message))}
 
 onAuthStateChanged(auth,async user=>{
-  stop?.();$("app").hidden=$("bell").hidden=true;$("feed").replaceChildren();
+  stop?.();$("app").hidden=true;unsub.forEach(f=>f());$("feed").replaceChildren();
   $("in").hidden=!!user;$("out").hidden=!user;
   if(!user){$("msg").textContent="Family members, please log in.";return}
   me=low(user.email);
@@ -124,49 +145,65 @@ async function setup(){
   server=(await getDoc(doc(db,"soc_roles","_worker"))).data()?.url||"";$("wurl").value=server;
   $("date").value=new Date().toLocaleDateString("en-CA");
   $("msg").textContent="";$("app").hidden=false;
-  stop=onSnapshot(query(collection(db,"soc_posts"),where("audience","array-contains-any",["all",me])),s=>{
-    posts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.date.localeCompare(a.date)||(b.at?.seconds||0)-(a.at?.seconds||0));
-    render();
-  },e=>$("msg").textContent="Could not load posts: "+e.code);
+  $("myav").replaceChildren(avatar(me));$("out").hidden=false;load();
 }
+const seeAll=()=>where("audience","array-contains-any",["all",me]);
+const sorted=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.date.localeCompare(a.date)||(b.at?.seconds||0)-(a.at?.seconds||0));
+function load(){
+  stop?.();unsub.forEach(f=>f());
+  const fail=e=>toast(e.message);
+  stop=onSnapshot(query(collection(db,"soc_posts"),seeAll(),orderBy("date","desc"),limit(size)),s=>{posts=sorted(s);$("more").hidden=s.size<size;render()},fail);
+  const md=new Date().toLocaleDateString("en-CA").slice(5);
+  getDocs(query(collection(db,"soc_posts"),seeAll(),where("md","==",md))).then(s=>memories=sorted(s).filter(p=>p.date.slice(0,4)<String(new Date().getFullYear()))).catch(fail);
+  unsub=[onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;badge("nc",notes.filter(d=>!d.data().read).length)},fail),
+    onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>badge("mc",s.docs.filter(d=>d.data().last&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length))];
+}
+function badge(id,n){$(id).textContent=n;$(id).hidden=!n}
+function panel(title,items){const t=el("div","","top");t.append(btn("\u2190",()=>$("view").hidden=true),el("b",title));$("view").replaceChildren(t,...(items.length?items:[el("p","Nothing here yet.","box")]));$("view").hidden=false}
+$("more").onclick=()=>{size+=20;load()};
+$("msgs").onclick=()=>location.href="chat.html";
+$("menu").onclick=()=>$("side").hidden=false;
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>$(b.dataset.x).hidden=true);
+$("compose").onclick=()=>$("editor").hidden=false;
+$("addph").onclick=()=>{$("editor").hidden=false;$("files").click()};
+$("mine").onclick=()=>{$("side").hidden=true;filter=p=>p.author===me;render()};
+$("home").onclick=()=>{$("side").hidden=true;filter=null;render()};
+$("memb").onclick=()=>{$("side").hidden=true;panel("On this day",memories.map(p=>card(p,true)))};
+$("find").onclick=()=>{const i=el("input","","wide");i.placeholder="Search loaded posts";panel("Search",[i]);const out=el("div");$("view").lastChild.after(out);
+  i.oninput=()=>{const q=low(i.value);out.replaceChildren(...(q?posts.filter(p=>low(p.text+" "+names[p.author]).includes(q)):[]).map(p=>card(p,true)))};i.focus()};
+$("bell").onclick=()=>panel("Notifications",[...memories.map(p=>btn("\ud83d\udd70\ufe0f A memory from "+p.date,()=>view(p),"box wide")),...notes.map(d=>{const n=d.data();
+  return btn((n.read?"":"\ud83d\udd35 ")+(names[n.from]||n.from)+" "+n.text,async()=>{setDoc(d.ref,{read:true},{merge:true});const x=await getDoc(doc(db,"soc_posts",n.post));if(x.exists())view({id:x.id,...x.data()})},"box wide")})]);
 
 $("who").onchange=()=>$("pick").hidden=$("who").value!=="some";
 $("send").onclick=async()=>{
   const text=$("text").value.trim(),date=$("date").value,who=$("who").value;
   const files=[...$("files").files];
-  if((!text&&!files.length)||!date)return alert("Write something and pick a date");
+  if((!text&&!files.length)||!date)return toast("Write something and pick a date");
   const chosen=[...$("pick").querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
-  if(who==="some"&&!chosen.length)return alert("Choose at least one person");
+  if(who==="some"&&!chosen.length)return toast("Choose at least one person");
   const audience=who==="all"?["all"]:who==="me"?[me]:[me,...chosen];
   $("send").disabled=true;
   try{
     if(files.length&&!server)throw new Error("The admin has not set the photo server URL");
     if(files.some(f=>f.type.startsWith("video/")&&f.size>90e6))throw new Error("Each video must be under 90 MB");
     const photos=[];
-    for(const f of files)photos.push(await(await call("/upload",{method:"POST",body:f.type.startsWith("video/")?f:await shrink(f)})).text());
-    await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos,at:serverTimestamp()});$("text").value="";$("files").value=""}
-  catch(e){alert("Post failed: "+(e.code||e.message))}
-  $("send").disabled=false;
+    for(const f of files)busy("Uploading "+(photos.length+1)+" of "+files.length+"\u2026"),photos.push(await(await call("/upload",{method:"POST",body:f.type.startsWith("video/")?f:await shrink(f)})).text());
+    await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos,at:serverTimestamp()});$("text").value="";$("files").value="";$("editor").hidden=true}
+  catch(e){toast("Post failed: "+(e.code||e.message))}
+  $("send").disabled=false;busy();
 };
 $("as").onclick=async()=>{
   try{
     const role=$("ar").value;
     for(const a of $("am").value.split(","))await(role?setDoc(doc(db,"soc_roles",a),{role}):deleteDoc(doc(db,"soc_roles",a)));
-    alert("Saved");
-  }catch(e){alert("Failed: "+e.code)}
+    toast("Saved");
+  }catch(e){toast("Failed: "+e.code)}
 };
 
-/* feed */
-$("bell").onclick=()=>{showMem=!showMem;render()};
 document.addEventListener("click",()=>document.querySelectorAll(".menu").forEach(m=>m.hidden=true));
 function render(){
-  const today=new Date().toLocaleDateString("en-CA");
-  const mem=posts.filter(p=>p.md===today.slice(5)&&p.date<today.slice(0,4));
-  $("bell").hidden=!mem.length;$("bell").textContent="\ud83d\udd14 "+mem.length;
-  $("mems").hidden=!showMem||!mem.length;
-  $("mems").replaceChildren(el("h3","On this day"),...mem.map(p=>card(p,true)));
   const drafts={};document.querySelectorAll("[data-d]").forEach(i=>drafts[i.dataset.d]=i.value);
-  $("feed").replaceChildren(...posts.map(p=>card(p)));
+  $("feed").replaceChildren(...posts.filter(filter||(()=>true)).map(p=>card(p)));
   document.querySelectorAll("[data-d]").forEach(i=>i.value=drafts[i.dataset.d]||"");
 }
 function avatar(mail,small){
@@ -185,7 +222,7 @@ function card(p,isMem){
     const dots=el("button","\u22ef","dots");dots.ariaLabel="Post options";
     dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
     if(mine)menu.append(btn("\u270f\ufe0f Edit post",edit));
-    menu.append(btn("\ud83d\uddd1\ufe0f Delete post",async()=>{if(confirm("Delete this post?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
+    menu.append(btn("\ud83d\uddd1\ufe0f Delete post",async()=>{if(await ask("Delete this post?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
     w.append(dots,menu);head.append(w);
   }
   function edit(){
@@ -200,7 +237,7 @@ function card(p,isMem){
   async function reacts(pick){
     const all=(await getDocs(rref)).docs,my=all.find(d=>d.id===me)?.data().e;
     sum.textContent=all.length?[...new Set(all.map(d=>d.data().e))].join("")+" "+all.length:"";
-    const set=async e=>{await(e?setDoc(doc(rref,me),{e}):deleteDoc(doc(rref,me)));await reacts()};
+    const set=async e=>{await(e?setDoc(doc(rref,me),{e}):deleteDoc(doc(rref,me)));if(e)notify(p,"reacted "+e+" to your post");await reacts()};
     if(pick)bar.replaceChildren(...["\ud83d\udc4d","\u2764\ufe0f","\ud83d\ude02","\ud83d\ude2e","\ud83d\ude22"].map(e=>btn(e,()=>set(e))));
     else bar.replaceChildren(btn((my||"\ud83d\udc4d")+" Like",()=>my?set():reacts(true),my?"on":""),btn("\ud83d\udcac Comment",()=>input.focus()));
   }
@@ -209,18 +246,19 @@ function card(p,isMem){
     const all=open.has(p.id),rows=(all?docs:docs.slice(-2)).map(d=>{
       const x=d.data(),r=el("div","","cm"),col=el("div"),bub=el("div","","bub");
       bub.append(el("b",names[x.author]||x.author),el("div",x.text));col.append(bub);
-      if(x.author===me||isMod)col.append(btn("Delete",async()=>{if(confirm("Delete this comment?")){await deleteDoc(d.ref);await comments()}},"link"));
+      if(x.author===me||isMod)col.append(btn("Delete",async()=>{if(await ask("Delete this comment?")){await deleteDoc(d.ref);await comments()}},"link"));
       r.append(avatar(x.author,true),col);return r});
     if(!all&&docs.length>2)rows.unshift(btn("View all "+docs.length+" comments",async()=>{open.add(p.id);await comments()},"link"));
     list.replaceChildren(...rows);
   }
   const send=btn("\u27a4",async()=>{
     const text=input.value.trim();if(!text)return;input.value="";
-    await addDoc(cref,{author:me,text,at:Date.now()});await comments()});
+    await addDoc(cref,{author:me,text,at:Date.now()});notify(p,"commented on your post");await comments()});
   send.ariaLabel="Send comment";input.onkeydown=e=>{if(e.key==="Enter")send.click()};
   const foot=el("div","","row");foot.append(avatar(me,true),input,send);
   c.append(head,body,...(p.photos||[]).map(id=>photo(p.id,id)),sum,bar,list,foot);
   reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
+  body.onclick=()=>{if(!isMem&&!body.querySelector("textarea"))view(p)};
   return c;
 }
 </script>
