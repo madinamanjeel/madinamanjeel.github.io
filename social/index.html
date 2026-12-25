@@ -29,6 +29,7 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
   <div id="mems" hidden></div>
   <div class="box">
     <textarea id="text" rows="2" placeholder="What's on your mind?"></textarea>
+    <input type="file" id="files" accept="image/*,video/*" multiple aria-label="Add photos or videos">
     <div class="row wrap"><input type="date" id="date">
       <select id="who"><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select>
       <span class="grow"></span><button id="send" class="main">Post</button></div>
@@ -36,6 +37,7 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
   </div>
   <div class="box" id="adm" hidden><b>Member roles</b>
     <div class="row wrap"><select id="am"></select><select id="ar"><option value="">Member</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><button id="as">Save</button></div>
+    <div class="row wrap"><input id="wurl" class="grow" placeholder="Photo server URL"><button id="ws">Save URL</button></div>
   </div>
   <div id="feed"></div>
 </div>
@@ -55,7 +57,29 @@ const low=s=>(s||"").toLowerCase().trim();
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=async()=>{try{await fn()}catch(e){alert("Failed: "+(e.code||e.message))}};return b};
 let me,members=[],names={},isMod=false,posts=[],stop,showMem=false;
-const open=new Set();
+const open=new Set(),cache=new Map();
+let server="";
+async function call(path,init={}){
+  const r=await fetch(server+path,{...init,headers:{Authorization:"Bearer "+await auth.currentUser.getIdToken()}});
+  if(!r.ok)throw new Error((await r.text())||r.status);
+  return r;
+}
+async function shrink(file){
+  const img=await createImageBitmap(file),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(ok,"image/jpeg",.82));
+}
+function photo(post,id){
+  const box=el("div","Loading\u2026");
+  if(!cache.has(id)){const u=call("/photo?post="+post+"&id="+id).then(r=>r.blob()).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}));cache.set(id,u);u.catch(()=>cache.delete(id))}
+  cache.get(id).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";box.replaceChildren(x)}).catch(()=>box.textContent="Could not load file");
+  return box;
+}
+$("ws").onclick=async()=>{
+  const url=$("wurl").value.trim().replace(/\/+$/,"");
+  if(!url.startsWith("https://"))return alert("Enter the full https:// address");
+  try{await setDoc(doc(db,"soc_roles","_worker"),{url});server=url;alert("Saved")}catch(e){alert("Failed: "+e.code)}
+};
 
 /* login */
 function login(){
@@ -97,6 +121,7 @@ async function setup(){
     const l=el("label"),c=el("input");c.type="checkbox";c.value=m.mails.join(",");l.append(c," "+m.name);return l}));
   $("am").replaceChildren(...members.map(m=>{const o=el("option",m.name);o.value=m.mails.join(",");return o}));
   $("adm").hidden=me!==ADMIN;
+  server=(await getDoc(doc(db,"soc_roles","_worker"))).data()?.url||"";$("wurl").value=server;
   $("date").value=new Date().toLocaleDateString("en-CA");
   $("msg").textContent="";$("app").hidden=false;
   stop=onSnapshot(query(collection(db,"soc_posts"),where("audience","array-contains-any",["all",me])),s=>{
@@ -108,13 +133,19 @@ async function setup(){
 $("who").onchange=()=>$("pick").hidden=$("who").value!=="some";
 $("send").onclick=async()=>{
   const text=$("text").value.trim(),date=$("date").value,who=$("who").value;
-  if(!text||!date)return alert("Write something and pick a date");
+  const files=[...$("files").files];
+  if((!text&&!files.length)||!date)return alert("Write something and pick a date");
   const chosen=[...$("pick").querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
   if(who==="some"&&!chosen.length)return alert("Choose at least one person");
   const audience=who==="all"?["all"]:who==="me"?[me]:[me,...chosen];
   $("send").disabled=true;
-  try{await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,at:serverTimestamp()});$("text").value=""}
-  catch(e){alert("Post failed: "+e.code)}
+  try{
+    if(files.length&&!server)throw new Error("The admin has not set the photo server URL");
+    if(files.some(f=>f.type.startsWith("video/")&&f.size>90e6))throw new Error("Each video must be under 90 MB");
+    const photos=[];
+    for(const f of files)photos.push(await(await call("/upload",{method:"POST",body:f.type.startsWith("video/")?f:await shrink(f)})).text());
+    await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos,at:serverTimestamp()});$("text").value="";$("files").value=""}
+  catch(e){alert("Post failed: "+(e.code||e.message))}
   $("send").disabled=false;
 };
 $("as").onclick=async()=>{
@@ -188,7 +219,7 @@ function card(p,isMem){
     await addDoc(cref,{author:me,text,at:Date.now()});await comments()});
   send.ariaLabel="Send comment";input.onkeydown=e=>{if(e.key==="Enter")send.click()};
   const foot=el("div","","row");foot.append(avatar(me,true),input,send);
-  c.append(head,body,sum,bar,list,foot);
+  c.append(head,body,...(p.photos||[]).map(id=>photo(p.id,id)),sum,bar,list,foot);
   reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
   return c;
 }
