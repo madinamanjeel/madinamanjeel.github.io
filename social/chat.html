@@ -16,17 +16,18 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 .list button{display:block;width:100%;text-align:left;background:var(--c);border-radius:0;border-bottom:1px solid var(--l);padding:12px}
 #msgs{padding:8px 12px 80px}.m{max-width:80%;margin:4px 0;width:fit-content}.m.me{margin-left:auto}.m.me .bub{background:var(--p);color:#fff}.m .bub{white-space:pre-wrap}
 #form{position:fixed;bottom:0;left:0;right:0;max-width:600px;margin:auto;background:var(--c);padding:8px}
+#msgs img,#msgs video{display:block;max-width:100%;border-radius:12px}#form label{cursor:pointer;padding:8px}
 </style></head><body>
 <header><button id="back" aria-label="Back">&#8592;</button><h1 id="title">Messages</h1></header>
 <main><p id="msg">Loading&hellip;</p>
 <div id="home" hidden><div class="box"><button id="new" class="main">New chat</button>
 <div id="maker" hidden><div id="pick"></div><input id="gname" placeholder="Group name (for 2 or more people)"> <button id="start" class="main">Start</button></div></div>
 <div id="chats" class="list"></div></div>
-<div id="room" hidden><div id="msgs"></div><div id="form" class="row"><input id="text" class="grow" placeholder="Message"><button id="send" class="main">Send</button></div></div>
+<div id="room" hidden><div id="msgs"></div><div id="form" class="row"><label>&#128206;<input type="file" id="file" accept="image/*,video/*" hidden></label><input id="text" class="grow" placeholder="Message"><button id="send" class="main">Send</button></div></div>
 </main>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
-const [{initializeApp},{initializeAuth,onAuthStateChanged,indexedDBLocalPersistence,browserLocalPersistence},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocsFromCache,getDoc,getDocFromCache,collection,doc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limitToLast,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+const [{initializeApp},{initializeAuth,onAuthStateChanged,indexedDBLocalPersistence,browserLocalPersistence},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocsFromCache,getDoc,getDocFromServer,setDoc,getDocFromCache,collection,doc,getDocs,addDoc,updateDoc,deleteDoc,query,where,orderBy,limitToLast,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
 const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -39,27 +40,80 @@ async function fast(ref){
 const $=id=>document.getElementById(id),low=s=>(s||"").toLowerCase().trim();
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const fail=e=>{$("msg").textContent="Error: "+(e.code||e.message)};
+function layers(){const L=[];if(cur)L.push(home);if(!$("maker").hidden)L.push(()=>$("maker").hidden=true);return L}
+let depth=0,skip=false;
+function sync(){if(skip)return;const n=layers().length;while(depth<n)history.pushState({d:++depth},"");if(depth>n){skip=true;const k=n-depth;depth=n;history.go(k)}}
+addEventListener("popstate",()=>{if(skip){skip=false;return sync()}if(depth){depth--;layers()[0]?.()}sync()});
+new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+const C=crypto.subtle,RSA={name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const gcm=()=>({name:"AES-GCM",iv:crypto.getRandomValues(new Uint8Array(12))});
+let priv,server="";const nodes=new Map();
+// automatic key, no password: kept where only its owner's login can read it
+async function unlock(){
+  const pubRef=doc(db,"soc_keys",me),secRef=doc(db,"soc_keys",me,"private","k");
+  let sec=(await getDoc(secRef).catch(()=>null))?.data();
+  if(!sec?.priv)sec=(await getDocFromServer(secRef)).data();
+  if(!sec?.priv){const pair=await C.generateKey(RSA,true,["encrypt","decrypt"]);
+    sec={pub:b64(await C.exportKey("spki",pair.publicKey)),priv:b64(await C.exportKey("pkcs8",pair.privateKey))};
+    await setDoc(secRef,sec)}
+  priv=await C.importKey("pkcs8",un(sec.priv),RSA,false,["decrypt"]);
+  await setDoc(pubRef,{pub:sec.pub});
+}
+async function call(path,init={}){const r=await fetch(server+path,{...init,headers:{...init.headers,Authorization:"Bearer "+await auth.currentUser.getIdToken()}});if(!r.ok)throw new Error(await r.text()||r.status);return r}
+function row(id,d){
+  const x=d.data(),own=x.from===me,r=el("div","","m"+(own?" me":"")),b=el("div",x.text||"\u2026","bub");
+  r.append(el("small",(own?"":(names[x.from]||x.from)+" \u00b7 ")+new Date(x.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})),b);
+  if(own){const del=el("button","Delete","link");del.onclick=()=>{if(confirm("Delete this message?"))deleteDoc(d.ref).catch(fail)};r.append(del)}
+  if(x.data)(async()=>{
+    const key=await C.decrypt({name:"RSA-OAEP"},priv,un(x.keys[me])).then(k=>C.importKey("raw",k,"AES-GCM",false,["decrypt"]));
+    const m=JSON.parse(new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(x.iv)},key,un(x.data))));
+    b.textContent=m.t;b.hidden=!m.t;
+    if(!x.file)return;
+    const note=el("small","Loading file\u2026");r.append(note);
+    const enc=await(await call("/chatfile?chat="+id+"&msg="+d.id+"&id="+x.file)).arrayBuffer();
+    const url=URL.createObjectURL(new Blob([await C.decrypt({name:"AES-GCM",iv:un(x.fiv)},key,enc)],{type:m.type})),video=m.type.startsWith("video/");
+    const v=el(video?"video":"img"),a=el("a","\u2b07 Download");v.src=url;if(video)v.controls=true;a.href=url;a.download="family-"+x.at+(video?".mp4":".jpg");
+    note.replaceWith(v,a);
+  })().catch(()=>{b.hidden=false;b.textContent="\ud83d\udd12 Cannot open this message"});
+  return r;
+}
+async function send(){
+  const text=$("text").value.trim(),f=$("file").files[0],id=cur;if((!text&&!f)||!id||$("send").disabled)return;
+  $("send").disabled=true;
+  try{
+    if(f&&f.size>50e6)throw new Error("File must be under 50 MB");
+    const to=chats.find(c=>c.id===id)?.members||(await getDoc(doc(db,"soc_chats",id))).data().members;
+    const pubs=await Promise.all(to.map(async m=>[m,(await getDoc(doc(db,"soc_keys",m))).data()?.pub]));
+    const have=pubs.filter(p=>p[1]),mineAll=mine();
+    const missing=members.filter(p=>!p.mails.includes(me)&&p.mails.some(m=>to.includes(m))&&!have.some(h=>p.mails.includes(h[0])));
+    if(!have.some(h=>!mineAll.includes(h[0])))throw new Error("The other person has not opened Messages yet");
+    if(missing.length&&!confirm(missing.map(p=>p.name).join(", ")+" will not be able to read this. Send anyway?"))throw new Error("Not sent");
+    const key=await C.generateKey({name:"AES-GCM",length:256},true,["encrypt"]),raw=await C.exportKey("raw",key),keys={};
+    for(const [m,p] of have)keys[m]=b64(await C.encrypt({name:"RSA-OAEP"},await C.importKey("spki",un(p),RSA,false,["encrypt"]),raw));
+    const a=gcm(),at=Date.now(),msg={from:me,at,keys,iv:b64(a.iv),data:b64(await C.encrypt(a,key,new TextEncoder().encode(JSON.stringify({t:text,type:f?.type||""}))))};
+    if(f){if(!server)throw new Error("Photo server URL is not set");const fa=gcm();$("send").textContent="\u2026";
+      msg.file=await(await call("/upload",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:await C.encrypt(fa,key,await f.arrayBuffer())})).text();msg.fiv=b64(fa.iv)}
+    await addDoc(collection(db,"soc_chats",id,"messages"),msg);
+    await updateDoc(doc(db,"soc_chats",id),{last:{by:me,t:"\ud83d\udd12 Message"},lastAt:at});
+    $("text").value="";$("file").value="";$("text").placeholder="Message";
+  }catch(e){alert(e.code||e.message)}
+  $("send").disabled=false;$("send").textContent="Send";
+}
 let me,members=[],names={},chats=[],cur,stopList,stopRoom;
 const title=c=>c.group?c.name:[...new Set(c.members.filter(m=>!mine(c).includes(m)).map(m=>names[m]||m))].join(", ");
 const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
 function home(){stopRoom?.();cur=null;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Messages"}
-$("back").onclick=()=>cur?home():location.href="./";
+$("back").onclick=()=>cur||!$("maker").hidden?history.back():location.href="./";
 function room(id,name){
   stopRoom?.();cur=id;localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
   stopRoom=onSnapshot(query(collection(db,"soc_chats",id,"messages"),orderBy("at"),limitToLast(100)),s=>{
-    $("msgs").replaceChildren(...s.docs.map(d=>{
-      const x=d.data(),own=x.from===me,r=el("div","","m"+(own?" me":"")),b=el("div",x.text,"bub");
-      r.append(el("small",(own?"":(names[x.from]||x.from)+" \u00b7 ")+new Date(x.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})),b);
-      if(own)b.onclick=()=>{if(confirm("Delete this message?"))deleteDoc(d.ref).catch(fail)};
-      return r}));
+    $("msgs").replaceChildren(...s.docs.map(d=>nodes.get(d.id)||nodes.set(d.id,row(id,d)).get(d.id)));
     scrollTo(0,document.body.scrollHeight);localStorage.setItem("seen_"+id,Date.now());
   },fail);
 }
-$("send").onclick=async()=>{
-  const text=$("text").value.trim(),id=cur;if(!text||!id)return;$("text").value="";
-  try{const at=Date.now();await addDoc(collection(db,"soc_chats",id,"messages"),{from:me,text,at});await updateDoc(doc(db,"soc_chats",id),{last:text.slice(0,60),lastAt:at})}
-  catch(e){$("text").value=text;alert("Not sent: "+e.code)}
-};
+$("send").onclick=send;
+$("file").onchange=()=>$("text").placeholder=$("file").files[0]?.name||"Message";
 $("text").onkeydown=e=>{if(e.key==="Enter")$("send").click()};
 $("new").onclick=()=>$("maker").hidden=!$("maker").hidden;
 $("start").onclick=async()=>{
@@ -75,7 +129,7 @@ $("start").onclick=async()=>{
   }catch(e){alert("Could not start chat: "+e.code)}
 };
 onAuthStateChanged(auth,async user=>{
-  stopList?.();home();
+  stopList?.();home();$("home").hidden=true;
   if(!user){$("home").hidden=true;$("msg").textContent="Please log in on the home page first.";return}
   me=low(user.email);
   try{
@@ -83,9 +137,11 @@ onAuthStateChanged(auth,async user=>{
     members.forEach(m=>m.mails.forEach(a=>names[a]=m.name));
     $("pick").replaceChildren(...members.flatMap((m,i)=>{if(m.mails.includes(me))return[];const l=el("label"),c=el("input");c.type="checkbox";c.value=i;l.append(c," "+m.name);return[l]}));
     $("msg").textContent="";
+    await unlock();$("home").hidden=!!cur;
+    server=(await getDoc(doc(db,"soc_roles","_worker"))).data()?.url||"";
     stopList=onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>{
       chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.lastAt-a.lastAt);
-      $("chats").replaceChildren(...chats.map(c=>{const b=el("button");b.append(el("b",title(c)),el("br"),el("small",c.last||"No messages yet"));b.onclick=()=>room(c.id,title(c));return b}));
+      $("chats").replaceChildren(...chats.map(c=>{const b=el("button");b.append(el("b",title(c)),el("br"),el("small",c.last?.t||c.last||"No messages yet"));b.onclick=()=>room(c.id,title(c));return b}));
     },fail);
   }catch(e){fail(e)}
 });
