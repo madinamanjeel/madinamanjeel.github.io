@@ -131,13 +131,19 @@ async function menu(id,d,r){
 }
 function hold(node,fn){let t;const stop=()=>clearTimeout(t),go=()=>{stop();if(!document.querySelector(".shade"))fn()};
   node.onpointerdown=()=>t=setTimeout(go,500);node.onpointerup=node.onpointerleave=node.onpointercancel=node.onpointermove=stop;node.oncontextmenu=e=>{e.preventDefault();go()}}
-let me,members=[],names={},chats=[],cur,stopList,stopRoom;
+history.scrollRestoration="manual";
+async function push(title,body){const a=window.AndroidDownloader;
+  if(a?.showMedicineNotification)return a.showMedicineNotification(title,body);
+  if(window.Notification?.permission!=="granted")return;
+  const r=await navigator.serviceWorker?.getRegistration();r?r.showNotification(title,{body}):new Notification(title,{body})}
+function once(key,title,body,at=Date.now()){if(at<Date.now()-864e5||localStorage.getItem("p_"+key))return;localStorage.setItem("p_"+key,1);push(title,body).catch(()=>{})}
+let listY=0,me,members=[],names={},chats=[],cur,stopList,stopRoom;
 const title=c=>c.group?c.name:[...new Set(c.members.filter(m=>!mine(c).includes(m)).map(m=>names[m]||m))].join(", ");
 const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
-function home(){stopRoom?.();cur=null;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Messages"}
+function home(){stopRoom?.();cur=null;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Messages";scrollTo(0,listY)}
 $("back").onclick=()=>cur||!$("maker").hidden?history.back():location.href="./";
 function room(id,name){
-  stopRoom?.();cur=id;states={};shown=[];nodes.clear();localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
+  if(!cur)listY=scrollY;stopRoom?.();cur=id;states={};shown=[];nodes.clear();localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
   let docs=[],down=true;
   const draw=()=>{
     const gone=states[me]?.hidden||[];
@@ -199,7 +205,7 @@ onAuthStateChanged(auth,async user=>{
     stopList=onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>{
       chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.lastAt-a.lastAt);
       $("chats").replaceChildren(...chats.map(c=>{const b=el("button"),p=el("small","\u2026");b.append(el("b",title(c)),el("br"),p);b.onclick=()=>room(c.id,title(c));preview(c,p).catch(()=>p.textContent="Message");
-        if(c.last?.by&&c.last.by!==me&&cur!==c.id)mark(c.id,{d:c.lastAt});return b}));
+        if(c.last?.by&&c.last.by!==me&&cur!==c.id){mark(c.id,{d:c.lastAt});if(c.lastAt>+(localStorage.getItem("seen_"+c.id)||0))once(c.id+c.lastAt,"New message",(names[c.last.by]||c.last.by)+" sent you a message",c.lastAt)}return b}));
       if(to){const x=to;to="";history.replaceState(null,"",location.pathname);direct(x)}
     },fail);
   }catch(e){fail(e)}
