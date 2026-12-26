@@ -20,6 +20,7 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 .shade{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center;padding:24px}.dlg{background:var(--c);border-radius:22px;border-top:5px solid var(--p);padding:22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 16px 48px #0007;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:18px}.dlg .row button{flex:1;padding:11px}
 #msgs .m{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.m small{display:block}.tick{text-align:right;color:var(--m);letter-spacing:-3px;padding-right:4px}.tick.seen{color:#1da1f2}.dlg .row{flex-direction:column;align-items:stretch}
 *{-webkit-tap-highlight-color:transparent}
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable="true"],[contenteditable="true"] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style></head><body>
 <header><button id="back" aria-label="Back">&#8592;</button><h1 id="title">Messages</h1></header>
 <main><p id="msg">Loading&hellip;</p>
@@ -119,7 +120,7 @@ function reached(id,at,k){const own=mine(),to=(chats.find(c=>c.id===id)?.members
 function ticks(id){for(const [r,x] of shown)if(x.from===me){const seen=reached(id,x.at,"s"),got=seen||reached(id,x.at,"d"),t=r.querySelector(".tick");t.textContent=got?"\u2713\u2713":"\u2713";t.classList.toggle("seen",seen)}}
 async function menu(id,d,r){
   const x=d.data(),own=x.from===me,f=r.file,text=r.querySelector(".bub").textContent;
-  const c=await dialog("Message",[...(f?[["Save","save","main"]]:text?[["Copy","copy","main"]]:[]),["Delete","del"],["Cancel"]]);
+  const c=await dialog("Message",[...(f?[["Save","save","main"]]:[]),...(text?[["Copy","copy","main"]]:[]),["Delete","del"],["Cancel"]]);
   if(c==="save"){const a=el("a");a.href=f.url;a.download=f.name;a.click()}
   if(c==="copy")navigator.clipboard?.writeText(text);
   if(c!=="del")return;
