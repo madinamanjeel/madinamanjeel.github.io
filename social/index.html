@@ -27,12 +27,14 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
 #editor{z-index:11}
 .shade{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center;padding:24px}.dlg{background:var(--c);border-radius:22px;border-top:5px solid var(--p);padding:22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 16px 48px #0007;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:18px}.dlg .row button{flex:1;padding:11px}
 .ed{outline:0;min-height:30vh;font-size:18px;padding:10px 0;overflow-wrap:anywhere}.ed:empty:before{content:attr(data-ph);color:var(--m)}.tb button{min-width:42px}
+.cover{height:110px;margin:-12px -12px 0;background:linear-gradient(#8b8d91,#d8dadf)}.pf .av.big{margin:-64px auto 0;border:4px solid var(--c);display:grid;object-fit:cover}.cam{display:inline-block;width:40px;height:40px;line-height:40px;padding:0;border-radius:50%;background:#e4e6eb;margin:-36px 0 0 90px;position:relative;cursor:pointer}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;text-align:left}.info{text-align:left;line-height:2}.friends{display:flex;gap:10px;overflow-x:auto}.friends button{flex:0 0 76px;background:none;padding:0;font-size:13px}.friends .av{width:72px;height:72px;margin:0 auto 4px;display:grid;object-fit:cover}.tabs{display:flex;gap:6px;margin-top:14px}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}.grid>div img{width:100%;aspect-ratio:1;object-fit:cover}
 </style>
 
 </head>
 <body>
 <header><button id="menu" class="ic" aria-label="Menu">&#9776;</button><h1>Our Family</h1><button id="find" class="ic" aria-label="Search">&#128269;</button><button id="bell" class="ic" aria-label="Notifications">&#128276;<b id="nc" hidden></b></button><button id="msgs" class="ic" aria-label="Messages">&#128172;<b id="mc" hidden></b></button></header>
-<div id="side" class="full" hidden><div class="top"><button data-x="side">&#10005;</button><b>Menu</b></div><div class="box"><button id="home">&#127968; Home</button><button id="mine">&#128221; Timeline</button><button id="prof">&#128100; Profile</button><button id="pages">&#128196; Pages</button><button id="groups">&#128106; Groups</button><button id="memb">&#128368;&#65039; Memories</button><a href="chat.html"><button>&#128101; Group chats</button></a>  <div class="box" id="adm" hidden><b>Member roles</b>
+<div id="side" class="full" hidden><div class="top"><button data-x="side">&#10005;</button><b>Menu</b></div><div class="box"><button id="home">&#127968; Home</button><button id="mine">&#128221; Timeline</button><button id="pages">&#128196; Pages</button><button id="groups">&#128106; Groups</button><button id="memb">&#128368;&#65039; Memories</button>  <div class="box" id="adm" hidden><b>Member roles</b>
     <div class="row wrap"><select id="am"></select><select id="ar"><option value="">Member</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><button id="as">Save</button></div>
     <div class="row wrap"><input id="wurl" class="grow" placeholder="Photo server URL"><button id="ws">Save URL</button></div>
   </div>
@@ -219,10 +221,9 @@ $("menu").onclick=()=>$("side").hidden=false;
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>$(b.dataset.x).hidden=true);
 $("compose").onclick=()=>(target=null,tools(),$("editor").hidden=false);
 $("addph").onclick=()=>{target=null;tools();$("editor").hidden=false;$("files").click()};
-$("mine").onclick=()=>{$("side").hidden=true;filter=p=>p.author===me;render();sync()};
 $("home").onclick=()=>{$("side").hidden=true;filter=null;render();sync()};
 $("memb").onclick=()=>{panel("On this day",memories.map(p=>card(p,true)))};
-$("prof").onclick=()=>profile(me);
+$("mine").onclick=()=>profile(me);
 const myMails=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
 const picks=skip=>members.filter(m=>!m.mails.some(a=>skip.includes(a))).map(m=>{const l=el("label"),c=el("input");c.type="checkbox";c.value=m.mails.join(",");l.append(c," "+m.name);return l});
 const ticked=box=>[...box.querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
@@ -270,8 +271,8 @@ async function openSpace(x){
 $("pages").onclick=()=>spaces("page");
 $("groups").onclick=()=>spaces("group");
 document.addEventListener("click",e=>{if(!$("side").hidden&&!e.target.closest("#side,.shade")){e.preventDefault();e.stopPropagation();$("side").hidden=true}},true);
-for(const id of ["memb","prof","pages","groups"])$(id).addEventListener("click",()=>$("side").hidden=true);
-document.querySelector('a[href="chat.html"]').onclick=e=>{e.preventDefault();depth=0;$("side").hidden=true;location.replace("chat.html")};
+for(const id of ["memb","mine","pages","groups"])$(id).addEventListener("click",()=>$("side").hidden=true);
+
 async function findPerson(mail,box){
   if(!mail.includes("@")||mail===me)return toast("Type another person\u2019s full email");
   const d=await getDoc(doc(db,"soc_dir",mail));
@@ -338,22 +339,48 @@ function avatar(mail,small){
   if(m?.photo){const i=el("img","",cls);i.src=m.photo;i.alt="";i.onerror=()=>i.replaceWith(el("span",m.name[0],cls));return i}
   return el("span",(names[mail]||mail)[0].toUpperCase(),cls);
 }
-async function profile(mail){
-  const m=members.find(x=>x.mails.includes(mail)),t=tree.find(x=>x.id===m?.id)||{},box=el("div","","box"),face=avatar(mail);
-  const self=mail===me||!!m?.mails.includes(me),ref=doc(db,"soc_info",self?me:mail);
+// every post by this person that the viewer is allowed to see
+async function postsBy(mails){
+  const all=await Promise.all(mails.map(a=>getDocs(query(collection(db,"soc_posts"),where("author","==",a),
+    ...(a===me?[]:[where("audience","array-contains-any",guest?["all","friends"]:["all",me,"friends"])]))).then(sorted)
+    .catch(()=>posts.filter(p=>p.author===a))));
+  return all.flat().filter(p=>!p.space).sort(newest);
+}
+async function profile(mail,editing){
+  const m=members.find(x=>x.mails.includes(mail)),t=tree.find(x=>x.id===m?.id)||{},mails=m?.mails||[mail];
+  const self=mail===me||mails.includes(me),ref=doc(db,"soc_info",self?me:mail);
   const saved=(await getDoc(ref).catch(()=>null))?.data()||{};
-  face.className+=" big";box.style.textAlign="center";box.append(face,el("h2",m?.name||names[mail]||mail));
   const list=v=>[].concat(v||[]),named=a=>a.map(x=>x.name).join(", ");
-  const fields=[["about","About"],["born","Born",t.dob],["married","Married",t.marr],["parents","Parents",named(tree.filter(x=>list(t.parentId).includes(x.id)))],
-    ["spouse","Spouse",named(tree.filter(x=>list(t.spouseId).includes(x.id)||(t.id&&list(x.spouseId).includes(t.id))))],
-    ["children","Children",named(tree.filter(x=>t.id&&list(x.parentId).includes(t.id)))],["lives","Lives in"],["work","Work"],["study","Education"],["phone","Phone"]]
-    .map(([k,label,def])=>({k,label,v:saved[k]??def??""}));
-  fields.forEach(f=>f.v&&box.append(el("div",f.label+": "+f.v)));
-  if(self){const l=el("label","\ud83d\udcf7 Change profile picture","main"),f=el("input");f.type="file";f.accept="image/*";f.hidden=true;l.style.cssText="border-radius:18px;margin:12px 0;cursor:pointer";
-    f.onchange=()=>f.files[0]&&crop(URL.createObjectURL(f.files[0]));l.append(f);
-    box.append(l,btn("\u270f\ufe0f Edit info",()=>{const form=el("div","","box"),inputs=fields.map(x=>{const i=el("input");i.value=x.v;i.style.width="100%";form.append(el("small",x.label),i);return[x.k,i]});
-      form.append(btn("Save",async()=>{await setDoc(ref,Object.fromEntries(inputs.map(([k,i])=>[k,i.value.trim()])));await profile(me)},"main"));box.replaceWith(form)}))}
-  panel("Profile",[box]);
+  const spouses=tree.filter(x=>list(t.spouseId).includes(x.id)||(t.id&&list(x.spouseId).includes(t.id)));
+  const parents=tree.filter(x=>list(t.parentId).includes(x.id)),kids=tree.filter(x=>t.id&&list(x.parentId).includes(t.id));
+  const fields=[["about","\u2139\ufe0f","About"],["lives","\ud83d\udccd","Lives in"],["from","\ud83c\udfe0","From"],["spouse","\ud83d\udc9e","Married to",named(spouses)],["study","\ud83c\udf93","Studied at"],["work","\ud83d\udcbc","Works at"],
+    ["born","\ud83c\udf82","Born",t.dob],["married","\ud83d\udc8d","Married on",t.marr],["parents","\ud83d\udc6a","Parents",named(parents)],["children","\ud83e\uddd2","Children",named(kids)],["phone","\ud83d\udcde","Phone"]]
+    .map(([k,icon,label,def])=>({k,icon,label,v:saved[k]??def??""}));
+  const title=m?.name||names[mail]||mail;
+  if(editing){const form=el("div","","box"),inputs=fields.map(x=>{const i=el("input");i.value=x.v;i.style.width="100%";form.append(el("small",x.label),i);return[x.k,i]});
+    form.append(btn("Save",async()=>{await setDoc(ref,Object.fromEntries(inputs.map(([k,i])=>[k,i.value.trim()])));await profile(me)},"main"),btn("Cancel",()=>profile(me)));
+    return panel("Edit profile",[form])}
+  const mine=await postsBy(mails);
+  const head=el("div","","box pf"),face=avatar(mail);face.className+=" big";head.style.textAlign="center";head.append(el("div","","cover"),face);
+  if(self){const l=el("label","\ud83d\udcf7","cam"),f=el("input");f.type="file";f.accept="image/*";f.hidden=true;f.onchange=()=>f.files[0]&&crop(URL.createObjectURL(f.files[0]));l.title="Change profile picture";l.append(f);head.append(l)}
+  const rel=[...new Set([...spouses,...parents,...kids])].map(x=>members.find(y=>y.id===x.id)).filter(Boolean);
+  const people=self?[...rel,...friends.filter(f=>f.status==="accepted").map(f=>({name:names[other(f)],mails:[other(f)]}))]:rel;
+  head.append(el("h2",title),el("small",people.length+(self?" friends and family":" family")));
+  if(self)head.append(btn("\u270f\ufe0f Edit profile",()=>profile(me,true),"main grow"));
+  const body=el("div"),tabs=el("div","","tabs");
+  const all=()=>{
+    const about=el("div","","box"),sec=(a,b)=>{const d=el("div","","sec");d.append(el("b",a));if(b)d.append(b);return d};
+    const rows=el("div","","info"),show=every=>rows.replaceChildren(...fields.filter(f=>f.v&&(every||["lives","from","spouse","study"].includes(f.k))).map(f=>el("div",f.icon+" "+f.label+" "+f.v)));
+    show(false);about.append(sec("At a glance",btn("See all",()=>self?profile(me,true):show(true),"link")),rows);
+    if(people.length){const row=el("div","","friends");people.forEach(p=>{const b=el("button");b.append(avatar(p.mails[0]||""),el("div",p.name));b.onclick=()=>p.mails[0]&&profile(p.mails[0]);row.append(b)});about.append(sec("Friends"),row)}
+    about.append(sec("All posts"));
+    if(self)about.append(btn("What\u2019s on your mind?",()=>{target=null;tools();$("editor").hidden=false},"box grow"));
+    body.replaceChildren(about,...mine.map(p=>card(p,true)));
+  };
+  const photos=()=>{const g=el("div","","grid");mine.forEach(p=>(p.photos||[]).forEach(id=>g.append(photo(p,id,true))));body.replaceChildren(g.childElementCount?g:el("p","No photos yet","box"))};
+  tabs.append(btn("All",all),btn("Photos",photos));if(self&&!guest)tabs.append(btn("Memories",()=>$("memb").click()));
+  head.append(tabs);all();
+  panel(self?"Timeline":title,[head,body]);
 }
 let pic,px=0,py=0,last;
 function draw(){const c=$("cv"),k=c.width/Math.min(pic.width,pic.height)*$("zm").value,w=pic.width*k,h=pic.height*k;
