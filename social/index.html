@@ -42,6 +42,8 @@ button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .bar.fb{display:grid;grid-template-columns:auto auto auto 1fr;justify-content:stretch;justify-items:start;column-gap:24px;padding-inline:0}.bar.fb>button{width:auto;margin:0;padding:8px 0;justify-content:flex-start}.bar.fb>.vw{grid-column:4;justify-self:end;margin:0}
 .menu.react{width:max-content;max-width:100%;justify-content:flex-start;gap:2px}.react button{flex:none;width:44px;height:44px;padding:0;margin:0;text-align:center}
 h1 img{height:36px;display:block}
+.bar.fb,.bar.fb *,.acts,.acts *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html{scroll-behavior:smooth}.cm+div input{scroll-margin:80px 0}
 </style>
 
 </head>
@@ -494,7 +496,7 @@ function holdable(b,tap,long){let t,held=false;const stop=()=>clearTimeout(t);b.
   b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{e.stopPropagation();stop();if(held){held=false;return}closePickers();tap()}}
 function picker(before,choose){closePickers();const m=el("div","","menu react");EMOJI.forEach(e=>m.append(btn(e,()=>{m.remove();choose(e)})));before.before(m)}
 function card(p,isMem){
-  const likeB=stat("like"),comB=stat("comment",()=>input.focus()),shareB=stat("share",()=>share(p)),eye=stat("eye");let liked=()=>{};
+  const likeB=stat("like",()=>{}),comB=stat("comment",()=>input.focus()),shareB=stat("share",()=>share(p)),eye=stat("eye");let liked=()=>{};
   const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div","","text"),sum=el("small"),bar=el("div","","bar fb"),list=el("div");
   if(p.html)body.append(...clean(p.html));else body.textContent=p.text;
   const seen=p.space?"\ud83d\udc65 Page or group":p.audience.includes("public")?"\ud83c\udf10 Everyone":p.audience.includes("circle")?"\u2b55 Only Circle":p.audience.includes("friends")?"\ud83d\udc65 Friends":p.audience.includes("all")?"\u2b55 Only Circle":p.audience.length===1?"\ud83d\udd12 Only me":"\ud83d\udc65 Selected";
@@ -545,7 +547,10 @@ function card(p,isMem){
       const load=async()=>{const q=(await getDocs(refs)).docs;my=q.find(v=>v.id===me)?.data().e;like.textContent=my?my+" Liked":"Like";like.classList.toggle("on",!!my);
         total.textContent=q.length?[...new Set(q.map(v=>v.data().e))].join("")+" "+q.length:""};
       holdable(like,()=>set(my?null:"\ud83d\udc4d"),()=>picker(acts,set));load().catch(()=>{});
-      acts.append(like,btn("Reply",()=>{replyTo={id:reply?x.parent:d.id,author:x.author};input.placeholder="Reply to "+name;cancel.hidden=false;r.after(write);input.focus()}));
+      acts.append(like,btn("Reply",()=>{replyTo={id:reply?x.parent:d.id,author:x.author};input.placeholder="Reply to "+name;cancel.hidden=false;r.after(write);
+        // open the keyboard without a jump, then glide only if the box is hidden
+        const show=()=>write.scrollIntoView({block:"nearest",behavior:"smooth"});
+        input.focus({preventScroll:true});window.visualViewport?.addEventListener("resize",show,{once:true});setTimeout(show,350)}));
       if(x.author===me||isMod)acts.append(btn("Delete",async()=>{if(await ask("Delete this comment?")){await deleteDoc(d.ref);await comments()}}));
       acts.append(total);col.append(bub,acts);r.append(avatar(x.author,true),col);return r};
     const rows=shown.flatMap(d=>[make(d),...docs.filter(c=>c.data().parent===d.id).map(c=>make(c,true))]);
