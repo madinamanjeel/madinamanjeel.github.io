@@ -3276,7 +3276,33 @@ a{text-decoration:none;color:inherit}
     }
   };
 
+  // অ্যাপ বন্ধ থাকলেও বাজার জন্য আগামী ৭ দিনের অ্যালার্ম অ্যাপকে দিয়ে রাখা
+  let lastReminderJson = "";
+  function syncNativeReminders() {
+    if (!window.AndroidDownloader?.scheduleReminders) return false;
+    if (!currentUser || !allMedicines.length) return true;
+    const me = currentUser.email.toLowerCase().trim(), mine = x => (x.userEmail || "").toLowerCase().trim() === me;
+    const pad = v => String(v).padStart(2, "0"), list = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i);
+      const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      allMedicines.filter(mine).forEach(m => {
+        if ((m.start && date < m.start) || (m.end && date > m.end) || !isCycleDay(m, date)) return;
+        (m.times || []).forEach(hm => {
+          const at = new Date(`${date}T${hm}:00`).getTime();
+          if (!(at > Date.now()) || allHistory.some(h => mine(h) && h.medId === m.id && h.time === hm && h.date === date)) return;
+          list.push({ id: `${m.id}_${date}_${hm}`, at, title: `ওষধ খাওয়ার সময় হয়েছে: ${m.name}`,
+            body: `ডোজ: ${m.dose || 'নির্ধারিত পরিমাণ'} (${m.meal || 'After meal'}) · সময়: ${hm}` });
+        });
+      });
+    }
+    const json = JSON.stringify(list.sort((a, b) => a.at - b.at).slice(0, 200));
+    if (json !== lastReminderJson) { lastReminderJson = json; window.AndroidDownloader.scheduleReminders(json); }
+    return true;
+  }
+
   function checkAndTriggerUserNotifications() {
+    if (syncNativeReminders()) return;
     if (!currentUser) return;
     const loggedInEmail = currentUser.email.toLowerCase().trim();
     const dateStr = todayDate();
