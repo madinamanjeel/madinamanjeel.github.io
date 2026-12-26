@@ -41,9 +41,10 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
 button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .bar.fb{display:grid;grid-template-columns:auto auto auto 1fr;justify-content:stretch;justify-items:start;column-gap:24px;padding-inline:0}.bar.fb>button{width:auto;margin:0;padding:8px 0;justify-content:flex-start}.bar.fb>.vw{grid-column:4;justify-self:end;margin:0}
 .menu.react{width:max-content;max-width:100%;justify-content:flex-start;gap:2px}.react button{flex:none;width:44px;height:44px;padding:0;margin:0;text-align:center}
-h1 img{height:36px;display:block}
+h1 img{height:26px;display:block}
 .bar.fb,.bar.fb *,.acts,.acts *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html{scroll-behavior:smooth}.cm+div input{scroll-margin:80px 0}
+.dlg .row{flex-wrap:wrap}
 </style>
 
 </head>
@@ -542,7 +543,17 @@ function card(p,isMem){
     const make=(d,reply)=>{
       const x=d.data(),r=el("div","",reply?"cm reply":"cm"),col=el("div"),bub=el("div","","bub"),acts=el("div","","acts");
       const name=names[x.author]||x.author,refs=collection(d.ref,"reactions"),like=el("button","Like");let my;
-      bub.append(el("b",name),el("div",x.text));const total=el("small");
+      const body=el("div",x.text);bub.append(el("b",name),body);if(x.edited)bub.append(el("small","Edited"));
+      // press and hold a comment: edit your own; delete your own or any on your post
+      const own=x.author===me,canDelete=own||p.author===me||isMod;
+      const edit=()=>{const i=el("input"),row=el("div","","row wrap");i.value=x.text;i.style.width="100%";
+        row.append(i,btn("Cancel",()=>row.replaceWith(body)),btn("Save",async()=>{const text=i.value.trim();if(!text)return;
+          try{await setDoc(d.ref,{text,edited:true},{merge:true});await comments()}catch(e){toast(e.code)}},"main"));body.replaceWith(row);i.focus({preventScroll:true})};
+      holdable(bub,()=>{},async()=>{
+        const c=await dialog("Comment",[...(own?[["Edit","edit","main"]]:[]),...(canDelete?[["Delete","del"]]:[]),["Copy","copy"],["Cancel"]]);
+        if(c==="edit")edit();
+        if(c==="copy")navigator.clipboard?.writeText(x.text);
+        if(c==="del"&&await ask("Delete this comment?"))try{await deleteDoc(d.ref);await comments()}catch(e){toast(e.code)}});const total=el("small");
       const set=async e=>{try{await(e?setDoc(doc(refs,me),{e}):deleteDoc(doc(refs,me)));if(e)tell(x.author,p.id,"reacted "+e+" to your comment");await load()}catch(err){toast(err.code)}};
       const load=async()=>{const q=(await getDocs(refs)).docs;my=q.find(v=>v.id===me)?.data().e;like.textContent=my?my+" Liked":"Like";like.classList.toggle("on",!!my);
         total.textContent=q.length?[...new Set(q.map(v=>v.data().e))].join("")+" "+q.length:""};
@@ -551,7 +562,6 @@ function card(p,isMem){
         // open the keyboard without a jump, then glide only if the box is hidden
         const show=()=>write.scrollIntoView({block:"nearest",behavior:"smooth"});
         input.focus({preventScroll:true});window.visualViewport?.addEventListener("resize",show,{once:true});setTimeout(show,350)}));
-      if(x.author===me||isMod)acts.append(btn("Delete",async()=>{if(await ask("Delete this comment?")){await deleteDoc(d.ref);await comments()}}));
       acts.append(total);col.append(bub,acts);r.append(avatar(x.author,true),col);return r};
     const rows=shown.flatMap(d=>[make(d),...docs.filter(c=>c.data().parent===d.id).map(c=>make(c,true))]);
     if(!all&&tops.length>2)rows.unshift(btn("View all "+docs.length+" comments",async()=>{open.add(p.id);await comments()},"link"));
