@@ -40,7 +40,7 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
     <div class="row wrap"><select id="am"></select><select id="ar"><option value="">Member</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><button id="as">Save</button></div>
     <div class="row wrap"><input id="wurl" class="grow" placeholder="Photo server URL"><button id="ws">Save URL</button></div>
   </div>
-<button id="out" hidden>&#128682; Log out</button></div></div>
+<button id="pn">&#128276; Enable notifications</button><button id="out" hidden>&#128682; Log out</button></div></div>
 <main>
 <p id="msg">Loading&hellip;</p>
 <button id="in" class="main" hidden>Log in with Google</button>
@@ -50,7 +50,7 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
   <div id="editor" class="full" hidden><div class="top"><button data-x="editor">&#10005;</button><b class="grow">Create post</b><button id="send" class="main">Post</button></div><div class="box"><div id="tb" class="row"></div><div id="text" class="ed" contenteditable="true" data-ph="What's on your mind?"></div>
     <div class="row"><label class="ic tool" title="Photo or video">&#128247;<input type="file" id="files" accept="image/*,video/*" multiple hidden><b id="fc" hidden></b></label>
     <label class="ic tool" title="Date">&#128197;<input type="date" id="date"></label>
-    <label class="ic tool" title="Privacy"><span id="whoi">&#127760;</span><select id="who"><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select></label><small id="info" hidden></small></div>
+    <label class="ic tool" title="Privacy"><span id="whoi">&#127760;</span><select id="who"><option value="circle" selected>Only Circle</option><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select></label><small id="info" hidden></small></div>
     <div id="pick" hidden></div>
   </div></div>
   <div id="feed"></div><button id="more" style="display:block;margin:12px auto">Load more</button>
@@ -69,6 +69,12 @@ async function fast(ref){
   try{const c=await(isDoc?getDocFromCache(ref):getDocsFromCache(ref));if(isDoc||!c.empty){(isDoc?getDoc(ref):getDocs(ref)).catch(()=>{});return c}}catch(e){}
   return isDoc?getDoc(ref):getDocs(ref);
 }
+history.scrollRestoration="manual";
+async function push(title,body){const a=window.AndroidDownloader;
+  if(a?.showMedicineNotification)return a.showMedicineNotification(title,body);
+  if(window.Notification?.permission!=="granted")return;
+  const r=await navigator.serviceWorker?.getRegistration();r?r.showNotification(title,{body}):new Notification(title,{body})}
+function once(key,title,body,at=Date.now()){if(at<Date.now()-864e5||localStorage.getItem("p_"+key))return;localStorage.setItem("p_"+key,1);push(title,body).catch(()=>{})}
 const ADMIN="madina.manjeel@gmail.com";
 const CLIENT="982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
 const $=id=>document.getElementById(id);
@@ -80,7 +86,7 @@ const open=new Set(),cache=new Map();
 function layers(){const L=[],d=document.querySelector(".shade button"),m=document.querySelector(".menu:not([hidden])");
   if(d)L.push(()=>d.click());if(m)L.push(()=>m.hidden=true);
   for(const id of ["crop","viewer","editor","view","side"])if(!$(id).hidden){
-    if(id==="view")for(let n=0;n<vstack.length;n++)L.push(()=>{const x=vstack.pop();vkey=x.key;$("view").replaceChildren(...x.nodes)});
+    if(id==="view")for(let n=0;n<vstack.length;n++)L.push(()=>{const x=vstack.pop();vkey=x.key;$("view").replaceChildren(...x.nodes);$("view").scrollTop=x.top});
     L.push(()=>$(id).hidden=true)}
   if(filter)L.push(()=>{filter=null;render()});return L}
 let depth=0,skip=false;
@@ -184,9 +190,9 @@ async function setup(){
   $("msg").textContent="";$("app").hidden=false;tools();
   if(!guest)await getDocs(collection(db,"soc_dir")).then(q=>q.forEach(d=>{if(d.data().name!==d.id)names[d.id]=d.data().name})).catch(()=>{});
   for(const id of ["pages","groups","memb","addph"])$(id).hidden=guest;$("files").closest("label").hidden=guest;
-  $("myav").replaceChildren(avatar(me));$("out").hidden=false;load();
+  $("myav").replaceChildren(avatar(me));$("out").hidden=false;window.AndroidDownloader?.registerUserEmail?.(me);load();
 }
-const seeAll=()=>where("audience","array-contains-any",["all",me]);
+const seeAll=()=>where("audience","array-contains-any",["all","circle",me]);
 const newest=(a,b)=>b.date.localeCompare(a.date)||(b.at?.seconds||0)-(a.at?.seconds||0);
 const sorted=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort(newest);
 const fposts=new Map(),fsubs=new Map();
@@ -194,36 +200,40 @@ let muted=new Set();const muteRef=()=>doc(db,"soc_keys",me,"private","unfollow")
 function merge(){posts=[...new Map([famPosts,...fposts.values()].flat().map(p=>[p.id,p])).values()].filter(p=>!muted.has(p.author)).sort(newest);render()}
 const other=f=>f.users.find(u=>u!==me);
 const incoming=()=>friends.filter(f=>f.status==="pending"&&f.to===me);
-const bell=()=>badge("nc",notes.filter(d=>!d.data().read).length+incoming().length+waiting().length);
+const memKey=()=>"mem_"+new Date().toLocaleDateString("en-CA");
+const bell=()=>badge("nc",notes.filter(d=>!d.data().read).length+incoming().length+waiting().length+(memories.length&&!localStorage.getItem(memKey())?1:0));
 async function person(mail){if(!names[mail])names[mail]=(await getDoc(doc(db,"soc_dir",mail))).data()?.name||mail}
+async function meet(mail){await person(mail).catch(()=>{});if(!profiles[mail])profiles[mail]=(await getDoc(doc(db,"soc_profiles",mail)).catch(()=>null))?.data()||{}}
 async function onFriends(s){
   friends=s.docs.map(d=>({id:d.id,...d.data()}));
-  await Promise.all(friends.map(f=>person(other(f)).catch(()=>{})));bell();
+  await Promise.all(friends.map(f=>person(other(f)).catch(()=>{})));bell();for(const f of incoming())once("f"+f.id,"Friend request",names[other(f)]+" sent you a friend request");
   const ok=friends.filter(f=>f.status==="accepted").map(other);
   for(const [f,off] of fsubs)if(!ok.includes(f)&&!(guest&&f===me)){off();fsubs.delete(f);fposts.delete(f)}
   for(const f of guest?[me,...ok]:ok)if(!fsubs.has(f)){
     getDoc(doc(db,"soc_profiles",f)).then(d=>{if(d.exists()){profiles[f]=d.data();render()}}).catch(()=>{});
-    fsubs.set(f,onSnapshot(query(collection(db,"soc_posts"),where("author","==",f),...(f===me?[]:[where("audience","array-contains-any",["all","friends"])])),q=>{fposts.set(f,sorted(q));merge()},()=>{}))}
+    fsubs.set(f,onSnapshot(query(collection(db,"soc_posts"),where("author","==",f),...(f===me?[]:[where("audience","array-contains-any",["all","friends","circle"])])),q=>{fposts.set(f,sorted(q));merge()},()=>{}))}
   merge();
 }
 function load(){
   stop?.();unsub.forEach(f=>f());fsubs.forEach(f=>f());fsubs.clear();fposts.clear();famPosts=[];memories=[];psubs.forEach(f=>f());psubs.clear();spaceMap.clear();
   const fail=e=>toast(e.message);
-  stop=guest?null:onSnapshot(query(collection(db,"soc_posts"),seeAll(),orderBy("date","desc"),limit(size)),s=>{famPosts=sorted(s);$("more").hidden=s.size<size;merge()},fail);if(guest)$("more").hidden=true;
+  stop=onSnapshot(query(collection(db,"soc_posts"),guest?where("audience","array-contains","public"):seeAll(),orderBy("date","desc"),limit(size)),async s=>{const list=sorted(s);if(guest)await Promise.all(list.map(p=>meet(p.author)));famPosts=list;$("more").hidden=s.size<size;merge()},fail);
   const md=new Date().toLocaleDateString("en-CA").slice(5);
-  if(!guest)getDocs(query(collection(db,"soc_posts"),seeAll(),where("md","==",md))).then(s=>memories=sorted(s).filter(p=>p.date.slice(0,4)<String(new Date().getFullYear()))).catch(fail);
+  if(!guest)getDocs(query(collection(db,"soc_posts"),seeAll(),where("md","==",md))).then(s=>{memories=sorted(s).filter(p=>p.date.slice(0,4)<String(new Date().getFullYear()));bell();if(memories.length)once(memKey(),"Memories",memories.length+" memories from this day")}).catch(fail);
   const spaceSub=guest?null:onSnapshot(collection(db,"soc_spaces"),onSpaces,fail);
-  unsub=[()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell()},fail),
+  unsub=[()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();for(const d of notes){const n=d.data();if(!n.read)once(d.id,"Our Family",(names[n.from]||n.from)+" "+n.text,n.at)}},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
-    onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
+    onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))once(d.id+c.lastAt,"New message",(names[by]||by)+" sent you a message",c.lastAt)}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
 }
 function delivered(d){const c=d.data();if(c.last?.by&&c.last.by!==me&&c.lastAt>+(localStorage.getItem("dl_"+d.id)||0))
   setDoc(doc(db,"soc_chats",d.id,"state",me),{d:c.lastAt},{merge:true}).then(()=>localStorage.setItem("dl_"+d.id,c.lastAt)).catch(()=>{})}
 function badge(id,n){$(id).textContent=n;$(id).hidden=!n}
 let vstack=[],vkey="";
-function panel(title,items,key=title){const v=$("view"),t=el("div","","top"),i=vstack.findIndex(x=>x.key===key);
-  if(v.hidden)vstack=[];else if(i>=0)vstack.length=i;else if(vkey!==key)vstack.push({key:vkey,nodes:[...v.childNodes]});
-  vkey=key;t.append(btn("\u2190",()=>history.back()),el("b",title,"grow"));v.replaceChildren(t,...(items.length?items:[el("p","Nothing here yet.","box")]));v.hidden=false}
+function panel(title,items,key=title){const v=$("view"),t=el("div","","top"),i=vstack.findIndex(x=>x.key===key),y=i>=0?vstack[i].top:!v.hidden&&vkey===key?v.scrollTop:0;
+  if(v.hidden)vstack=[];else if(i>=0)vstack.length=i;else if(vkey!==key)vstack.push({key:vkey,nodes:[...v.childNodes],top:v.scrollTop});
+  vkey=key;t.append(btn("\u2190",()=>history.back()),el("b",title,"grow"));v.replaceChildren(t,...(items.length?items:[el("p","Nothing here yet.","box")]));v.hidden=false;v.scrollTop=y}
+$("pn").onclick=async()=>{if(!window.AndroidDownloader&&await window.Notification?.requestPermission()!=="granted")return toast("Notifications are not allowed here");await push("Our Family","Notifications are on")};
+$("bell").addEventListener("click",()=>{localStorage.setItem(memKey(),1);bell()});
 $("more").onclick=()=>{size+=20;load()};
 $("msgs").onclick=()=>location.href="chat.html";
 $("menu").onclick=()=>$("side").hidden=false;
@@ -306,7 +316,7 @@ $("bell").onclick=()=>panel("Notifications",[...waiting().map(x=>btn(x.requests.
   ...friends.filter(f=>f.status==="accepted"&&f.from===me).map(f=>el("div",names[other(f)]+" accepted your friend request","box")),...memories.map(p=>btn("\ud83d\udd70\ufe0f A memory from "+p.date,()=>view(p),"box wide")),...notes.map(d=>{const n=d.data();
   return btn((n.read?"":"\ud83d\udd35 ")+(names[n.from]||n.from)+" "+n.text,async()=>{setDoc(d.ref,{read:true},{merge:true});const x=await getDoc(doc(db,"soc_posts",n.post));if(x.exists())view({id:x.id,...x.data()})},"box wide")})]);
 
-function tools(){const w=$("who");$("pick").hidden=w.value!=="some";$("whoi").textContent={all:"🌐",me:"🔒",some:"👥"}[w.value];$("info").textContent=$("date").value+" · "+w.selectedOptions[0].text;badge("fc",$("files").files.length);$("who").closest("label").hidden=guest||!!target;if(target){$("pick").hidden=true;$("info").textContent=$("date").value+" · "+target.name}}
+function tools(){const w=$("who");$("pick").hidden=w.value!=="some";$("whoi").textContent={all:"🌐",circle:"⭕",me:"🔒",some:"👥"}[w.value];$("info").textContent=$("date").value+" · "+w.selectedOptions[0].text;badge("fc",$("files").files.length);$("who").closest("label").hidden=guest||!!target;if(target){$("pick").hidden=true;$("info").textContent=$("date").value+" · "+target.name}}
 $("who").onchange=$("date").onchange=$("files").onchange=tools;
 $("date").onclick=()=>{try{$("date").showPicker()}catch(e){}};
 $("send").onclick=async()=>{
@@ -315,7 +325,7 @@ $("send").onclick=async()=>{
   if((!text&&!files.length)||!date)return toast("Write something and pick a date");
   const chosen=[...$("pick").querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
   if(!target&&who==="some"&&!chosen.length)return toast("Choose at least one person");
-  const to=target,audience=guest?["friends"]:to?["space:"+to.id]:who==="all"?["all"]:who==="me"?[me]:[me,...chosen];
+  const to=target,audience=guest?["friends"]:to?["space:"+to.id]:who==="all"?["all","public"]:who==="circle"?["circle"]:who==="me"?[me]:[me,...chosen];
   $("send").disabled=true;
   try{
     if(files.length&&!server)throw new Error("The admin has not set the photo server URL");
@@ -335,7 +345,9 @@ $("as").onclick=async()=>{
 };
 
 document.addEventListener("click",()=>document.querySelectorAll(".menu").forEach(m=>m.hidden=true));
+let backY=+sessionStorage.getItem("y");addEventListener("pagehide",()=>sessionStorage.setItem("y",scrollY));
 function render(){
+  if(backY&&posts.length)setTimeout(()=>{scrollTo(0,backY);backY=0});
   const drafts={};document.querySelectorAll("[data-d]").forEach(i=>drafts[i.dataset.d]=i.value);
   $("feed").replaceChildren(...posts.filter(filter||(()=>true)).map(p=>card(p)));
   document.querySelectorAll("[data-d]").forEach(i=>i.value=drafts[i.dataset.d]||"");
@@ -351,7 +363,8 @@ function avatar(mail,small){
 // every post by this person that the viewer is allowed to see
 async function postsBy(mails){
   const all=await Promise.all(mails.map(a=>getDocs(query(collection(db,"soc_posts"),where("author","==",a),
-    ...(a===me?[]:[where("audience","array-contains-any",guest?["all","friends"]:["all",me,"friends"])]))).then(sorted)
+    ...(a===me?[]:[where("audience","array-contains-any",guest?["all","friends","circle"]:["all","circle",me,"friends"])]))).then(sorted)
+    .catch(()=>getDocs(query(collection(db,"soc_posts"),where("author","==",a),where("audience","array-contains","public"))).then(sorted))
     .catch(()=>posts.filter(p=>p.author===a))));
   return all.flat().filter(p=>!p.space).sort(newest);
 }
@@ -425,7 +438,7 @@ $("tb").replaceWith(toolbar());
 function card(p,isMem){
   const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div","","text"),sum=el("small"),bar=el("div","","bar"),list=el("div");
   if(p.html)body.append(...clean(p.html));else body.textContent=p.text;
-  const seen=p.space?"\ud83d\udc65 Page or group":p.audience.includes("friends")?"\ud83d\udc65 Friends":p.audience.includes("all")?"\ud83c\udf10 Everyone":p.audience.length===1?"\ud83d\udd12 Only me":"\ud83d\udc65 Selected";
+  const seen=p.space?"\ud83d\udc65 Page or group":p.audience.includes("public")?"\ud83c\udf10 Everyone":p.audience.includes("circle")?"\u2b55 Only Circle":p.audience.includes("friends")?"\ud83d\udc65 Friends":p.audience.includes("all")?"\u2b55 Only Circle":p.audience.length===1?"\ud83d\udd12 Only me":"\ud83d\udc65 Selected";
   who.append(el("b",names[p.author]||p.author),el("br"),el("small",new Date(p.date+"T00:00").toLocaleDateString("en-GB",{dateStyle:"long"})+"  "+seen));
   const sp=p.space&&spaceMap.get(p.space),asPage=sp?.type==="page";
   const face=asPage?el("span",sp.name[0].toUpperCase(),"av"):avatar(p.author);face.onclick=who.onclick=()=>asPage?openSpace(sp):profile(p.author);
@@ -459,6 +472,7 @@ function card(p,isMem){
   }
   async function comments(){
     const docs=(await getDocs(cref)).docs.sort((a,b)=>a.data().at-b.data().at);
+    if(guest)await Promise.all(docs.map(d=>meet(d.data().author)));
     const all=open.has(p.id),rows=(all?docs:docs.slice(-2)).map(d=>{
       const x=d.data(),r=el("div","","cm"),col=el("div"),bub=el("div","","bub");
       bub.append(el("b",names[x.author]||x.author),el("div",x.text));col.append(bub);
