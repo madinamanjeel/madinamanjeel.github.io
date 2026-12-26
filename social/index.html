@@ -34,6 +34,8 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
 .sec .link{color:var(--p);font-size:15px}.wide{display:block;width:calc(100% - 16px);margin:8px;text-align:left;border-radius:16px;box-shadow:0 1px 6px #0002;padding:14px;border-left:4px solid var(--p)}
 .about>div{background:var(--f);border-radius:14px;padding:10px 14px;margin:8px 0;border-left:4px solid var(--p)}.quote{border:1px solid var(--l);border-radius:14px;padding:10px;margin:8px 0}
 .person{display:flex;gap:12px;align-items:center;width:calc(100% - 16px);margin:6px 8px;background:var(--c);border-radius:16px;padding:10px;text-align:left}.tags{display:flex;gap:6px;flex-wrap:wrap}
+.bar.fb{gap:24px;align-items:center}.fb button,.fb .vw{flex:none;display:flex;gap:6px;align-items:center;background:none;color:var(--m);padding:8px 0;font-weight:600}.fb .vw{margin-left:auto}.fb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.dlg textarea,.dlg select{width:100%;margin-top:12px;text-align:left}.dlg textarea{min-height:130px;border-radius:14px}
 </style>
 
 </head>
@@ -456,7 +458,7 @@ function toolbar(){const t=el("div","","row tb");for(const [label,cmd,val] of [[
   b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=()=>document.execCommand(cmd,false,val);t.append(b)}return t}
 $("tb").replaceWith(toolbar());
 function tell(mail,id,text){if(mail!==me)addDoc(collection(db,"soc_notifs",mail,"items"),{from:me,post:id,text,at:Date.now(),read:false}).catch(()=>{})}
-function tagged(text,id,audience){for(const m of members)if(text.includes("@"+m.name)&&(audience.some(a=>a==="circle"||a==="all")||m.mails.some(a=>audience.includes(a))))tell(m.mails[0],id,"tagged you")}
+function tagged(text,id,audience){for(const m of members)if(text.includes("@"+m.name)&&(audience.some(a=>a==="circle"||a==="all")||m.mails.some(a=>audience.includes(a))))m.mails.forEach(a=>tell(a,id,"tagged you"))}
 function mention(f){const box=el("div","","tags");f.addEventListener("input",()=>{
   const sel=getSelection(),field=f.value!==undefined,node=field?null:sel.anchorNode,end=field?f.selectionStart:sel.anchorOffset;
   const q=(field?f.value:node?.nodeType===3?node.data:"").slice(0,end).match(/@([^@\n]{0,20})$/);
@@ -464,13 +466,21 @@ function mention(f){const box=el("div","","tags");f.addEventListener("input",()=
     b.onclick=()=>{const t="@"+m.name+" ",from=end-q[0].length;if(field)f.setRangeText(t,from,end,"end");else{node.replaceData(from,q[0].length,t);sel.collapse(node,from+t.length)}box.replaceChildren()};return b}):[]))});
   return box}
 $("text").after(mention($("text")));
-async function share(p){const i=el("input");i.placeholder="Say something (optional)";const answer=dialog("Share to your timeline (Only Circle)",[["Cancel"],["Share",true,"main"]]);
-  document.querySelector(".shade .dlg .row").before(i);if(!await answer)return;const date=new Date().toLocaleDateString("en-CA");
-  await addDoc(collection(db,"soc_posts"),{author:me,text:i.value.trim(),date,md:date.slice(5),audience:[guest?"friends":"circle"],photos:[],shared:p.shared||p.id,at:serverTimestamp()});toast("Shared")}
+const ICON={like:"M7 10v10H4V10zM7 10l4-7c2 0 3 1 2 4l-1 3h6c2 0 3 1 2 3l-2 6c0 1-1 1-2 1H7",comment:"M12 4c5 0 9 3 9 8s-4 8-9 8c-1 0-3 0-4-1l-4 2 1-4c-1-1-2-3-2-5 0-5 4-8 9-8z",
+  share:"M14 5l7 7-7 7v-4c-5 0-8 1-11 5 0-6 4-11 11-11z",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z"};
+function stat(name,fn){const b=fn?btn("",fn):el("span","","vw");b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+ICON[name]+'"/></svg>';b.append(el("span"));b.ariaLabel=name;return b}
+const count=(node,n)=>node.lastChild.textContent=n||"";
+async function share(p){const i=el("textarea"),w=el("select"),id=p.shared||p.id;i.placeholder="Say something about this (optional)";
+  for(const [v,t] of guest?[["friends","Friends"]]:[["circle","\u2b55 Only Circle"],["all","\ud83c\udf10 Everyone"],["me","\ud83d\udd12 Only me"]]){const o=el("option",t);o.value=v;w.append(o)}
+  const answer=dialog("Share to your timeline",[["Cancel"],["Share",true,"main"]]);document.querySelector(".shade .dlg .row").before(i,w);if(!await answer)return;
+  const date=new Date().toLocaleDateString("en-CA"),text=i.value.trim(),audience=w.value==="all"?["all","public"]:w.value==="me"?[me]:[w.value];
+  const made=await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos:[],shared:id,at:serverTimestamp()});
+  addDoc(collection(db,"soc_posts",id,"shares"),{by:me}).catch(()=>{});tagged(text,made.id,audience);toast("Shared")}
 function quoted(id){const q=el("div","Loading\u2026","quote");fast(doc(db,"soc_posts",id)).then(async d=>{const o={id,...d.data()};if(guest)await meet(o.author);
   const t=el("div","","text");if(o.html)t.append(...clean(o.html));else t.textContent=o.text;q.replaceChildren(el("b",names[o.author]||o.author),t,...(o.photos||[]).map(x=>photo(o,x,false)));q.onclick=()=>view(o)}).catch(()=>q.textContent="This post is not available to you");return q}
 function card(p,isMem){
-  const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div","","text"),sum=el("small"),bar=el("div","","bar"),list=el("div");
+  const likeB=stat("like",()=>liked()),comB=stat("comment",()=>input.focus()),shareB=stat("share",()=>share(p)),eye=stat("eye");let liked=()=>{};
+  const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div","","text"),sum=el("small"),bar=el("div","","bar fb"),list=el("div");
   if(p.html)body.append(...clean(p.html));else body.textContent=p.text;
   const seen=p.space?"\ud83d\udc65 Page or group":p.audience.includes("public")?"\ud83c\udf10 Everyone":p.audience.includes("circle")?"\u2b55 Only Circle":p.audience.includes("friends")?"\ud83d\udc65 Friends":p.audience.includes("all")?"\u2b55 Only Circle":p.audience.length===1?"\ud83d\udd12 Only me":"\ud83d\udc65 Selected";
   const via=p.by&&p.by!==p.author?" \u00b7 by Admin":"";
@@ -500,10 +510,12 @@ function card(p,isMem){
   const input=el("input","","grow");input.placeholder="Write a comment\u2026";if(!isMem)input.dataset.d=p.id;
   async function reacts(pick){
     const all=(await getDocs(rref)).docs,my=all.find(d=>d.id===me)?.data().e;
-    sum.textContent=all.length?[...new Set(all.map(d=>d.data().e))].join("")+" "+all.length:"";
+    if(my){likeB.firstChild.style.display="none";likeB.dataset.e=my}else{likeB.firstChild.style.display="";delete likeB.dataset.e}
+    likeB.lastChild.textContent=(my?my+" ":"")+(all.length||"");
     const set=async e=>{await(e?setDoc(doc(rref,me),{e}):deleteDoc(doc(rref,me)));if(e)notify(p,"reacted "+e+" to your post");await reacts()};
+    liked=()=>my?set():reacts(true);
     if(pick)bar.replaceChildren(...["\ud83d\udc4d","\u2764\ufe0f","\ud83d\ude02","\ud83d\ude2e","\ud83d\ude22"].map(e=>btn(e,()=>set(e))));
-    else bar.replaceChildren(btn((my||"\ud83d\udc4d")+" Like",()=>my?set():reacts(true),my?"on":""),btn("\ud83d\udcac Comment",()=>input.focus()));
+    else bar.replaceChildren(likeB,comB,...(p.space?[]:[shareB]),eye);
   }
   async function comments(){
     const docs=(await getDocs(cref)).docs.sort((a,b)=>a.data().at-b.data().at);
@@ -514,15 +526,19 @@ function card(p,isMem){
       if(x.author===me||isMod)col.append(btn("Delete",async()=>{if(await ask("Delete this comment?")){await deleteDoc(d.ref);await comments()}},"link"));
       r.append(avatar(x.author,true),col);return r});
     if(!all&&docs.length>2)rows.unshift(btn("View all "+docs.length+" comments",async()=>{open.add(p.id);await comments()},"link"));
-    list.replaceChildren(...rows);
+    list.replaceChildren(...rows);count(comB,docs.length);
   }
   const send=btn("\u27a4",async()=>{
     const text=input.value.trim();if(!text)return;input.value="";
     await addDoc(cref,{author:me,text,at:Date.now()});tagged(text,p.id,p.audience);notify(p,"commented on your post");await comments()});
   send.ariaLabel="Send comment";input.onkeydown=e=>{if(e.key==="Enter")send.click()};
   const foot=el("div","","row");foot.append(avatar(me,true),input,send);
-  c.append(head,body,...(p.shared?[quoted(p.shared)]:[]),...(p.photos||[]).map(id=>photo(p,id,isMem)),sum,bar,...(p.space?[]:[btn("\u2197\ufe0f Share",()=>share(p),"link")]),list,mention(input),foot);
+  c.append(head,body,...(p.shared?[quoted(p.shared)]:[]),...(p.photos||[]).map(id=>photo(p,id,isMem)),bar,list,mention(input),foot);
   reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
+  bar.append(likeB,comB,...(p.space?[]:[shareB]),eye);
+  lazy(c,async()=>{await setDoc(doc(db,"soc_posts",p.id,"views",me),{at:Date.now()}).catch(()=>{});
+    count(eye,(await getDocs(collection(db,"soc_posts",p.id,"views"))).size);
+    if(!p.space)count(shareB,(await getDocs(collection(db,"soc_posts",p.id,"shares"))).size)}).catch(()=>{});
   body.onclick=()=>{if(!isMem&&!body.querySelector("[contenteditable]"))view(p)};
   return c;
 }
