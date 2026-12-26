@@ -1,3 +1,4 @@
 [
+  { "name": "Madina Manjeel", "type": "SMB", "host": "192.168.31.25" },
   { "name": "Mashayekh", "type": "SMB", "host": "192.168.10.58" }
 ]
