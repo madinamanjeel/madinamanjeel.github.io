@@ -45,6 +45,7 @@ h1 img{height:26px;display:block}
 .bar.fb,.bar.fb *,.acts,.acts *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html{scroll-behavior:smooth}.cm+div input{scroll-margin:80px 0}
 .dlg .row{flex-wrap:wrap}
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable="true"],[contenteditable="true"] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 
 </head>
@@ -583,6 +584,15 @@ function card(p,isMem){
     count(eye,(await getDocs(collection(db,"soc_posts",p.id,"views"))).size);
     if(!p.space)count(shareB,(await getDocs(collection(db,"soc_posts",p.id,"shares"))).size)}).catch(()=>{});
   body.onclick=()=>{if(!isMem&&!body.querySelector("[contenteditable]"))view(p)};
+  // press and hold the post text: Copy, Share and the three-dot options
+  const tap=body.onclick,editing=()=>body.querySelector("[contenteditable]");
+  holdable(body,()=>tap(),async()=>{if(editing())return;const more=head.querySelector("button");
+    const c=await dialog("Post",[["Copy","copy","main"],...(p.space?[]:[["Share","share"]]),...(more?[["More options","more"]]:[]),["Cancel"]]);
+    if(c==="copy")navigator.clipboard?.writeText(body.innerText.trim()).then(()=>toast("Copied"),()=>toast("Could not copy"));
+    if(c==="share")share(p);
+    if(c==="more")setTimeout(()=>more.click())});
+  body.onclick=(run=>e=>{if(!editing())run(e)})(body.onclick);
+  body.oncontextmenu=e=>{if(!editing())e.preventDefault()};
   return c;
 }
 </script>
