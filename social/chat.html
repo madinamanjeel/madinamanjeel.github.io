@@ -19,6 +19,7 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 #msgs img,#msgs video{display:block;max-width:100%;border-radius:12px}#form label{cursor:pointer;padding:8px}
 .shade{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center;padding:24px}.dlg{background:var(--c);border-radius:22px;border-top:5px solid var(--p);padding:22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 16px 48px #0007;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:18px}.dlg .row button{flex:1;padding:11px}
 #msgs .m{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.m small{display:block}.tick{text-align:right;color:var(--m);letter-spacing:-3px;padding-right:4px}.tick.seen{color:#1da1f2}.dlg .row{flex-direction:column;align-items:stretch}
+*{-webkit-tap-highlight-color:transparent}
 </style></head><body>
 <header><button id="back" aria-label="Back">&#8592;</button><h1 id="title">Messages</h1></header>
 <main><p id="msg">Loading&hellip;</p>
@@ -113,7 +114,7 @@ const stateRef=(id,m=me)=>doc(db,"soc_chats",id,"state",m);
 const mark=(id,v)=>setDoc(stateRef(id),v,{merge:true}).catch(()=>{});
 // each other person counts once, whichever of their accounts they use
 function reached(id,at,k){const own=mine(),to=(chats.find(c=>c.id===id)?.members||[]).filter(a=>!own.includes(a));
-  const people=new Map();to.forEach(a=>{const p=names[a]||a;people.set(p,people.get(p)||(states[a]?.[k]||0)>=at)});
+  const people=new Map();to.forEach(a=>{const p=members.find(m=>m.mails.includes(a))||a;people.set(p,people.get(p)||(states[a]?.[k]||0)>=at)});
   return people.size>0&&[...people.values()].every(Boolean)}
 function ticks(id){for(const [r,x] of shown)if(x.from===me){const seen=reached(id,x.at,"s"),got=seen||reached(id,x.at,"d"),t=r.querySelector(".tick");t.textContent=got?"\u2713\u2713":"\u2713";t.classList.toggle("seen",seen)}}
 async function menu(id,d,r){
@@ -192,6 +193,7 @@ onAuthStateChanged(auth,async user=>{
     $("pick").replaceChildren(...members.flatMap((m,i)=>{if(m.mails.includes(me))return[];const l=el("label"),c=el("input");c.type="checkbox";c.value=i;l.append(c," "+m.name);return[l]}));
     $("msg").textContent="";
     await unlock().catch(()=>{});$("home").hidden=!!cur;
+    await getDocs(collection(db,"soc_dir")).then(q=>q.forEach(d=>{if(d.data().name!==d.id)names[d.id]=d.data().name})).catch(()=>{});
     server=(await getDoc(doc(db,"soc_roles","_worker")).catch(()=>null))?.data()?.url||"";
     let to=low(new URLSearchParams(location.search).get("to"));
     stopList=onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>{
