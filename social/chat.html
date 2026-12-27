@@ -56,6 +56,8 @@ body:not(.inroom) h1{color:#0866ff;font-size:28px;font-weight:800;letter-spacing
 .dotw{position:relative;display:block}.dotw:after{content:"";position:absolute;right:1px;bottom:3px;width:13px;height:13px;border-radius:50%;background:#a8abb0;border:3px solid var(--c)}.dotw.on:after{background:#31a24c}
 /* full screen video: keep its controls above the phone's navigation buttons */
 video:fullscreen,iframe:fullscreen{box-sizing:border-box!important;padding-bottom:64px!important;background:#000}
+/* bottom sheets: slide up, and follow the finger down to close */
+.shade.low>.sheet{animation:up .25s ease-out;overscroll-behavior:contain}.shade.low .sheet *{overscroll-behavior:contain}@keyframes up{from{transform:translateY(100%)}}
 </style></head><body>
 <header><button id="back" class="ib" aria-label="Back">&#8592;</button><span id="hav"></span><h1 id="title" class="grow">Chats</h1><button id="new" class="ib" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M18 3l3 3-9 9H9v-3z"/></svg></button><button id="about" class="ib" aria-label="Chat info" hidden>&#9432;</button></header>
 <main><p id="msg">Loading&hellip;</p>
@@ -137,11 +139,48 @@ async function shrink(file){
     const out=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82));return out||file}
   catch(e){return file}
 }
+// swipe a bottom sheet down to close it (the grip button does the closing, so Back and tap behave the same)
+{let s=null;
+addEventListener("touchstart",e=>{s=null;const box=e.target.closest?.(".shade.low>.sheet");if(!box||e.touches.length>1||e.target.closest("input,textarea"))return;
+  for(let n=e.target;n&&n!==box.parentNode;n=n.parentNode)if(n.scrollTop>0)return; // scroll the list first
+  s={box,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),d:0,on:false}},{passive:true});
+addEventListener("touchmove",e=>{if(!s)return;const dx=e.touches[0].clientX-s.x,dy=e.touches[0].clientY-s.y;
+  if(!s.on){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(dy<=Math.abs(dx)){s=null;return}s.on=true;e.target.dispatchEvent(new PointerEvent("pointercancel",{bubbles:true}))}
+  if(e.cancelable)e.preventDefault();s.d=Math.max(0,dy);s.box.style.transform="translateY("+s.d+"px)"},{passive:false});
+const end=e=>{if(!s?.on){s=null;return}const{box,d,t}=s;s=null;const shut=e.type==="touchend"&&(d>120||d>40&&d/(Date.now()-t)>.5);
+  box.style.transition="transform .2s ease-out";box.style.transform=shut?"translateY(100%)":"";
+  setTimeout(()=>{box.style.transition="";if(shut&&box.isConnected)box.querySelector("button").click()},200)};
+addEventListener("touchend",end);addEventListener("touchcancel",end)}
+// make a big video smaller on the phone before uploading (uses the phone's own video encoder)
+let queue=Promise.resolve();
+function compress(file,max,progress,wanted){
+  const run=queue.then(async()=>{
+    if(!wanted())throw new Error("Cancelled");
+    if(!window.VideoEncoder)throw new Error("This phone cannot compress video. Please update Chrome / WebView");
+    const M=await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
+    const input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
+    const secs=await input.computeDuration(),v=await input.getPrimaryVideoTrack();if(!v||!secs)throw new Error("Could not read this video");
+    const rate=Math.min(2500000,Math.floor(max*8*.9/secs)-96000);
+    if(rate<250000)throw new Error("This video is too long, please cut it into parts");
+    const side=rate>1800000?720:rate>800000?480:360,w=await v.getDisplayWidth(),h=await v.getDisplayHeight();
+    const size=Math.min(w,h)>side?(w<h?{width:side}:{height:side}):{};
+    const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:"in-memory"}),target:new M.BufferTarget()});
+    const job=await M.Conversion.init({input,output,video:{...size,codec:"avc",bitrate:rate,forceTranscode:true},audio:{codec:"aac",bitrate:96000,forceTranscode:false}});
+    // never upload a video that silently lost its picture or sound
+    if(!job.isValid||job.discardedTracks.length)throw new Error("This phone cannot compress this video format");
+    let last=-1;job.onProgress=p=>{const n=Math.floor(p*100);if(!wanted())job.cancel();else if(n!==last)progress(last=n)};
+    await job.execute();
+    const out=new Blob([output.target.buffer],{type:"video/mp4"});
+    if(out.size>max)throw new Error("Still too big after compressing, please cut the video");
+    return out});
+  queue=run.catch(()=>{});return run; // one video at a time
+}
 async function send(){
   const text=$("text").value.trim();let f=$("file").files[0]||$("cam").files[0];const id=cur;if((!text&&!f)||!id||$("send").disabled)return;
   $("send").disabled=true;
   try{
     if(f){$("send").textContent="\u2026";f=await shrink(f);if(!f.size)throw new Error("The photo is empty, please try again")}
+    if(f&&f.type.startsWith("video/")&&f.size>50e6)f=await compress(f,45e6,n=>$("send").textContent=n+"%",()=>true);
     if(f&&f.size>50e6)throw new Error("File must be under 50 MB");
     const key=await chatKey(id);
     const a=gcm(),at=Date.now(),msg={from:me,at,k:2,iv:b64(a.iv),data:b64(await C.encrypt(a,key,new TextEncoder().encode(JSON.stringify({t:text,type:f?.type||""}))))};
