@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,18 +14,27 @@ button,select{font:inherit;color:#f8fafc;background:#1e293b;border:1px solid #33
 [hidden]{display:none!important}
 #status{color:#93c5fd;font-size:14px}
 textarea{flex:1;min-height:0;width:100%;font:16px/1.5 monospace;white-space:pre;tab-size:2;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px}
+input{font:inherit;color:#f8fafc;background:#020617;border:1px solid #334155;border-radius:8px;padding:8px}
+#panel{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#panel>*{flex:none}
+.dep{display:flex;flex-wrap:wrap;gap:6px;border:1px solid #334155;border-radius:8px;padding:10px}
+.dep b,.dep small{width:100%;word-break:break-all}
 </style>
 </head>
 <body>
 <div class="row">
-  <button id="load">কোড আনুন</button>
-  <select id="file" hidden aria-label="ফাইল"></select>
-  <button id="save" hidden>সেভ</button>
-  <button id="deploy" hidden>ডিপ্লয়</button>
-  <button id="backup" hidden>ব্যাকআপ</button>
+  <button id="load">Load code</button>
+  <select id="file" hidden aria-label="File"></select>
+  <button id="add" hidden>+ New file</button>
+  <button id="save" hidden>Save</button>
+  <button id="newDep" hidden>New deployment</button>
+  <button id="manage" hidden>Manage deployments</button>
+  <button id="backup" hidden>Backup</button>
 </div>
-<div id="status">প্রস্তুত হচ্ছে…</div>
-<textarea id="code" hidden spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="কোড"></textarea>
+<div id="status">Getting ready…</div>
+<textarea id="code" hidden spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea>
+
+<div id="panel" hidden></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -53,7 +62,7 @@ function readLogin() {
 const SCOPE = 'openid email https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments';
 const $ = id => document.getElementById(id);
 const say = m => $('status').textContent = m;
-const fail = e => say('হয়নি: ' + e.message);
+const fail = e => say('Failed: ' + e.message);
 let auth, token, files = [], original = '', current = 0;
 const snapshot = list => JSON.stringify(list.map(f => [f.name, f.type, f.source || '']).sort());
 const dirty = () => files.length > 0 && snapshot(files) !== original;
@@ -62,7 +71,7 @@ const dirty = () => files.length > 0 && snapshot(files) !== original;
 {
   firebase.initializeApp(CONFIG);
   auth = firebase.auth();
-  auth.onAuthStateChanged(u => { if (!files.length && !login) say(u ? u.email + ' — "কোড আনুন" চাপুন।' : '"কোড আনুন" চেপে লগইন করুন।'); });
+  auth.onAuthStateChanged(u => { if (!files.length && !login) say(u ? u.email + ' — tap "Load code".' : 'Tap "Load code" to sign in.'); });
 }
 
 async function api(path, method = 'GET', body) {
@@ -76,14 +85,13 @@ async function api(path, method = 'GET', body) {
   return d;
 }
 async function load() {
-  say('আনা হচ্ছে…');
+  say('Loading…');
   const d = await api('/content');
   files = d.files.map(({ name, type, source }) => ({ name, type, source: source || '' }));
   original = snapshot(files);
   fill();
-  say('কোড এসেছে।');
+  say('Code loaded.');
 }
-// টোকেন প্রায় এক ঘণ্টা থাকে। লগইনে যাওয়ার আগে টাইপ করা কোড জমা রাখে।
 function signIn() {
   if (files.length) sessionStorage.setItem('dh_draft', JSON.stringify({ files, original }));
   goLogin(SCOPE, '', auth.currentUser && auth.currentUser.email);
@@ -93,14 +101,16 @@ const needToken = () => {
   signIn();
   return true;
 };
-function fill() {
-  current = 0;
+function fill(select = 0) {
+  current = select;
   $('file').replaceChildren(...files.map((f, i) => new Option(f.name + ({ SERVER_JS: '.gs', HTML: '.html', JSON: '.json' }[f.type] || ''), i)));
-  $('code').value = files[0].source;
-  ['file', 'save', 'deploy', 'backup', 'code'].forEach(id => $(id).hidden = false);
+  $('file').value = current;
+  $('code').value = files[current].source;
+  $('panel').hidden = true;
+  ['file', 'add', 'save', 'newDep', 'manage', 'backup', 'code'].forEach(id => $(id).hidden = false);
 }
 $('load').onclick = () => {
-  if (dirty() && !confirm('সেভ না করা পরিবর্তন মুছে যাবে। আবার আনবেন?')) return;
+  if (dirty() && !confirm('Unsaved changes will be lost. Load again?')) return;
   sessionStorage.removeItem('dh_draft');
   if (token) return load().catch(fail);
   files = [];
@@ -109,28 +119,81 @@ $('load').onclick = () => {
 $('file').onchange = e => { current = +e.target.value; $('code').value = files[current].source; };
 $('code').oninput = e => files[current].source = e.target.value;
 $('save').onclick = async () => {
-  if (needToken() || !confirm('স্ক্রিপ্টে সেভ করবেন?')) return;
+  if (needToken() || !confirm('Save to the script?')) return;
   try {
-    say('সেভ হচ্ছে…');
+    say('Saving…');
     const now = await api('/content');
-    if (snapshot(now.files) !== original) return say('অন্য কোথাও কোড বদলেছে। ব্যাকআপ নামিয়ে আবার "কোড আনুন" চাপুন।');
+    if (snapshot(now.files) !== original) return say('The code changed elsewhere. Download a backup, then load again.');
     const d = await api('/content', 'PUT', { files });
     original = snapshot(d.files);
-    say('সেভ হয়েছে।');
+    say('Saved.');
   } catch (e) { fail(e); }
 };
-$('deploy').onclick = async () => {
-  if (dirty()) return say('আগে সেভ করুন।');
-  if (needToken() || !confirm('সেভ করা কোড লাইভ অ্যাপে চালু করবেন?')) return;
-  try {
-    say('ডিপ্লয় হচ্ছে…');
-    const list = await api('/deployments?pageSize=50');
-    if (!(list.deployments || []).some(x => x.deploymentId === EXEC_ID)) return say('Messaging-এর ডিপ্লয়মেন্টটি এই প্রজেক্টে নেই।');
-    const v = await api('/versions', 'POST', { description: 'Mobile editor' });
-    await api('/deployments/' + EXEC_ID, 'PUT', { deploymentConfig: { scriptId: SCRIPT_ID, versionNumber: v.versionNumber, manifestFileName: 'appsscript', description: 'Mobile editor' } });
-    say('নতুন ভার্সন চালু হয়েছে: ' + v.versionNumber);
-  } catch (e) { fail(e); }
+const el = (tag, text, onclick) => Object.assign(document.createElement(tag), { textContent: text || '', onclick: onclick || null });
+const config = (versionNumber, description) => ({ scriptId: SCRIPT_ID, versionNumber, manifestFileName: 'appsscript', description });
+function showPanel(...nodes) {
+  $('panel').replaceChildren(el('button', 'Back to code', hidePanel), ...nodes);
+  $('panel').hidden = false;
+  $('code').hidden = true;
+}
+function hidePanel() { $('panel').hidden = true; $('code').hidden = false; }
+const ready = () => {
+  if (dirty()) { say('Save your changes first.'); return false; }
+  return !needToken();
 };
+async function run(message, task) {
+  if (!confirm(message)) return;
+  try { say('Working…'); await task(); } catch (e) { fail(e); }
+}
+$('newDep').onclick = () => {
+  if (!ready()) return;
+  const note = el('input');
+  note.placeholder = 'Description';
+  showPanel(note, el('button', 'Deploy', () => run('Create a new deployment?', async () => {
+    const v = await api('/versions', 'POST', { description: note.value });
+    const d = await api('/deployments', 'POST', config(v.versionNumber, note.value));
+    await manage();
+    say('Created version ' + v.versionNumber + '. ID: ' + d.deploymentId);
+  })));
+};
+async function manage() {
+  const list = (await api('/deployments?pageSize=50')).deployments || [];
+  showPanel(...list.map(d => {
+    const id = d.deploymentId, c = d.deploymentConfig, box = el('div');
+    box.className = 'dep';
+    const url = d.entryPoints?.find(p => p.webApp)?.webApp.url;
+    box.append(el('b', (c.description || 'No description') + (c.versionNumber ? ' · version ' + c.versionNumber : ' · latest code (test)')), el('small', url || id));
+    if (c.versionNumber) box.append(
+      el('button', 'Update to new version', () => ready() && run('Publish the saved code to this deployment?', async () => {
+        const v = await api('/versions', 'POST', { description: c.description || '' });
+        await api('/deployments/' + id, 'PUT', { deploymentConfig: config(v.versionNumber, c.description || '') });
+        await manage();
+        say('Now on version ' + v.versionNumber);
+      })),
+      el('button', 'Archive', () => ready() && run('Archive this deployment? Its link will stop working.' + (id === EXEC_ID ? ' This is your Messaging app.' : ''), async () => {
+        await api('/deployments/' + id, 'DELETE');
+        await manage();
+        say('Archived.');
+      })));
+    return box;
+  }));
+}
+$('add').onclick = () => {
+  const name = el('input');
+  name.placeholder = 'File name (without .gs or .html)';
+  const create = (type, source) => () => {
+    const n = name.value.trim();
+    if (!n) return say('Type a file name first.');
+    if (files.some(f => f.name.toLowerCase() === n.toLowerCase())) return say('That name is already used.');
+    files.push({ name: n, type, source });
+    fill(files.length - 1);
+    say('File added. Tap Save to keep it in the script.');
+  };
+  showPanel(name,
+    el('button', 'Create Script (.gs)', create('SERVER_JS', 'function myFunction() {\n  \n}\n')),
+    el('button', 'Create HTML', create('HTML', '<!DOCTYPE html>\n<html>\n  <head>\n    <base target="_top">\n  </head>\n  <body>\n    \n  </body>\n</html>\n')));
+};
+$('manage').onclick = () => { if (!needToken()) manage().catch(fail); };
 $('backup').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify({ files }, null, 2)], { type: 'application/json' }));
@@ -138,7 +201,7 @@ $('backup').onclick = () => {
   a.click();
 };
 const login = readLogin();
-if (login && login.error) say('লগইন হয়নি: ' + login.error);
+if (login && login.error) say('Sign-in failed: ' + login.error);
 if (login && login.token) {
   token = login.token;
   const draft = sessionStorage.getItem('dh_draft');
@@ -146,7 +209,7 @@ if (login && login.token) {
     ({ files, original } = JSON.parse(draft));
     sessionStorage.removeItem('dh_draft');
     fill();
-    say('লগইন হয়েছে। বাটনটি আবার চাপুন।');
+    say('Signed in. Tap the button again.');
   } else load().catch(fail);
 }
 addEventListener('beforeunload', e => { if (dirty() && !sessionStorage.getItem('dh_draft')) e.preventDefault(); });
