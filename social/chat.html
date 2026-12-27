@@ -48,12 +48,18 @@ body:not(.inroom) h1{color:#0866ff;font-size:28px;font-weight:800;letter-spacing
 .m.first{margin-top:10px}.m:not(.last)>.av{visibility:hidden}.m .who{display:none;padding-left:10px;font-size:12px}.group .m.first .who{display:block}#msgs img.av{border-radius:50%}.m .emb{width:min(68vw,340px)}
 .when.sep{text-align:center;margin:18px 0 6px;text-transform:uppercase}.m .tick{display:none;font-size:12px}.m.lastme .tick{display:block}
 #form{display:flex;align-items:center;gap:2px;padding:8px 6px}#form label{padding:0}#form #text{font-size:16px;margin:0 4px}
+#maker{position:fixed;inset:0;z-index:20;background:var(--c);overflow:auto;max-width:600px;margin:auto}
+.mtop{position:sticky;top:0;z-index:2;background:var(--c);border-bottom:1px solid var(--l);padding:8px 12px}.mtop .row{min-height:42px}.mtop b{flex:1;font-size:20px}
+.next{background:none;color:#0866ff}.next:disabled{color:var(--m);opacity:.5}#maker input[type=search],#maker .to input{width:100%}.to{display:flex;align-items:center;gap:8px;margin-top:6px}.to input{background:none}
+#maker .pl,#create{display:flex;gap:14px;align-items:center;width:100%;background:none;border-radius:0;padding:9px 16px;text-align:left;font-size:17px;font-weight:500}
+.pl span.nm{flex:1;min-width:0;overflow-wrap:anywhere}.pl input{width:22px;height:22px;flex:none}.gi{width:40px;text-align:center;font-size:24px;flex:none}#create{color:#0866ff}
+.dotw{position:relative;display:block}.dotw:after{content:"";position:absolute;right:1px;bottom:3px;width:13px;height:13px;border-radius:50%;background:#a8abb0;border:3px solid var(--c)}.dotw.on:after{background:#31a24c}
 </style></head><body>
 <header><button id="back" class="ib" aria-label="Back">&#8592;</button><span id="hav"></span><h1 id="title" class="grow">Chats</h1><button id="new" class="ib" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M18 3l3 3-9 9H9v-3z"/></svg></button><button id="about" class="ib" aria-label="Chat info" hidden>&#9432;</button></header>
 <main><p id="msg">Loading&hellip;</p>
-<div id="home" hidden><div id="maker" class="box" hidden><div id="pick"></div><input id="email" type="email" placeholder="Or type an email"> <input id="gname" placeholder="Group name (for 2 or more people)"> <button id="start" class="main">Start</button></div>
-<input id="q" type="search" placeholder="Search"><div id="people"></div><div id="tabs"><button data-t="all" class="on">All</button><button data-t="unread">Unread</button><button data-t="group">Groups</button></div>
+<div id="home" hidden><input id="q" type="search" placeholder="Search"><div id="people"></div><div id="tabs"><button data-t="all" class="on">All</button><button data-t="unread">Unread</button><button data-t="group">Groups</button></div>
 <div id="chats" class="list"></div></div>
+<div id="maker" hidden></div>
 <div id="room" hidden><div id="msgs"></div><div id="form"><button type="button" id="lnk" class="ib" title="Video link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></button><label class="ib" title="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z"/></svg><input type="file" id="cam" accept="image/*" capture="environment" hidden></label><label class="ib" title="Photo or video"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M9 8h.01"/></svg><input type="file" id="file" accept="image/*,video/*" hidden></label><input id="text" class="grow" placeholder="Message" autocomplete="off"><button type="button" id="send" class="ib" aria-label="Send">&#128077;</button></div></div>
 </main>
 <script type="module">
@@ -71,7 +77,7 @@ async function fast(ref){
 const $=id=>document.getElementById(id),low=s=>(s||"").toLowerCase().trim();
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const fail=e=>{$("msg").textContent="Error: "+(e.code||e.message)};
-function layers(){const L=[],q=document.querySelector(".shade button");if(q)L.push(()=>q.click());if(cur)L.push(home);if(!$("maker").hidden)L.push(()=>$("maker").hidden=true);return L}
+function layers(){const L=[],q=document.querySelector(".shade button");if(q)L.push(()=>q.click());if(cur)L.push(home);if(!$("maker").hidden){if(step==="group")L.push(()=>maker("new"));L.push(()=>$("maker").hidden=true)}return L}
 let depth=0,skip=false;
 function sync(){if(skip)return;const n=layers().length;while(depth<n)history.pushState({d:++depth},"");if(depth>n){skip=true;const k=n-depth;depth=n;history.go(k)}}
 addEventListener("popstate",()=>{if(skip){skip=false;return sync()}if(depth){depth--;layers()[0]?.()}sync()});
@@ -222,15 +228,18 @@ let listY=0,me,members=[],names={},chats=[],cur,stopList,stopRoom;
 const others=c=>c.members.filter(m=>!mine().includes(m));
 let profiles={},tab="all";const pics=new Map();
 function avatar(mails,name,cls){
-  const box=el("span",(name||"?")[0].toUpperCase(),"av "+(cls||""));
+  const letter=el("span",(name||"?")[0].toUpperCase(),"av "+(cls||""));
+  const tree=members.find(m=>m.photo&&m.mails.some(a=>mails.includes(a)))?.photo;
   const own=mails.filter(a=>profiles[a]?.photo).sort((a,b)=>profiles[b].at-profiles[a].at)[0];
-  if(own&&server){const id=profiles[own].photo;
+  const id=own&&server?profiles[own].photo:"";
+  if(!tree&&!id)return letter;
+  const i=el("img","","av "+(cls||""));i.alt="";i.src=tree||BLANK;i.onerror=()=>{if(!id)i.replaceWith(letter)};
+  if(id){
     if(!pics.has(id))pics.set(id,(async()=>{const c=await caches.open("photos"),k=location.origin+"/__av/"+encodeURIComponent(id);
       let r=await c.match(k);if(!r){r=await call("/avatar?u="+encodeURIComponent(own)+"&id="+id);await c.put(k,r.clone())}return URL.createObjectURL(await r.blob())})());
-    pics.get(id).then(u=>{const i=el("img","","av "+(cls||""));i.alt="";i.src=u;box.replaceWith(i)}).catch(()=>pics.delete(id))}
-  else{const pic=members.find(m=>m.photo&&m.mails.some(a=>mails.includes(a)))?.photo;
-    if(pic){const i=el("img","","av "+(cls||""));i.alt="";i.onerror=()=>i.replaceWith(box);i.src=pic;return i}}
-  return box;
+    pics.get(id).then(u=>i.src=u).catch(()=>{pics.delete(id);if(!tree)i.replaceWith(letter)});
+  }
+  return i;
 }
 const person=a=>members.find(m=>m.mails.includes(a))?.mails||[a];
 const face=(c,cls)=>avatar(c.group?[]:others(c).flatMap(person),title(c),cls);
@@ -243,13 +252,24 @@ function list(){
   $("chats").replaceChildren(...chats.filter(c=>low(title(c)).includes(q)&&(tab==="all"||(tab==="group"?c.group:unread(c)))).map(c=>{
     const b=el("button","",unread(c)?"unread":""),info=el("span","","info"),p=el("small","\u2026");info.append(el("b",title(c)),p);
     b.append(face(c,"xl"),info,el("span",c.lastAt?when(c.lastAt):"","when"));b.onclick=()=>room(c.id,title(c));preview(c,p).catch(()=>p.textContent="Message");return b}));
+  if(tab==="group"){const b=el("button","");b.id="create";b.append(el("span","\uff0b","gi"),el("span","Create group"));b.onclick=()=>maker("group");$("chats").prepend(b)}
 }
 const title=c=>c.group?c.name:[...new Set(c.members.filter(m=>!mine(c).includes(m)).map(m=>names[m]||m))].join(", ");
 const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
+// online = the page was open on their phone in the last two and a half minutes
+const isOn=mails=>mails.some(a=>Date.now()-(profiles[a]?.seen||0)<15e4);
+const dots=()=>document.querySelectorAll("[data-who]").forEach(x=>x.classList.toggle("on",isOn(x.dataset.who.split(","))));
+const beat=()=>{const u=auth.currentUser;if(u&&document.visibilityState==="visible")setDoc(doc(db,"soc_profiles",low(u.email)),{seen:Date.now()},{merge:true}).catch(()=>{})};
+setInterval(()=>{beat();dots()},6e4);document.addEventListener("visibilitychange",()=>{beat();dots()});
+function people(){
+  $("people").replaceChildren(...members.filter(m=>!m.mails.includes(me)).map(m=>{const b=el("button"),w=el("span","","dotw");w.dataset.who=m.mails.join(",");w.append(avatar(m.mails,m.name));b.append(w,el("span",m.name.split(" ")[0]));b.onclick=()=>direct(m.mails[0]);return b}));dots();
+}
+let stopProf;
+const picKey=()=>Object.keys(profiles).filter(k=>profiles[k].photo).sort().map(k=>k+profiles[k].photo).join();
 function home(){stopRoom?.();cur=null;document.body.classList.remove("inroom","group");$("hav").replaceChildren();$("about").hidden=true;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Chats";if(me)list();scrollTo(0,listY)}
 $("back").onclick=()=>cur||!$("maker").hidden?history.back():location.href="./";
 function room(id,name){
-  if(!cur)listY=scrollY;stopRoom?.();cur=id;states={};shown=[];nodes.clear();localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
+  if(!cur)listY=scrollY;stopRoom?.();cur=id;$("maker").hidden=true;states={};shown=[];nodes.clear();localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
   const info=chats.find(c=>c.id===id);document.body.classList.add("inroom");document.body.classList.toggle("group",!!info?.group);
   $("hav").replaceChildren(info?face(info):avatar([],name));$("about").hidden=false;
   $("about").onclick=()=>{const c=chats.find(v=>v.id===id);say(c?[...new Set(c.members.map(m=>names[m]||m))].join(", "):name)};
@@ -286,40 +306,56 @@ $("file").onchange=$("cam").onchange=()=>send();
 $("text").onkeydown=e=>{if(e.key==="Enter"&&$("text").value.trim())send()};
 $("q").oninput=list;
 $("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));list()};
-$("new").onclick=()=>$("maker").hidden=!$("maker").hidden;
-async function direct(mail){
-  if(!names[mail])names[mail]=(await getDoc(doc(db,"soc_dir",mail)).catch(()=>null))?.data()?.name||mail;
-  const old=chats.find(c=>!c.group&&c.members.includes(mail));if(old)return room(old.id,names[mail]);
-  try{const r=await addDoc(collection(db,"soc_chats"),{createdBy:me,group:false,name:"",members:[...new Set([...mine(),mail])],last:"",lastAt:Date.now()});$("maker").hidden=true;room(r.id,names[mail])}
+let step="new";
+function maker(mode){
+  step=mode;const group=mode==="group",top=el("div","","mtop"),bar=el("div","","row"),find=el("input"),body=el("div"),sel=new Set();
+  const back=el("button","\u2190","ib");back.onclick=()=>history.back();bar.append(back,el("b",group?"New group":"New message"));
+  find.autocomplete="off";top.append(bar);
+  const next=el("button","Next","next");
+  if(group){next.disabled=true;bar.append(next);find.type="search";find.placeholder="Search";top.append(find);next.onclick=()=>createGroup([...sel])}
+  else{const to=el("label","","to");find.placeholder="Type a name or email";to.append("To:",find);top.append(to)}
+  const draw=()=>{
+    const q=low(find.value),rows=members.filter(m=>!m.mails.includes(me)&&low(m.name).includes(q)).map(m=>{
+      const r=el(group?"label":"button","","pl");r.append(avatar(m.mails,m.name),el("span",m.name,"nm"));
+      if(group){const c=el("input");c.type="checkbox";c.checked=sel.has(m);c.onchange=()=>{c.checked?sel.add(m):sel.delete(m);next.disabled=sel.size<2};r.append(c)}
+      else r.onclick=()=>direct(m.mails[0]);
+      return r});
+    if(!group){
+      const g=el("button","","pl");g.append(el("span","\ud83d\udc65","gi"),el("span","Group chat","nm"));g.onclick=()=>maker("group");if(!q)rows.unshift(g);
+      if(q.includes("@")&&q!==me){const b=el("button","","pl");b.append(el("span","\u2709","gi"),el("span","Message "+q,"nm"));b.onclick=()=>direct(q);rows.push(b)}
+    }
+    body.replaceChildren(...rows);
+  };
+  find.oninput=draw;draw();$("maker").replaceChildren(top,body);$("maker").hidden=false;$("maker").scrollTop=0;
+}
+async function createGroup(sel){
+  const i=el("input");i.placeholder="Group name";i.style.width="100%";
+  const answer=dialog("Name your group",[["Cancel"],["Create",true,"main"]]);document.querySelector(".shade .dlg .row").before(i);if(!await answer)return;
+  const name=i.value.trim();if(!name)return say("Enter a group name");
+  try{const r=await addDoc(collection(db,"soc_chats"),{createdBy:me,group:true,name,members:[...new Set([...mine(),...sel.flatMap(m=>m.mails)])],last:"",lastAt:Date.now()});room(r.id,name)}
   catch(e){say("Could not start chat: "+e.code)}
 }
-$("start").onclick=async()=>{
-  const mail=low($("email").value);if(mail.includes("@")&&mail!==me){$("email").value="";return direct(mail)}
-  const sel=[...$("pick").querySelectorAll(":checked")].map(c=>members[c.value]);
-  if(!sel.length)return say("Choose at least one person");
-  const group=sel.length>1,name=$("gname").value.trim();
-  if(group&&!name)return say("Enter a group name");
-  const old=!group&&chats.find(c=>!c.group&&sel[0].mails.some(m=>c.members.includes(m)));
-  if(old)return room(old.id,sel[0].name);
-  try{
-    const r=await addDoc(collection(db,"soc_chats"),{createdBy:me,group,name:group?name:"",members:[...new Set([...mine(),...sel.flatMap(m=>m.mails)])],last:"",lastAt:Date.now()});
-    $("maker").hidden=true;room(r.id,group?name:sel[0].name);
-  }catch(e){say("Could not start chat: "+e.code)}
-};
+$("new").onclick=()=>maker("new");
+async function direct(mail){
+  if(!names[mail])names[mail]=(await getDoc(doc(db,"soc_dir",mail)).catch(()=>null))?.data()?.name||mail;
+  const all=person(mail),old=chats.find(c=>!c.group&&all.some(a=>c.members.includes(a)));if(old)return room(old.id,names[mail]);
+  try{const r=await addDoc(collection(db,"soc_chats"),{createdBy:me,group:false,name:"",members:[...new Set([...mine(),...all])],last:"",lastAt:Date.now()});room(r.id,names[mail])}
+  catch(e){say("Could not start chat: "+e.code)}
+}
 onAuthStateChanged(auth,async user=>{
-  stopList?.();home();$("home").hidden=true;
+  stopList?.();stopProf?.();home();$("maker").hidden=true;$("home").hidden=true;
   if(!user){$("home").hidden=true;$("msg").textContent="Please log in on the home page first.";return}
   me=low(user.email);
   try{
     members=(await fast(collection(db,"fam_members")).catch(()=>({docs:[]}))).docs.map(d=>{const m=d.data();return{name:m.name,photo:m.photo,mails:[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))]}}).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
     members.forEach(m=>m.mails.forEach(a=>names[a]=m.name));
-    $("pick").replaceChildren(...members.flatMap((m,i)=>{if(m.mails.includes(me))return[];const l=el("label"),c=el("input");c.type="checkbox";c.value=i;l.append(c," "+m.name);return[l]}));
     $("msg").textContent="";
     await unlock().catch(()=>{});$("home").hidden=!!cur;
     await getDocs(collection(db,"soc_dir")).then(q=>q.forEach(d=>{if(d.data().name!==d.id)names[d.id]=d.data().name})).catch(()=>{});
     server=(await getDoc(doc(db,"soc_roles","_worker")).catch(()=>null))?.data()?.url||"";
     profiles={};await getDocs(collection(db,"soc_profiles")).then(q=>q.forEach(d=>profiles[d.id]=d.data())).catch(()=>{});
-    $("people").replaceChildren(...members.filter(m=>!m.mails.includes(me)).map(m=>{const b=el("button");b.append(avatar(m.mails,m.name),el("span",m.name.split(" ")[0]));b.onclick=()=>direct(m.mails[0]);return b}));
+    people();beat();
+    stopProf=onSnapshot(collection(db,"soc_profiles"),q=>{const old=picKey();q.forEach(d=>profiles[d.id]=d.data());if(picKey()!==old){people();if(!cur)list()}else dots()},()=>{});
     let to=low(new URLSearchParams(location.search).get("to"));
     stopList=onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>{
       chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.lastAt-a.lastAt);
