@@ -51,6 +51,12 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 .sheet small{display:block;text-align:center;color:var(--m);margin:8px 0}.sheet .item{display:block;width:100%;text-align:left;background:none;padding:14px 8px;font-size:17px}
 .emb{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:8px 0;background:#000}.emb.tall{aspect-ratio:9/16;max-height:75vh}
 #prev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pv{position:relative;width:calc(50% - 4px);aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#222}.pv img,.pv video{width:100%;height:100%;object-fit:cover}.pv button{position:absolute;top:6px;right:6px;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#000a;color:#fff}.pv span{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:#000a;color:#fff;font-size:13px}.pv .spin{position:absolute;left:calc(50% - 18px);top:calc(50% - 18px);margin:0}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:10px;overflow:hidden;margin-bottom:8px}.gal.n3 .cell:first-child{grid-column:1/3;aspect-ratio:2/1}
+.gal.all{grid-template-columns:repeat(3,1fr)}.cell{position:relative;aspect-ratio:1;background:#222;cursor:pointer;overflow:hidden}.cell img,.cell video{width:100%;height:100%;object-fit:cover;display:block}
+.cell .over{position:absolute;inset:0;display:grid;place-items:center;background:#0008;color:#fff;font-size:30px;font-weight:700}.cell .play{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:#000a;color:#fff}
+#viewer:not([hidden]){display:flex;flex-direction:column;overflow:hidden}.slides{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;grid-template:100%/100%;color:#fff}.slide img,.slide video{max-width:100%;max-height:100%;object-fit:contain;min-height:0}
+.ext{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--l)}.ext a{background:#25d366;color:#fff;border-radius:18px;padding:8px 12px;font-weight:600;text-decoration:none}
 </style>
 
 </head>
@@ -97,8 +103,9 @@ async function push(title,body,link){const a=window.AndroidDownloader;
   if(window.Notification?.permission!=="granted")return;
   const r=await navigator.serviceWorker?.getRegistration();r?r.showNotification(title,{body}):new Notification(title,{body})}
 // নোটিফিকেশনে চাপলে ঠিক সেই পোস্ট বা প্রোফাইল খোলা
-function route(){const m=location.hash.match(/^#(post|user)=(.+)$/);if(!m||!me)return;history.replaceState(history.state,"",location.pathname+location.search);const id=decodeURIComponent(m[2]);
-  if(m[1]==="user")return profile(id);getDoc(doc(db,"soc_posts",id)).then(x=>{if(x.exists())view({id:x.id,...x.data()})})}
+if(/^#(post|user)=/.test(location.hash))sessionStorage.setItem("go",location.hash);
+function route(){const m=(location.hash||sessionStorage.getItem("go")||"").match(/^#(post|user)=(.+)$/);if(!m||!me)return;sessionStorage.removeItem("go");history.replaceState(history.state,"",location.pathname+location.search);const id=decodeURIComponent(m[2]);
+  if(m[1]==="user")return profile(id);getDoc(doc(db,"soc_posts",id)).then(x=>{if(x.exists())view({id:x.id,...x.data()});else toast("This post is not available")}).catch(()=>toast("This post is not available to you"))}
 window.addEventListener("hashchange",route);
 function once(key,title,body,at=Date.now(),link){if(at<Date.now()-864e5||localStorage.getItem("p_"+key))return;localStorage.setItem("p_"+key,1);push(title,body,link).catch(()=>{})}
 const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -158,10 +165,43 @@ async function stored(post,id){
 }
 function lazy(box,load){return new Promise((ok,no)=>{const o=new IntersectionObserver(x=>{if(x[0].isIntersecting){o.disconnect();load().then(ok,no)}},{rootMargin:"400px"});o.observe(box)})}
 const media=(post,id)=>cache.get(id)||cache.set(id,stored(post,id).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}))).get(id);
-function photo(p,id,inPost){
+/* grid: at most four cells, the rest as +N */
+function openMedia(e,list,i){e.stopPropagation();const p=list[i].p;
+  if($("view").contains(e.currentTarget)&&vkey==="post:"+p.id)slideshow(list,i);else view(p)}
+function cell(list,i){
+  const{p,id}=list[i],c=el("div","","cell");
+  c.onclick=e=>openMedia(e,list,i);
+  lazy(c,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");
+    if(m.video){x.dataset.v=1;x.muted=x.playsInline=true;x.preload="metadata";x.src=m.url+"#t=0.5";c.prepend(x,el("span","\u25b6","play"))}
+    else{x.alt="Photo";x.src=m.url;c.prepend(x)}}).catch(()=>c.append(el("div","!","over")));
+  return c;
+}
+function gallery(p){
+  const list=(p.photos||[]).map(id=>({p,id}));
+  if(list.length<2)return list.map(x=>photo(p,x.id,list));
+  const g=el("div","","gal"+(list.length===3?" n3":""));
+  list.slice(0,4).forEach((_,i)=>g.append(cell(list,i)));
+  if(list.length>4)g.lastChild.append(el("div","+"+(list.length-4),"over"));
+  return[g];
+}
+function slideshow(list,start){
+  const v=$("viewer"),top=el("div","","top"),row=el("div","","slides"),n=el("b","","grow");let at=start;
+  const current=()=>media(list[at].p.id,list[at].id);
+  top.append(btn("\u2715",()=>v.hidden=true),n,
+    btn("\u2b07",async()=>{const m=await current(),a=el("a");a.href=m.url;a.download="family-"+list[at].p.date+"-"+(at+1)+(m.video?".mp4":".jpg");a.click()},"ic"),
+    btn("\ud83d\udc64",async()=>{const m=await current();if(m.video)return toast("Choose a photo");v.hidden=true;crop(m.url)},"ic"));
+  top.lastChild.title="Set as profile picture";
+  row.append(...list.map(({p,id})=>{const d=el("div","Loading\u2026","slide");
+    lazy(d,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");if(m.video){x.dataset.v=1;x.controls=x.playsInline=true}x.src=m.url;d.replaceChildren(x)}).catch(()=>d.textContent="Could not load file");return d}));
+  const count=()=>n.textContent=(at+1)+" / "+list.length;
+  row.onscroll=()=>{const i=Math.round(row.scrollLeft/row.clientWidth);if(i!==at&&list[i]){row.querySelectorAll("video").forEach(x=>x.pause());at=i;count()}};
+  v.replaceChildren(top,row);v.hidden=false;count();row.scrollLeft=start*row.clientWidth;
+}
+new MutationObserver(()=>{if($("viewer").hidden)$("viewer").replaceChildren()}).observe($("viewer"),{attributes:true,attributeFilter:["hidden"]});
+function photo(p,id,list){
   const box=el("div","Loading\u2026");
   box.style.minHeight="220px";
-  lazy(box,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>{e.stopPropagation();inPost?viewer(m.url):view(p)};if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";if(m.video)return box.replaceChildren(x);
+  lazy(box,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>openMedia(e,list,list.findIndex(v=>v.id===id));if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";if(m.video)return box.replaceChildren(x);
     const w=el("div","","wrapm"),menu=el("div","","menu"),dots=el("button","\u22ef","dots");menu.hidden=true;dots.ariaLabel="Photo options";
     dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
     menu.append(btn("Set as profile picture",()=>crop(m.url)),btn("\u2b07 Download",()=>{const a=el("a");a.href=m.url;a.download="family-"+p.date+".jpg";a.click()}));
@@ -500,7 +540,7 @@ async function profile(mail,mode){
       if(!guest&&acting!==mail)c.append(btn("\ud83d\uddbc\ufe0f",()=>$("addph").click(),"ic"));extra.push(c)}
     body.replaceChildren(about,...extra,...mine.map(pinCard));
   };
-  const photos=()=>{const g=el("div","","grid");mine.forEach(p=>(p.photos||[]).forEach(id=>g.append(photo(p,id,false))));body.replaceChildren(g.childElementCount?g:el("p","No photos yet","box"))};
+  const photos=()=>{const g=el("div","","gal all"),list=mine.flatMap(p=>(p.photos||[]).map(id=>({p,id})));list.forEach((_,i)=>g.append(cell(list,i)));body.replaceChildren(g.childElementCount?g:el("p","No photos yet","box"))};
   tabs.append(btn("All",all),btn("Photos",photos));if(self&&!guest)tabs.append(btn("Memories",()=>$("memb").click()));
   head.append(tabs);all();
   panel(self?"Timeline":title,[head,body],base);
@@ -542,14 +582,21 @@ const ICON={like:"M7 10v10H4V10zM7 10l4-7c2 0 3 1 2 4l-1 3h6c2 0 3 1 2 3l-2 6c0 
   share:"M14 5l7 7-7 7v-4c-5 0-8 1-11 5 0-6 4-11 11-11z",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z"};
 function stat(name,fn){const b=fn?btn("",fn):el("span","","vw");b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+ICON[name]+'"/></svg>';b.append(el("span"));b.ariaLabel=name;return b}
 const count=(node,n)=>node.lastChild.textContent=n||"";
+function outside(url){
+  const box=el("div","","ext"),wa=el("a","WhatsApp");wa.href="https://wa.me/?text="+encodeURIComponent(url);wa.target="_blank";wa.rel="noopener";box.append(wa);
+  if(navigator.share)box.append(btn("Other apps",()=>navigator.share({title:"Circle",url}).catch(()=>{})));
+  const copy=btn("Copy link",async()=>{try{await navigator.clipboard.writeText(url)}catch(e){const t=el("textarea");t.value=url;box.append(t);t.select();document.execCommand("copy");t.remove()}copy.textContent="Copied \u2713"});
+  box.append(copy);return box;
+}
 async function share(p){const i=el("textarea"),w=el("select"),id=p.shared||p.id;i.placeholder="Say something about this (optional)";
   for(const [v,t] of guest?[["friends","Friends"]]:[["circle","\u2b55 Only Circle"],["all","\ud83c\udf10 Everyone"],["me","\ud83d\udd12 Only me"]]){const o=el("option",t);o.value=v;w.append(o)}
-  const answer=dialog("Share to your timeline",[["Cancel"],["Share",true,"main"]]);document.querySelector(".shade .dlg .row").before(i,w);if(!await answer)return;
+  const answer=dialog("Share",[["Cancel"],["Share",true,"main"]]);document.querySelector(".shade .dlg .row").before(i,w);
+  document.querySelector(".shade .dlg").append(outside(location.origin+location.pathname+"#post="+id));if(!await answer)return;
   const date=new Date().toLocaleDateString("en-CA"),text=i.value.trim(),audience=w.value==="all"?["all","public"]:w.value==="me"?[me]:[w.value];
   const made=await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos:[],shared:id,at:serverTimestamp()});
   addDoc(collection(db,"soc_posts",id,"shares"),{by:me}).catch(()=>{});tagged(text,made.id,audience);toast("Shared")}
 function quoted(id){const q=el("div","Loading\u2026","quote");fast(doc(db,"soc_posts",id)).then(async d=>{const o={id,...d.data()};if(guest)await meet(o.author);
-  const t=el("div","","text");if(o.html)t.append(...clean(o.html));else t.textContent=o.text;q.replaceChildren(el("b",names[o.author]||o.author),t,...embeds(o.text,t),...(o.photos||[]).map(x=>photo(o,x,false)));q.onclick=()=>view(o)}).catch(()=>q.textContent="This post is not available to you");return q}
+  const t=el("div","","text");if(o.html)t.append(...clean(o.html));else t.textContent=o.text;q.replaceChildren(el("b",names[o.author]||o.author),t,...embeds(o.text,t),...gallery(o));q.onclick=()=>view(o)}).catch(()=>q.textContent="This post is not available to you");return q}
 const EMOJI=["\ud83d\udc4d","\u2764\ufe0f","\ud83e\udd70","\ud83d\ude02","\ud83d\ude2e","\ud83d\ude22","\ud83d\ude21"];
 const closePickers=()=>document.querySelectorAll(".react").forEach(m=>m.remove());
 document.addEventListener("pointerdown",e=>{if(!e.target.closest(".react"))closePickers()},true);
@@ -691,7 +738,7 @@ function card(p,isMem){
   send.ariaLabel="Send comment";input.onkeydown=e=>{if(e.key==="Enter")send.click()};
   const foot=el("div","","row");foot.append(avatar(me,true),input,send);
   write.append(cancel,mention(input),foot);
-  c.append(head,body,...vids,...(p.shared?[quoted(p.shared)]:[]),...(p.photos||[]).map(id=>photo(p,id,isMem)),bar,list,write);
+  c.append(head,body,...vids,...(p.shared?[quoted(p.shared)]:[]),...gallery(p),bar,list,write);
   reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
   bar.append(likeB,comB,...(p.space?[]:[shareB]),eye);
   lazy(c,async()=>{await setDoc(doc(db,"soc_posts",p.id,"views",me),{at:Date.now()}).catch(()=>{});
