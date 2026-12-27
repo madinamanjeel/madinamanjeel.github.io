@@ -222,6 +222,16 @@
                 </div>
                 <i class="fa-solid fa-arrow-right"></i>
             </a>
+
+            <a href="script-editor.html" target="_blank" class="dev-link">
+                <div class="link-info">
+                    <i class="fa-solid fa-code"></i>
+                    <div class="link-text">
+                        <h3>Script Editor (মোবাইল)</h3>
+                    </div>
+                </div>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
         </div>
 
         <!-- Footer Section -->
@@ -234,30 +244,13 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script>
-        // সোশাল পেইজের কনফিগ নিজে না পেলে এখানে firebaseConfig বসান
-        let CONFIG = null;
+        const CONFIG = { apiKey: "AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U", authDomain: "family-429c7.firebaseapp.com", projectId: "family-429c7", appId: "1:982876086618:web:af742e97fd22b4f1f2d363" };
         const who = document.getElementById('who'), pic = document.getElementById('pic'), btn = document.getElementById('switch');
 
-        async function findConfig() {
-            if (CONFIG) return CONFIG;
-            for (const f of ['circle.html', 'chat.html', 'index.html', 'firebase-config.js']) {
-                try {
-                    const r = await fetch(f);
-                    if (!r.ok) continue;
-                    const text = await r.text(), c = {};
-                    for (const k of ['apiKey', 'authDomain', 'projectId', 'appId']) {
-                        const m = text.match(new RegExp(k + `["']?\\s*:\\s*["'\`]([^"'\`]+)`));
-                        if (m) c[k] = m[1];
-                    }
-                    if (c.apiKey && c.authDomain) return c;
-                } catch (e) {}
-            }
-            return null;
-        }
+        
 
-        findConfig().then(c => {
-            if (!c) { who.textContent = 'কনফিগ পাওয়া যায়নি'; btn.hidden = true; return; }
-            firebase.initializeApp(c);
+        {
+            firebase.initializeApp(CONFIG);
             const auth = firebase.auth();
             auth.onAuthStateChanged(u => {
                 who.textContent = u ? u.email : 'লগইন নেই';
@@ -279,7 +272,7 @@
                 p.setCustomParameters({ prompt: 'select_account' });
                 auth.signInWithPopup(p).catch(e => alert(e.message));
             };
-        });
+        }
     </script>
 
 </body>
