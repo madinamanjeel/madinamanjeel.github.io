@@ -62,6 +62,8 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 .slide .box.mem{width:100%;max-height:45%;overflow:auto;margin:0;border:0}.slide .box.showc{max-height:70%}.slide .box:not(.showc)>.box-c{display:none}.slide .text{max-height:20vh;overflow:auto}
 /* full screen video: keep its controls above the phone's navigation buttons */
 video:fullscreen,iframe:fullscreen{box-sizing:border-box!important;padding-bottom:64px!important;background:#000}
+.sheet.act{height:85vh;max-width:600px;margin:auto auto 0}.acttabs{display:flex;gap:6px;border-bottom:1px solid var(--l);padding-bottom:8px}.acttabs button{background:none}.acttabs button.on{background:#1877f21f;color:var(--p)}
+button.who{display:flex;gap:12px;align-items:center;width:100%;background:none;text-align:left;border-radius:0;padding:8px 4px;font-weight:400}.who .grow{min-width:0;overflow-wrap:anywhere}.who .grow>*{display:block}.whopic{position:relative;flex:none}.whopic i{position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:17px}
 </style>
 
 </head>
@@ -753,9 +755,36 @@ function embeds(text,box){const out=[...String(text||"").matchAll(LINK)].map(([,
 async function askLink(add){const i=document.createElement("input");i.type="url";i.placeholder="Paste a YouTube or Drive link";i.style.width="100%";
   const answer=dialog("Add a video link",[["Cancel"],["Add",true,"main"]]);document.querySelector(".shade .dlg .row").before(i);if(!await answer)return;
   const url=i.value.trim();if(url.match(LINK))add(url);else await dialog("That is not a YouTube or Drive link",[["OK",true,"main"]])}
+// who reacted, commented and shared
+async function activity(p){
+  const d=el("div","","shade low"),box=el("div","","sheet act"),tabs=el("div","","acttabs"),list=el("div"),close=()=>d.remove();
+  box.append(btn("",close,"grip"),tabs,list);d.onclick=e=>{if(e.target===d)close()};d.append(box);
+  list.append(el("small","Loading\u2026"));document.body.append(d);
+  const get=async n=>(await getDocs(collection(db,"soc_posts",p.id,n))).docs;
+  try{
+    const [r,c,sh]=await Promise.all([get("reactions"),get("comments"),get("shares")]);
+    const boss=p.author===me||isMod||(p.space&&isStaff(spaceMap.get(p.space)||{}));
+    const data=[
+      r.filter(x=>x.data().e).map(x=>({a:x.id,e:x.data().e})),
+      c.map(x=>x.data()).filter(x=>!x.photo&&(!x.hidden||x.author===me||boss)).sort((a,b)=>a.at-b.at).map(x=>({a:x.author,text:x.text})),
+      sh.map(x=>x.data()).filter(x=>!x.photo).map(x=>({a:x.by}))];
+    await Promise.all([...new Set(data.flat().map(x=>x.a))].map(a=>meet(a).catch(()=>{})));
+    const labels=[data[0].length+" "+([...new Set(data[0].map(x=>x.e))].slice(0,3).join("")||"\ud83d\udc4d"),data[1].length+" comments",data[2].length+" shares"];
+    const none=["No reactions yet","No comments yet","No shares yet"];
+    const show=n=>{
+      [...tabs.children].forEach((b,i)=>b.classList.toggle("on",i===n));
+      list.replaceChildren(...data[n].map(x=>{
+        const b=btn("",()=>{close();profile(x.a)},"who"),pic=el("span","","whopic"),t=el("span","","grow");
+        pic.append(avatar(x.a));if(x.e)pic.append(el("i",x.e));t.append(el("b",names[x.a]||x.a));if(x.text)t.append(el("span",x.text));
+        b.append(pic,t);return b}));
+      if(!data[n].length)list.append(el("small",none[n]));
+    };
+    tabs.append(...labels.map((t,i)=>btn(t,()=>show(i))));show(0);
+  }catch(e){list.replaceChildren(el("small","Could not load: "+(e.code||e.message)))}
+}
 function card(p,isMem,ph){
   let reactWith=()=>{};
-  const likeB=stat("like",()=>{}),comB=stat("comment",()=>input.focus()),shareB=stat("share",()=>share(p,ph)),eye=stat("eye");let liked=()=>{};
+  const likeB=stat("like",()=>{}),comB=stat("comment",()=>input.focus()),shareB=stat("share",()=>share(p,ph)),eye=stat("eye",()=>activity(p));eye.className="vw";eye.ariaLabel="Who reacted, commented and shared";let liked=()=>{};
   const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div","","text"),sum=el("small"),bar=el("div","","bar fb"),list=el("div");
   if(p.html)body.append(...clean(p.html));else body.textContent=p.text;
   const vids=embeds(p.text,body);
