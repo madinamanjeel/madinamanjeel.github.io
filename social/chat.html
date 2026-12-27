@@ -27,13 +27,15 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 .shade.low{place-items:end stretch;padding:0}.sheet{background:var(--c);border-radius:22px 22px 0 0;padding:6px 12px 18px;width:100%;max-height:80vh;overflow:auto;text-align:left}
 .sheet .grip{display:block;width:48px;min-width:0;height:5px;padding:0;margin:6px auto 14px;background:#8888;border-radius:3px}.sheet .emo{display:flex;justify-content:space-between}.sheet .emo button{flex:none;width:44px;min-width:0;height:44px;padding:0;background:none;font-size:32px}
 .sheet small{display:block;text-align:center;color:var(--m);margin:8px 0}.sheet .item{display:block;width:100%;text-align:left;background:none;padding:14px 8px;font-size:17px}
+.emb{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:8px 0;background:#000}.emb.tall{aspect-ratio:9/16;max-height:75vh}
+.m .emb{width:min(80vw,360px)}
 </style></head><body>
 <header><button id="back" aria-label="Back">&#8592;</button><h1 id="title">Messages</h1></header>
 <main><p id="msg">Loading&hellip;</p>
 <div id="home" hidden><div class="box"><button id="new" class="main">New chat</button>
 <div id="maker" hidden><div id="pick"></div><input id="email" type="email" placeholder="Or type an email"> <input id="gname" placeholder="Group name (for 2 or more people)"> <button id="start" class="main">Start</button></div></div>
 <div id="chats" class="list"></div></div>
-<div id="room" hidden><div id="msgs"></div><div id="form" class="row"><label>&#128206;<input type="file" id="file" accept="image/*,video/*" hidden></label><input id="text" class="grow" placeholder="Message"><button id="send" class="main">Send</button></div></div>
+<div id="room" hidden><div id="msgs"></div><div id="form" class="row"><button type="button" id="lnk" title="Video link">&#128279;</button><label>&#128206;<input type="file" id="file" accept="image/*,video/*" hidden></label><input id="text" class="grow" placeholder="Message"><button id="send" class="main">Send</button></div></div>
 </main>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
@@ -79,7 +81,7 @@ function row(id,d){
   if(x.data)(async()=>{
     const key=x.k?await chatKey(id):await C.decrypt({name:"RSA-OAEP"},priv,un(x.keys[me])).then(k=>C.importKey("raw",k,"AES-GCM",false,["decrypt"]));
     const m=JSON.parse(new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(x.iv)},key,un(x.data))));
-    b.textContent=m.t;b.hidden=!m.t;
+    b.textContent=m.t;r.raw=m.t;const vids=embeds(m.t,b);r.append(...vids);b.hidden=!b.textContent.trim();
     if(!x.file)return;
     const note=el("small","Loading file\u2026");r.append(note);
     const enc=await(await call("/chatfile?chat="+id+"&msg="+d.id+"&id="+x.file)).arrayBuffer();
@@ -129,8 +131,16 @@ function ticks(id){for(const [r,x] of shown)if(x.from===me){const seen=reached(i
 function sheet(items){return new Promise(ok=>{const d=el("div","","shade low"),box=el("div","","sheet"),done=v=>{d.remove();ok(v)};
   const add=(text,cls,v)=>{const b=el("button",text,cls);b.onclick=()=>done(v);box.append(b)};
   add("","grip");items.forEach(([label,v])=>add(label,"item",v));d.onclick=e=>{if(e.target===d)done()};d.append(box);document.body.append(d)})}
+const LINK=/https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^\s]*?&)?v=|(shorts)\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})[^\s]*|https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^\s]*?&)?id=)([\w-]{10,})[^\s]*/g;
+const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.contentWindow?.postMessage(JSON.stringify({event:"command",func:e.isIntersecting?"playVideo":"pauseVideo",args:[]}),"https://www.youtube.com")),{threshold:.7});
+function embeds(text,box){const out=[...String(text||"").matchAll(LINK)].map(([,short,yt,drive])=>{const f=document.createElement("iframe");f.className=short?"emb tall":"emb";f.loading="lazy";f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
+    f.src=yt?"https://www.youtube.com/embed/"+yt+"?playsinline=1&enablejsapi=1&mute=1&rel=0":"https://drive.google.com/file/d/"+drive+"/preview";if(yt){f.onload=()=>{seen.unobserve(f);seen.observe(f)}}return f});
+  if(out.length){const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)n.data=n.data.replace(LINK,"")}return out}
+async function askLink(add){const i=document.createElement("input");i.type="url";i.placeholder="Paste a YouTube or Drive link";i.style.width="100%";
+  const answer=dialog("Add a video link",[["Cancel"],["Add",true,"main"]]);document.querySelector(".shade .dlg .row").before(i);if(!await answer)return;
+  const url=i.value.trim();if(url.match(LINK))add(url);else await dialog("That is not a YouTube or Drive link",[["OK",true,"main"]])}
 async function menu(id,d,r){
-  const x=d.data(),own=x.from===me,f=r.file,text=r.querySelector(".bub").textContent;
+  const x=d.data(),own=x.from===me,f=r.file,text=r.raw??r.querySelector(".bub").textContent;
   const c=await sheet([...(f?[["\u2b07\ufe0f  Save","save"]]:[]),...(text?[["\ud83d\udccb  Copy","copy"]]:[]),["\ud83d\uddd1\ufe0f  Delete","del"]]);
   if(c==="save"){const a=el("a");a.href=f.url;a.download=f.name;a.click()}
   if(c==="copy")navigator.clipboard?.writeText(text);
@@ -149,6 +159,13 @@ async function push(title,body){const a=window.AndroidDownloader;
   if(window.Notification?.permission!=="granted")return;
   const r=await navigator.serviceWorker?.getRegistration();r?r.showNotification(title,{body}):new Notification(title,{body})}
 function once(key,title,body,at=Date.now()){if(at<Date.now()-864e5||localStorage.getItem("p_"+key))return;localStorage.setItem("p_"+key,1);push(title,body).catch(()=>{})}
+const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const watch=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.6});
+function video(v){v.dataset.v=1;v.muted=v.loop=v.playsInline=true;v.preload="auto";v.poster=BLANK;v.style.background="#000";watch.observe(v);
+  const t=document.createElement("video");t.muted=true;t.preload="auto";t.onloadeddata=()=>t.currentTime=Math.min(.5,(t.duration||1)/2);
+  t.onseeked=()=>{const c=document.createElement("canvas");c.width=t.videoWidth;c.height=t.videoHeight;c.getContext("2d").drawImage(t,0,0);v.poster=c.toDataURL("image/jpeg",.7);t.removeAttribute("src");t.load()};
+  t.src=v.src;t.load()}
+new MutationObserver(()=>document.querySelectorAll("video:not([data-v])").forEach(video)).observe(document.documentElement,{subtree:true,childList:true});
 let listY=0,me,members=[],names={},chats=[],cur,stopList,stopRoom;
 const title=c=>c.group?c.name:[...new Set(c.members.filter(m=>!mine(c).includes(m)).map(m=>names[m]||m))].join(", ");
 const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
@@ -179,6 +196,7 @@ async function preview(c,node){
   node.textContent=new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(l.iv)},await chatKey(c.id),un(l.data)));
 }
 $("send").onclick=send;
+$("lnk").onclick=()=>askLink(url=>{$("text").value=($("text").value+" "+url).trim()});
 $("file").onchange=()=>$("text").placeholder=$("file").files[0]?.name||"Message";
 $("text").onkeydown=e=>{if(e.key==="Enter")$("send").click()};
 $("new").onclick=()=>$("maker").hidden=!$("maker").hidden;
