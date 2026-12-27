@@ -29,13 +29,32 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 .sheet small{display:block;text-align:center;color:var(--m);margin:8px 0}.sheet .item{display:block;width:100%;text-align:left;background:none;padding:14px 8px;font-size:17px}
 .emb{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:8px 0;background:#000}.emb.tall{aspect-ratio:9/16;max-height:75vh}
 .m .emb{width:min(80vw,360px)}
+body{background:var(--c)}header{box-shadow:none;border-bottom:1px solid var(--l);min-height:58px}h1{font-size:19px;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.inroom) h1{color:#0866ff;font-size:28px;font-weight:800;letter-spacing:-1px}body.inroom #new{display:none}
+.ib{background:none;color:#0866ff;width:40px;height:40px;flex:none;padding:0;border-radius:50%;font-size:22px;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.av.xl{width:58px;height:58px;font-size:22px}.av.xs{width:28px;height:28px;font-size:12px}
+#q{width:calc(100% - 24px);margin:10px 12px;padding:11px 16px;border-radius:24px}
+#people,#tabs{display:flex;gap:14px;overflow-x:auto;padding:4px 12px;scrollbar-width:none}
+#people button{flex:0 0 68px;background:none;padding:0;border-radius:0;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:400;color:var(--m)}#people .av{width:62px;height:62px}
+#people span:last-child{max-width:68px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tabs{gap:6px;margin:8px 0}#tabs button{background:none;color:var(--m);padding:7px 18px}#tabs button.on{background:#0866ff1f;color:#0866ff}
+.list button{display:flex;gap:12px;align-items:center;border:0;padding:8px 12px}.info{flex:1;min-width:0}.info b{display:block;font-size:17px;font-weight:500}
+.info b,.info small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.info small{display:block}.when{font-size:12px;color:var(--m)}
+.unread b,.unread .info small{font-weight:800;color:var(--t)}.unread .when:after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:#0866ff;margin:4px 0 0 auto}
+#msgs{padding:10px 10px 84px}.m{display:flex;gap:8px;align-items:flex-end;max-width:100%;width:auto;margin:2px 0}.m.me{justify-content:flex-end}.col{max-width:76%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.me .col{align-items:flex-end}
+.m .bub{border-radius:18px;padding:8px 13px;font-size:16px}.m.me .bub{background:#0866ff}
+.m:not(.first):not(.me) .bub{border-top-left-radius:5px}.m:not(.last):not(.me) .bub{border-bottom-left-radius:5px}.me:not(.first) .bub{border-top-right-radius:5px}.me:not(.last) .bub{border-bottom-right-radius:5px}
+.m.first{margin-top:10px}.m:not(.last)>.av{visibility:hidden}.m .who{display:none;padding-left:10px;font-size:12px}.group .m.first .who{display:block}#msgs img.av{border-radius:50%}.m .emb{width:min(68vw,340px)}
+.when.sep{text-align:center;margin:18px 0 6px;text-transform:uppercase}.m .tick{display:none;font-size:12px}.m.lastme .tick{display:block}
+#form{display:flex;align-items:center;gap:2px;padding:8px 6px}#form label{padding:0}#form #text{font-size:16px;margin:0 4px}
 </style></head><body>
-<header><button id="back" aria-label="Back">&#8592;</button><h1 id="title">Messages</h1></header>
+<header><button id="back" class="ib" aria-label="Back">&#8592;</button><span id="hav"></span><h1 id="title" class="grow">Chats</h1><button id="new" class="ib" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M18 3l3 3-9 9H9v-3z"/></svg></button><button id="about" class="ib" aria-label="Chat info" hidden>&#9432;</button></header>
 <main><p id="msg">Loading&hellip;</p>
-<div id="home" hidden><div class="box"><button id="new" class="main">New chat</button>
-<div id="maker" hidden><div id="pick"></div><input id="email" type="email" placeholder="Or type an email"> <input id="gname" placeholder="Group name (for 2 or more people)"> <button id="start" class="main">Start</button></div></div>
+<div id="home" hidden><div id="maker" class="box" hidden><div id="pick"></div><input id="email" type="email" placeholder="Or type an email"> <input id="gname" placeholder="Group name (for 2 or more people)"> <button id="start" class="main">Start</button></div>
+<input id="q" type="search" placeholder="Search"><div id="people"></div><div id="tabs"><button data-t="all" class="on">All</button><button data-t="unread">Unread</button><button data-t="group">Groups</button></div>
 <div id="chats" class="list"></div></div>
-<div id="room" hidden><div id="msgs"></div><div id="form" class="row"><button type="button" id="lnk" title="Video link">&#128279;</button><label>&#128206;<input type="file" id="file" accept="image/*,video/*" hidden></label><input id="text" class="grow" placeholder="Message"><button id="send" class="main">Send</button></div></div>
+<div id="room" hidden><div id="msgs"></div><div id="form"><button type="button" id="lnk" class="ib" title="Video link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></button><label class="ib" title="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z"/></svg><input type="file" id="cam" accept="image/*" capture="environment" hidden></label><label class="ib" title="Photo or video"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M9 8h.01"/></svg><input type="file" id="file" accept="image/*,video/*" hidden></label><input id="text" class="grow" placeholder="Message" autocomplete="off"><button type="button" id="send" class="ib" aria-label="Send">&#128077;</button></div></div>
 </main>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
@@ -74,16 +93,17 @@ async function unlock(){
 }
 async function call(path,init={}){const r=await fetch(server+path,{...init,headers:{...init.headers,Authorization:"Bearer "+await auth.currentUser.getIdToken()}});if(!r.ok)throw new Error(await r.text()||r.status);return r}
 function row(id,d){
-  const x=d.data(),own=x.from===me,r=el("div","","m"+(own?" me":"")),b=el("div",x.text||"\u2026","bub");
-  r.append(el("small",(own?"":(names[x.from]||x.from)+" \u00b7 ")+new Date(x.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})),b);
-  if(own)r.append(el("div","\u2713","tick"));
+  const x=d.data(),own=x.from===me,r=el("div","","m"+(own?" me":"")),b=el("div",x.text||"\u2026","bub"),col=el("div","","col");
+  if(!own){r.append(avatar(person(x.from),names[x.from]||x.from,"xs"));col.append(el("small",names[x.from]||x.from,"who"))}
+  r.append(col);col.append(b);
+  if(own)col.append(el("div","\u2713","tick"));
   hold(r,()=>menu(id,d,r));
   if(x.data)(async()=>{
     const key=x.k?await chatKey(id):await C.decrypt({name:"RSA-OAEP"},priv,un(x.keys[me])).then(k=>C.importKey("raw",k,"AES-GCM",false,["decrypt"]));
     const m=JSON.parse(new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(x.iv)},key,un(x.data))));
-    b.textContent=m.t;r.raw=m.t;const vids=embeds(m.t,b);r.append(...vids);b.hidden=!b.textContent.trim();
+    b.textContent=m.t;r.raw=m.t;const vids=embeds(m.t,b);b.after(...vids);b.hidden=!b.textContent.trim();
     if(!x.file)return;
-    const note=el("small","Loading file\u2026");r.append(note);
+    const note=el("small","Loading file\u2026");col.append(note);
     const enc=await(await call("/chatfile?chat="+id+"&msg="+d.id+"&id="+x.file)).arrayBuffer();
     const url=URL.createObjectURL(new Blob([await C.decrypt({name:"AES-GCM",iv:un(x.fiv)},key,enc)],{type:m.type})),video=m.type.startsWith("video/");
     const v=el(video?"video":"img");v.src=url;if(video)v.controls=true;r.file={url,name:"family-"+x.at+(video?".mp4":".jpg")};
@@ -92,7 +112,7 @@ function row(id,d){
   return r;
 }
 async function send(){
-  const text=$("text").value.trim(),f=$("file").files[0],id=cur;if((!text&&!f)||!id||$("send").disabled)return;
+  const text=$("text").value.trim(),f=$("file").files[0]||$("cam").files[0],id=cur;if((!text&&!f)||!id||$("send").disabled)return;
   $("send").disabled=true;
   try{
     if(f&&f.size>50e6)throw new Error("File must be under 50 MB");
@@ -104,10 +124,11 @@ async function send(){
     const short=f?(f.type.startsWith("video/")?"\ud83c\udfa5 video":"\ud83d\udcf7 photo"):text.slice(0,50);
     const last={by:me,id:ref.id,iv:b64(pa.iv),data:b64(await C.encrypt(pa,key,new TextEncoder().encode(short)))};
     await updateDoc(doc(db,"soc_chats",id),{last,lastAt:at});
-    $("text").value="";$("file").value="";$("text").placeholder="Message";
+    $("text").value="";$("file").value=$("cam").value="";
   }catch(e){say(e.code||e.message)}
-  $("send").disabled=false;$("send").textContent="Send";
+  $("send").disabled=false;icon();
 }
+const icon=()=>$("send").textContent=$("text").value.trim()?"\u27a4":"\ud83d\udc4d";
 const chatKeys=new Map();
 async function chatKey(id){
   if(chatKeys.has(id))return chatKeys.get(id);
@@ -167,17 +188,47 @@ function video(v){v.dataset.v=1;v.muted=v.loop=v.playsInline=true;v.preload="aut
   t.src=v.src;t.load()}
 new MutationObserver(()=>document.querySelectorAll("video:not([data-v])").forEach(video)).observe(document.documentElement,{subtree:true,childList:true});
 let listY=0,me,members=[],names={},chats=[],cur,stopList,stopRoom;
+const others=c=>c.members.filter(m=>!mine().includes(m));
+let profiles={},tab="all";const pics=new Map();
+function avatar(mails,name,cls){
+  const box=el("span",(name||"?")[0].toUpperCase(),"av "+(cls||""));
+  const own=mails.filter(a=>profiles[a]?.photo).sort((a,b)=>profiles[b].at-profiles[a].at)[0];
+  if(own&&server){const id=profiles[own].photo;
+    if(!pics.has(id))pics.set(id,(async()=>{const c=await caches.open("photos"),k=location.origin+"/__av/"+encodeURIComponent(id);
+      let r=await c.match(k);if(!r){r=await call("/avatar?u="+encodeURIComponent(own)+"&id="+id);await c.put(k,r.clone())}return URL.createObjectURL(await r.blob())})());
+    pics.get(id).then(u=>{const i=el("img","","av "+(cls||""));i.alt="";i.src=u;box.replaceWith(i)}).catch(()=>pics.delete(id))}
+  return box;
+}
+const person=a=>members.find(m=>m.mails.includes(a))?.mails||[a];
+const face=(c,cls)=>avatar(c.group?[]:others(c).flatMap(person),title(c),cls);
+const when=(at,full)=>{const d=new Date(at),n=new Date(),t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  if(d.toDateString()===n.toDateString())return t;
+  const day=d.toLocaleDateString("en-US",{month:"short",day:"numeric",...(d.getFullYear()!==n.getFullYear()&&{year:"numeric"})});return full?day+" at "+t:day};
+const unread=c=>!!c.last?.by&&!mine().includes(c.last.by)&&c.lastAt>+(localStorage.getItem("seen_"+c.id)||0);
+function list(){
+  const q=low($("q").value);
+  $("chats").replaceChildren(...chats.filter(c=>low(title(c)).includes(q)&&(tab==="all"||(tab==="group"?c.group:unread(c)))).map(c=>{
+    const b=el("button","",unread(c)?"unread":""),info=el("span","","info"),p=el("small","\u2026");info.append(el("b",title(c)),p);
+    b.append(face(c,"xl"),info,el("span",c.lastAt?when(c.lastAt):"","when"));b.onclick=()=>room(c.id,title(c));preview(c,p).catch(()=>p.textContent="Message");return b}));
+}
 const title=c=>c.group?c.name:[...new Set(c.members.filter(m=>!mine(c).includes(m)).map(m=>names[m]||m))].join(", ");
 const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
-function home(){stopRoom?.();cur=null;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Messages";scrollTo(0,listY)}
+function home(){stopRoom?.();cur=null;document.body.classList.remove("inroom","group");$("hav").replaceChildren();$("about").hidden=true;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Chats";if(me)list();scrollTo(0,listY)}
 $("back").onclick=()=>cur||!$("maker").hidden?history.back():location.href="./";
 function room(id,name){
   if(!cur)listY=scrollY;stopRoom?.();cur=id;states={};shown=[];nodes.clear();localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
+  const info=chats.find(c=>c.id===id);document.body.classList.add("inroom");document.body.classList.toggle("group",!!info?.group);
+  $("hav").replaceChildren(info?face(info):avatar([],name));$("about").hidden=false;
+  $("about").onclick=()=>{const c=chats.find(v=>v.id===id);say(c?[...new Set(c.members.map(m=>names[m]||m))].join(", "):name)};
   let docs=[],down=true;
   const draw=()=>{
     const gone=states[me]?.hidden||[];
     shown=docs.filter(d=>!gone.includes(d.id)).map(d=>[nodes.get(d.id)||nodes.set(d.id,row(id,d)).get(d.id),d.data()]);
-    $("msgs").replaceChildren(...shown.map(p=>p[0]));ticks(id);
+    const gap=(a,b)=>!a||!b||b.at-a.at>9e5;
+    $("msgs").replaceChildren(...shown.flatMap(([n,x],i)=>{const p=shown[i-1]?.[1],q=shown[i+1]?.[1];
+      n.classList.toggle("first",gap(p,x)||p.from!==x.from);n.classList.toggle("last",gap(x,q)||q.from!==x.from);
+      n.classList.toggle("lastme",x.from===me&&!shown.slice(i+1).some(v=>v[1].from===me));
+      return gap(p,x)?[el("div",when(x.at,true),"when sep"),n]:[n]}));ticks(id);
     if(down){scrollTo(0,document.body.scrollHeight);down=false}
     const last=docs.filter(d=>d.data().from!==me).at(-1)?.data().at;
     if(last&&document.visibilityState==="visible"&&!((states[me]?.s||0)>=last)){states[me]={...states[me],s:last,d:last};mark(id,{s:last,d:last})}
@@ -195,10 +246,13 @@ async function preview(c,node){
   if(gone?.includes(l.id))return node.textContent="Message deleted";
   node.textContent=new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(l.iv)},await chatKey(c.id),un(l.data)));
 }
-$("send").onclick=send;
-$("lnk").onclick=()=>askLink(url=>{$("text").value=($("text").value+" "+url).trim()});
-$("file").onchange=()=>$("text").placeholder=$("file").files[0]?.name||"Message";
-$("text").onkeydown=e=>{if(e.key==="Enter")$("send").click()};
+$("send").onclick=()=>{if(!$("text").value.trim())$("text").value="\ud83d\udc4d";send()};
+$("text").oninput=icon;
+$("lnk").onclick=()=>askLink(url=>{$("text").value=($("text").value+" "+url).trim();icon()});
+$("file").onchange=$("cam").onchange=()=>send();
+$("text").onkeydown=e=>{if(e.key==="Enter"&&$("text").value.trim())send()};
+$("q").oninput=list;
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));list()};
 $("new").onclick=()=>$("maker").hidden=!$("maker").hidden;
 async function direct(mail){
   if(!names[mail])names[mail]=(await getDoc(doc(db,"soc_dir",mail)).catch(()=>null))?.data()?.name||mail;
@@ -231,11 +285,13 @@ onAuthStateChanged(auth,async user=>{
     await unlock().catch(()=>{});$("home").hidden=!!cur;
     await getDocs(collection(db,"soc_dir")).then(q=>q.forEach(d=>{if(d.data().name!==d.id)names[d.id]=d.data().name})).catch(()=>{});
     server=(await getDoc(doc(db,"soc_roles","_worker")).catch(()=>null))?.data()?.url||"";
+    profiles={};await getDocs(collection(db,"soc_profiles")).then(q=>q.forEach(d=>profiles[d.id]=d.data())).catch(()=>{});
+    $("people").replaceChildren(...members.filter(m=>!m.mails.includes(me)).map(m=>{const b=el("button");b.append(avatar(m.mails,m.name),el("span",m.name.split(" ")[0]));b.onclick=()=>direct(m.mails[0]);return b}));
     let to=low(new URLSearchParams(location.search).get("to"));
     stopList=onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>{
       chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.lastAt-a.lastAt);
-      $("chats").replaceChildren(...chats.map(c=>{const b=el("button"),p=el("small","\u2026");b.append(el("b",title(c)),el("br"),p);b.onclick=()=>room(c.id,title(c));preview(c,p).catch(()=>p.textContent="Message");
-        if(c.last?.by&&c.last.by!==me&&cur!==c.id){mark(c.id,{d:c.lastAt});if(c.lastAt>+(localStorage.getItem("seen_"+c.id)||0))once(c.id+c.lastAt,"New message",(names[c.last.by]||c.last.by)+" sent you a message",c.lastAt)}return b}));
+      for(const c of chats)if(c.last?.by&&c.last.by!==me&&cur!==c.id){mark(c.id,{d:c.lastAt});if(c.lastAt>+(localStorage.getItem("seen_"+c.id)||0))once(c.id+c.lastAt,"New message",(names[c.last.by]||c.last.by)+" sent you a message",c.lastAt)}
+      list();
       if(to){const x=to;to="";history.replaceState(null,"",location.pathname);direct(x)}
     },fail);
   }catch(e){fail(e)}
