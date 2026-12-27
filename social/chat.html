@@ -92,6 +92,20 @@ async function unlock(){
   await setDoc(pubRef,{pub:sec.pub});
 }
 async function call(path,init={}){const r=await fetch(server+path,{...init,headers:{...init.headers,Authorization:"Bearer "+await auth.currentUser.getIdToken()}});if(!r.ok)throw new Error(await r.text()||r.status);return r}
+// a file that fails to load can be tried again with a tap; the text stays as it is
+async function loadFile(id,d,r,col,key,type){
+  const x=d.data(),note=el("small","Loading file\u2026");col.append(note);
+  for(let n=1;;n++)try{
+    const enc=await(await call("/chatfile?chat="+id+"&msg="+d.id+"&id="+x.file)).arrayBuffer();
+    const video=type.startsWith("video/"),url=URL.createObjectURL(new Blob([await C.decrypt({name:"AES-GCM",iv:un(x.fiv)},key,enc)],{type}));
+    const v=el(video?"video":"img");v.src=url;if(video)v.controls=true;r.file={url,name:"family-"+x.at+(video?".mp4":".jpg")};
+    return note.replaceWith(v);
+  }catch(e){
+    if(n<3){await new Promise(ok=>setTimeout(ok,n*1500));continue}
+    note.textContent="File did not load, tap to retry ("+String(e.message||e.name).slice(0,80)+")";
+    note.onclick=()=>{note.remove();loadFile(id,d,r,col,key,type)};return;
+  }
+}
 function row(id,d){
   const x=d.data(),own=x.from===me,r=el("div","","m"+(own?" me":"")),b=el("div",x.text||"\u2026","bub"),col=el("div","","col");
   if(!own){r.append(avatar(person(x.from),names[x.from]||x.from,"xs"));col.append(el("small",names[x.from]||x.from,"who"))}
@@ -102,19 +116,23 @@ function row(id,d){
     const key=x.k?await chatKey(id):await C.decrypt({name:"RSA-OAEP"},priv,un(x.keys[me])).then(k=>C.importKey("raw",k,"AES-GCM",false,["decrypt"]));
     const m=JSON.parse(new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(x.iv)},key,un(x.data))));
     b.textContent=m.t;r.raw=m.t;const vids=embeds(m.t,b);b.after(...vids);b.hidden=!b.textContent.trim();
-    if(!x.file)return;
-    const note=el("small","Loading file\u2026");col.append(note);
-    const enc=await(await call("/chatfile?chat="+id+"&msg="+d.id+"&id="+x.file)).arrayBuffer();
-    const url=URL.createObjectURL(new Blob([await C.decrypt({name:"AES-GCM",iv:un(x.fiv)},key,enc)],{type:m.type})),video=m.type.startsWith("video/");
-    const v=el(video?"video":"img");v.src=url;if(video)v.controls=true;r.file={url,name:"family-"+x.at+(video?".mp4":".jpg")};
-    note.replaceWith(v);
+    if(x.file)loadFile(id,d,r,col,key,m.type);
   })().catch(()=>{b.hidden=false;b.textContent="\ud83d\udd12 Cannot open this message"});
   return r;
 }
+// big camera photos are made smaller first, like on the Circle page
+async function shrink(file){
+  if(file.type.startsWith("video/")||file.type==="image/gif")return file;
+  try{const img=await createImageBitmap(file),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=img.width*k;c.height=img.height*k;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    const out=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82));return out||file}
+  catch(e){return file}
+}
 async function send(){
-  const text=$("text").value.trim(),f=$("file").files[0]||$("cam").files[0],id=cur;if((!text&&!f)||!id||$("send").disabled)return;
+  const text=$("text").value.trim();let f=$("file").files[0]||$("cam").files[0];const id=cur;if((!text&&!f)||!id||$("send").disabled)return;
   $("send").disabled=true;
   try{
+    if(f){$("send").textContent="\u2026";f=await shrink(f);if(!f.size)throw new Error("The photo is empty, please try again")}
     if(f&&f.size>50e6)throw new Error("File must be under 50 MB");
     const key=await chatKey(id);
     const a=gcm(),at=Date.now(),msg={from:me,at,k:2,iv:b64(a.iv),data:b64(await C.encrypt(a,key,new TextEncoder().encode(JSON.stringify({t:text,type:f?.type||""}))))};
@@ -124,8 +142,9 @@ async function send(){
     const short=f?(f.type.startsWith("video/")?"\ud83c\udfa5 video":"\ud83d\udcf7 photo"):text.slice(0,50);
     const last={by:me,id:ref.id,iv:b64(pa.iv),data:b64(await C.encrypt(pa,key,new TextEncoder().encode(short)))};
     await updateDoc(doc(db,"soc_chats",id),{last,lastAt:at});
-    $("text").value="";$("file").value=$("cam").value="";
+    $("text").value="";
   }catch(e){say(e.code||e.message)}
+  $("file").value=$("cam").value="";
   $("send").disabled=false;icon();
 }
 const icon=()=>$("send").textContent=$("text").value.trim()?"\u27a4":"\ud83d\udc4d";
@@ -154,7 +173,19 @@ function sheet(items){return new Promise(ok=>{const d=el("div","","shade low"),b
   add("","grip");items.forEach(([label,v])=>add(label,"item",v));d.onclick=e=>{if(e.target===d)done()};d.append(box);document.body.append(d)})}
 const LINK=/https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^\s]*?&)?v=|(shorts)\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})[^\s]*|https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^\s]*?&)?id=)([\w-]{10,})[^\s]*/g;
 const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.contentWindow?.postMessage(JSON.stringify({event:"command",func:e.isIntersecting?"playVideo":"pauseVideo",args:[]}),"https://www.youtube.com")),{threshold:.7});
-function embeds(text,box){const out=[...String(text||"").matchAll(LINK)].map(([,short,yt,drive])=>{const f=document.createElement("iframe");f.className=short?"emb tall":"emb";f.loading="lazy";f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
+const DKEY="AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw";
+function driveVideo(id){
+  const v=document.createElement("video"),src="https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+DKEY;
+  v.dataset.v=1;v.className="emb";v.controls=v.muted=v.loop=v.playsInline=true;v.preload="metadata";
+  v.onloadedmetadata=()=>{if(v.videoWidth){v.style.aspectRatio=v.videoWidth+"/"+v.videoHeight;v.style.maxHeight="75vh"}};
+  watch.observe(v);
+  v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w1280";v.src=src;v.onclick=e=>e.stopPropagation();
+  let tried=false;
+  v.onerror=()=>{if(!tried){tried=true;setTimeout(()=>{v.src=src;v.play().catch(()=>{})},1200);return}
+    const f=document.createElement("iframe");f.className="emb";f.allow="autoplay; fullscreen";f.allowFullscreen=true;f.src="https://drive.google.com/file/d/"+id+"/preview";watch.unobserve(v);v.replaceWith(f)};
+  return v;
+}
+function embeds(text,box){const out=[...String(text||"").matchAll(LINK)].map(([,short,yt,drive])=>{if(drive)return driveVideo(drive);const f=document.createElement("iframe");f.className=short?"emb tall":"emb";f.loading="lazy";f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
     f.src=yt?"https://www.youtube.com/embed/"+yt+"?playsinline=1&enablejsapi=1&mute=1&rel=0":"https://drive.google.com/file/d/"+drive+"/preview";if(yt){f.onload=()=>{seen.unobserve(f);seen.observe(f)}}return f});
   if(out.length){const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)n.data=n.data.replace(LINK,"")}return out}
 async function askLink(add){const i=document.createElement("input");i.type="url";i.placeholder="Paste a YouTube or Drive link";i.style.width="100%";
@@ -197,6 +228,8 @@ function avatar(mails,name,cls){
     if(!pics.has(id))pics.set(id,(async()=>{const c=await caches.open("photos"),k=location.origin+"/__av/"+encodeURIComponent(id);
       let r=await c.match(k);if(!r){r=await call("/avatar?u="+encodeURIComponent(own)+"&id="+id);await c.put(k,r.clone())}return URL.createObjectURL(await r.blob())})());
     pics.get(id).then(u=>{const i=el("img","","av "+(cls||""));i.alt="";i.src=u;box.replaceWith(i)}).catch(()=>pics.delete(id))}
+  else{const pic=members.find(m=>m.photo&&m.mails.some(a=>mails.includes(a)))?.photo;
+    if(pic){const i=el("img","","av "+(cls||""));i.alt="";i.onerror=()=>i.replaceWith(box);i.src=pic;return i}}
   return box;
 }
 const person=a=>members.find(m=>m.mails.includes(a))?.mails||[a];
@@ -278,7 +311,7 @@ onAuthStateChanged(auth,async user=>{
   if(!user){$("home").hidden=true;$("msg").textContent="Please log in on the home page first.";return}
   me=low(user.email);
   try{
-    members=(await fast(collection(db,"fam_members")).catch(()=>({docs:[]}))).docs.map(d=>{const m=d.data();return{name:m.name,mails:[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))]}}).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
+    members=(await fast(collection(db,"fam_members")).catch(()=>({docs:[]}))).docs.map(d=>{const m=d.data();return{name:m.name,photo:m.photo,mails:[...new Set([m.email||m.mail,...(m.accounts||[])].map(low).filter(Boolean))]}}).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
     members.forEach(m=>m.mails.forEach(a=>names[a]=m.name));
     $("pick").replaceChildren(...members.flatMap((m,i)=>{if(m.mails.includes(me))return[];const l=el("label"),c=el("input");c.type="checkbox";c.value=i;l.append(c," "+m.name);return[l]}));
     $("msg").textContent="";
