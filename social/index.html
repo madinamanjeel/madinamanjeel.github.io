@@ -64,6 +64,9 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 video:fullscreen,iframe:fullscreen{box-sizing:border-box!important;padding-bottom:64px!important;background:#000}
 .sheet.act{height:85vh;max-width:600px;margin:auto auto 0}.acttabs{display:flex;gap:6px;border-bottom:1px solid var(--l);padding-bottom:8px}.acttabs button{background:none}.acttabs button.on{background:#1877f21f;color:var(--p)}
 button.who{display:flex;gap:12px;align-items:center;width:100%;background:none;text-align:left;border-radius:0;padding:8px 4px;font-weight:400}.who .grow{min-width:0;overflow-wrap:anywhere}.who .grow>*{display:block}.whopic{position:relative;flex:none}.whopic i{position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:17px}
+.sheet.cms{display:flex;flex-direction:column;height:88vh;max-height:88vh;max-width:600px;margin:auto auto 0;overflow:hidden;padding-bottom:10px}.cms .grip{flex:none}
+.cmsum{background:none;align-self:flex-start;flex:none;padding:0 4px 8px;font-size:17px}.cmcard{flex:1;min-height:0;display:flex;flex-direction:column}.cmlist{flex:1;min-height:0;overflow-y:auto}.cmlist>p{text-align:center;color:var(--m)}
+.sheet.cms .cm small{display:inline;margin:0;text-align:left}.cms .cmcard>div:last-child{flex:none;border-top:1px solid var(--l);padding-top:6px}.quick{display:flex;justify-content:space-between;margin-bottom:6px}.quick button{background:none;padding:2px;font-size:28px;min-width:0}
 </style>
 
 </head>
@@ -130,8 +133,8 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textCont
 const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=async()=>{try{await fn()}catch(e){toast("Failed: "+(e.code||e.message))}};return b};
 let me,members=[],names={},isMod=false,posts=[],stop,showMem=false;
 const open=new Set(),cache=new Map();
-function layers(){const L=[],d=document.querySelector(".shade button"),m=document.querySelector(".menu:not([hidden])");
-  if(d)L.push(()=>d.click());if(m)L.push(()=>m.hidden=true);
+function layers(){const L=[],m=document.querySelector(".menu:not([hidden])");
+  for(const d of [...document.querySelectorAll(".shade button:first-of-type")].map(b=>b.closest(".shade")).filter((v,i,a)=>a.indexOf(v)===i).reverse())L.push(()=>d.querySelector("button").click());if(m)L.push(()=>m.hidden=true);
   for(const id of ["crop","viewer","editor","view","side"])if(!$(id).hidden){
     if(id==="view")for(let n=0;n<vstack.length;n++)L.push(()=>{const x=vstack.pop();vkey=x.key;$("view").replaceChildren(...x.nodes);$("view").scrollTop=x.top});
     L.push(()=>$(id).hidden=true)}
@@ -782,9 +785,17 @@ async function activity(p){
     tabs.append(...labels.map((t,i)=>btn(t,()=>show(i))));show(0);
   }catch(e){list.replaceChildren(el("small","Could not load: "+(e.code||e.message)))}
 }
-function card(p,isMem,ph){
+const ago=at=>{const m=Math.floor((Date.now()-at)/6e4);return m<1?"now":m<60?m+"m":m<1440?Math.floor(m/60)+"h":m<10080?Math.floor(m/1440)+"d":Math.floor(m/10080)+"w"};
+// comments slide up from the bottom; the box for writing stays at the foot
+function openComments(p,done){
+  const d=el("div","","shade low"),box=el("div","","sheet cms"),close=()=>{d.remove();done()},sum=el("button","","cmsum");
+  box.append(btn("",close,"grip"),sum,card(p,true,null,true));d.onclick=e=>{if(e.target===d)close()};d.append(box);document.body.append(d);
+  sum.onclick=()=>activity(p);
+  getDocs(collection(db,"soc_posts",p.id,"reactions")).then(q=>{const e=q.docs.map(x=>x.data().e).filter(Boolean);sum.textContent=e.length?[...new Set(e)].slice(0,3).join("")+" "+e.length:"No reactions yet"}).catch(()=>{});
+}
+function card(p,isMem,ph,pop){
   let reactWith=()=>{};
-  const likeB=stat("like",()=>{}),comB=stat("comment",()=>input.focus()),shareB=stat("share",()=>share(p,ph)),eye=stat("eye",()=>activity(p));eye.className="vw";eye.ariaLabel="Who reacted, commented and shared";let liked=()=>{};
+  const likeB=stat("like",()=>{}),comB=stat("comment",()=>openComments(p,()=>comments().catch(()=>{}))),shareB=stat("share",()=>share(p,ph)),eye=stat("eye",()=>activity(p));eye.className="vw";eye.ariaLabel="Who reacted, commented and shared";let liked=()=>{};
   const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div","","text"),sum=el("small"),bar=el("div","","bar fb"),list=el("div");
   if(p.html)body.append(...clean(p.html));else body.textContent=p.text;
   const vids=embeds(p.text,body);
@@ -816,7 +827,7 @@ function card(p,isMem,ph){
     body.replaceChildren(toolbar(),t,r);
   }
   const rref=collection(db,"soc_posts",p.id,"reactions"),cref=collection(db,"soc_posts",p.id,"comments");
-  const input=el("input","","grow");input.placeholder="Write a comment\u2026";if(!isMem)input.dataset.d=p.id;
+  const input=el("input","","grow");const hint=pop?"Comment as "+(names[me]||me):"Write a comment\u2026";input.placeholder=hint;if(!isMem)input.dataset.d=p.id;
   async function reacts(pick){
     const got=(await getDocs(rref)).docs,of=d=>ph?d.data().ph?.[ph]:d.data().e,all=got.filter(of),mineDoc=got.find(d=>d.id===me),my=mineDoc&&of(mineDoc);
     if(my){likeB.firstChild.style.display="none";likeB.dataset.e=my}else{likeB.firstChild.style.display="";delete likeB.dataset.e}
@@ -836,11 +847,11 @@ function card(p,isMem,ph){
     const boss=p.author===me||isMod||(p.space&&isStaff(spaceMap.get(p.space)||{}));
     const see=docs.filter(d=>!d.data().hidden||d.data().author===me||boss),ids=new Set(see.map(d=>d.id));
     const tops=see.filter(d=>!ids.has(d.data().parent)).sort((a,b)=>!!b.data().pinned-!!a.data().pinned);
-    const all=ph||open.has(p.id),shown=all?tops:[...new Set([...tops.filter(d=>d.data().pinned),...tops.slice(-2)])];
+    const all=ph||pop||open.has(p.id),shown=all?tops:[...new Set([...tops.filter(d=>d.data().pinned),...tops.slice(-2)])];
     const make=(d,reply)=>{
       const x=d.data(),r=el("div","",reply?"cm reply":"cm"),col=el("div"),bub=el("div","","bub"),acts=el("div","","acts");
       const name=names[x.author]||x.author,refs=collection(d.ref,"reactions"),like=el("button","Like");let my;
-      const body=el("div",x.text);bub.append(el("b",name),body);
+      const body=el("div",x.text);bub.append(el("b",name),...(pop?[el("small"," \u00b7 "+ago(x.at))]:[]),body);
       if(x.pinned)bub.prepend(el("small","\ud83d\udccc Pinned "));if(x.hidden){bub.append(el("small"," Hidden"));r.style.opacity=".5"}
       const flag=async v=>{try{await setDoc(d.ref,v,{merge:true});await comments()}catch(e){toast(e.code)}};if(x.edited)bub.append(el("small","Edited"));
       // press and hold a comment: edit your own; delete your own or any on your post
@@ -861,7 +872,7 @@ function card(p,isMem,ph){
       const load=async()=>{const q=(await getDocs(refs)).docs;my=q.find(v=>v.id===me)?.data().e;like.textContent=my?my+" Liked":"Like";like.classList.toggle("on",!!my);
         total.textContent=q.length?[...new Set(q.map(v=>v.data().e))].join("")+" "+q.length:""};
       holdable(like,()=>set(my?null:"\ud83d\udc4d"),()=>picker(acts,set));load().catch(()=>{});
-      const replyB=btn("Reply",()=>{replyTo={id:reply?x.parent:d.id,author:x.author};input.placeholder="Reply to "+name;cancel.hidden=false;r.after(write);
+      const replyB=btn("Reply",()=>{replyTo={id:reply?x.parent:d.id,author:x.author};input.placeholder="Reply to "+name;cancel.hidden=false;if(!pop)r.after(write);
         // open the keyboard without a jump, then glide only if the box is hidden
         const show=()=>write.scrollIntoView({block:"nearest",behavior:"smooth"});
         input.focus({preventScroll:true});window.visualViewport?.addEventListener("resize",show,{once:true});setTimeout(show,350)});
@@ -869,11 +880,11 @@ function card(p,isMem,ph){
       acts.append(total);col.append(bub,acts);r.append(avatar(x.author,true),col);return r};
     const rows=shown.flatMap(d=>[make(d),...see.filter(c=>c.data().parent===d.id).map(c=>make(c,true))]);
     if(!all&&tops.length>2)rows.unshift(btn("View all "+docs.length+" comments",async()=>{open.add(p.id);await comments()},"link"));
-    if(list.contains(write))cancel.click();list.replaceChildren(...rows);count(comB,see.length);
+    if(list.contains(write))cancel.click();list.replaceChildren(...rows);count(comB,see.length);if(pop&&!rows.length)list.append(el("p","No comments yet"));
   }
   let replyTo=null;
   const write=el("div");
-  const cancel=btn("Cancel reply",()=>{replyTo=null;cancel.hidden=true;input.placeholder="Write a comment\u2026";list.after(write)},"link");cancel.hidden=true;
+  const cancel=btn("Cancel reply",()=>{replyTo=null;cancel.hidden=true;input.placeholder=hint;list.after(write)},"link");cancel.hidden=true;
   const send=btn("\u27a4",async()=>{
     const text=input.value.trim();if(!text)return;input.value="";
     const to=replyTo;await addDoc(cref,{author:me,text,at:Date.now(),...(ph&&{photo:ph}),...(to&&{parent:to.id})});if(to){tell(to.author,p.id,"replied to your comment");cancel.click()}tagged(text,p.id,p.audience);notify(p,"commented on your post");await comments()});
@@ -888,6 +899,11 @@ function card(p,isMem,ph){
   else lazy(c,async()=>{await setDoc(doc(db,"soc_posts",p.id,"views",me),{at:Date.now()}).catch(()=>{});
     count(eye,(await getDocs(collection(db,"soc_posts",p.id,"views"))).size);
     count(shareB,(await getDocs(collection(db,"soc_posts",p.id,"shares"))).docs.filter(d=>!d.data().photo).length)}).catch(()=>{});
+  if(pop){
+    const emo=el("div","","quick");
+    for(const e of ["\u2764\ufe0f","\ud83d\ude4c","\ud83d\udd25","\ud83d\udc4f","\ud83d\ude22","\ud83d\ude0d","\ud83d\ude2e","\ud83d\ude02"]){const b=btn(e,()=>{input.value+=e});b.onpointerdown=ev=>ev.preventDefault();emo.append(b)}
+    write.prepend(emo);c.className="cmcard";list.className="cmlist";c.replaceChildren(list,write);
+  }
   body.onclick=()=>{if(!isMem&&!body.querySelector("[contenteditable]"))view(p)};
   // press and hold the post text: Copy, Share and the three-dot options
   const tap=body.onclick,editing=()=>body.querySelector("[contenteditable]");
