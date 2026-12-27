@@ -484,7 +484,8 @@ $("as").onclick=async()=>{
 };
 
 document.addEventListener("click",()=>document.querySelectorAll(".menu").forEach(m=>m.hidden=true));
-let backY=+sessionStorage.getItem("y");addEventListener("pagehide",()=>sessionStorage.setItem("y",scrollY));
+const reloaded=performance.getEntriesByType("navigation")[0]?.type==="reload";if(reloaded)history.scrollRestoration="manual";
+let backY=reloaded?0:+sessionStorage.getItem("y");addEventListener("pagehide",()=>sessionStorage.setItem("y",scrollY));
 function render(){
   if(backY&&posts.length)setTimeout(()=>{scrollTo(0,backY);backY=0});
   const drafts={};document.querySelectorAll("[data-d]").forEach(i=>drafts[i.dataset.d]=i.value);
