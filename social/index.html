@@ -55,8 +55,11 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 .gal.all{grid-template-columns:repeat(3,1fr)}.cell{position:relative;aspect-ratio:1;background:#222;cursor:pointer;overflow:hidden}.cell img,.cell video{width:100%;height:100%;object-fit:cover;display:block}
 .cell .over{position:absolute;inset:0;display:grid;place-items:center;background:#0008;color:#fff;font-size:30px;font-weight:700}.cell .play{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:#000a;color:#fff}
 #viewer:not([hidden]){display:flex;flex-direction:column;overflow:hidden}.slides{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.slide{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;grid-template:100%/100%;color:#fff}.slide img,.slide video{max-width:100%;max-height:100%;object-fit:contain;min-height:0}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;grid-template:100%/100%;color:#fff}.stagearea>img,.stagearea>video{max-width:100%;max-height:100%;object-fit:contain;min-height:0}
 .ext{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--l)}.ext a{background:#25d366;color:#fff;border-radius:18px;padding:8px 12px;font-weight:600;text-decoration:none}
+.slide{display:flex;flex-direction:column}.stagearea{flex:1;min-height:0;width:100%;display:grid;grid-template:100%/100%;place-items:center}
+#viewer{--c:#000;--f:#242526;--l:#3e4042;--t:#e4e6eb;--m:#b0b3b8;color:var(--t);text-align:left}#viewer .top{background:#000}
+.slide .box.mem{width:100%;max-height:45%;overflow:auto;margin:0;border:0}.slide .box.showc{max-height:70%}.slide .box:not(.showc)>.box-c{display:none}.slide .text{max-height:20vh;overflow:auto}
 </style>
 
 </head>
@@ -104,8 +107,8 @@ async function push(title,body,link){const a=window.AndroidDownloader;
   const r=await navigator.serviceWorker?.getRegistration();r?r.showNotification(title,{body}):new Notification(title,{body})}
 // নোটিফিকেশনে চাপলে ঠিক সেই পোস্ট বা প্রোফাইল খোলা
 if(/^#(post|user)=/.test(location.hash))sessionStorage.setItem("go",location.hash);
-function route(){const m=(location.hash||sessionStorage.getItem("go")||"").match(/^#(post|user)=(.+)$/);if(!m||!me)return;sessionStorage.removeItem("go");history.replaceState(history.state,"",location.pathname+location.search);const id=decodeURIComponent(m[2]);
-  if(m[1]==="user")return profile(id);getDoc(doc(db,"soc_posts",id)).then(x=>{if(x.exists())view({id:x.id,...x.data()});else toast("This post is not available")}).catch(()=>toast("This post is not available to you"))}
+function route(){const m=(location.hash||sessionStorage.getItem("go")||"").match(/^#(post|user)=(.+)$/);if(!m||!me)return;sessionStorage.removeItem("go");history.replaceState(history.state,"",location.pathname+location.search);const[id,ph]=m[2].split("~").map(decodeURIComponent);
+  if(m[1]==="user")return profile(id);getDoc(doc(db,"soc_posts",id)).then(x=>{if(x.exists()){const p={id:x.id,...x.data()};view(p);const i=(p.photos||[]).indexOf(ph);if(i>=0)slideshow(p.photos.map(id=>({p,id})),i)}else toast("This post is not available")}).catch(()=>toast("This post is not available to you"))}
 window.addEventListener("hashchange",route);
 function once(key,title,body,at=Date.now(),link){if(at<Date.now()-864e5||localStorage.getItem("p_"+key))return;localStorage.setItem("p_"+key,1);push(title,body,link).catch(()=>{})}
 const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -167,7 +170,7 @@ function lazy(box,load){return new Promise((ok,no)=>{const o=new IntersectionObs
 const media=(post,id)=>cache.get(id)||cache.set(id,stored(post,id).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}))).get(id);
 /* grid: at most four cells, the rest as +N */
 function openMedia(e,list,i){e.stopPropagation();const p=list[i].p;
-  if($("view").contains(e.currentTarget)&&vkey==="post:"+p.id)slideshow(list,i);else view(p)}
+  if(list.length>1||p.one||$("view").contains(e.currentTarget)&&vkey==="post:"+p.id)slideshow(list,i);else view(p)}
 function cell(list,i){
   const{p,id}=list[i],c=el("div","","cell");
   c.onclick=e=>openMedia(e,list,i);
@@ -187,13 +190,17 @@ function gallery(p){
 function slideshow(list,start){
   const v=$("viewer"),top=el("div","","top"),row=el("div","","slides"),n=el("b","","grow");let at=start;
   const current=()=>media(list[at].p.id,list[at].id);
-  top.append(btn("\u2715",()=>v.hidden=true),n,
-    btn("\u2b07",async()=>{const m=await current(),a=el("a");a.href=m.url;a.download="family-"+list[at].p.date+"-"+(at+1)+(m.video?".mp4":".jpg");a.click()},"ic"),
-    btn("\ud83d\udc64",async()=>{const m=await current();if(m.video)return toast("Choose a photo");v.hidden=true;crop(m.url)},"ic"));
-  top.lastChild.title="Set as profile picture";
-  row.append(...list.map(({p,id})=>{const d=el("div","Loading\u2026","slide");
-    lazy(d,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");if(m.video){x.dataset.v=1;x.controls=x.playsInline=true}x.src=m.url;d.replaceChildren(x)}).catch(()=>d.textContent="Could not load file");return d}));
-  const count=()=>n.textContent=(at+1)+" / "+list.length;
+  const wrap=el("div","","wrapm"),menu=el("div","","menu"),dots=el("button","\u22ee","dots");menu.hidden=true;dots.ariaLabel="Photo options";
+  dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
+  menu.append(btn("\u2b07 Download",async()=>{const m=await current(),a=el("a");a.href=m.url;a.download="family-"+list[at].p.date+"-"+(at+1)+(m.video?".mp4":".jpg");a.click()}),
+    btn("Set as profile picture",async()=>{const m=await current();if(m.video)return toast("Choose a photo");v.hidden=true;crop(m.url)}),
+    btn("Open post",()=>{const p=list[at].p;v.hidden=true;view(p)}));
+  wrap.append(dots,menu);top.append(btn("\u2715",()=>v.hidden=true),n,wrap);
+  row.append(...list.map(({p,id})=>{const d=el("div","","slide"),area=el("div","Loading\u2026","stagearea");d.append(area);
+    lazy(d,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");if(m.video){x.dataset.v=1;x.controls=x.playsInline=true}x.src=m.url;area.replaceChildren(x)}).catch(()=>area.textContent="Could not load file");
+    lazy(d,async()=>d.append(card(p,true,p.one||((p.photos||[]).length>1?id:null))));
+    return d}));
+  const count=()=>n.textContent=list.length>1?(at+1)+" / "+list.length:"";
   row.onscroll=()=>{const i=Math.round(row.scrollLeft/row.clientWidth);if(i!==at&&list[i]){row.querySelectorAll("video").forEach(x=>x.pause());at=i;count()}};
   v.replaceChildren(top,row);v.hidden=false;count();row.scrollLeft=start*row.clientWidth;
 }
@@ -588,15 +595,16 @@ function outside(url){
   const copy=btn("Copy link",async()=>{try{await navigator.clipboard.writeText(url)}catch(e){const t=el("textarea");t.value=url;box.append(t);t.select();document.execCommand("copy");t.remove()}copy.textContent="Copied \u2713"});
   box.append(copy);return box;
 }
-async function share(p){const i=el("textarea"),w=el("select"),id=p.shared||p.id;i.placeholder="Say something about this (optional)";
+async function share(p,ph){const i=el("textarea"),w=el("select"),id=p.shared||p.id;i.placeholder="Say something about this (optional)";
   for(const [v,t] of guest?[["friends","Friends"]]:[["circle","\u2b55 Only Circle"],["all","\ud83c\udf10 Everyone"],["me","\ud83d\udd12 Only me"]]){const o=el("option",t);o.value=v;w.append(o)}
   const answer=dialog("Share",[["Cancel"],["Share",true,"main"]]);document.querySelector(".shade .dlg .row").before(i,w);
-  document.querySelector(".shade .dlg").append(outside(location.origin+location.pathname+"#post="+id));if(!await answer)return;
+  document.querySelector(".shade .dlg").append(outside(location.origin+location.pathname+"#post="+id+(ph?"~"+encodeURIComponent(ph):"")));if(!await answer)return;
   const date=new Date().toLocaleDateString("en-CA"),text=i.value.trim(),audience=w.value==="all"?["all","public"]:w.value==="me"?[me]:[w.value];
-  const made=await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos:[],shared:id,at:serverTimestamp()});
-  addDoc(collection(db,"soc_posts",id,"shares"),{by:me}).catch(()=>{});tagged(text,made.id,audience);toast("Shared")}
-function quoted(id){const q=el("div","Loading\u2026","quote");fast(doc(db,"soc_posts",id)).then(async d=>{const o={id,...d.data()};if(guest)await meet(o.author);
-  const t=el("div","","text");if(o.html)t.append(...clean(o.html));else t.textContent=o.text;q.replaceChildren(el("b",names[o.author]||o.author),t,...embeds(o.text,t),...gallery(o));q.onclick=()=>view(o)}).catch(()=>q.textContent="This post is not available to you");return q}
+  const made=await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos:[],shared:id,...(ph&&{sharedPhoto:ph}),at:serverTimestamp()});
+  addDoc(collection(db,"soc_posts",id,"shares"),{by:me,...(ph&&{photo:ph})}).catch(()=>{});tagged(text,made.id,audience);toast("Shared")}
+function quoted(id,ph){const q=el("div","Loading\u2026","quote");fast(doc(db,"soc_posts",id)).then(async d=>{const o={id,...d.data()};if(guest)await meet(o.author);
+  const shown=ph?{...o,photos:[ph],one:ph}:o;
+  const t=el("div","","text");if(o.html)t.append(...clean(o.html));else t.textContent=o.text;q.replaceChildren(el("b",names[o.author]||o.author),t,...embeds(o.text,t),...gallery(shown));q.onclick=()=>view(o)}).catch(()=>q.textContent="This post is not available to you");return q}
 const EMOJI=["\ud83d\udc4d","\u2764\ufe0f","\ud83e\udd70","\ud83d\ude02","\ud83d\ude2e","\ud83d\ude22","\ud83d\ude21"];
 const closePickers=()=>document.querySelectorAll(".react").forEach(m=>m.remove());
 document.addEventListener("pointerdown",e=>{if(!e.target.closest(".react"))closePickers()},true);
@@ -643,9 +651,9 @@ function embeds(text,box){const out=[...String(text||"").matchAll(LINK)].map(([,
 async function askLink(add){const i=document.createElement("input");i.type="url";i.placeholder="Paste a YouTube or Drive link";i.style.width="100%";
   const answer=dialog("Add a video link",[["Cancel"],["Add",true,"main"]]);document.querySelector(".shade .dlg .row").before(i);if(!await answer)return;
   const url=i.value.trim();if(url.match(LINK))add(url);else await dialog("That is not a YouTube or Drive link",[["OK",true,"main"]])}
-function card(p,isMem){
+function card(p,isMem,ph){
   let reactWith=()=>{};
-  const likeB=stat("like",()=>{}),comB=stat("comment",()=>input.focus()),shareB=stat("share",()=>share(p)),eye=stat("eye");let liked=()=>{};
+  const likeB=stat("like",()=>{}),comB=stat("comment",()=>input.focus()),shareB=stat("share",()=>share(p,ph)),eye=stat("eye");let liked=()=>{};
   const c=el("div","","box"+(isMem?" mem":"")),head=el("div","","row"),who=el("div","","grow"),body=el("div","","text"),sum=el("small"),bar=el("div","","bar fb"),list=el("div");
   if(p.html)body.append(...clean(p.html));else body.textContent=p.text;
   const vids=embeds(p.text,body);
@@ -679,22 +687,24 @@ function card(p,isMem){
   const rref=collection(db,"soc_posts",p.id,"reactions"),cref=collection(db,"soc_posts",p.id,"comments");
   const input=el("input","","grow");input.placeholder="Write a comment\u2026";if(!isMem)input.dataset.d=p.id;
   async function reacts(pick){
-    const all=(await getDocs(rref)).docs,my=all.find(d=>d.id===me)?.data().e;
+    const got=(await getDocs(rref)).docs,of=d=>ph?d.data().ph?.[ph]:d.data().e,all=got.filter(of),mineDoc=got.find(d=>d.id===me),my=mineDoc&&of(mineDoc);
     if(my){likeB.firstChild.style.display="none";likeB.dataset.e=my}else{likeB.firstChild.style.display="";delete likeB.dataset.e}
     likeB.lastChild.textContent=(my?my+" ":"")+(all.length||"");
-    const set=async e=>{await(e?setDoc(doc(rref,me),{e}):deleteDoc(doc(rref,me)));if(e)notify(p,"reacted "+e+" to your post");await reacts()};
+    const set=async e=>{const data={...(await getDoc(doc(rref,me))).data()};
+      if(ph){data.ph={...data.ph};if(e)data.ph[ph]=e;else delete data.ph[ph];if(!Object.keys(data.ph).length)delete data.ph}else if(e)data.e=e;else delete data.e;
+      await(Object.keys(data).length?setDoc(doc(rref,me),data):deleteDoc(doc(rref,me)));if(e)notify(p,"reacted "+e+" to your post");await reacts()};
     reactWith=e=>set(e).catch(x=>toast(x.code));
     liked=()=>set(my?null:"\ud83d\udc4d").catch(e=>toast(e.code));
     holdable(likeB,liked,()=>picker(bar,e=>set(e).catch(x=>toast(x.code))));
-    bar.replaceChildren(likeB,comB,...(p.space?[]:[shareB]),eye);
+    bar.replaceChildren(likeB,comB,...(p.space?[]:[shareB]),...(ph?[]:[eye]));
   }
   async function comments(){
-    const docs=(await getDocs(cref)).docs.sort((a,b)=>a.data().at-b.data().at);
+    const docs=(await getDocs(cref)).docs.filter(d=>(d.data().photo||"")===(ph||"")).sort((a,b)=>a.data().at-b.data().at);
     if(guest)await Promise.all(docs.map(d=>meet(d.data().author)));
     const boss=p.author===me||isMod||(p.space&&isStaff(spaceMap.get(p.space)||{}));
     const see=docs.filter(d=>!d.data().hidden||d.data().author===me||boss),ids=new Set(see.map(d=>d.id));
     const tops=see.filter(d=>!ids.has(d.data().parent)).sort((a,b)=>!!b.data().pinned-!!a.data().pinned);
-    const all=open.has(p.id),shown=all?tops:[...new Set([...tops.filter(d=>d.data().pinned),...tops.slice(-2)])];
+    const all=ph||open.has(p.id),shown=all?tops:[...new Set([...tops.filter(d=>d.data().pinned),...tops.slice(-2)])];
     const make=(d,reply)=>{
       const x=d.data(),r=el("div","",reply?"cm reply":"cm"),col=el("div"),bub=el("div","","bub"),acts=el("div","","acts");
       const name=names[x.author]||x.author,refs=collection(d.ref,"reactions"),like=el("button","Like");let my;
@@ -734,16 +744,18 @@ function card(p,isMem){
   const cancel=btn("Cancel reply",()=>{replyTo=null;cancel.hidden=true;input.placeholder="Write a comment\u2026";list.after(write)},"link");cancel.hidden=true;
   const send=btn("\u27a4",async()=>{
     const text=input.value.trim();if(!text)return;input.value="";
-    const to=replyTo;await addDoc(cref,{author:me,text,at:Date.now(),...(to&&{parent:to.id})});if(to){tell(to.author,p.id,"replied to your comment");cancel.click()}tagged(text,p.id,p.audience);notify(p,"commented on your post");await comments()});
+    const to=replyTo;await addDoc(cref,{author:me,text,at:Date.now(),...(ph&&{photo:ph}),...(to&&{parent:to.id})});if(to){tell(to.author,p.id,"replied to your comment");cancel.click()}tagged(text,p.id,p.audience);notify(p,"commented on your post");await comments()});
   send.ariaLabel="Send comment";input.onkeydown=e=>{if(e.key==="Enter")send.click()};
   const foot=el("div","","row");foot.append(avatar(me,true),input,send);
   write.append(cancel,mention(input),foot);
-  c.append(head,body,...vids,...(p.shared?[quoted(p.shared)]:[]),...gallery(p),bar,list,write);
+  if(ph){head.querySelector(".wrapm")?.remove();list.className=write.className="box-c";comB.onclick=()=>c.classList.toggle("showc");head.addEventListener("click",()=>$("viewer").hidden=true,true)}
+  c.append(head,body,...(ph?[]:[...vids,...(p.shared?[quoted(p.shared,p.sharedPhoto)]:[]),...gallery(p)]),bar,list,write);
   reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
-  bar.append(likeB,comB,...(p.space?[]:[shareB]),eye);
-  lazy(c,async()=>{await setDoc(doc(db,"soc_posts",p.id,"views",me),{at:Date.now()}).catch(()=>{});
+  bar.append(likeB,comB,...(p.space?[]:[shareB]),...(ph?[]:[eye]));
+  if(ph)getDocs(collection(db,"soc_posts",p.id,"shares")).then(q=>count(shareB,q.docs.filter(d=>d.data().photo===ph).length)).catch(()=>{});
+  else lazy(c,async()=>{await setDoc(doc(db,"soc_posts",p.id,"views",me),{at:Date.now()}).catch(()=>{});
     count(eye,(await getDocs(collection(db,"soc_posts",p.id,"views"))).size);
-    if(!p.space)count(shareB,(await getDocs(collection(db,"soc_posts",p.id,"shares"))).size)}).catch(()=>{});
+    if(!p.space)count(shareB,(await getDocs(collection(db,"soc_posts",p.id,"shares"))).docs.filter(d=>!d.data().photo).length)}).catch(()=>{});
   body.onclick=()=>{if(!isMem&&!body.querySelector("[contenteditable]"))view(p)};
   // press and hold the post text: Copy, Share and the three-dot options
   const tap=body.onclick,editing=()=>body.querySelector("[contenteditable]");
