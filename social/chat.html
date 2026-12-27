@@ -21,6 +21,12 @@ textarea{width:100%;resize:vertical}small{color:var(--m)}.text{white-space:pre-w
 #msgs .m{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.m small{display:block}.tick{text-align:right;color:var(--m);letter-spacing:-3px;padding-right:4px}.tick.seen{color:#1da1f2}.dlg .row{flex-direction:column;align-items:stretch}
 *{-webkit-tap-highlight-color:transparent}
 body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable="true"],[contenteditable="true"] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.shade.low{place-items:end stretch;padding:0}.sheet{background:var(--c);border-radius:22px 22px 0 0;padding:6px 12px 18px;width:100%;max-height:80vh;overflow:auto;text-align:left}
+.sheet .grip{display:block;width:48px;min-width:0;height:5px;padding:0;margin:6px auto 14px;background:#8888;border-radius:3px}.sheet .emo{display:flex;justify-content:space-between}.sheet .emo button{flex:none;width:44px;min-width:0;height:44px;padding:0;background:none;font-size:32px}
+.sheet small{display:block;text-align:center;color:var(--m);margin:8px 0}.sheet .item{display:block;width:100%;text-align:left;background:none;padding:14px 8px;font-size:17px}
+.shade.low{place-items:end stretch;padding:0}.sheet{background:var(--c);border-radius:22px 22px 0 0;padding:6px 12px 18px;width:100%;max-height:80vh;overflow:auto;text-align:left}
+.sheet .grip{display:block;width:48px;min-width:0;height:5px;padding:0;margin:6px auto 14px;background:#8888;border-radius:3px}.sheet .emo{display:flex;justify-content:space-between}.sheet .emo button{flex:none;width:44px;min-width:0;height:44px;padding:0;background:none;font-size:32px}
+.sheet small{display:block;text-align:center;color:var(--m);margin:8px 0}.sheet .item{display:block;width:100%;text-align:left;background:none;padding:14px 8px;font-size:17px}
 </style></head><body>
 <header><button id="back" aria-label="Back">&#8592;</button><h1 id="title">Messages</h1></header>
 <main><p id="msg">Loading&hellip;</p>
@@ -107,8 +113,9 @@ async function chatKey(id){
   if(!d?.exists()){await setDoc(ref,{k:b64(crypto.getRandomValues(new Uint8Array(32)))}).catch(()=>{});d=await getDocFromServer(ref)}
   const k=await C.importKey("raw",un(d.data().k),"AES-GCM",false,["encrypt","decrypt"]);chatKeys.set(id,k);return k;
 }
-function dialog(text,buttons){return new Promise(ok=>{const d=el("div","","shade"),box=el("div","","dlg"),r=el("div","","row");
-  buttons.forEach(([t,v,c])=>{const b=el("button",t,c);b.onclick=()=>{d.remove();ok(v)};r.append(b)});box.append(el("div",text),r);d.append(box);document.body.append(d)})}
+function dialog(text,buttons){return new Promise(ok=>{const low=text==="Message",d=el("div","",low?"shade low":"shade"),box=el("div","",low?"sheet":"dlg"),r=el("div","",low?"":"row");
+  if(low){const g=el("button","","grip");g.onclick=()=>{d.remove();ok()};box.append(g);d.onclick=e=>{if(e.target===d)g.click()}}
+  buttons.forEach(([t,v,c])=>{const b=el("button",t,c);if(low)b.className="item";b.onclick=()=>{d.remove();ok(v)};r.append(b)});if(!low)box.append(el("div",text));box.append(r);d.append(box);document.body.append(d)})}
 const say=t=>dialog(t,[["OK",true,"main"]]);
 let states={},shown=[];
 const stateRef=(id,m=me)=>doc(db,"soc_chats",id,"state",m);
@@ -118,9 +125,13 @@ function reached(id,at,k){const own=mine(),to=(chats.find(c=>c.id===id)?.members
   const people=new Map();to.forEach(a=>{const p=members.find(m=>m.mails.includes(a))||a;people.set(p,people.get(p)||(states[a]?.[k]||0)>=at)});
   return people.size>0&&[...people.values()].every(Boolean)}
 function ticks(id){for(const [r,x] of shown)if(x.from===me){const seen=reached(id,x.at,"s"),got=seen||reached(id,x.at,"d"),t=r.querySelector(".tick");t.textContent=got?"\u2713\u2713":"\u2713";t.classList.toggle("seen",seen)}}
+// bottom menu; the grip comes first so that Back closes it without choosing anything
+function sheet(items){return new Promise(ok=>{const d=el("div","","shade low"),box=el("div","","sheet"),done=v=>{d.remove();ok(v)};
+  const add=(text,cls,v)=>{const b=el("button",text,cls);b.onclick=()=>done(v);box.append(b)};
+  add("","grip");items.forEach(([label,v])=>add(label,"item",v));d.onclick=e=>{if(e.target===d)done()};d.append(box);document.body.append(d)})}
 async function menu(id,d,r){
   const x=d.data(),own=x.from===me,f=r.file,text=r.querySelector(".bub").textContent;
-  const c=await dialog("Message",[...(f?[["Save","save","main"]]:[]),...(text?[["Copy","copy","main"]]:[]),["Delete","del"],["Cancel"]]);
+  const c=await sheet([...(f?[["\u2b07\ufe0f  Save","save"]]:[]),...(text?[["\ud83d\udccb  Copy","copy"]]:[]),["\ud83d\uddd1\ufe0f  Delete","del"]]);
   if(c==="save"){const a=el("a");a.href=f.url;a.download=f.name;a.click()}
   if(c==="copy")navigator.clipboard?.writeText(text);
   if(c!=="del")return;
