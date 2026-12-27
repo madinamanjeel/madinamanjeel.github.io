@@ -55,6 +55,8 @@ body:not(.inroom) h1{color:#0866ff;font-size:28px;font-weight:800;letter-spacing
 .pl span.nm{flex:1;min-width:0;overflow-wrap:anywhere}.pl input{width:22px;height:22px;flex:none}.gi{width:40px;text-align:center;font-size:24px;flex:none}#create{color:#0866ff}
 .dotw{position:relative;display:block}.dotw:after{content:"";position:absolute;right:1px;bottom:3px;width:13px;height:13px;border-radius:50%;background:#a8abb0;border:3px solid var(--c)}.dotw.on:after{background:#31a24c}
 /* full screen video: keep its controls above the phone's navigation buttons */
+.vbox{position:relative;max-width:100%;cursor:pointer}.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:22px;padding-left:4px;pointer-events:none}
+.stagearea>.vbox{width:100%;height:100%;min-height:0;display:grid;grid-template:100%/100%;place-items:center}.stagearea video{max-width:100%;max-height:100%;object-fit:contain}
 video:fullscreen,iframe:fullscreen{box-sizing:border-box!important;padding-bottom:64px!important;background:#000}
 </style></head><body>
 <header><button id="back" class="ib" aria-label="Back">&#8592;</button><span id="hav"></span><h1 id="title" class="grow">Chats</h1><button id="new" class="ib" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M18 3l3 3-9 9H9v-3z"/></svg></button><button id="about" class="ib" aria-label="Chat info" hidden>&#9432;</button></header>
@@ -191,7 +193,7 @@ function driveVideo(id){
   v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w1280";v.src=src;v.onclick=e=>e.stopPropagation();
   let tried=false,wanted=false;v.onplay=()=>wanted=true;
   v.onerror=()=>{if(!tried){tried=true;setTimeout(()=>{v.src=src;if(wanted)v.play().catch(()=>{})},1200);return}
-    const f=document.createElement("iframe");f.className="emb";f.allow="autoplay; fullscreen";f.allowFullscreen=true;f.src="https://drive.google.com/file/d/"+id+"/preview";watch.unobserve(v);v.replaceWith(f)};
+    const f=document.createElement("iframe");f.className="emb";f.allow="autoplay; fullscreen";f.allowFullscreen=true;f.src="https://drive.google.com/file/d/"+id+"/preview";watch.unobserve(v);(v.closest(".vbox")||v).replaceWith(f)};
   return v;
 }
 function embeds(text,box){const out=[...String(text||"").matchAll(LINK)].map(([,short,yt,drive])=>{if(drive)return driveVideo(drive);const f=document.createElement("iframe");f.className=short?"emb tall":"emb";f.loading="lazy";f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
@@ -228,6 +230,11 @@ function video(v){v.dataset.v=1;v.playsInline=true;v.preload="metadata";v.poster
   const t=document.createElement("video");t.muted=true;t.preload="auto";t.onloadeddata=()=>t.currentTime=Math.min(.5,(t.duration||1)/2);
   t.onseeked=()=>{const c=document.createElement("canvas");c.width=t.videoWidth;c.height=t.videoHeight;c.getContext("2d").drawImage(t,0,0);v.poster=c.toDataURL("image/jpeg",.7);t.removeAttribute("src");t.load()};
   t.src=v.src;t.load()}
+function idle(v){
+  v.dataset.w=1;v.controls=false;const w=document.createElement("div"),b=document.createElement("span");w.className="vbox";b.className="vplay";b.textContent="\u25b6";
+  v.replaceWith(w);w.append(v,b);w.onclick=e=>{e.stopPropagation();if(!b.isConnected)return;b.remove();v.controls=true;v.play().catch(()=>{})};
+}
+new MutationObserver(()=>document.querySelectorAll("video[controls]:not([data-w])").forEach(idle)).observe(document.documentElement,{subtree:true,childList:true});
 new MutationObserver(()=>document.querySelectorAll("video:not([data-v])").forEach(video)).observe(document.documentElement,{subtree:true,childList:true});
 let listY=0,me,members=[],names={},chats=[],cur,stopList,stopRoom;
 const others=c=>c.members.filter(m=>!mine().includes(m));
