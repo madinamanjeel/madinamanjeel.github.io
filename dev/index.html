@@ -149,15 +149,14 @@
         #switch { background: #1d4ed8; color: #fff; border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; font: inherit; white-space: nowrap; }
         .dev-link { -webkit-tap-highlight-color: transparent; }
         .dev-link:focus:not(:focus-visible) { outline: none; }
+        body { padding-top: 20px; }
+        #acct { position: static; width: max-content; margin: 0 auto 14px; font-size: 11px; }
+        #pic { width: 22px; height: 22px; }
+        #switch { padding: 3px 10px; }
     </style>
 </head>
 <body>
 
-    <div id="acct">
-        <img id="pic" alt="" referrerpolicy="no-referrer" hidden>
-        <span id="who">Loading…</span>
-        <button id="switch" type="button">Switch</button>
-    </div>
 
     <div class="container">
         <!-- Header Section -->
@@ -212,7 +211,16 @@
                 <i class="fa-solid fa-arrow-right"></i>
             </a>
 
-            
+            <!-- Google Script -->
+            <a href="https://script.google.com/home/projects/146OdnGIvfwY7IzFChMM_9_NP8EmEzwhPsjAt8CYiYzuUtKOlBOKAUsbt/edit" class="dev-link">
+                <div class="link-info">
+                    <i class="fa-solid fa-code"></i>
+                    <div class="link-text">
+                        <h3>Google Script</h3>
+                    </div>
+                </div>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
 
             <a href="script-editor.html" class="dev-link">
                 <div class="link-info">
@@ -224,6 +232,12 @@
                 <i class="fa-solid fa-arrow-right"></i>
             </a>
         </div>
+
+        <div id="acct">
+        <img id="pic" alt="" referrerpolicy="no-referrer" hidden>
+        <span id="who">Loading…</span>
+        <button id="switch" type="button">Switch</button>
+    </div>
 
         <!-- Footer Section -->
         <div class="footer">
