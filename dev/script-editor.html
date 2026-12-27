@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Script Editor</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{display:flex;flex-direction:column;gap:8px;padding:10px;height:100dvh;background:#0f172a;color:#f8fafc;font:16px sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;color:#f8fafc;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 12px;-webkit-tap-highlight-color:transparent}
+#load{background:#1d4ed8}
+[hidden]{display:none!important}
+#status{color:#93c5fd;font-size:14px}
+textarea{flex:1;min-height:0;width:100%;font:16px/1.5 monospace;white-space:pre;tab-size:2;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<div class="row">
+  <button id="load">কোড আনুন</button>
+  <select id="file" hidden aria-label="ফাইল"></select>
+  <button id="save" hidden>সেভ</button>
+  <button id="deploy" hidden>ডিপ্লয়</button>
+  <button id="backup" hidden>ব্যাকআপ</button>
+</div>
+<div id="status">প্রস্তুত হচ্ছে…</div>
+<textarea id="code" hidden spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="কোড"></textarea>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const CONFIG = { apiKey: "AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U", authDomain: "family-429c7.firebaseapp.com", projectId: "family-429c7", appId: "1:982876086618:web:af742e97fd22b4f1f2d363" };
+const SCRIPT_ID = '146OdnGIvfwY7IzFChMM_9_NP8EmEzwhPsjAt8CYiYzuUtKOlBOKAUsbt';
+const EXEC_ID = 'AKfycbzrRvJT79sv6CNlokqsb4qLT-BOqy_iNkaIUBVPp34bJ-M0CuoFcA4HJn7sR7IjYTql';
+const $ = id => document.getElementById(id);
+const say = m => $('status').textContent = m;
+const fail = e => say('হয়নি: ' + e.message);
+let auth, token, files = [], original = '', current = 0;
+const snapshot = list => JSON.stringify(list.map(f => [f.name, f.type, f.source || '']).sort());
+const dirty = () => files.length > 0 && snapshot(files) !== original;
+
+
+{
+  firebase.initializeApp(CONFIG);
+  auth = firebase.auth();
+  auth.onAuthStateChanged(u => { if (!files.length) say(u ? u.email + ' — "কোড আনুন" চাপুন।' : '"কোড আনুন" চেপে লগইন করুন।'); });
+}
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(`https://script.googleapis.com/v1/projects/${SCRIPT_ID}${path}`, {
+    method,
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body)
+  });
+  const d = await r.json();
+  if (!r.ok) { if (r.status === 401) token = null; throw new Error(d.error?.message || r.status); }
+  return d;
+}
+async function load() {
+  say('আনা হচ্ছে…');
+  const d = await api('/content');
+  files = d.files.map(({ name, type, source }) => ({ name, type, source: source || '' }));
+  original = snapshot(files);
+  current = 0;
+  $('file').replaceChildren(...files.map((f, i) => new Option(f.name + ({ SERVER_JS: '.gs', HTML: '.html', JSON: '.json' }[f.type] || ''), i)));
+  $('code').value = files[0].source;
+  ['file', 'save', 'deploy', 'backup', 'code'].forEach(id => $(id).hidden = false);
+  say('কোড এসেছে।');
+}
+// টোকেন প্রায় এক ঘণ্টা থাকে, শেষ হলে আবার অনুমতি নেয় (টাইপ করা কোড থেকে যায়)
+function signIn() {
+  const p = new firebase.auth.GoogleAuthProvider();
+  p.addScope('https://www.googleapis.com/auth/script.projects');
+  p.addScope('https://www.googleapis.com/auth/script.deployments');
+  if (auth.currentUser) p.setCustomParameters({ login_hint: auth.currentUser.email });
+  return auth.signInWithPopup(p).then(r => token = r.credential.accessToken);
+}
+const needToken = () => {
+  if (token) return false;
+  signIn().then(() => say('অনুমতি পাওয়া গেছে। বাটনটি আবার চাপুন।')).catch(fail);
+  return true;
+};
+$('load').onclick = () => {
+  if (!auth) return;
+  if (dirty() && !confirm('সেভ না করা পরিবর্তন মুছে যাবে। আবার আনবেন?')) return;
+  if (token) return load().catch(fail);
+  signIn().then(load).catch(fail);
+};
+$('file').onchange = e => { current = +e.target.value; $('code').value = files[current].source; };
+$('code').oninput = e => files[current].source = e.target.value;
+$('save').onclick = async () => {
+  if (needToken() || !confirm('স্ক্রিপ্টে সেভ করবেন?')) return;
+  try {
+    say('সেভ হচ্ছে…');
+    const now = await api('/content');
+    if (snapshot(now.files) !== original) return say('অন্য কোথাও কোড বদলেছে। ব্যাকআপ নামিয়ে আবার "কোড আনুন" চাপুন।');
+    const d = await api('/content', 'PUT', { files });
+    original = snapshot(d.files);
+    say('সেভ হয়েছে।');
+  } catch (e) { fail(e); }
+};
+$('deploy').onclick = async () => {
+  if (dirty()) return say('আগে সেভ করুন।');
+  if (needToken() || !confirm('সেভ করা কোড লাইভ অ্যাপে চালু করবেন?')) return;
+  try {
+    say('ডিপ্লয় হচ্ছে…');
+    const list = await api('/deployments?pageSize=50');
+    if (!(list.deployments || []).some(x => x.deploymentId === EXEC_ID)) return say('Messaging-এর ডিপ্লয়মেন্টটি এই প্রজেক্টে নেই।');
+    const v = await api('/versions', 'POST', { description: 'Mobile editor' });
+    await api('/deployments/' + EXEC_ID, 'PUT', { deploymentConfig: { scriptId: SCRIPT_ID, versionNumber: v.versionNumber, manifestFileName: 'appsscript', description: 'Mobile editor' } });
+    say('নতুন ভার্সন চালু হয়েছে: ' + v.versionNumber);
+  } catch (e) { fail(e); }
+};
+$('backup').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ files }, null, 2)], { type: 'application/json' }));
+  a.download = 'apps-script-backup.json';
+  a.click();
+};
+addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
+</script>
+</body>
+</html>
