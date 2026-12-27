@@ -232,7 +232,9 @@ function video(v){v.dataset.v=1;v.playsInline=true;v.preload="metadata";v.poster
   t.src=v.src;t.load()}
 function idle(v){
   v.dataset.w=1;v.controls=false;const w=document.createElement("div"),b=document.createElement("span");w.className="vbox";b.className="vplay";b.textContent="\u25b6";
-  v.replaceWith(w);w.append(v,b);w.onclick=e=>{e.stopPropagation();if(!b.isConnected)return;b.remove();v.controls=true;v.play().catch(()=>{})};
+  v.replaceWith(w);w.append(v,b);
+  // caught on the way down, because a Drive video stops its own clicks from reaching the wrapper
+  w.addEventListener("click",e=>{if(!b.isConnected)return;e.stopPropagation();b.remove();v.controls=true;v.play().catch(()=>{})},true);
 }
 new MutationObserver(()=>document.querySelectorAll("video[controls]:not([data-w])").forEach(idle)).observe(document.documentElement,{subtree:true,childList:true});
 new MutationObserver(()=>document.querySelectorAll("video:not([data-v])").forEach(video)).observe(document.documentElement,{subtree:true,childList:true});
