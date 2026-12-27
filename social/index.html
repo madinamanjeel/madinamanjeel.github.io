@@ -67,6 +67,8 @@ button.who{display:flex;gap:12px;align-items:center;width:100%;background:none;t
 .sheet.cms{display:flex;flex-direction:column;height:88vh;max-height:88vh;max-width:600px;margin:auto auto 0;overflow:hidden;padding-bottom:10px}.cms .grip{flex:none}
 .cmsum{background:none;align-self:flex-start;flex:none;padding:0 4px 8px;font-size:17px}.cmcard{flex:1;min-height:0;display:flex;flex-direction:column}.cmlist{flex:1;min-height:0;overflow-y:auto}.cmlist>p{text-align:center;color:var(--m)}
 .sheet.cms .cm small{display:inline;margin:0;text-align:left}.cms .cmcard>div:last-child{flex:none;border-top:1px solid var(--l);padding-top:6px}.quick{display:flex;justify-content:space-between;margin-bottom:6px}.quick button{background:none;padding:2px;font-size:28px;min-width:0}
+/* bottom sheets: slide up, and follow the finger down to close */
+.shade.low>.sheet{animation:up .25s ease-out;overscroll-behavior:contain}.shade.low .sheet *{overscroll-behavior:contain}@keyframes up{from{transform:translateY(100%)}}
 </style>
 
 </head>
@@ -211,9 +213,9 @@ function slideshow(list,start){
   const v=$("viewer"),top=el("div","","top"),row=el("div","","slides"),n=el("b","","grow");let at=start;
   const current=()=>media(list[at].p.id,list[at].id);
   const wrap=el("div","","wrapm"),menu=el("div","","menu"),dots=el("button","\u22ee","dots");menu.hidden=true;dots.ariaLabel="Photo options";
-  const edit=btn("\u270f\ufe0f Edit",()=>editCaption(row.children[at],list[at].p,list[at].id));
+  const edit=btn("Edit",()=>editCaption(row.children[at],list[at].p,list[at].id));
   dots.onclick=e=>{e.stopPropagation();const by=list[at].p.author;edit.hidden=!(by===me||by===acting);menu.hidden=!menu.hidden};
-  menu.append(edit,btn("\u2b07 Download",async()=>{const m=await current(),a=el("a");a.href=m.url;a.download="family-"+list[at].p.date+"-"+(at+1)+(m.video?".mp4":".jpg");a.click()}),
+  menu.append(edit,btn("Download",async()=>{const m=await current(),a=el("a");a.href=m.url;a.download="family-"+list[at].p.date+"-"+(at+1)+(m.video?".mp4":".jpg");a.click()}),
     btn("Set as profile picture",async()=>{const m=await current();if(m.video)return toast("Choose a photo");v.hidden=true;crop(m.url)}),
     btn("Open post",()=>{const p=list[at].p;v.hidden=true;view(p)}));
   wrap.append(dots,menu);top.append(btn("\u2715",()=>v.hidden=true),n,wrap);
@@ -232,7 +234,7 @@ function photo(p,id,list){
   lazy(box,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>openMedia(e,list,list.findIndex(v=>v.id===id));if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";if(m.video)return box.replaceChildren(x);
     const w=el("div","","wrapm"),menu=el("div","","menu"),dots=el("button","\u22ef","dots");menu.hidden=true;dots.ariaLabel="Photo options";
     dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
-    menu.append(btn("Set as profile picture",()=>crop(m.url)),btn("\u2b07 Download",()=>{const a=el("a");a.href=m.url;a.download="family-"+p.date+".jpg";a.click()}));
+    menu.append(btn("Set as profile picture",()=>crop(m.url)),btn("Download",()=>{const a=el("a");a.href=m.url;a.download="family-"+p.date+".jpg";a.click()}));
     w.append(dots,menu);box.className="ph";box.replaceChildren(x,w)}).catch(()=>box.textContent="Could not load file");
   return box;
 }
@@ -506,6 +508,42 @@ $("bell").onclick=()=>panel("Notifications",[...(me===ADMIN&&reports.length?[btn
 
 function tools(){const w=$("who");$("pick").hidden=w.value!=="some";$("whoi").textContent={all:"🌐",circle:"⭕",me:"🔒",some:"👥"}[w.value];$("info").textContent=$("date").value+" · "+w.selectedOptions[0].text;badge("fc",att.length);$("who").closest("label").hidden=guest||!!target;if(target){$("pick").hidden=true;$("info").textContent=$("date").value+" · "+target.name}}
 $("who").onchange=$("date").onchange=tools;
+// swipe a bottom sheet down to close it (the grip button does the closing, so Back and tap behave the same)
+{let s=null;
+addEventListener("touchstart",e=>{s=null;const box=e.target.closest?.(".shade.low>.sheet");if(!box||e.touches.length>1||e.target.closest("input,textarea"))return;
+  for(let n=e.target;n&&n!==box.parentNode;n=n.parentNode)if(n.scrollTop>0)return; // scroll the list first
+  s={box,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),d:0,on:false}},{passive:true});
+addEventListener("touchmove",e=>{if(!s)return;const dx=e.touches[0].clientX-s.x,dy=e.touches[0].clientY-s.y;
+  if(!s.on){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(dy<=Math.abs(dx)){s=null;return}s.on=true;e.target.dispatchEvent(new PointerEvent("pointercancel",{bubbles:true}))}
+  if(e.cancelable)e.preventDefault();s.d=Math.max(0,dy);s.box.style.transform="translateY("+s.d+"px)"},{passive:false});
+const end=e=>{if(!s?.on){s=null;return}const{box,d,t}=s;s=null;const shut=e.type==="touchend"&&(d>120||d>40&&d/(Date.now()-t)>.5);
+  box.style.transition="transform .2s ease-out";box.style.transform=shut?"translateY(100%)":"";
+  setTimeout(()=>{box.style.transition="";if(shut&&box.isConnected)box.querySelector("button").click()},200)};
+addEventListener("touchend",end);addEventListener("touchcancel",end)}
+// make a big video smaller on the phone before uploading (uses the phone's own video encoder)
+let queue=Promise.resolve();
+function compress(file,max,progress,wanted){
+  const run=queue.then(async()=>{
+    if(!wanted())throw new Error("Cancelled");
+    if(!window.VideoEncoder)throw new Error("This phone cannot compress video. Please update Chrome / WebView");
+    const M=await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
+    const input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
+    const secs=await input.computeDuration(),v=await input.getPrimaryVideoTrack();if(!v||!secs)throw new Error("Could not read this video");
+    const rate=Math.min(2500000,Math.floor(max*8*.9/secs)-96000);
+    if(rate<250000)throw new Error("This video is too long, please cut it into parts");
+    const side=rate>1800000?720:rate>800000?480:360,w=await v.getDisplayWidth(),h=await v.getDisplayHeight();
+    const size=Math.min(w,h)>side?(w<h?{width:side}:{height:side}):{};
+    const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:"in-memory"}),target:new M.BufferTarget()});
+    const job=await M.Conversion.init({input,output,video:{...size,codec:"avc",bitrate:rate,forceTranscode:true},audio:{codec:"aac",bitrate:96000,forceTranscode:false}});
+    // never upload a video that silently lost its picture or sound
+    if(!job.isValid||job.discardedTracks.length)throw new Error("This phone cannot compress this video format");
+    let last=-1;job.onProgress=p=>{const n=Math.floor(p*100);if(!wanted())job.cancel();else if(n!==last)progress(last=n)};
+    await job.execute();
+    const out=new Blob([output.target.buffer],{type:"video/mp4"});
+    if(out.size>max)throw new Error("Still too big after compressing, please cut the video");
+    return out});
+  queue=run.catch(()=>{});return run; // one video at a time
+}
 /* attachments: upload starts as soon as a file is chosen */
 let att=[],links=[];
 const asNow=()=>!target&&acting&&!$("view").hidden&&vkey==="p:"+acting?acting:null;
@@ -514,8 +552,9 @@ function upload(a,as){
   a.p=(async()=>{
     if(!server)throw new Error("The admin has not set the photo server URL");
     const vid=a.f.type.startsWith("video/");
-    if(vid&&a.f.size>90e6)throw new Error("Each video must be under 90 MB");
-    return(await call("/upload"+(as?"?for="+encodeURIComponent(as):""),{method:"POST",body:vid?a.f:await shrink(a.f)})).text();
+    if(vid&&a.f.size>90e6&&!a.small)a.small=await compress(a.f,85e6,n=>{a.pct=n;paintPrev()},()=>att.includes(a));
+    a.pct=null;
+    return(await call("/upload"+(as?"?for="+encodeURIComponent(as):""),{method:"POST",body:vid?a.small||a.f:await shrink(a.f)})).text();
   })().then(id=>{a.id=id;paintPrev()},e=>{a.err=e;paintPrev()});
 }
 function paintPrev(){
@@ -523,7 +562,7 @@ function paintPrev(){
   $("prev").replaceChildren(...att.map(a=>{
     const d=el("div","","pv");d.append(a.node,x(()=>{att=att.filter(v=>v!==a);URL.revokeObjectURL(a.url)}));
     if(a.err){const r=el("span","Failed: tap to retry");r.onclick=()=>{upload(a,a.as);paintPrev()};d.append(r)}
-    else d.append(a.id?el("span","\u2713 Uploaded"):el("div","","spin"));
+    else d.append(a.id?el("span","\u2713 Uploaded"):a.pct!=null?el("span","Compressing "+a.pct+"%"):el("div","","spin"));
     return d}),...links.map(url=>{
     const[,,yt,drive]=[...url.matchAll(LINK)][0],d=el("div","","pv"),i=el("img");i.referrerPolicy="no-referrer";i.alt="";
     i.src=yt?"https://i.ytimg.com/vi/"+yt+"/hqdefault.jpg":"https://drive.google.com/thumbnail?id="+drive+"&sz=w640";
@@ -810,12 +849,12 @@ function card(p,isMem,ph,pop){
     const w=el("div","","wrapm"),menu=el("div","","menu");menu.hidden=true;
     const dots=el("button","\u22ef","dots");dots.ariaLabel="Post options";
     dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
-    if(mine)menu.append(btn("\u270f\ufe0f Edit post",edit));
+    if(mine)menu.append(btn("Edit post",edit));
     const canPin=p.space?isStaff(spaceMap.get(p.space)||{}):p.author===me;
-    if(canPin)menu.append(btn("\ud83d\udccc Pin / Unpin",()=>togglePin(p)));
-    if(p.author!==me)menu.append(btn("\u2691 Report to admin",()=>report(p,null,p.text)));
-    if(p.photos?.length)menu.append(btn("\u2b07 Download",()=>download(p)));
-    if(mine||isMod||(sp&&isStaff(sp)))menu.append(btn("\ud83d\uddd1\ufe0f Delete post",async()=>{if(await ask("Delete this post?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
+    if(canPin)menu.append(btn("Pin / Unpin",()=>togglePin(p)));
+    if(p.author!==me)menu.append(btn("Report to admin",()=>report(p,null,p.text)));
+    if(p.photos?.length)menu.append(btn("Download",()=>download(p)));
+    if(mine||isMod||(sp&&isStaff(sp)))menu.append(btn("Delete post",async()=>{if(await ask("Delete this post?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
     w.append(dots,menu);head.append(w);
   }
   function edit(){
