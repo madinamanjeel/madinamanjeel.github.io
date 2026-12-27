@@ -61,25 +61,12 @@ body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 #viewer{--c:#000;--f:#242526;--l:#3e4042;--t:#e4e6eb;--m:#b0b3b8;color:var(--t);text-align:left}#viewer .top{background:#000}
 .slide .box.mem{width:100%;max-height:45%;overflow:auto;margin:0;border:0}.slide .box.showc{max-height:70%}.slide .box:not(.showc)>.box-c{display:none}.slide .text{max-height:20vh;overflow:auto}
 /* full screen video: keep its controls above the phone's navigation buttons */
-.vbox{position:relative;max-width:100%;cursor:pointer}.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:22px;padding-left:4px;pointer-events:none}
-.stagearea>.vbox{width:100%;height:100%;min-height:0;display:grid;grid-template:100%/100%;place-items:center}.stagearea video{max-width:100%;max-height:100%;object-fit:contain}
 video:fullscreen,iframe:fullscreen{box-sizing:border-box!important;padding-bottom:64px!important;background:#000}
 .sheet.act{height:85vh;max-width:600px;margin:auto auto 0}.acttabs{display:flex;gap:6px;border-bottom:1px solid var(--l);padding-bottom:8px}.acttabs button{background:none}.acttabs button.on{background:#1877f21f;color:var(--p)}
 button.who{display:flex;gap:12px;align-items:center;width:100%;background:none;text-align:left;border-radius:0;padding:8px 4px;font-weight:400}.who .grow{min-width:0;overflow-wrap:anywhere}.who .grow>*{display:block}.whopic{position:relative;flex:none}.whopic i{position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:17px}
 .sheet.cms{display:flex;flex-direction:column;height:88vh;max-height:88vh;max-width:600px;margin:auto auto 0;overflow:hidden;padding-bottom:10px}.cms .grip{flex:none}
 .cmsum{background:none;align-self:flex-start;flex:none;padding:0 4px 8px;font-size:17px}.cmcard{flex:1;min-height:0;display:flex;flex-direction:column}.cmlist{flex:1;min-height:0;overflow-y:auto}.cmlist>p{text-align:center;color:var(--m)}
 .sheet.cms .cm small{display:inline;margin:0;text-align:left}.cms .cmcard>div:last-child{flex:none;border-top:1px solid var(--l);padding-top:6px}.quick{display:flex;justify-content:space-between;margin-bottom:6px}.quick button{background:none;padding:2px;font-size:28px;min-width:0}
-.sheet.shr{background:var(--bg);max-width:600px;margin:auto auto 0;max-height:88vh}.shcard{background:var(--c);border-radius:14px;padding:12px}.shcard .row{gap:8px}.shcard select{padding:4px 8px;border-radius:8px;font-size:13px;font-weight:600;margin-top:2px;max-width:48%}
-.shcard textarea{background:none;border-radius:0;min-height:80px;resize:none;padding:10px 0;outline:0}.shcard .main{border-radius:8px;padding:10px 22px}.shx{display:flex;flex-wrap:wrap;gap:6px}.shx:not(:empty){margin-bottom:8px}
-.apps{display:flex;gap:18px;overflow-x:auto;padding:14px 4px 4px}.apps .app{flex:0 0 68px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0;border-radius:0;font-size:12px;font-weight:400;color:var(--t);text-decoration:none;text-align:center}
-.apic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:26px}.apic svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round}
-.vbox{overflow:hidden;border-radius:12px}.vbox>.emb{margin:0}.vbox+.vbox{margin-top:8px}
-.vspin{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:vs 1s linear infinite;pointer-events:none}@keyframes vs{to{transform:rotate(360deg)}}
-.vnote{position:absolute;left:8px;right:8px;top:8px;padding:8px;border-radius:8px;background:#000c;color:#fff;font-size:13px;text-align:center;pointer-events:none}
-.vbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:14px 8px 6px;background:linear-gradient(#0000,#000c);color:#fff;font-size:12px;cursor:default}
-.vbar button{flex:none;width:34px;height:34px;padding:0;background:none;color:#fff;font-size:18px}.vbar input{flex:1;min-width:0;padding:0;margin:0;background:none;accent-color:#1877f2}
-.vbox:fullscreen{box-sizing:border-box;width:100%;height:100%;padding-bottom:64px;border-radius:0;background:#000;display:grid;grid-template:100%/100%;place-items:center}
-.vbox:fullscreen>video{width:100%!important;height:100%!important;max-height:100%!important;aspect-ratio:auto!important;object-fit:contain;border-radius:0}.vbox:fullscreen>.vbar{bottom:64px}
 </style>
 
 </head>
@@ -132,54 +119,11 @@ function route(){if((location.hash||sessionStorage.getItem("go"))==="#reports"&&
 window.addEventListener("hashchange",route);
 function once(key,title,body,at=Date.now(),link){if(at<Date.now()-864e5||localStorage.getItem("p_"+key))return;localStorage.setItem("p_"+key,1);push(title,body,link).catch(()=>{})}
 const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-const watch=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.preload="auto";if(e.intersectionRatio<.3)e.target.pause()}),{threshold:[0,.3]});
-// only one video plays at a time
-document.addEventListener("play",e=>document.querySelectorAll("video").forEach(v=>v!==e.target&&v.pause()),true);
-function video(v){v.dataset.v=1;v.playsInline=true;v.preload="metadata";v.poster=BLANK;v.style.background="#000";watch.observe(v);
+const watch=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.6});
+function video(v){v.dataset.v=1;v.muted=v.loop=v.playsInline=true;v.preload="auto";v.poster=BLANK;v.style.background="#000";watch.observe(v);
   const t=document.createElement("video");t.muted=true;t.preload="auto";t.onloadeddata=()=>t.currentTime=Math.min(.5,(t.duration||1)/2);
   t.onseeked=()=>{const c=document.createElement("canvas");c.width=t.videoWidth;c.height=t.videoHeight;c.getContext("2d").drawImage(t,0,0);v.poster=c.toDataURL("image/jpeg",.7);t.removeAttribute("src");t.load()};
   t.src=v.src;t.load()}
-// own controls for every video, so the phone never draws its turning ring over a paused one
-function idle(v){
-  v.dataset.w=1;v.controls=false;
-  const mk=(t,c,x)=>{const e=document.createElement(t);e.className=c;if(x)e.textContent=x;return e};
-  const w=mk("div","vbox"),big=mk("span","vplay","\u25b6"),spin=mk("span","vspin"),note=mk("span","vnote"),bar=mk("div","vbar"),
-    pp=mk("button","","\u25b6"),cur=mk("span","","0:00"),sk=mk("input",""),dur=mk("span","","0:00"),fs=mk("button","","\u26f6");
-  pp.type=fs.type="button";pp.ariaLabel="Play or pause";fs.ariaLabel="Full screen";sk.type="range";sk.min=0;sk.max=1000;sk.value=0;sk.ariaLabel="Seek";
-  v.replaceWith(w);bar.append(pp,cur,sk,dur,fs);w.append(v,big,spin,note,bar);
-  let started=false,hide,stall,drag=false;
-  const fm=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
-  const hud=()=>{clearTimeout(hide);bar.hidden=!started;if(!v.paused)hide=setTimeout(()=>{if(!v.paused&&!drag)bar.hidden=true},3000)};
-  const paint=()=>{big.hidden=!v.paused;pp.textContent=v.paused?"\u25b6":"\u23f8";spin.hidden=v.paused||!!v.error||(v.readyState>=3&&!v.seeking)};
-  const say=t=>{note.textContent=t;note.hidden=!t};
-  const toggle=()=>{
-    if(!v.paused){v.pause();return}
-    started=true;say("");
-    if(v.dataset.src&&(!v.getAttribute("src")||v.error)){v.dataset.again="";v.src=v.dataset.src}
-    v.play().catch(()=>{});hud();
-    // a link can hang without any error, so say why after a while
-    clearTimeout(stall);stall=setTimeout(()=>{if(v.readyState<1&&!v.paused)v.dispatchEvent(new Event("slow"))},15000);
-  };
-  ["play","playing","pause","waiting","seeking","seeked","canplay","loadeddata","emptied","error"].forEach(n=>v.addEventListener(n,paint));
-  v.addEventListener("play",hud);v.addEventListener("pause",hud);
-  v.addEventListener("loadedmetadata",()=>{dur.textContent=fm(v.duration);say("")});
-  v.addEventListener("timeupdate",()=>{if(!v.duration||drag)return;cur.textContent=fm(v.currentTime);dur.textContent=fm(v.duration);sk.value=v.currentTime/v.duration*1000});
-  v.addEventListener("fail",e=>{say(e.detail);v.pause();paint()});
-  sk.oninput=()=>{drag=true;cur.textContent=fm((v.duration||0)*sk.value/1000);hud()};
-  sk.onchange=()=>{if(v.duration)v.currentTime=v.duration*sk.value/1000;drag=false;hud()};
-  pp.onclick=toggle;
-  fs.onclick=()=>{
-    if(document.fullscreenElement){document.exitFullscreen();return}
-    const old=()=>v.webkitEnterFullscreen?.();
-    if(!w.requestFullscreen)return old();
-    w.requestFullscreen().then(()=>{if(v.videoWidth>v.videoHeight)screen.orientation?.lock?.("landscape").catch(()=>{})}).catch(old);
-  };
-  // the bar must not start a long press or close anything behind it
-  bar.addEventListener("pointerdown",e=>e.stopPropagation());bar.addEventListener("click",e=>e.stopPropagation());
-  w.addEventListener("click",e=>{if(bar.contains(e.target))return;e.stopPropagation();if(started&&!v.paused&&bar.hidden)hud();else toggle()});
-  spin.hidden=note.hidden=bar.hidden=true;
-}
-new MutationObserver(()=>document.querySelectorAll("video[controls]:not([data-w])").forEach(idle)).observe(document.documentElement,{subtree:true,childList:true});
 new MutationObserver(()=>document.querySelectorAll("video:not([data-v])").forEach(video)).observe(document.documentElement,{subtree:true,childList:true});
 const ADMIN="madina.manjeel@gmail.com";
 const CLIENT="982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
@@ -752,36 +696,19 @@ const ICON={like:"M7 10v10H4V10zM7 10l4-7c2 0 3 1 2 4l-1 3h6c2 0 3 1 2 3l-2 6c0 
   share:"M14 5l7 7-7 7v-4c-5 0-8 1-11 5 0-6 4-11 11-11z",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z"};
 function stat(name,fn){const b=fn?btn("",fn):el("span","","vw");b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+ICON[name]+'"/></svg>';b.append(el("span"));b.ariaLabel=name;return b}
 const count=(node,n)=>node.lastChild.textContent=n||"";
-// share: a sheet from the bottom, with the post box on top and other apps below
-async function share(p,ph){
-  const id=p.shared||p.id,url=location.origin+location.pathname+"#post="+id+(ph?"~"+encodeURIComponent(ph):"");
-  const d=el("div","","shade low"),box=el("div","","sheet shr"),card=el("div","","shcard"),close=()=>d.remove();
-  const to=el("select"),w=el("select"),i=el("textarea"),extra=el("div","","shx");i.placeholder="Say something\u2026";
-  const opt=(sel,v,t)=>{const o=el("option",t);o.value=v;sel.append(o)};
-  opt(to,"","Feed");for(const x of spaceMap.values())if(x.type==="group"?has(x,"members"):isBoss(x))opt(to,x.id,x.name);
-  for(const [v,t] of guest?[["friends","\ud83d\udc65 Friends"]]:[["circle","\u2b55 Only Circle"],["all","\ud83c\udf10 Everyone"],["me","\ud83d\udd12 Only me"]])opt(w,v,t);
-  to.onchange=()=>w.hidden=!!to.value;to.hidden=to.options.length<2;
-  const who=el("div","","grow"),pills=el("div","","row");pills.append(to,w);who.append(el("b",names[me]||me),pills);
-  const head=el("div","","row");head.append(avatar(me),who);
-  const add=t=>{i.setRangeText(t,i.selectionStart,i.selectionEnd,"end")};
-  const tool=(icon,label,items)=>{const b=btn(icon,()=>{const same=extra.dataset.k===label;extra.dataset.k=same?"":label;extra.replaceChildren(...(same?[]:items().map(([t,v])=>btn(t,()=>add(v)))))},"ic");b.ariaLabel=label;return b};
-  const go=btn("Share now",async()=>{
-    go.disabled=true;
-    try{
-      const space=to.value,date=new Date().toLocaleDateString("en-CA"),text=i.value.trim(),audience=space?["space:"+space]:w.value==="all"?["all","public"]:w.value==="me"?[me]:[w.value];
-      const made=await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos:[],shared:id,...(ph&&{sharedPhoto:ph}),...(space&&{space}),at:serverTimestamp()});
-      addDoc(collection(db,"soc_posts",id,"shares"),{by:me,...(ph&&{photo:ph})}).catch(()=>{});tagged(text,made.id,audience);close();toast("Shared")
-    }catch(e){go.disabled=false;throw e}},"main");
-  const foot=el("div","","row");
-  foot.append(tool("\ud83d\ude0a","Emoji",()=>EMOJI.map(e=>[e,e])),tool("\ud83d\udc64","Tag someone",()=>members.filter(m=>!m.mails.includes(me)).map(m=>[m.name,"@"+m.name+" "])),el("span","","grow"),go);
-  card.append(head,i,mention(i),extra,foot);
-  const apps=el("div","","apps"),app=(node,icon,label,color)=>{const c=el("span",icon,"apic");c.style.background=color;node.className="app";node.append(c,el("span",label));apps.append(node)};
-  const wa=el("a");wa.href="https://wa.me/?text="+encodeURIComponent(url);wa.target="_blank";wa.rel="noopener";app(wa,"","WhatsApp","#25d366");
-  wa.firstChild.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A9 9 0 1 1 8 19.500zM9 8c-1 1-1 3 1.500 5.500S15 16.500 16 15.500l-2-2-1.500 1c-1.500-.5-2.500-1.500-3-3l1-1.500z"/></svg>';
-  const copy=btn("",async()=>{try{await navigator.clipboard.writeText(url)}catch(e){const t=el("textarea");t.value=url;box.append(t);t.select();document.execCommand("copy");t.remove()}copy.lastChild.textContent="Copied \u2713"});app(copy,"\ud83d\udd17","Copy link","#65676b");
-  if(navigator.share)app(btn("",()=>navigator.share({title:"Circle",url}).catch(()=>{})),"\u22ef","More","#1877f2");
-  box.append(btn("",close,"grip"),card,apps);d.onclick=e=>{if(e.target===d)close()};d.append(box);document.body.append(d);
+function outside(url){
+  const box=el("div","","ext"),wa=el("a","WhatsApp");wa.href="https://wa.me/?text="+encodeURIComponent(url);wa.target="_blank";wa.rel="noopener";box.append(wa);
+  if(navigator.share)box.append(btn("Other apps",()=>navigator.share({title:"Circle",url}).catch(()=>{})));
+  const copy=btn("Copy link",async()=>{try{await navigator.clipboard.writeText(url)}catch(e){const t=el("textarea");t.value=url;box.append(t);t.select();document.execCommand("copy");t.remove()}copy.textContent="Copied \u2713"});
+  box.append(copy);return box;
 }
+async function share(p,ph){const i=el("textarea"),w=el("select"),id=p.shared||p.id;i.placeholder="Say something about this (optional)";
+  for(const [v,t] of guest?[["friends","Friends"]]:[["circle","\u2b55 Only Circle"],["all","\ud83c\udf10 Everyone"],["me","\ud83d\udd12 Only me"]]){const o=el("option",t);o.value=v;w.append(o)}
+  const answer=dialog("Share",[["Cancel"],["Share",true,"main"]]);document.querySelector(".shade .dlg .row").before(i,w);
+  document.querySelector(".shade .dlg").append(outside(location.origin+location.pathname+"#post="+id+(ph?"~"+encodeURIComponent(ph):"")));if(!await answer)return;
+  const date=new Date().toLocaleDateString("en-CA"),text=i.value.trim(),audience=w.value==="all"?["all","public"]:w.value==="me"?[me]:[w.value];
+  const made=await addDoc(collection(db,"soc_posts"),{author:me,text,date,md:date.slice(5),audience,photos:[],shared:id,...(ph&&{sharedPhoto:ph}),at:serverTimestamp()});
+  addDoc(collection(db,"soc_posts",id,"shares"),{by:me,...(ph&&{photo:ph})}).catch(()=>{});tagged(text,made.id,audience);toast("Shared")}
 function quoted(id,ph){const q=el("div","Loading\u2026","quote");fast(doc(db,"soc_posts",id)).then(async d=>{const o={id,...d.data()};if(guest)await meet(o.author);
   const shown=ph?{...o,photos:[ph],one:ph}:o;
   const t=el("div","","text");if(o.html)t.append(...clean(o.html));else t.textContent=o.text;const s=spaceMap.get(o.space);q.replaceChildren(el("b",s?(s.type==="page"?s.name:(names[o.author]||o.author)+" \u25b8 "+s.name):names[o.author]||o.author),t,...embeds(o.text,t),...gallery(shown));q.onclick=()=>view(o)}).catch(()=>q.textContent="This post is not available to you");return q}
@@ -812,41 +739,21 @@ function showReports(){$("side").hidden=true;panel("Reports",reports.map(d=>{con
     btn("Open post",async()=>{const x=await getDoc(doc(db,"soc_posts",r.post)).catch(()=>null);x?.exists()?view({id:x.id,...x.data()}):toast("This post is not available to you")},"main"),
     btn("Dismiss",async()=>{await deleteDoc(d.ref);b.remove()}));return b}))}
 const LINK=/https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^\s]*?&)?v=|(shorts)\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})[^\s]*|https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^\s]*?&)?id=)([\w-]{10,})[^\s]*/g;
-const seen=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting||e.target.contentWindow?.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}),"https://www.youtube.com")),{threshold:.3});
+const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.contentWindow?.postMessage(JSON.stringify({event:"command",func:e.isIntersecting?"playVideo":"pauseVideo",args:[]}),"https://www.youtube.com")),{threshold:.7});
 const DKEY="AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw";
-// Drive videos play in a plain video tag, straight from the Drive API. Only one waiting video holds a link at a time
-let held=null;
-const driveSeen=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
-  if(e.intersectionRatio<.3)return v.pause();
-  if(v.getAttribute("src"))return;
-  if(held&&held!==v&&held.paused&&!held.currentTime){held.removeAttribute("src");held.load()}
-  held=v;v.src=v.dataset.src}),{threshold:[0,.3]});
 function driveVideo(id){
-  const v=document.createElement("video");
-  v.dataset.v=1;v.dataset.src="https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+DKEY;
-  v.className="emb";v.controls=v.playsInline=true;v.preload="metadata";
-  v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w1280";
+  const v=document.createElement("video"),src="https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+DKEY;
+  v.dataset.v=1;v.className="emb";v.controls=v.muted=v.loop=v.playsInline=true;v.preload="metadata";
   v.onloadedmetadata=()=>{if(v.videoWidth){v.style.aspectRatio=v.videoWidth+"/"+v.videoHeight;v.style.maxHeight="75vh"}};
-  const why=async()=>{
-    let t;
-    try{const r=await fetch(v.dataset.src,{headers:{Range:"bytes=0-0"}});
-      if(r.ok)t="Drive sent the file (http "+r.status+", "+(r.headers.get("content-type")||"?")+") but this phone did not play it";
-      else{const j=await r.json().catch(()=>({}));t="Drive refused: http "+r.status+" "+(j.error?.message||"")}
-      r.body?.cancel().catch(()=>{})}
-    catch(e){t="Could not reach Drive (network)"}
-    v.dispatchEvent(new CustomEvent("fail",{detail:t.slice(0,160)+". Tap to try again"}));
-  };
-  v.addEventListener("slow",why);
-  v.onerror=()=>{
-    if(!v.getAttribute("src")||v.paused)return;
-    if(v.dataset.again)return why();
-    v.dataset.again="1";setTimeout(()=>{v.src=v.dataset.src;v.play().catch(()=>{})},1200);
-  };
-  driveSeen.observe(v);
+  watch.observe(v);
+  v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w1280";v.src=src;v.onclick=e=>e.stopPropagation();
+  let tried=false;
+  v.onerror=()=>{if(!tried){tried=true;setTimeout(()=>{v.src=src;v.play().catch(()=>{})},1200);return}
+    const f=document.createElement("iframe");f.className="emb";f.allow="autoplay; fullscreen";f.allowFullscreen=true;f.src="https://drive.google.com/file/d/"+id+"/preview";watch.unobserve(v);v.replaceWith(f)};
   return v;
 }
 function embeds(text,box){const out=[...String(text||"").matchAll(LINK)].map(([,short,yt,drive])=>{if(drive)return driveVideo(drive);const f=document.createElement("iframe");f.className=short?"emb tall":"emb";f.loading="lazy";f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
-    f.src=yt?"https://www.youtube.com/embed/"+yt+"?playsinline=1&enablejsapi=1&rel=0":"https://drive.google.com/file/d/"+drive+"/preview";if(yt){f.onload=()=>{seen.unobserve(f);seen.observe(f)}}return f});
+    f.src=yt?"https://www.youtube.com/embed/"+yt+"?playsinline=1&enablejsapi=1&mute=1&rel=0":"https://drive.google.com/file/d/"+drive+"/preview";if(yt){f.onload=()=>{seen.unobserve(f);seen.observe(f)}}return f});
   if(out.length){const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)n.data=n.data.replace(LINK,"")}return out}
 async function askLink(add){const i=document.createElement("input");i.type="url";i.placeholder="Paste a YouTube or Drive link";i.style.width="100%";
   const answer=dialog("Add a video link",[["Cancel"],["Add",true,"main"]]);document.querySelector(".shade .dlg .row").before(i);if(!await answer)return;
@@ -854,7 +761,7 @@ async function askLink(add){const i=document.createElement("input");i.type="url"
 // who reacted, commented and shared
 async function activity(p){
   const d=el("div","","shade low"),box=el("div","","sheet act"),tabs=el("div","","acttabs"),list=el("div"),close=()=>d.remove();
-  box.append(btn("",close,"grip"),tabs,list);swipeClose(box,close);d.onclick=e=>{if(e.target===d)close()};d.append(box);
+  box.append(btn("",close,"grip"),tabs,list);d.onclick=e=>{if(e.target===d)close()};d.append(box);
   list.append(el("small","Loading\u2026"));document.body.append(d);
   const get=async n=>(await getDocs(collection(db,"soc_posts",p.id,n))).docs;
   try{
@@ -879,22 +786,10 @@ async function activity(p){
   }catch(e){list.replaceChildren(el("small","Could not load: "+(e.code||e.message)))}
 }
 const ago=at=>{const m=Math.floor((Date.now()-at)/6e4);return m<1?"now":m<60?m+"m":m<1440?Math.floor(m/60)+"h":m<10080?Math.floor(m/1440)+"d":Math.floor(m/10080)+"w"};
-// drag a bottom sheet down to close it, but only when its list is already at the top
-function swipeClose(box,close){let x0,y0,dy=0,on=false,ok=false;
-  box.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dy=0;on=false;ok=e.touches.length===1&&!e.target.closest("input,textarea");
-    for(let n=e.target;ok&&n&&n!==box.parentNode;n=n.parentElement)if(n.scrollTop>0)ok=false},{passive:true});
-  box.addEventListener("touchmove",e=>{if(!ok)return;const t=e.touches[0],x=t.clientX-x0;dy=t.clientY-y0;
-    if(!on){if(Math.abs(x)<8&&Math.abs(dy)<8)return;if(dy<=Math.abs(x)){ok=false;return}
-      on=true;box.style.transition="none";e.target.dispatchEvent(new PointerEvent("pointercancel",{bubbles:true}))}
-    e.preventDefault();box.style.transform="translateY("+Math.max(0,dy)+"px)"},{passive:false});
-  const end=e=>{if(!on)return;on=ok=false;box.style.transition="transform .2s";
-    if(e.type==="touchend"&&dy>100){box.style.transform="translateY(100%)";setTimeout(close,200)}else box.style.transform=""};
-  box.addEventListener("touchend",end);box.addEventListener("touchcancel",end);
-}
 // comments slide up from the bottom; the box for writing stays at the foot
 function openComments(p,done){
   const d=el("div","","shade low"),box=el("div","","sheet cms"),close=()=>{d.remove();done()},sum=el("button","","cmsum");
-  box.append(btn("",close,"grip"),sum,card(p,true,null,true));swipeClose(box,()=>{if(d.isConnected)close()});d.onclick=e=>{if(e.target===d)close()};d.append(box);document.body.append(d);
+  box.append(btn("",close,"grip"),sum,card(p,true,null,true));d.onclick=e=>{if(e.target===d)close()};d.append(box);document.body.append(d);
   sum.onclick=()=>activity(p);
   getDocs(collection(db,"soc_posts",p.id,"reactions")).then(q=>{const e=q.docs.map(x=>x.data().e).filter(Boolean);sum.textContent=e.length?[...new Set(e)].slice(0,3).join("")+" "+e.length:"No reactions yet"}).catch(()=>{});
 }
