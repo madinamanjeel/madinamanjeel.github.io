@@ -249,7 +249,7 @@ const when=(at,full)=>{const d=new Date(at),n=new Date(),t=d.toLocaleTimeString(
 const unread=c=>!!c.last?.by&&!mine().includes(c.last.by)&&c.lastAt>+(localStorage.getItem("seen_"+c.id)||0);
 function list(){
   const q=low($("q").value);
-  $("chats").replaceChildren(...chats.filter(c=>low(title(c)).includes(q)&&(tab==="all"||(tab==="group"?c.group:unread(c)))).map(c=>{
+  $("chats").replaceChildren(...chats.filter(c=>(c.group||c.last)&&low(title(c)).includes(q)&&(tab==="all"||(tab==="group"?c.group:unread(c)))).map(c=>{
     const b=el("button","",unread(c)?"unread":""),info=el("span","","info"),p=el("small","\u2026");info.append(el("b",title(c)),p);
     b.append(face(c,"xl"),info,el("span",c.lastAt?when(c.lastAt):"","when"));b.onclick=()=>room(c.id,title(c));preview(c,p).catch(()=>p.textContent="Message");return b}));
   if(tab==="group"){const b=el("button","");b.id="create";b.append(el("span","\uff0b","gi"),el("span","Create group"));b.onclick=()=>maker("group");$("chats").prepend(b)}
