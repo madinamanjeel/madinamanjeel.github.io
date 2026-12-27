@@ -187,18 +187,32 @@ function gallery(p){
   if(list.length>4)g.lastChild.append(el("div","+"+(list.length-4),"over"));
   return[g];
 }
+/* a file from a multi-file post shows only its own caption, never the post text */
+function caption(d,p,id){
+  const box=d.querySelector(".box .text"),t=p.captions?.[id]||"";if(!box)return;
+  if(t||p.one||p.photos.length>1)box.textContent=t;
+  else{if(p.html)box.replaceChildren(...clean(p.html));else box.textContent=p.text;embeds(p.text,box)}
+}
+async function editCaption(d,p,id){
+  const i=el("textarea");i.value=p.captions?.[id]||"";i.placeholder="Write a caption for this file";
+  const answer=dialog("Edit caption",[["Cancel"],["Save",true,"main"]]);document.querySelector(".shade .dlg .row").before(i);if(!await answer)return;
+  const text=i.value.trim();await setDoc(doc(db,"soc_posts",p.id),{captions:{[id]:text}},{merge:true});
+  p.captions={...p.captions,[id]:text};
+  caption(d,p,id);
+}
 function slideshow(list,start){
   const v=$("viewer"),top=el("div","","top"),row=el("div","","slides"),n=el("b","","grow");let at=start;
   const current=()=>media(list[at].p.id,list[at].id);
   const wrap=el("div","","wrapm"),menu=el("div","","menu"),dots=el("button","\u22ee","dots");menu.hidden=true;dots.ariaLabel="Photo options";
-  dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
-  menu.append(btn("\u2b07 Download",async()=>{const m=await current(),a=el("a");a.href=m.url;a.download="family-"+list[at].p.date+"-"+(at+1)+(m.video?".mp4":".jpg");a.click()}),
+  const edit=btn("\u270f\ufe0f Edit",()=>editCaption(row.children[at],list[at].p,list[at].id));
+  dots.onclick=e=>{e.stopPropagation();const by=list[at].p.author;edit.hidden=!(by===me||by===acting);menu.hidden=!menu.hidden};
+  menu.append(edit,btn("\u2b07 Download",async()=>{const m=await current(),a=el("a");a.href=m.url;a.download="family-"+list[at].p.date+"-"+(at+1)+(m.video?".mp4":".jpg");a.click()}),
     btn("Set as profile picture",async()=>{const m=await current();if(m.video)return toast("Choose a photo");v.hidden=true;crop(m.url)}),
     btn("Open post",()=>{const p=list[at].p;v.hidden=true;view(p)}));
   wrap.append(dots,menu);top.append(btn("\u2715",()=>v.hidden=true),n,wrap);
   row.append(...list.map(({p,id})=>{const d=el("div","","slide"),area=el("div","Loading\u2026","stagearea");d.append(area);
     lazy(d,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");if(m.video){x.dataset.v=1;x.controls=x.playsInline=true}x.src=m.url;area.replaceChildren(x)}).catch(()=>area.textContent="Could not load file");
-    lazy(d,async()=>d.append(card(p,true,p.one||((p.photos||[]).length>1?id:null))));
+    lazy(d,async()=>{const c=card(p,true,p.one||((p.photos||[]).length>1?id:null));d.append(c);caption(d,p,id)});
     return d}));
   const count=()=>n.textContent=list.length>1?(at+1)+" / "+list.length:"";
   row.onscroll=()=>{const i=Math.round(row.scrollLeft/row.clientWidth);if(i!==at&&list[i]){row.querySelectorAll("video").forEach(x=>x.pause());at=i;count()}};
