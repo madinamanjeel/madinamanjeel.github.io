@@ -251,11 +251,14 @@ $("in").onclick=login;
 $("out").onclick=async()=>{await caches.delete("photos");cache.clear();await signOut(auth)};
 try{await finishLogin()}catch(e){toast("Login failed: "+(e.code||e.message))}
 
+// tells the chat page that this person is online
+const beat=()=>{const u=auth.currentUser;if(u&&document.visibilityState==="visible")setDoc(doc(db,"soc_profiles",low(u.email)),{seen:Date.now()},{merge:true}).catch(()=>{})};
+setInterval(beat,6e4);document.addEventListener("visibilitychange",beat);
 onAuthStateChanged(auth,async user=>{
   stop?.();$("app").hidden=true;unsub.forEach(f=>f());$("feed").replaceChildren();
   $("in").hidden=!!user;$("out").hidden=!user;
   if(!user){$("msg").textContent="Family members, please log in.";return}
-  me=low(user.email);
+  me=low(user.email);beat();
   try{
     if(me!==ADMIN&&!(await fast(doc(db,"fam_access",me))).exists()&&!(await getDoc(doc(db,"fam_access",me))).exists())guest=true;
     else guest=false;
