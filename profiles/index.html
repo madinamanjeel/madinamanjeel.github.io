@@ -675,12 +675,12 @@ function drawCal() {
   const sel = evOn(calSel), bn = x => x.toLocaleString("bn-BD");
   $("calB").innerHTML = `<div class="ch"><button type="button" onclick="calNav(-1)" aria-label="Previous month">‹</button><span class="cy"><b>${MONTHS[calM]}</b><button type="button" class="yb" onclick="calYearMode()">${calY} ▾</button></span><button type="button" onclick="calNav(1)" aria-label="Next month">›</button></div>
     <div class="cw">${["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(x => `<span>${x}</span>`).join("")}</div><div class="cg">${cells}</div>
-    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.auto ? "" : e.s ? "🏷️ " : e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.n ? `<small class="ed">${esc(e.n).replace(/\n/g, "<br>")}</small>` : ""}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} ${e.auto ? "বছর" : "বছর আগের"})</small>` : ""}</span>${!e.auto && (!e.s || isAdm()) ? `<button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button>` : ""}</div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
-    <input type="text" id="evT" placeholder="Event title" autocomplete="off"><textarea id="evN" rows="2" placeholder="Description (optional)"></textarea><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label>${isAdm() ? `<label class="ck"><input type="checkbox" id="evS" checked> সব account-এ (ফুটারে) দেখাও — Family event</label>` : ""}<button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
+    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.auto ? "" : e.s ? "🏷️ " : e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.tm ? " ⏰ " + esc(e.tm) : ""}${e.n ? `<small class="ed">${esc(e.n).replace(/\n/g, "<br>")}</small>` : ""}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} ${e.auto ? "বছর" : "বছর আগের"})</small>` : ""}</span>${!e.auto && (!e.s || isAdm()) ? `<button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button>` : ""}</div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
+    <input type="text" id="evT" placeholder="Event title" autocomplete="off"><textarea id="evN" rows="2" placeholder="Description (optional)"></textarea><label>সময় (না দিলে রাত ১২টা)</label><input type="time" id="evTm"><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label>${isAdm() ? `<label class="ck"><input type="checkbox" id="evS" checked> সব account-এ (ফুটারে) দেখাও — Family event</label>` : ""}<button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
 }
 window.addEv = async () => {
   const m = M[cur]; if (!m) return; const t = $("evT").value.trim(); if (!t) return toast("Event title দিন");
-  const ev = { id: "v" + Date.now().toString(36), t, d: calSel, y: $("evY").checked ? 1 : 0, ...($("evN").value.trim() ? { n: $("evN").value.trim() } : {}) };
+  const ev = { id: "v" + Date.now().toString(36), t, d: calSel, y: $("evY").checked ? 1 : 0, ...($("evTm").value ? { tm: $("evTm").value } : {}), ...($("evN").value.trim() ? { n: $("evN").value.trim() } : {}) };
   if (isAdm() && $("evS") && $("evS").checked) {
     try { await setDoc(doc(db, "fam_events", ev.id), { ...ev, by: me }); SHARED.push({ ...ev, s: 1 }); toast("Family event saved"); drawCal(); refreshFooter(); }
     catch (e) { toast("Error: " + (e.code || e.message)); }
@@ -730,7 +730,43 @@ window.mvRow = (btn, dir) => {
   refreshPos();
 };
 /* ---------- নিচের স্থায়ী ফুটার: সবচেয়ে কাছের ইভেন্ট (তারিখ সহ) ---------- */
+/* আগামী ৬০ দিনের ইভেন্ট অ্যাপের অ্যালার্মে দিয়ে রাখা */
+let lastEventJson = "";
+async function scheduleEvents() {
+  const A = window.AndroidDownloader;
+  if (!A?.scheduleEvents || actAs || !list.length) return;
+  const src = [], seen = new Set();
+  const full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  const add = (id, d, yearly, what, name, tm) => { if (full(d)) src.push({ id, d, yearly, what, name, tm }); };
+  const tree = list.filter(m => m._c !== "fam_u" || (m.viewers || []).map(lc).includes(me)); // শুধু নিজের ট্রি
+  tree.forEach(m => {
+    if (!m.dod) add("b" + m.id, m.dobA || m.dob, 1, "🎂 জন্মদিন", m.name);
+    const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|"), md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr);
+    if (full(md) && !seen.has(key)) { seen.add(key); add("m" + m.id, md, 1, "💍 বিবাহবার্ষিকী", manFirst(m, sp).map(x => x.name).join(" ও ")); }
+    add("d" + m.id, m.dod, 1, "🕊️ মৃত্যুবার্ষিকী", m.name);
+  });
+  SHARED.forEach(e => add("s" + e.id, e.d, !!e.y, "🏷️ ইভেন্ট", e.t, e.tm));
+  for (const m of tree.filter(m => isOwner(m) || m.owner === me)) {
+    const x = EXD[m.id] || (await getDoc(exRef(m.id)).catch(() => null))?.data() || {};
+    (x.events || []).forEach(e => add("p" + e.id, e.d, !!e.y, "📌 ইভেন্ট", e.t, e.tm));
+  }
+  const now = Date.now(), end = now + 60 * 864e5, out = [];
+  src.forEach(e => {
+    const [y, mo, da] = e.d.split("-").map(Number), [h, mi] = (e.tm || "00:00").split(":").map(Number);
+    const year = new Date().getFullYear();
+    (e.yearly ? [year, year + 1] : [y]).forEach(Y => {
+      const at = new Date(Y, mo - 1, da, h, mi).getTime();
+      if (Y < y || !(at > now) || at > end) return;
+      out.push({ id: e.id + "_" + Y, at, title: "📅 আজ " + e.what.slice(e.what.indexOf(" ") + 1),
+        body: e.what.split(" ")[0] + " " + e.name + (Y > y ? " · " + (Y - y).toLocaleString("bn-BD") + " বছর" : ""),
+        link: "https://madinamanjeel.github.io/profiles/index.html" });
+    });
+  });
+  const json = JSON.stringify(out.sort((a, b) => a.at - b.at).slice(0, 200));
+  if (json !== lastEventJson) { lastEventJson = json; A.scheduleEvents(json); }
+}
 async function refreshFooter() {
+  scheduleEvents().catch(e => console.error(e));
   let el = $("ftr");
   if (!el) { el = document.createElement("div"); el.id = "ftr"; $("app").appendChild(el); }
   const draw = () => {
