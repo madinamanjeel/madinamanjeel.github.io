@@ -177,13 +177,13 @@ async function shrink(file){
 async function stored(post,id){
   const key=location.origin+"/__photo/"+id,c=await caches.open("photos"),hit=await c.match(key);
   if(hit)return hit.blob();
-  const saved="https://photo.local/"+post+"/"+id,box=await caches.open("photos").catch(()=>null),hit=box&&await box.match(saved);
-  let f=hit?await hit.blob():null;
+  const saved="https://photo.local/"+post+"/"+id,box=await caches.open("photos").catch(()=>null),stored_=box&&await box.match(saved);
+  let f=stored_?await stored_.blob():null;
   for(let n=0;!f;n++){ // নতুন পোস্ট সার্ভারে পৌঁছাতে একটু সময় লাগে
     try{f=await(await call("/photo?post="+post+"&id="+id)).blob();break}
     catch(e){if(n>=5)throw e;await new Promise(r=>setTimeout(r,1000*(n+1)))}
   }
-  if(!hit&&box&&f.size<15e6)box.put(saved,new Response(f,{headers:{"content-type":f.type}})).catch(()=>{}); // একবার নামলে আর ডাটা খরচ নেই
+  if(!stored_&&box&&f.size<15e6)box.put(saved,new Response(f,{headers:{"content-type":f.type}})).catch(()=>{}); // একবার নামলে আর ডাটা খরচ নেই
   if(f.size<15e6)c.put(key,new Response(f,{headers:{"Content-Type":f.type}})).catch(()=>{});
   return f;
 }
