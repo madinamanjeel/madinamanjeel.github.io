@@ -121,6 +121,10 @@ function route(){if((location.hash||sessionStorage.getItem("go"))==="#reports"&&
   if(m[1]==="user")return profile(id);getDoc(doc(db,"soc_posts",id)).then(x=>{if(x.exists()){const p={id:x.id,...x.data()};view(p);const i=(p.photos||[]).indexOf(ph);if(i>=0)slideshow(p.photos.map(id=>({p,id})),i)}else toast("This post is not available")}).catch(()=>toast("This post is not available to you"))}
 window.addEventListener("hashchange",route);
 const asOther=()=>me!==real;
+async function lastText(d){const l=d.data().last;if(!l?.data)return l?.t||"";
+  const un=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),k=(await getDoc(doc(db,"soc_chats",d.id,"private","key"))).data().k;
+  const key=await crypto.subtle.importKey("raw",un(k),"AES-GCM",false,["decrypt"]);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un(l.iv)},key,un(l.data)))}
 function once(key,title,body,at=Date.now(),link){if(asOther()||at<Date.now()-864e5||localStorage.getItem("p_"+key))return;localStorage.setItem("p_"+key,1);push(title,body,link).catch(()=>{})}
 const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const watch=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.6});
@@ -173,12 +177,16 @@ async function shrink(file){
 async function stored(post,id){
   const key=location.origin+"/__photo/"+id,c=await caches.open("photos"),hit=await c.match(key);
   if(hit)return hit.blob();
-  const f=await(await call("/photo?post="+post+"&id="+id)).blob();
+  let f;
+  for(let n=0;;n++){ // নতুন পোস্ট সার্ভারে পৌঁছাতে একটু সময় লাগে
+    try{f=await(await call("/photo?post="+post+"&id="+id)).blob();break}
+    catch(e){if(n>=5)throw e;await new Promise(r=>setTimeout(r,1000*(n+1)))}
+  }
   if(f.size<15e6)c.put(key,new Response(f,{headers:{"Content-Type":f.type}})).catch(()=>{});
   return f;
 }
 function lazy(box,load){return new Promise((ok,no)=>{const o=new IntersectionObserver(x=>{if(x[0].isIntersecting){o.disconnect();load().then(ok,no)}},{rootMargin:"400px"});o.observe(box)})}
-const media=(post,id)=>cache.get(id)||cache.set(id,stored(post,id).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}))).get(id);
+const media=(post,id)=>cache.get(id)||cache.set(id,stored(post,id).then(f=>({url:URL.createObjectURL(f),video:f.type.startsWith("video/")}),e=>{cache.delete(id);throw e})).get(id);
 /* grid: at most four cells, the rest as +N */
 function openMedia(e,list,i){e.stopPropagation();const p=list[i].p;
   if(list.length>1||p.one||$("view").contains(e.currentTarget)&&vkey==="post:"+p.id)slideshow(list,i);else view(p)}
@@ -335,7 +343,7 @@ function load(){
   setTimeout(route,1200);
   unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();for(const d of notes){const n=d.data();if(!n.read)once(d.id,"Circle",(names[n.from]||n.from)+" "+n.text,n.at,n.post?"#post="+n.post:"#user="+encodeURIComponent(n.from))}},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
-    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))once(d.id+c.lastAt,"New message",(c.page&&by!==c.createdBy?c.pageName:names[by]||by)+" sent you a message",c.lastAt,c.page?"chat.html?chat="+d.id:"chat.html?to="+encodeURIComponent(by))}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
+    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))lastText(d).catch(()=>"").then(t=>once(d.id+c.lastAt,"💬 "+(c.page&&by!==c.createdBy?c.pageName:names[by]||by),t||"sent you a message",c.lastAt,c.page?"chat.html?chat="+d.id:"chat.html?to="+encodeURIComponent(by)))}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
 }
 function delivered(d){const c=d.data();if(c.last?.by&&c.last.by!==me&&c.lastAt>+(localStorage.getItem("dl_"+d.id)||0))
   setDoc(doc(db,"soc_chats",d.id,"state",me),{d:c.lastAt},{merge:true}).then(()=>localStorage.setItem("dl_"+d.id,c.lastAt)).catch(()=>{})}
