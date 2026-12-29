@@ -338,7 +338,7 @@ async function person(mail){if(!names[mail])names[mail]=(await getDoc(doc(db,"so
 async function meet(mail){await person(mail).catch(()=>{});if(!profiles[mail])profiles[mail]=(await getDoc(doc(db,"soc_profiles",mail)).catch(()=>null))?.data()||{}}
 async function onFriends(s){
   friends=s.docs.map(d=>({id:d.id,...d.data()}));
-  await Promise.all(friends.map(f=>person(other(f)).catch(()=>{})));bell();
+  await Promise.all(friends.map(f=>person(other(f)).catch(()=>{})));bell();for(const f of incoming())once("f"+f.id,names[other(f)],"sent you a friend request",Date.now(),"#user="+encodeURIComponent(other(f)));
   const ok=friends.filter(f=>f.status==="accepted").map(other);
   for(const [f,off] of fsubs)if(!ok.includes(f)&&!(guest&&f===me)){off();fsubs.delete(f);fposts.delete(f)}
   for(const f of guest?[me,...ok]:ok)if(!fsubs.has(f)){
@@ -355,9 +355,9 @@ function load(){
   const spaceSub=guest?null:onSnapshot(collection(db,"soc_spaces"),onSpaces,fail);
   const repSub=me===ADMIN?onSnapshot(collection(db,"soc_reports"),q=>{reports=q.docs;for(const d of reports)once("r"+d.id,"New report",d.data().reason,d.data().at,"#reports");bell()},()=>{}):null;
   setTimeout(route,1200);
-  unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();},fail),
+  unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();for(const d of notes){const n=d.data();if(!n.read)once(d.id,names[n.from]||n.from,n.text,n.at,n.post?"#post="+n.post:"#user="+encodeURIComponent(n.from))}},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
-    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))void 0}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
+    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(!window.AndroidDownloader&&by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))lastText(d).catch(()=>"").then(t=>once(d.id+c.lastAt,c.page&&by!==c.createdBy?c.pageName:names[by]||by,t||"sent you a message",c.lastAt,c.page?"chat.html?chat="+d.id:"chat.html?to="+encodeURIComponent(by)))}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
 }
 function delivered(d){const c=d.data();if(c.last?.by&&c.last.by!==me&&c.lastAt>+(localStorage.getItem("dl_"+d.id)||0))
   setDoc(doc(db,"soc_chats",d.id,"state",me),{d:c.lastAt},{merge:true}).then(()=>localStorage.setItem("dl_"+d.id,c.lastAt)).catch(()=>{})}
