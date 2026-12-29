@@ -251,7 +251,11 @@ function photo(p,id,list){
   const key="ar_"+id;let ar;try{ar=localStorage.getItem(key)}catch(e){}
   box.style.cssText="aspect-ratio:"+(ar||1)+";margin-bottom:8px";
   const fit=(w,h)=>{box.style.aspectRatio="";if(w&&h)try{localStorage.setItem(key,w+"/"+h)}catch(e){}};
-  lazy(box,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>openMedia(e,list,list.findIndex(v=>v.id===id));if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="display:block;width:100%;border-radius:8px";x.onload=()=>fit(x.naturalWidth,x.naturalHeight);x.onloadedmetadata=()=>fit(x.videoWidth,x.videoHeight);if(m.video)return box.replaceChildren(x);
+  lazy(box,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>openMedia(e,list,list.findIndex(v=>v.id===id));if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="display:block;width:100%;border-radius:8px";x.onload=()=>fit(x.naturalWidth,x.naturalHeight);if(m.video){
+      // the video holds its own shape from the start; without this Android draws a tall black box first
+      x.style.aspectRatio=ar||"16/9";x.poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+      x.onloadedmetadata=()=>{fit(x.videoWidth,x.videoHeight);if(x.videoWidth)x.style.aspectRatio=x.videoWidth+"/"+x.videoHeight};
+      x.onloadeddata=()=>x.removeAttribute("poster");box.style.aspectRatio="";return box.replaceChildren(x)}
     const w=el("div","","wrapm"),menu=el("div","","menu"),dots=el("button","\u22ef","dots");menu.hidden=true;dots.ariaLabel="Photo options";
     dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
     menu.append(btn("Set as profile picture",()=>crop(m.url)),btn("Download",()=>{const a=el("a");a.href=m.url;a.download="family-"+p.date+".jpg";a.click()}));
@@ -699,8 +703,21 @@ let backY=reloaded?0:+sessionStorage.getItem("y");addEventListener("pagehide",()
 function render(){
   if(backY&&posts.length)setTimeout(()=>{scrollTo(0,backY);backY=0});
   const drafts={};document.querySelectorAll("[data-d]").forEach(i=>drafts[i.dataset.d]=i.value);
-  $("feed").replaceChildren(...posts.filter(filter||(()=>true)).map(p=>card(p)));
+  drawFeed(posts.filter(filter||(()=>true)));
   document.querySelectorAll("[data-d]").forEach(i=>i.value=drafts[i.dataset.d]||"");
+}
+// a post that has not changed keeps its card, so its photos and videos are not loaded again
+const cards=new Map();
+function drawFeed(list){
+  const feed=$("feed"),next=list.map(p=>{
+    const sp=p.space&&spaceMap.get(p.space),sig=JSON.stringify([p,names[p.author],profiles[p.author]?.photo,sp?.name,sp?.photo,isMod,!!(sp&&isStaff(sp)),!!banned(sp)]),old=cards.get(p.id);
+    if(old?.sig===sig&&old.node.parentNode===feed)return old.node;
+    const node=card(p);
+    if(old?.node.mkey===node.mkey){node.media.forEach((m,i)=>m.replaceWith(old.node.media[i]));node.media=old.node.media}
+    cards.set(p.id,{sig,node});return node;
+  }),wanted=new Set(next);
+  [...feed.children].forEach(n=>wanted.has(n)||n.remove());
+  next.forEach((n,i)=>{if(feed.children[i]!==n)feed.insertBefore(n,feed.children[i]||null)});
 }
 const ready=new Map();
 function keep(i,key,get,fallback){
@@ -1048,7 +1065,8 @@ function card(p,isMem,ph,pop){
   const foot=el("div","","row");foot.append(avatar(me,true),input,send);
   write.append(cancel,mention(input),foot);write.hidden=banned(sp);
   if(ph){head.querySelector(".wrapm")?.remove();list.className=write.className="box-c";comB.onclick=()=>c.classList.toggle("showc");head.addEventListener("click",()=>$("viewer").hidden=true,true)}
-  c.append(head,body,...(ph?[]:[...vids,...(p.shared?[quoted(p.shared,p.sharedPhoto)]:[]),...gallery(p)]),bar,list,write);
+  c.media=ph?[]:[...vids,...(p.shared?[quoted(p.shared,p.sharedPhoto)]:[]),...gallery(p)];c.mkey=JSON.stringify([p.photos,p.text,p.date,p.captions,p.shared,p.sharedPhoto]);
+  c.append(head,body,...c.media,bar,list,write);
   reacts().catch(e=>bar.textContent=e.code);comments().catch(e=>list.textContent=e.code);
   bar.append(likeB,comB,shareB,...(ph?[]:[eye]));
   if(ph)getDocs(collection(db,"soc_posts",p.id,"shares")).then(q=>count(shareB,q.docs.filter(d=>d.data().photo===ph).length)).catch(()=>{});
