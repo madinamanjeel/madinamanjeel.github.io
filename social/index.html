@@ -25,7 +25,7 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
 .tool{display:grid;place-items:center;padding:0;cursor:pointer}.tool input[type=date],.tool select{position:absolute;inset:0;width:100%;opacity:0}
 #crop{z-index:25;text-align:center}#cv{width:min(90vw,420px);border-radius:50%;margin:16px;touch-action:none;background:#000}#zm{width:80%}.ph{position:relative}.ph>.wrapm{position:absolute;top:6px;right:6px}.ph .dots{background:#0008;color:#fff;border-radius:50%;width:36px;height:36px;padding:0}.big{width:120px;height:120px;font-size:40px;margin:auto}
 #editor{z-index:11}#editor:not([hidden]){display:flex;flex-direction:column}#editor>.top{flex:none}#editor>.box{flex:1 0 auto;display:flex;flex-direction:column}
-#dock{position:sticky;bottom:0;margin-top:auto;background:var(--c);border-top:1px solid var(--l);padding:8px 0;z-index:3}#dock .tb{margin-bottom:8px}
+#dock{position:sticky;bottom:0;margin-top:auto;background:var(--c);border-top:1px solid var(--l);padding:8px 0;z-index:3}#dock .tb{margin-bottom:8px}#dock .tb{flex-wrap:nowrap;gap:4px}#dock .tb button{flex:1;min-width:0;padding-inline:0}#dock .tb button.on{background:var(--p);color:#fff}
 .shade{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center;padding:24px}.dlg{background:var(--c);border-radius:22px;border-top:5px solid var(--p);padding:22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 16px 48px #0007;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:18px}.dlg .row button{flex:1;padding:11px}
 .ed{outline:0;min-height:30vh;font-size:18px;padding:10px 0;overflow-wrap:anywhere}.ed:empty:before{content:attr(data-ph);color:var(--m)}.tb button{min-width:42px}
 .cover{height:110px;margin:-12px -12px 0;background:linear-gradient(#8b8d91,#d8dadf)}.pf .av.big{margin:-64px auto 0;border:4px solid var(--c);display:grid;object-fit:cover}.cam{display:inline-block;width:40px;height:40px;line-height:40px;padding:0;border-radius:50%;background:#e4e6eb;margin:-36px 0 0 90px;position:relative;cursor:pointer}
@@ -784,9 +784,29 @@ function clean(html){const walk=n=>[...n.childNodes].flatMap(c=>{
   if(!TAGS.includes(c.tagName))return walk(c);
   const e=document.createElement(c.tagName),z=c.getAttribute("size");if(c.tagName==="FONT"&&/^[1-7]$/.test(z))e.setAttribute("size",z);e.append(...walk(c));return[e]});
   return walk(new DOMParser().parseFromString(html||"","text/html").body)}
-function toolbar(){const t=el("div","","row tb");for(const [label,cmd,val] of [["B","bold"],["I","italic"],["U","underline"],["A\u2212","fontSize",2],["A","fontSize",3],["A+","fontSize",5]]){
-  const b=el("button",label);b.type="button";if(cmd!=="fontSize")b.style.cssText={bold:"font-weight:900",italic:"font-style:italic",underline:"text-decoration:underline"}[cmd];
-  b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=()=>document.execCommand(cmd,false,val);t.append(b)}return t}
+const PX=[10,13,16,18,24,32,48],fontNow=()=>+document.queryCommandValue("fontSize")||4;
+function toolbar(){const t=el("div","","row tb"),ed=()=>t.closest("#editor").querySelector(".ed");
+  const add=(label,name,run)=>{const b=el("button",label);b.type="button";b.title=b.ariaLabel=name;b.dataset.k=name;
+    b.onpointerdown=b.onmousedown=e=>e.preventDefault();
+    b.onclick=()=>{if(!ed().contains(getSelection().anchorNode))ed().focus();run();paintBar()};t.append(b);return b};
+  const cmd=(c,v)=>()=>document.execCommand(c,false,v);
+  add("B","bold",cmd("bold")).style.fontWeight=900;
+  add("I","italic",cmd("italic")).style.fontStyle="italic";
+  add("U","underline",cmd("underline")).style.textDecoration="underline";
+  add("A\u2212","Smaller",()=>cmd("fontSize",Math.max(1,fontNow()-1))());
+  add("18","size",cmd("fontSize",4));
+  add("A+","Bigger",()=>cmd("fontSize",Math.min(7,fontNow()+1))());
+  add("\u21b6","Undo",cmd("undo"));
+  add("\u21b7","Redo",cmd("redo"));
+  return t}
+function paintBar(){
+  const t=document.querySelector("#editor .tb"),box=$("text");if(!t||$("editor").hidden)return;
+  const inside=box.contains(getSelection().anchorNode);
+  for(const b of t.children){const k=b.dataset.k;
+    if(["bold","italic","underline"].includes(k)){const on=inside&&document.queryCommandState(k);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+    if(k==="size")b.textContent=PX[(inside?fontNow():4)-1]}
+}
+document.addEventListener("selectionchange",paintBar);$("text").addEventListener("input",paintBar);
 $("tb").replaceWith(toolbar());
 function tell(mail,id,text){if(mail!==me)addDoc(collection(db,"soc_notifs",mail,"items"),{from:me,post:id,text,at:Date.now(),read:false}).then(()=>pushTo(mail,text,"#post="+id)).catch(()=>{})}
 function tagged(text,id,audience){for(const m of members)if(text.includes("@"+m.name)&&(audience.some(a=>a==="circle"||a==="all")||m.mails.some(a=>audience.includes(a))))m.mails.forEach(a=>tell(a,id,"tagged you"))}
