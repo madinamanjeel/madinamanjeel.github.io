@@ -163,7 +163,10 @@ function busy(t){wait?.remove();wait=null;if(!t)return;wait=el("div","","shade")
 function viewer(url){const t=el("div","","top"),img=el("img");t.append(btn("\u2715",()=>$("viewer").hidden=true));img.src=url;$("viewer").replaceChildren(t,img);$("viewer").hidden=false}
 async function download(p){let n=0;for(const id of p.photos){const m=await media(p.id,id),a=el("a");a.href=m.url;a.download="family-"+p.date+"-"+(++n)+(m.video?".mp4":".jpg");a.click()}}
 function view(p){open.add(p.id);panel("Post",[card(p,true)],"post:"+p.id)}
-function notify(p,text){if(p.author!==me)addDoc(collection(db,"soc_notifs",p.author,"items"),{from:me,post:p.id,text,at:Date.now(),read:false}).catch(()=>{})}
+// প্রাপকের ফোনে সাথে সাথে পুশ
+async function pushTo(to,text,hash){await fetch("https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec",{method:"POST",mode:"no-cors",keepalive:true,
+  body:JSON.stringify({token:await auth.currentUser.getIdToken(),to,title:names[me]||me,text,hash})})}
+function notify(p,text){if(p.author!==me)addDoc(collection(db,"soc_notifs",p.author,"items"),{from:me,post:p.id,text,at:Date.now(),read:false}).then(()=>pushTo(p.author,text,"#post="+p.id)).catch(()=>{})}
 async function call(path,init={}){
   const r=await fetch(server+path,{...init,headers:{Authorization:"Bearer "+await auth.currentUser.getIdToken()}});
   if(!r.ok)throw new Error((await r.text())||r.status);
@@ -499,7 +502,7 @@ async function findPerson(mail,box){
   const d=await getDoc(doc(db,"soc_dir",mail));
   if(!d.exists())return box.replaceChildren(el("p","No one with this email has logged in yet.","box"));
   names[mail]=d.data().name;const f=friends.find(x=>other(x)===mail),c=el("div","","box");
-  c.append(el("h2",d.data().name),f?el("div",f.status==="accepted"?"Friends":"Request pending"):btn("Add friend",async()=>{await setDoc(doc(db,"soc_friends",me+"|"+mail),{from:me,to:mail,users:[me,mail],status:"pending"});c.replaceChildren(el("div","Request sent"))},"main"),
+  c.append(el("h2",d.data().name),f?el("div",f.status==="accepted"?"Friends":"Request pending"):btn("Add friend",async()=>{await setDoc(doc(db,"soc_friends",me+"|"+mail),{from:me,to:mail,users:[me,mail],status:"pending"});pushTo(mail,"sent you a friend request","#user="+encodeURIComponent(me)).catch(()=>{});c.replaceChildren(el("div","Request sent"))},"main"),
     btn("Message",()=>openChat("chat.html?to="+encodeURIComponent(mail))));
   if(f)c.append(btn(f.status==="accepted"?"Unfriend":"Cancel request",async()=>{await deleteDoc(doc(db,"soc_friends",f.id));box.replaceChildren()},"link"));
   box.replaceChildren(c);
@@ -748,7 +751,7 @@ function toolbar(){const t=el("div","","row tb");for(const [label,cmd,val] of [[
   const b=el("button",label);b.type="button";if(cmd!=="fontSize")b.style.cssText={bold:"font-weight:900",italic:"font-style:italic",underline:"text-decoration:underline"}[cmd];
   b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=()=>document.execCommand(cmd,false,val);t.append(b)}return t}
 $("tb").replaceWith(toolbar());
-function tell(mail,id,text){if(mail!==me)addDoc(collection(db,"soc_notifs",mail,"items"),{from:me,post:id,text,at:Date.now(),read:false}).catch(()=>{})}
+function tell(mail,id,text){if(mail!==me)addDoc(collection(db,"soc_notifs",mail,"items"),{from:me,post:id,text,at:Date.now(),read:false}).then(()=>pushTo(mail,text,"#post="+id)).catch(()=>{})}
 function tagged(text,id,audience){for(const m of members)if(text.includes("@"+m.name)&&(audience.some(a=>a==="circle"||a==="all")||m.mails.some(a=>audience.includes(a))))m.mails.forEach(a=>tell(a,id,"tagged you"))}
 function mention(f){const box=el("div","","tags");f.addEventListener("input",()=>{
   const sel=getSelection(),field=f.value!==undefined,node=field?null:sel.anchorNode,end=field?f.selectionStart:sel.anchorOffset;
