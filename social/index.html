@@ -71,6 +71,7 @@ button.who{display:flex;gap:12px;align-items:center;width:100%;background:none;t
 /* bottom sheets: slide up, and follow the finger down to close */
 .shade.low>.sheet{animation:up .25s ease-out;overscroll-behavior:contain}.shade.low .sheet *{overscroll-behavior:contain}@keyframes up{from{transform:translateY(100%)}}
 #asbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:28;box-shadow:0 4px 16px #0006;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.as,body.as .full{padding-bottom:70px}
+#myav{width:40px;height:40px;flex:none;border-radius:50%;background:var(--f)}
 </style>
 
 </head>
@@ -94,7 +95,7 @@ button.who{display:flex;gap:12px;align-items:center;width:100%;background:none;t
     <label class="ic tool" title="Date">&#128197;<input type="date" id="date"></label>
     <label class="ic tool" title="Privacy"><span id="whoi">&#127760;</span><select id="who"><option value="circle" selected>Only Circle</option><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select></label><small id="info" hidden></small></div></div>
   </div></div>
-  <div id="feed"></div><button id="more" style="display:block;margin:12px auto">Load more</button>
+  <div id="feed"></div><button id="more" hidden style="display:block;margin:12px auto">Load more</button>
 </div>
 </main>
 <div id="view" class="full" hidden></div><div id="crop" class="full" hidden><div class="top"><button id="cx">&#10005;</button><b class="grow">Crop photo</b><button id="cs" class="main">Save</button></div><canvas id="cv" width="512" height="512"></canvas><input type="range" id="zm" min="1" max="4" step="0.01" aria-label="Zoom"></div><div id="viewer" class="full" hidden></div>
@@ -246,12 +247,15 @@ function slideshow(list,start){
 new MutationObserver(()=>{if($("viewer").hidden)$("viewer").replaceChildren()}).observe($("viewer"),{attributes:true,attributeFilter:["hidden"]});
 function photo(p,id,list){
   const box=el("div","Loading\u2026");
-  box.style.minHeight="220px";
-  lazy(box,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>openMedia(e,list,list.findIndex(v=>v.id===id));if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="width:100%;border-radius:8px;margin-bottom:8px";if(m.video)return box.replaceChildren(x);
+  // keep the photo's space while it loads; its shape is remembered for next time
+  const key="ar_"+id;let ar;try{ar=localStorage.getItem(key)}catch(e){}
+  box.style.cssText="aspect-ratio:"+(ar||1)+";margin-bottom:8px";
+  const fit=(w,h)=>{box.style.aspectRatio="";if(w&&h)try{localStorage.setItem(key,w+"/"+h)}catch(e){}};
+  lazy(box,()=>media(p.id,id)).then(m=>{const x=el(m.video?"video":"img");x.src=m.url;if(!m.video)x.onclick=e=>openMedia(e,list,list.findIndex(v=>v.id===id));if(m.video){x.controls=true;x.playsInline=true}else x.alt="Photo";x.style.cssText="display:block;width:100%;border-radius:8px";x.onload=()=>fit(x.naturalWidth,x.naturalHeight);x.onloadedmetadata=()=>fit(x.videoWidth,x.videoHeight);if(m.video)return box.replaceChildren(x);
     const w=el("div","","wrapm"),menu=el("div","","menu"),dots=el("button","\u22ef","dots");menu.hidden=true;dots.ariaLabel="Photo options";
     dots.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
     menu.append(btn("Set as profile picture",()=>crop(m.url)),btn("Download",()=>{const a=el("a");a.href=m.url;a.download="family-"+p.date+".jpg";a.click()}));
-    w.append(dots,menu);box.className="ph";box.replaceChildren(x,w)}).catch(()=>box.textContent="Could not load file");
+    w.append(dots,menu);box.className="ph";box.replaceChildren(x,w)}).catch(()=>{box.style.aspectRatio="";box.textContent="Could not load file"});
   return box;
 }
 $("ws").onclick=async()=>{
