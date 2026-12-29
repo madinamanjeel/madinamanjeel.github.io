@@ -166,8 +166,8 @@ function viewer(url){const t=el("div","","top"),img=el("img");t.append(btn("\u27
 async function download(p){let n=0;for(const id of p.photos){const m=await media(p.id,id),a=el("a");a.href=m.url;a.download="family-"+p.date+"-"+(++n)+(m.video?".mp4":".jpg");a.click()}}
 function view(p){open.add(p.id);panel("Post",[card(p,true)],"post:"+p.id)}
 // প্রাপকের ফোনে সাথে সাথে পুশ
-async function pushTo(to,text,hash){try{const r=await fetch("https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec",{method:"POST",keepalive:true,
-  body:JSON.stringify({token:await auth.currentUser.getIdToken(),to,title:names[me]||me,text,hash})});toast("Push: "+(await r.text()).slice(0,150))}catch(e){toast("Push: "+e.message)}}
+async function pushTo(to,text,hash){await fetch("https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec",{method:"POST",mode:"no-cors",keepalive:true,
+  body:JSON.stringify({token:await auth.currentUser.getIdToken(),to,title:names[me]||me,text,hash})})}
 function notify(p,text){if(p.author!==me)addDoc(collection(db,"soc_notifs",p.author,"items"),{from:me,post:p.id,text,at:Date.now(),read:false}).then(()=>pushTo(p.author,text,"#post="+p.id)).catch(()=>{})}
 async function call(path,init={}){
   const r=await fetch(server+path,{...init,headers:{Authorization:"Bearer "+await auth.currentUser.getIdToken()}});
@@ -357,7 +357,7 @@ function load(){
   setTimeout(route,1200);
   unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();for(const d of notes){const n=d.data();if(!n.read)once(d.id,names[n.from]||n.from,n.text,n.at,n.post?"#post="+n.post:"#user="+encodeURIComponent(n.from))}},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
-    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))lastText(d).catch(()=>"").then(t=>once(d.id+c.lastAt,c.page&&by!==c.createdBy?c.pageName:names[by]||by,t||"sent you a message",c.lastAt,"chat.html?chat="+d.id+"&m="+c.lastAt))}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
+    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))lastText(d).catch(()=>"").then(t=>once(d.id+c.lastAt,c.page&&by!==c.createdBy?c.pageName:names[by]||by,t||"sent you a message",c.lastAt,c.page?"chat.html?chat="+d.id:"chat.html?to="+encodeURIComponent(by)))}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
 }
 function delivered(d){const c=d.data();if(c.last?.by&&c.last.by!==me&&c.lastAt>+(localStorage.getItem("dl_"+d.id)||0))
   setDoc(doc(db,"soc_chats",d.id,"state",me),{d:c.lastAt},{merge:true}).then(()=>localStorage.setItem("dl_"+d.id,c.lastAt)).catch(()=>{})}
