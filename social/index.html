@@ -570,7 +570,7 @@ function upload(a,as){
   a.p=(async()=>{
     if(!server)throw new Error("The admin has not set the photo server URL");
     const vid=a.f.type.startsWith("video/");
-    if(vid&&a.f.size>90e6&&!a.small)a.small=await compress(a.f,85e6,n=>{a.pct=n;paintPrev()},()=>att.includes(a));
+    if(vid&&a.f.size>90e6&&!a.small)a.small=await compress(a.f,85e6,n=>{a.pct=n;paintPrev()},()=>a.bg||att.includes(a));
     a.pct=null;
     return(await call("/upload"+(as?"?for="+encodeURIComponent(as):""),{method:"POST",body:vid?a.small||a.f:await shrink(a.f)})).text();
   })().then(id=>{a.id=id;paintPrev()},e=>{a.err=e;paintPrev()});
@@ -638,23 +638,49 @@ $("send").onclick=async()=>{
   const cur=ed;
   if(!target&&(!cur||cur.sig()!==cur.was)&&who==="some"&&!chosen.length)return toast("Choose at least one person");
   const to=target,as=asNow(),audience=guest?["friends"]:to?["space:"+to.id]:who==="all"?["all","public"]:who==="circle"?["circle"]:who==="me"?[me]:[me,...chosen];
-  $("send").disabled=true;
-  try{
-    for(const x of files)if(!x.kept&&(x.err||x.as!==as))upload(x,as);
-    if(files.some(x=>!x.id))busy("Uploading\u2026");
-    await Promise.all(files.map(x=>x.p));
-    const bad=files.find(x=>x.err);if(bad)throw bad.err;
+  const data={text,html,date,md:date.slice(5)},real_=real;
+  files.forEach(x=>x.bg=true);
+  const job=async()=>{
     const photos=files.map(x=>x.id);
     if(cur){
-      if(ed!==cur)return;
-      const data={text,html,date,md:date.slice(5),photos,...(!target&&cur.sig()!==cur.was&&{audience})};
-      await setDoc(doc(db,"soc_posts",cur.p.id),data,{merge:true});Object.assign(cur.p,data);
-      $("editor").hidden=true;cur.done();return;
+      const change={...data,photos,...(!to&&cur.sig0!==cur.was&&{audience})};
+      await setDoc(doc(db,"soc_posts",cur.p.id),change,{merge:true});Object.assign(cur.p,change);cur.done();return;
     }
-    const made=await addDoc(collection(db,"soc_posts"),{author:me,...(as&&{by:real}),text,html,date,md:date.slice(5),audience,photos,at:serverTimestamp(),...(to&&{space:to.id})});if(to)openSpace(to);tagged(text,made.id,audience);$("text").innerHTML="";files.forEach(x=>URL.revokeObjectURL(x.url));att=[];links=[];paintPrev();tools();$("editor").hidden=true}
-  catch(e){toast("Post failed: "+(e.code||e.message))}
-  finally{$("send").disabled=false;busy()}
+    const made=await addDoc(collection(db,"soc_posts"),{author:me,...(as&&{by:real_}),...data,audience,photos,at:serverTimestamp(),...(to&&{space:to.id})});tagged(text,made.id,audience);
+  };
+  if(cur){cur.sig0=cur.sig();$("editor").hidden=true}
+  else{
+    $("text").innerHTML="";att=[];links=[];paintPrev();tools();
+    for(const id of ["editor","view","side"])$(id).hidden=true;
+    scrollTo(0,0);
+  }
+  sendLater(files,as,job);
 };
+// the post is sent from the home screen: a bar under "What's on your mind?" shows how far it is
+async function sendLater(files,as,job){
+  const box=el("div","","box"),label=el("small"),bar=el("progress"),row=el("div","","row wrap");
+  bar.style.cssText="display:block;width:100%";box.append(label,bar,row);$("compose").parentElement.after(box);
+  const paint=()=>{
+    const n=files.length,done=files.filter(x=>x.kept||x.id).length,pct=files.find(x=>x.pct!=null)?.pct;
+    label.textContent=pct!=null?"Compressing video "+pct+"%":done<n?"Uploading "+done+"/"+n+"\u2026":"Posting\u2026";
+    if(n){bar.max=n+1;bar.value=done+.2}else bar.removeAttribute("value");
+  };
+  const run=async()=>{
+    row.replaceChildren();bar.hidden=false;
+    for(const x of files)if(!x.kept&&(x.err||x.as!==as))upload(x,as);
+    paint();const timer=setInterval(paint,300);
+    try{
+      await Promise.all(files.map(x=>x.p));
+      const bad=files.find(x=>x.err);if(bad)throw bad.err;
+      paint();await job();
+      files.forEach(x=>x.url&&URL.revokeObjectURL(x.url));box.remove();toast("Posted");
+    }catch(e){
+      bar.hidden=true;label.textContent="Post failed: "+(e.code||e.message);
+      row.replaceChildren(btn("Retry",run,"main"),btn("Discard",async()=>{if(await ask("Discard this post?"))box.remove()}));
+    }finally{clearInterval(timer)}
+  };
+  run();
+}
 $("as").onclick=async()=>{
   try{
     const role=$("ar").value;
