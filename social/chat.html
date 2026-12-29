@@ -190,7 +190,7 @@ async function send(){
     const short=f?(f.type.startsWith("video/")?"\ud83c\udfa5 video":"\ud83d\udcf7 photo"):text.slice(0,50);
     const last={by:me,id:ref.id,iv:b64(pa.iv),data:b64(await C.encrypt(pa,key,new TextEncoder().encode(short)))};
     await updateDoc(doc(db,"soc_chats",id),{last,lastAt:at});
-    pushNotify(id,short).catch(()=>{});
+    pushNotify(id,short,at).catch(()=>{});
     $("text").value="";
   }catch(e){say(e.code||e.message)}
   $("file").value=$("cam").value="";
@@ -343,16 +343,16 @@ function room(id,name){
 }
 // অন্যদের ফোনে সাথে সাথে নোটিফিকেশন (অ্যাপ বন্ধ থাকলেও)
 const PUSH_URL="https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec";
-async function pushNotify(chat,text){
+async function pushNotify(chat,text,at){
   if(!PUSH_URL.startsWith("https"))return;
   const c=chats.find(x=>x.id===chat);
   const title=c?.page&&me!==c.createdBy?c.pageName:names[me]||me;
-  await fetch(PUSH_URL,{method:"POST",mode:"no-cors",keepalive:true,
-    body:JSON.stringify({token:await auth.currentUser.getIdToken(),chat,title,text,mine:mine()})});
+  try{const r=await fetch(PUSH_URL,{method:"POST",keepalive:true,
+    body:JSON.stringify({token:await auth.currentUser.getIdToken(),chat,title,text,at,mine:mine()})});say("Push: "+(await r.text()).slice(0,150))}catch(e){say("Push: "+e.message)}
 }
 async function notifyMessage(c){
   const box={};await preview(c,box).catch(()=>{});
-  once(c.id+c.lastAt,c.page&&c.last.by!==c.createdBy?c.pageName:names[c.last.by]||c.last.by,box.textContent||"sent you a message",c.lastAt,"chat.html?chat="+c.id);
+  once(c.id+c.lastAt,c.page&&c.last.by!==c.createdBy?c.pageName:names[c.last.by]||c.last.by,box.textContent||"sent you a message",c.lastAt,"chat.html?chat="+c.id+"&m="+c.lastAt);
 }
 async function preview(c,node){
   const l=c.last;if(!l)return node.textContent="No messages yet";
@@ -416,7 +416,7 @@ onAuthStateChanged(auth,async user=>{
     await getDocs(collection(db,"soc_dir")).then(q=>q.forEach(d=>{if(d.data().name!==d.id)names[d.id]=d.data().name})).catch(()=>{});
     server=(await getDoc(doc(db,"soc_roles","_worker")).catch(()=>null))?.data()?.url||"";
     profiles={};await getDocs(collection(db,"soc_profiles")).then(q=>q.forEach(d=>profiles[d.id]=d.data())).catch(()=>{});
-    people();beat();
+    people();beat();window.AndroidDownloader?.registerUserEmail?.(me);
     stopProf=onSnapshot(collection(db,"soc_profiles"),q=>{const old=picKey();q.forEach(d=>profiles[d.id]=d.data());if(picKey()!==old){people();if(!cur)list()}else dots()},()=>{});
     let to=low(new URLSearchParams(location.search).get("to"));
     let go=new URLSearchParams(location.search).get("chat");
