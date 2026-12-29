@@ -844,6 +844,14 @@ function showReports(){$("side").hidden=true;panel("Reports",reports.map(d=>{con
     btn("Open post",async()=>{const x=await getDoc(doc(db,"soc_posts",r.post)).catch(()=>null);x?.exists()?view({id:x.id,...x.data()}):toast("This post is not available to you")},"main"),
     btn("Dismiss",async()=>{await deleteDoc(d.ref);b.remove()}));return b}))}
 const LINK=/https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^\s]*?&)?v=|(shorts)\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})[^\s]*|https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^\s]*?&)?id=)([\w-]{10,})[^\s]*/g;
+// YouTube captions start off: switched off once when a video first plays, so the CC button still works afterwards
+addEventListener("message",e=>{
+  if(e.origin!=="https://www.youtube.com")return;
+  let d;try{d=JSON.parse(e.data)}catch(x){return}
+  if(d.info?.playerState!==1)return;
+  const f=[...document.querySelectorAll("iframe.emb")].find(x=>x.contentWindow===e.source);if(!f||f.dataset.cc)return;f.dataset.cc=1;
+  for(const ms of [0,600,1500])setTimeout(()=>f.contentWindow?.postMessage(JSON.stringify({event:"command",func:"setOption",args:["captions","track",{}]}),"https://www.youtube.com"),ms);
+});
 const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.contentWindow?.postMessage(JSON.stringify({event:"command",func:e.isIntersecting?"playVideo":"pauseVideo",args:[]}),"https://www.youtube.com")),{threshold:.7});
 const DKEY="AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw";
 function driveVideo(id){
@@ -858,7 +866,7 @@ function driveVideo(id){
   return v;
 }
 function embeds(text,box){const out=[...String(text||"").matchAll(LINK)].map(([,short,yt,drive])=>{if(drive)return driveVideo(drive);const f=document.createElement("iframe");f.className=short?"emb tall":"emb";f.loading="lazy";f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
-    f.src=yt?"https://www.youtube.com/embed/"+yt+"?playsinline=1&enablejsapi=1&mute=1&rel=0":"https://drive.google.com/file/d/"+drive+"/preview";if(yt){f.onload=()=>{seen.unobserve(f);seen.observe(f)}}return f});
+    f.src=yt?"https://www.youtube.com/embed/"+yt+"?playsinline=1&enablejsapi=1&mute=1&rel=0":"https://drive.google.com/file/d/"+drive+"/preview";if(yt){f.onload=()=>{delete f.dataset.cc;f.contentWindow?.postMessage(JSON.stringify({event:"listening"}),"https://www.youtube.com");seen.unobserve(f);seen.observe(f)}}return f});
   if(out.length){const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)n.data=n.data.replace(LINK,"")}return out}
 async function askLink(add){const i=document.createElement("input");i.type="url";i.placeholder="Paste a YouTube or Drive link";i.style.width="100%";
   const answer=dialog("Add a video link",[["Cancel"],["Add",true,"main"]]);document.querySelector(".shade .dlg .row").before(i);if(!await answer)return;
