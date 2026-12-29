@@ -351,7 +351,9 @@ async function pushNotify(chat,text){
     body:JSON.stringify({token:await auth.currentUser.getIdToken(),chat,title,text,mine:mine()})});
 }
 async function notifyMessage(c){
+  if(window.AndroidDownloader)return; // the app already gets the server push
   const box={};await preview(c,box).catch(()=>{});
+  once(c.id+c.lastAt,c.page&&c.last.by!==c.createdBy?c.pageName:names[c.last.by]||c.last.by,box.textContent||"sent you a message",c.lastAt,"chat.html?chat="+c.id);
 }
 async function preview(c,node){
   const l=c.last;if(!l)return node.textContent="No messages yet";
