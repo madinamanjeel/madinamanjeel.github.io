@@ -24,7 +24,8 @@ header{gap:4px;padding:8px}h1{font-size:22px}.ic{position:relative;background:va
 #side{right:25%;box-shadow:0 0 30px #0008}#side button{display:block;width:100%;text-align:left;margin:6px 0}#viewer{background:#000;text-align:center;z-index:20}#viewer img{max-width:100%}
 .tool{display:grid;place-items:center;padding:0;cursor:pointer}.tool input[type=date],.tool select{position:absolute;inset:0;width:100%;opacity:0}
 #crop{z-index:25;text-align:center}#cv{width:min(90vw,420px);border-radius:50%;margin:16px;touch-action:none;background:#000}#zm{width:80%}.ph{position:relative}.ph>.wrapm{position:absolute;top:6px;right:6px}.ph .dots{background:#0008;color:#fff;border-radius:50%;width:36px;height:36px;padding:0}.big{width:120px;height:120px;font-size:40px;margin:auto}
-#editor{z-index:11}
+#editor{z-index:11}#editor:not([hidden]){display:flex;flex-direction:column}#editor>.top{flex:none}#editor>.box{flex:1 0 auto;display:flex;flex-direction:column}
+#dock{position:sticky;bottom:0;margin-top:auto;background:var(--c);border-top:1px solid var(--l);padding:8px 0;z-index:3}#dock .tb{margin-bottom:8px}
 .shade{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center;padding:24px}.dlg{background:var(--c);border-radius:22px;border-top:5px solid var(--p);padding:22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 16px 48px #0007;overflow-wrap:anywhere}.dlg .row{justify-content:center;margin-top:18px}.dlg .row button{flex:1;padding:11px}
 .ed{outline:0;min-height:30vh;font-size:18px;padding:10px 0;overflow-wrap:anywhere}.ed:empty:before{content:attr(data-ph);color:var(--m)}.tb button{min-width:42px}
 .cover{height:110px;margin:-12px -12px 0;background:linear-gradient(#8b8d91,#d8dadf)}.pf .av.big{margin:-64px auto 0;border:4px solid var(--c);display:grid;object-fit:cover}.cam{display:inline-block;width:40px;height:40px;line-height:40px;padding:0;border-radius:50%;background:#e4e6eb;margin:-36px 0 0 90px;position:relative;cursor:pointer}
@@ -86,12 +87,12 @@ button.who{display:flex;gap:12px;align-items:center;width:100%;background:none;t
 <div id="app" hidden>
   <div id="mems" hidden></div>
   <div class="box row"><span id="myav"></span><button id="compose" class="grow" style="text-align:left">What's on your mind?</button><button id="addph" class="ic" aria-label="Add photo">&#128444;&#65039;</button></div>
-  <div id="editor" class="full" hidden><div class="top"><button data-x="editor">&#10005;</button><b class="grow">Create post</b><button id="send" class="main">Post</button></div><div class="box"><div id="tb" class="row"></div><div id="text" class="ed" contenteditable="true" data-ph="What's on your mind?"></div>
+  <div id="editor" class="full" hidden><div class="top"><button data-x="editor">&#10005;</button><b class="grow">Create post</b><button id="send" class="main">Post</button></div><div class="box"><div id="text" class="ed" contenteditable="true" data-ph="What's on your mind?"></div>
     <div id="prev"></div>
-    <div class="row"><button type="button" class="ic tool" id="lnk" title="Video link">&#128279;</button><label class="ic tool" title="Photo or video">&#128247;<input type="file" id="files" accept="image/*,video/*" multiple hidden><b id="fc" hidden></b></label>
-    <label class="ic tool" title="Date">&#128197;<input type="date" id="date"></label>
-    <label class="ic tool" title="Privacy"><span id="whoi">&#127760;</span><select id="who"><option value="circle" selected>Only Circle</option><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select></label><small id="info" hidden></small></div>
     <div id="pick" hidden></div>
+    <div id="dock"><div id="tb" class="row"></div><div class="row"><button type="button" class="ic tool" id="lnk" title="Video link">&#128279;</button><label class="ic tool" title="Photo or video">&#128247;<input type="file" id="files" accept="image/*,video/*" multiple hidden><b id="fc" hidden></b></label>
+    <label class="ic tool" title="Date">&#128197;<input type="date" id="date"></label>
+    <label class="ic tool" title="Privacy"><span id="whoi">&#127760;</span><select id="who"><option value="circle" selected>Only Circle</option><option value="all">Everyone</option><option value="me">Only me</option><option value="some">Selected members</option></select></label><small id="info" hidden></small></div></div>
   </div></div>
   <div id="feed"></div><button id="more" style="display:block;margin:12px auto">Load more</button>
 </div>
@@ -142,7 +143,7 @@ const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=async()=>{try{
 let me,real,members=[],names={},isMod=false,posts=[],stop,showMem=false;
 const open=new Set(),cache=new Map();
 function layers(){const L=[],m=document.querySelector(".menu:not([hidden])");
-  for(const d of [...document.querySelectorAll(".shade button:first-of-type")].map(b=>b.closest(".shade")).filter((v,i,a)=>a.indexOf(v)===i).reverse())L.push(()=>d.querySelector("button").click());if(m)L.push(()=>m.hidden=true);
+  for(const d of [...document.querySelectorAll(".shade button:first-of-type")].map(b=>b.closest(".shade")).filter((v,i,a)=>a.indexOf(v)===i&&v.style.display!=="none").reverse())L.push(()=>d.querySelector("button").click());if(m)L.push(()=>m.hidden=true);
   for(const id of ["crop","viewer","editor","view","side"])if(!$(id).hidden){
     if(id==="view")for(let n=0;n<vstack.length;n++)L.push(()=>{const x=vstack.pop();vkey=x.key;$("view").replaceChildren(...x.nodes);$("view").scrollTop=x.top});
     L.push(()=>$(id).hidden=true)}
@@ -600,23 +601,59 @@ $("text").addEventListener("paste",e=>{
   const rest=t.replace(LINK,"").trim();if(rest)document.execCommand("insertText",false,rest);
 });
 $("date").onclick=()=>{try{$("date").showPicker()}catch(e){}};
+// editing uses the same full screen editor; a half written new post is kept aside
+let ed=null;
+function editPost(p,done){
+  const w=$("who"),boxes=()=>[...$("pick").querySelectorAll("input")];
+  const keep={nodes:[...$("text").childNodes],att,links,target,date:$("date").value,who:w.value,checked:boxes().map(c=>c.checked)};
+  const under=[...document.querySelectorAll(".shade,#viewer")];under.forEach(x=>x.style.display="none");
+  $("text").replaceChildren();if(p.html)$("text").append(...clean(p.html));else $("text").innerText=p.text||"";
+  links=[];att=(p.photos||[]).map(id=>{const node=el("div");node.style.height="100%";
+    media(p.id,id).then(m=>{const n=el(m.video?"video":"img");if(m.video){n.muted=n.playsInline=true;n.src=m.url+"#t=0.5"}else n.src=m.url;node.append(n)}).catch(()=>node.append("\u26a0\ufe0f"));
+    return{id,node,kept:true}});
+  target=p.space?spaceMap.get(p.space)||{id:p.space,name:""}:null;
+  const a=p.audience;w.value=a.includes("public")?"all":a.includes("circle")||a.includes("all")||a.includes("friends")?"circle":a.length===1&&a[0]===me?"me":"some";
+  boxes().forEach(c=>c.checked=c.value.split(",").some(m=>a.includes(m)));
+  $("date").value=p.date;
+  const sig=()=>w.value+boxes().filter(c=>c.checked).map(c=>c.value).join();
+  ed={p,done,keep,under,sig,was:sig()};
+  $("editor").querySelector(".top b").textContent="Edit post";$("send").textContent="Save";
+  paintPrev();tools();$("editor").hidden=false;$("editor").scrollTop=0;
+}
+new MutationObserver(()=>{
+  if(!ed||!$("editor").hidden)return;
+  const{keep,under}=ed;ed=null;
+  att.forEach(a=>a.url&&URL.revokeObjectURL(a.url));
+  $("text").replaceChildren(...keep.nodes);({att,links,target}=keep);$("date").value=keep.date;$("who").value=keep.who;
+  [...$("pick").querySelectorAll("input")].forEach((c,i)=>c.checked=keep.checked[i]);
+  under.forEach(x=>x.style.display="");
+  $("editor").querySelector(".top b").textContent="Create post";$("send").textContent="Post";
+  paintPrev();tools();
+}).observe($("editor"),{attributeFilter:["hidden"]});
 $("send").onclick=async()=>{
   const text=[$("text").innerText.trim(),...links].filter(Boolean).join("\n"),html=$("text").innerHTML+links.map(u=>el("div",u).outerHTML).join(""),date=$("date").value,who=$("who").value;
   const files=[...att];
-  if((!text&&!files.length)||!date)return toast("Write something and pick a date");
+  if((!text&&!files.length&&!ed?.p.shared)||!date)return toast("Write something and pick a date");
   const chosen=[...$("pick").querySelectorAll(":checked")].flatMap(c=>c.value.split(","));
-  if(!target&&who==="some"&&!chosen.length)return toast("Choose at least one person");
+  const cur=ed;
+  if(!target&&(!cur||cur.sig()!==cur.was)&&who==="some"&&!chosen.length)return toast("Choose at least one person");
   const to=target,as=asNow(),audience=guest?["friends"]:to?["space:"+to.id]:who==="all"?["all","public"]:who==="circle"?["circle"]:who==="me"?[me]:[me,...chosen];
   $("send").disabled=true;
   try{
-    for(const x of files)if(x.err||x.as!==as)upload(x,as);
+    for(const x of files)if(!x.kept&&(x.err||x.as!==as))upload(x,as);
     if(files.some(x=>!x.id))busy("Uploading\u2026");
     await Promise.all(files.map(x=>x.p));
     const bad=files.find(x=>x.err);if(bad)throw bad.err;
     const photos=files.map(x=>x.id);
+    if(cur){
+      if(ed!==cur)return;
+      const data={text,html,date,md:date.slice(5),photos,...(!target&&cur.sig()!==cur.was&&{audience})};
+      await setDoc(doc(db,"soc_posts",cur.p.id),data,{merge:true});Object.assign(cur.p,data);
+      $("editor").hidden=true;cur.done();return;
+    }
     const made=await addDoc(collection(db,"soc_posts"),{author:me,...(as&&{by:real}),text,html,date,md:date.slice(5),audience,photos,at:serverTimestamp(),...(to&&{space:to.id})});if(to)openSpace(to);tagged(text,made.id,audience);$("text").innerHTML="";files.forEach(x=>URL.revokeObjectURL(x.url));att=[];links=[];paintPrev();tools();$("editor").hidden=true}
   catch(e){toast("Post failed: "+(e.code||e.message))}
-  $("send").disabled=false;busy();
+  finally{$("send").disabled=false;busy()}
 };
 $("as").onclick=async()=>{
   try{
@@ -886,14 +923,7 @@ function card(p,isMem,ph,pop){
     if(mine||isMod||(sp&&isStaff(sp)))menu.append(btn("Delete post",async()=>{if(await ask("Delete this post?"))await deleteDoc(doc(db,"soc_posts",p.id))}));
     w.append(dots,menu);head.append(w);
   }
-  function edit(){
-    const t=el("div","","ed"),d=el("input"),r=el("div","","row wrap"),old=[...body.childNodes];if(p.html)t.append(...clean(p.html));else t.textContent=p.text;
-    t.contentEditable="true";t.style.minHeight="90px";d.type="date";d.value=p.date;
-    r.append(d,btn("Cancel",()=>body.replaceChildren(...old)),btn("Save",async()=>{
-      const text=t.innerText.trim(),html=t.innerHTML;if(!text||!d.value)return;
-      await setDoc(doc(db,"soc_posts",p.id),{text,html,date:d.value,md:d.value.slice(5)},{merge:true});body.replaceChildren(...clean(html))},"main"));
-    body.replaceChildren(toolbar(),t,r);
-  }
+  function edit(){editPost(p,()=>c.replaceWith(card(p,isMem,ph,pop)))}
   const rref=collection(db,"soc_posts",p.id,"reactions"),cref=collection(db,"soc_posts",p.id,"comments");
   const input=el("input","","grow");const hint=pop?"Comment as "+(names[me]||me):"Write a comment\u2026";input.placeholder=hint;if(!isMem)input.dataset.d=p.id;
   async function reacts(pick){
