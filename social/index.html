@@ -169,10 +169,6 @@ function viewer(url){const t=el("div","","top"),img=el("img");t.append(btn("\u27
 async function download(p){let n=0;for(const id of p.photos){const m=await media(p.id,id),a=el("a");a.href=m.url;a.download="family-"+p.date+"-"+(++n)+(m.video?".mp4":".jpg");a.click()}}
 function view(p){open.add(p.id);panel("Post",[card(p,true)],"post:"+p.id)}
 // প্রাপকের ফোনে সাথে সাথে পুশ
-async function savePhone(tries=3){const t=window.AndroidDownloader?.pushToken?.();
-  if(!t){if(tries&&window.AndroidDownloader?.pushToken)setTimeout(()=>savePhone(tries-1),5000);return}
-  await fetch("https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec",{method:"POST",mode:"no-cors",keepalive:true,
-    body:JSON.stringify({token:await auth.currentUser.getIdToken(),register:t})}).catch(()=>{})}
 async function pushTo(to,text,hash){await fetch("https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec",{method:"POST",mode:"no-cors",keepalive:true,
   body:JSON.stringify({token:await auth.currentUser.getIdToken(),to,title:names[me]||me,text,hash})})}
 function notify(p,text){if(p.author!==me)addDoc(collection(db,"soc_notifs",p.author,"items"),{from:me,post:p.id,text,at:Date.now(),read:false}).then(()=>pushTo(p.author,text,"#post="+p.id)).catch(()=>{})}
@@ -288,7 +284,7 @@ async function finishLogin(){
   await signInWithCredential(auth,GoogleAuthProvider.credential(null,h.get("access_token")));
 }
 $("in").onclick=login;
-$("out").onclick=async()=>{sessionStorage.removeItem("viewas");await caches.delete("photos");cache.clear();await signOut(auth)};
+$("out").onclick=async()=>{sessionStorage.removeItem("viewas");await caches.delete("photos");await caches.delete("videos");cache.clear();await signOut(auth)};
 try{await finishLogin()}catch(e){toast("Login failed: "+(e.code||e.message))}
 
 // tells the chat page that this person is online
@@ -328,7 +324,7 @@ async function setup(){
   if(!guest)await getDocs(collection(db,"soc_dir")).then(q=>q.forEach(d=>{if(d.data().name!==d.id)names[d.id]=d.data().name})).catch(()=>{});
   setTimeout(()=>members.forEach(m=>{if(m.photo)new Image().src=m.photo}),1500);
   for(const id of ["pages","groups","memb","addph"])$(id).hidden=guest;$("files").closest("label").hidden=guest;
-  $("myav").replaceChildren(avatar(me));$("out").hidden=false;if(!asOther())window.AndroidDownloader?.registerUserEmail?.(me);if(!asOther())savePhone();load();
+  $("myav").replaceChildren(avatar(me));$("out").hidden=false;if(!asOther())window.AndroidDownloader?.registerUserEmail?.(me);load();
 }
 const seeAll=()=>where("audience","array-contains-any",["all","circle",me]);
 const newest=(a,b)=>b.date.localeCompare(a.date)||(b.at?.seconds||0)-(a.at?.seconds||0);
@@ -928,12 +924,19 @@ addEventListener("message",e=>{
 });
 const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.contentWindow?.postMessage(JSON.stringify({event:"command",func:e.isIntersecting?"playVideo":"pauseVideo",args:[]}),"https://www.youtube.com")),{threshold:.7});
 const DKEY="AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw";
+// ভিডিও একবার নামিয়ে ফোনে রাখা; পরে ক্যাশ থেকে চলে
+const vload=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){vload.unobserve(e.target);loadVideo(e.target)}}),{threshold:.6});
+async function loadVideo(v){const src=v.dataset.src;
+  try{const c=await caches.open("videos");let r=await c.match(src);
+    if(!r){const res=await fetch(src);if(res.status!==200)throw 0;await c.put(src,res);r=await c.match(src)}
+    v.src=URL.createObjectURL(await r.blob())}catch(e){v.src=src}
+  watch.observe(v)}
 function driveVideo(id){
   const v=document.createElement("video"),src="https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+DKEY;
   v.dataset.v=1;v.className="emb";v.controls=v.muted=v.loop=v.playsInline=true;v.preload="metadata";
   v.onloadedmetadata=()=>{if(v.videoWidth){v.style.aspectRatio=v.videoWidth+"/"+v.videoHeight;v.style.maxHeight="75vh"}};
-  watch.observe(v);
-  v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w1280";v.src=src;v.onclick=e=>e.stopPropagation();
+  vload.observe(v);v.dataset.src=src;
+  v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w1280";v.onclick=e=>e.stopPropagation();
   let tried=false;
   v.onerror=()=>{if(!tried){tried=true;setTimeout(()=>{v.src=src;v.play().catch(()=>{})},1200);return}
     const f=document.createElement("iframe");f.className="emb";f.allow="autoplay; fullscreen";f.allowFullscreen=true;f.src="https://drive.google.com/file/d/"+id+"/preview";watch.unobserve(v);v.replaceWith(f)};
