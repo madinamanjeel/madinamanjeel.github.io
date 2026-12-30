@@ -223,12 +223,19 @@ function sheet(items){return new Promise(ok=>{const d=el("div","","shade low"),b
 const LINK=/https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^\s]*?&)?v=|(shorts)\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})[^\s]*|https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^\s]*?&)?id=)([\w-]{10,})[^\s]*/g;
 const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.contentWindow?.postMessage(JSON.stringify({event:"command",func:e.isIntersecting?"playVideo":"pauseVideo",args:[]}),"https://www.youtube.com")),{threshold:.7});
 const DKEY="AIzaSyDBHuukiyxtvMNovSa3NFcMIaC1ujOXisw";
+// ভিডিও একবার নামিয়ে ফোনে রাখা; পরে ক্যাশ থেকে চলে
+const vload=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){vload.unobserve(e.target);loadVideo(e.target)}}),{threshold:.6});
+async function loadVideo(v){const src=v.dataset.src;
+  try{const c=await caches.open("videos");let r=await c.match(src);
+    if(!r){const res=await fetch(src);if(res.status!==200)throw 0;await c.put(src,res);r=await c.match(src)}
+    v.src=URL.createObjectURL(await r.blob())}catch(e){v.src=src}
+  watch.observe(v)}
 function driveVideo(id){
   const v=document.createElement("video"),src="https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+DKEY;
   v.dataset.v=1;v.className="emb";v.controls=v.muted=v.loop=v.playsInline=true;v.preload="metadata";
   v.onloadedmetadata=()=>{if(v.videoWidth){v.style.aspectRatio=v.videoWidth+"/"+v.videoHeight;v.style.maxHeight="75vh"}};
-  watch.observe(v);
-  v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w1280";v.src=src;v.onclick=e=>e.stopPropagation();
+  vload.observe(v);v.dataset.src=src;
+  v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w1280";v.onclick=e=>e.stopPropagation();
   let tried=false;
   v.onerror=()=>{if(!tried){tried=true;setTimeout(()=>{v.src=src;v.play().catch(()=>{})},1200);return}
     const f=document.createElement("iframe");f.className="emb";f.allow="autoplay; fullscreen";f.allowFullscreen=true;f.src="https://drive.google.com/file/d/"+id+"/preview";watch.unobserve(v);v.replaceWith(f)};
