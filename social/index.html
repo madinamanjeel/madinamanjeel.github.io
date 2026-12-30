@@ -169,6 +169,10 @@ function viewer(url){const t=el("div","","top"),img=el("img");t.append(btn("\u27
 async function download(p){let n=0;for(const id of p.photos){const m=await media(p.id,id),a=el("a");a.href=m.url;a.download="family-"+p.date+"-"+(++n)+(m.video?".mp4":".jpg");a.click()}}
 function view(p){open.add(p.id);panel("Post",[card(p,true)],"post:"+p.id)}
 // প্রাপকের ফোনে সাথে সাথে পুশ
+async function savePhone(tries=3){const t=window.AndroidDownloader?.pushToken?.();
+  if(!t){if(tries&&window.AndroidDownloader?.pushToken)setTimeout(()=>savePhone(tries-1),5000);return}
+  await fetch("https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec",{method:"POST",mode:"no-cors",keepalive:true,
+    body:JSON.stringify({token:await auth.currentUser.getIdToken(),register:t})}).catch(()=>{})}
 async function pushTo(to,text,hash){await fetch("https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec",{method:"POST",mode:"no-cors",keepalive:true,
   body:JSON.stringify({token:await auth.currentUser.getIdToken(),to,title:names[me]||me,text,hash})})}
 function notify(p,text){if(p.author!==me)addDoc(collection(db,"soc_notifs",p.author,"items"),{from:me,post:p.id,text,at:Date.now(),read:false}).then(()=>pushTo(p.author,text,"#post="+p.id)).catch(()=>{})}
@@ -324,7 +328,7 @@ async function setup(){
   if(!guest)await getDocs(collection(db,"soc_dir")).then(q=>q.forEach(d=>{if(d.data().name!==d.id)names[d.id]=d.data().name})).catch(()=>{});
   setTimeout(()=>members.forEach(m=>{if(m.photo)new Image().src=m.photo}),1500);
   for(const id of ["pages","groups","memb","addph"])$(id).hidden=guest;$("files").closest("label").hidden=guest;
-  $("myav").replaceChildren(avatar(me));$("out").hidden=false;if(!asOther())window.AndroidDownloader?.registerUserEmail?.(me);load();
+  $("myav").replaceChildren(avatar(me));$("out").hidden=false;if(!asOther())window.AndroidDownloader?.registerUserEmail?.(me);if(!asOther())savePhone();load();
 }
 const seeAll=()=>where("audience","array-contains-any",["all","circle",me]);
 const newest=(a,b)=>b.date.localeCompare(a.date)||(b.at?.seconds||0)-(a.at?.seconds||0);
@@ -358,9 +362,9 @@ function load(){
   const spaceSub=guest?null:onSnapshot(collection(db,"soc_spaces"),onSpaces,fail);
   const repSub=me===ADMIN?onSnapshot(collection(db,"soc_reports"),q=>{reports=q.docs;for(const d of reports)once("r"+d.id,"New report",d.data().reason,d.data().at,"#reports");bell()},()=>{}):null;
   setTimeout(route,1200);
-  unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();},fail),
+  unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();for(const d of notes){const n=d.data();if(!n.read)person(n.from).catch(()=>{}).then(()=>once("n"+d.id,names[n.from]||n.from,n.text,n.at,"#post="+n.post))}},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
-    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))void 0}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
+    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))person(by).then(()=>lastText(d)).then(t=>t&&once("m"+d.id+c.lastAt,c.page&&by!==c.createdBy?c.pageName:names[by]||by,t,c.lastAt,"chat.html?chat="+d.id)).catch(()=>{})}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
 }
 function delivered(d){const c=d.data();if(c.last?.by&&c.last.by!==me&&c.lastAt>+(localStorage.getItem("dl_"+d.id)||0))
   setDoc(doc(db,"soc_chats",d.id,"state",me),{d:c.lastAt},{merge:true}).then(()=>localStorage.setItem("dl_"+d.id,c.lastAt)).catch(()=>{})}
