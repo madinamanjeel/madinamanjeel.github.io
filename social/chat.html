@@ -351,7 +351,8 @@ async function pushNotify(chat,text){
     body:JSON.stringify({token:await auth.currentUser.getIdToken(),chat,title,text,mine:mine()})});
 }
 async function notifyMessage(c){
-  const box={};await preview(c,box).catch(()=>{});
+  if(mine().includes(c.last.by))return;const box={};await preview(c,box).catch(()=>{});
+  if(box.textContent)once("m"+c.id+c.lastAt,c.page&&c.last.by!==c.createdBy?c.pageName:names[c.last.by]||c.last.by,box.textContent,c.lastAt,"chat.html?chat="+c.id);
 }
 async function preview(c,node){
   const l=c.last;if(!l)return node.textContent="No messages yet";
