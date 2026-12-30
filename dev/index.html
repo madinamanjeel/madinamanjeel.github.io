@@ -1,298 +1,1456 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Developer Hub</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 650px;
-            background: #1e293b;
-            border-radius: 16px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
-            border: 1px solid #334155;
-            overflow: hidden;
-            animation: fadeIn 0.8s ease-in-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .header {
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-            padding: 30px 20px;
-            text-align: center;
-            position: relative;
-        }
-
-        .header h1 {
-            font-family: 'Fira Code', monospace;
-            font-size: 26px;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 8px;
-        }
-
-        .header p {
-            font-size: 14px;
-            color: #93c5fd;
-        }
-
-        .links-container {
-            padding: 30px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .dev-link {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #0f172a;
-            padding: 16px 20px;
-            border-radius: 10px;
-            text-decoration: none;
-            color: #f8fafc;
-            font-weight: 500;
-            border: 1px solid #334155;
-            transition: all 0.3s ease;
-        }
-
-        @media (hover: hover) { .dev-link:hover {
-            background: #1e293b;
-            border-color: #3b82f6;
-            transform: translateY(-3px);
-            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.2);
-        } }
-
-        .link-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .link-info i {
-            font-size: 20px;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
-            border-radius: 8px;
-        }
-
-        .link-text h3 {
-            font-size: 16px;
-            font-weight: 600;
-            color: #f1f5f9;
-        }
-
-        .link-text span {
-            font-size: 12px;
-            color: #64748b;
-            font-family: 'Fira Code', monospace;
-        }
-
-        .dev-link .fa-arrow-right {
-            color: #64748b;
-            font-size: 14px;
-            transition: transform 0.3s ease;
-        }
-
-        @media (hover: hover) { .dev-link:hover .fa-arrow-right {
-            color: #3b82f6;
-            transform: translateX(4px);
-        } }
-
-        .footer {
-            text-align: center;
-            padding: 15px;
-            background: #0f172a;
-            border-top: 1px solid #334155;
-            font-size: 12px;
-            color: #64748b;
-            font-family: 'Fira Code', monospace;
-        }
-    
-        body { flex-direction: column; padding-top: 70px; }
-        #acct { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 8px; max-width: 90vw; background: #1e293b; border: 1px solid #334155; border-radius: 99px; padding: 4px 6px 4px 4px; font-size: 12px; z-index: 5; }
-        #pic { width: 28px; height: 28px; border-radius: 50%; background: #3b82f6; object-fit: cover; }
-        #who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45vw; }
-        #switch { background: #1d4ed8; color: #fff; border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; font: inherit; white-space: nowrap; }
-        .dev-link { -webkit-tap-highlight-color: transparent; }
-        .dev-link:focus:not(:focus-visible) { outline: none; }
-        body { padding-top: 20px; }
-        #acct { position: static; width: max-content; margin: 0 auto 14px; font-size: 11px; }
-        #pic { width: 22px; height: 22px; }
-        #switch { padding: 3px 10px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#087f83">
+<title>Family Profile</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--p:#087f83;--p2:#13aaa1;--d:#123b43;--bg:#f3f8f8;--m:#82979b;--bd:#e0ebeb;--line:#94a3b8;--g1:#964B00;--g2:#006400;--g3:#1d4ed8;--g4:#7c3aed;--g5:#0e7490;--f:#d80073}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans','Hind Siliguri',sans-serif;background:var(--bg);color:var(--d);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;font-size:13px}
+#loading-message{text-align:center;padding-top:150px;font-weight:700;color:var(--p)}
+.login-btn{background:var(--p);color:#fff;border:0;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer}
+.login-first{max-width:340px;margin:20px auto 0;padding:12px;border:1px dashed var(--p);border-radius:12px;background:#eaf7f5;font-size:11.5px;font-weight:500;line-height:1.7;color:var(--d);text-align:left}
+#app{display:none;max-width:900px;margin:auto;padding:0 12px 110px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;justify-content:space-between;align-items:center;margin:0 -12px 14px;padding:max(14px,env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--bd)}
+.top h2{font-size:20px;font-weight:800}.top small{color:var(--m);font-size:11px;display:block}
+.lo{background:#fff;border:1px solid var(--bd);color:var(--p);border-radius:20px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer}
+#adm{display:none;background:#eaf2fb;border:1px solid #cfe0f5;border-radius:12px;padding:10px;margin-bottom:14px;gap:8px;align-items:center;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:#1e4b8f}
+#adm select{flex:1;min-width:150px;padding:7px;border-radius:8px;border:1px solid var(--p)}
+.btn{background:var(--p);color:#fff;border:0;border-radius:9px;padding:8px 13px;font-size:12px;font-weight:700;cursor:pointer;display:inline-block}
+.btn.o{background:#fff;color:var(--p);border:1px solid var(--p)}
+.tree ul{list-style:none;margin-left:14px;padding-left:16px;border-left:2px solid var(--line)}
+.tree>ul{margin:0;padding:0;border:0}
+.tree li{position:relative;padding-top:18px}
+.tree ul ul>li::before{content:'';position:absolute;top:46px;left:-18px;width:18px;height:2px;background:var(--line)}
+.tree ul ul>li:last-child::after{content:'';position:absolute;top:48px;left:-20px;bottom:0;width:4px;background:var(--bg)}
+.node-card{background:#fff;border:1px solid #cbd5e1;padding:14px 12px 10px;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;box-shadow:0 4px 12px #0000000f;position:relative}
+.gen-badge{position:absolute;top:-10px;left:12px;background:#64748b;color:#fff;font-size:10px;font-weight:700;padding:1px 8px;border-radius:10px;border:1px solid #fff}
+.node-card a{font-weight:700;font-size:14px;padding:3px 6px;border-radius:8px;cursor:pointer}
+.g1{color:var(--g1)}.g2{color:var(--g2)}.g3{color:var(--g3)}.g4{color:var(--g4)}.g5{color:var(--g5)}.f{color:var(--f)}
+.gb1{background:var(--g1)}.gb2{background:var(--g2)}.gb3{background:var(--g3)}.gb4{background:var(--g4)}.gb5{background:var(--g5)}
+.node-card a.dead{color:#9ca3af}
+.node-card a.x{color:#475569}.gen-badge.gbx{background:#94a3b8}
+.inl{margin:8px 0 2px 10px}.inl>summary{cursor:pointer;list-style:none;display:inline-block;font-size:12px;font-weight:700;color:#475569;background:#fff;border:1px dashed #94a3b8;border-radius:20px;padding:4px 12px}
+.inl>summary::-webkit-details-marker{display:none}.inl>summary small{font-weight:500;color:var(--m)}.inl[open]>summary{background:#f1f5f9}
+.inl-body{margin-top:6px;padding:4px 0 8px 6px;border-left:2px dashed #94a3b8;background:var(--bg)}.inl-body>ul{margin:0 0 0 6px;padding-left:10px;border:0}.inl-body>ul>li::before,.inl-body>ul>li::after{display:none}
+.sec h3.hh{display:flex;justify-content:space-between;align-items:center}
+.ab{border:1px solid #ba4141;color:#ba4141;background:#fff;border-radius:50%;width:26px;height:26px;font-size:14px;line-height:1;padding:0;cursor:pointer}
+.nt{font-size:13.5px;line-height:1.7;word-break:break-word}.nt.mu{color:var(--m)}
+.tb{position:sticky;top:50px;z-index:2;background:#fff;border-bottom:1px solid var(--bd);padding:6px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tb button{border:1px solid var(--bd);background:#f4f8f8;border-radius:8px;min-width:34px;height:32px;font-size:14px;cursor:pointer;color:var(--d)}.tb .sw{min-width:24px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--bd)}.tb .sep{width:1px;height:22px;background:var(--bd)}
+#nedit{min-height:60vh;padding:12px;border:1px solid var(--bd);border-radius:10px;outline:none;font-size:15px;line-height:1.6;margin-top:6px;word-break:break-word}
+#nq{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:24px;outline:none;font-size:16px;margin-bottom:10px}
+.nr{padding:8px 4px;border-bottom:1px solid var(--bd);font-size:13.5px;cursor:pointer}.nr small{color:var(--m);display:block}.nr mark{background:#fde68a}
+.nl.hl{background:#fff3c4;border-radius:4px}.hb{display:flex;gap:6px}.np{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.bld{color:#dc2626;font-weight:700}.evb{margin:14px 0 4px}
+#prof{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+#ned textarea{width:100%;min-height:62vh;padding:12px;border:1px solid var(--bd);border-radius:10px;outline:none;font:inherit;font-size:15px;line-height:1.6;resize:vertical}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ch b{font-size:16px;color:var(--d)}
+.ch .cy{display:flex;align-items:center;gap:6px}.ch .yb{width:auto!important;padding:0 12px;font-size:16px!important;font-weight:700;color:var(--p)!important}
+.yl{height:60vh;overflow-y:auto;border:1px solid var(--bd);border-radius:12px;position:relative}.yi{display:block;width:100%;border:0;background:none;padding:12px 0;font-size:20px;color:var(--d);cursor:pointer}.yi.on{color:var(--p);font-weight:800;font-size:26px}
+.ch .cn{display:flex;gap:6px}.ch button{border:1px solid var(--bd);background:#fff;border-radius:10px;width:38px;height:36px;font-size:20px;cursor:pointer;color:var(--p)}
+.cw,.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cw span{font-size:11px;font-weight:700;color:var(--m);padding:4px 0}
+.cg button.cd{aspect-ratio:1;border:1px solid var(--bd);background:#fff;border-radius:10px;position:relative;font-size:14px;cursor:pointer;color:var(--d);padding:0}
+.cd.sel{background:var(--p)!important;color:#fff!important}.cd.tdy{border:2px solid #ba4141!important}
+.cd u{position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#ba4141}.cd.sel u{background:#fff}
+.cs{margin-top:14px;border-top:1px solid var(--bd);padding-top:10px}.cs h4{color:var(--p);margin-bottom:6px}
+.cs .el{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13.5px}.cs .el button{border:0;background:none;color:#b91c1c;font-size:14px;cursor:pointer}
+.cs input[type=text]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none;margin:6px 0;font-size:14px}.cs textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none;margin:0 0 6px;font:inherit;font-size:14px}.cs .ed{display:block;font-size:12px;color:var(--m);margin:1px 0 0 22px;line-height:1.5}
+.cs .ck{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:4px 0 10px}.cs .ck input{width:auto}
+.rel .pos{flex-basis:100%;grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--m);margin-top:4px}.rel .pos span{flex:1}
+.rel .pos button{border:1px solid var(--bd);background:#f4f8f8;color:var(--d);border-radius:6px;width:28px;height:26px;font-size:11px;cursor:pointer;padding:0}
+.sec li.xl{position:relative}.lk{position:absolute;left:-15px;top:9px;font-size:10px;line-height:1;opacity:.7;margin:0}
+.xr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.xr .mv{flex:none;display:flex;gap:3px}
+.xr .mv button{border:1px solid var(--bd);background:#f4f8f8;color:var(--d);border-radius:6px;width:26px;height:24px;font-size:11px;cursor:pointer;padding:0}
+.pv{display:block;font-size:10px;color:var(--m);margin:-2px 0 8px}
+.sec textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;outline:none;font:inherit;font-size:13px;margin-bottom:6px}
+.sec .evf{display:grid;gap:6px;margin-bottom:8px}.sec .evf input[type=text]{width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;outline:none;font-size:13px}
+.sec .dt{display:flex;gap:6px}.sec .dt input[type=text]{flex:1;min-width:0}
+.sec .fbk{background:#fff8e6;border:1px solid #f3d58a;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}.sec .fbk b{color:#92400e}
+.sec .evl{list-style:none;padding:0}.sec .evl li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:3px 0}
+.sec .evl .rm{border:0;background:none;color:#b91c1c;font-size:13px;cursor:pointer}
+#ftr{position:fixed;left:0;right:0;bottom:0;z-index:52;display:none;gap:8px;overflow-x:auto;white-space:nowrap;background:#fff;border-top:1px solid var(--bd);padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(15,23,42,.07)}
+#ftr.on{display:flex}#ftr .fc{flex:none;background:#f0faf9;border:1px solid var(--bd);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer}#ftr .fc.t{background:#fff4e0;border-color:#f3d58a}
+.mh .hr{display:flex;align-items:center;gap:8px}.mh .sv{padding:7px 16px;font-size:13px;border-radius:9px}
+.fam-ic{border:1px dashed #94a3b8;background:#fff;border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;padding:0;margin-left:8px;cursor:pointer;vertical-align:middle}.fam-ic.on{background:#e2e8f0;border-style:solid}
+html,body{overflow-anchor:none}
+.mt{overflow-x:auto;padding:12px 4px 8px;display:block}
+.mt-b{display:flex;flex-direction:column;align-items:center;position:relative;padding:14px 5px 0}
+.mt>.mt-b{padding-top:0;width:max-content;min-width:100%}
+.mt-r{display:flex;justify-content:center;position:relative;padding-top:14px}
+.mt-r::before{content:"";position:absolute;top:0;left:50%;height:14px;border-left:1.5px solid #94a3b8}
+.mt-b::before,.mt-b::after{content:"";position:absolute;top:0;width:50%;height:14px;border-top:1.5px solid #94a3b8}
+.mt-b::before{right:50%}.mt-b::after{left:50%;border-left:1.5px solid #94a3b8}
+.mt>.mt-b::before,.mt>.mt-b::after{display:none}
+.mt-r>.mt-b:first-child::before,.mt-r>.mt-b:only-child::before{border-top:0}
+.mt-r>.mt-b:last-child::after{border-top:0}
+.mt-c{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:4px 8px;font-size:12px;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.mt-c.cn{border:2px solid #0f9d8f;background:#f0faf9}
+.mt-c a{font-weight:700;cursor:pointer}.mt-c a.me{background:#e6f7f5;border-radius:6px;padding:0 4px}.mt-c a.dead{color:#9ca3af}
+.mt-c i{font-style:normal;color:#e11d48;font-size:11px;font-weight:700}
+.mt-c .mg{color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px}
+.fam-wrap{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .3s ease}.fam-wrap.open{grid-template-rows:1fr;opacity:1}
+.fam-in{overflow:hidden;min-height:0}.fam-in>.inl-body{margin:14px 0 4px 10px}
+.node-card.inx{background:#fafcfc;border:1px dashed #cbd5e1}
+.pimg.dead{filter:grayscale(1);opacity:.75}.pav.dead{background:#9ca3af}.card h1.dead{color:#9ca3af}
+.dt{display:flex;gap:6px;align-items:stretch}.dt input[type=text]{flex:1;min-width:0}
+.dt .cal{position:relative;flex:none;width:44px;border:1px solid var(--bd);border-radius:9px;display:grid;place-items:center;font-size:18px;background:#f0faf9;cursor:pointer;overflow:hidden}
+.dt .cal.dis{opacity:.4;pointer-events:none}
+.mb .dt .cal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
+.node-card a.me{background:#e6f6f5;outline:1px solid var(--p2)}
+.amp{background:#fef2f2;color:#ef4444;font-weight:700;font-size:11px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #fecaca}
+.empty{text-align:center;color:var(--m);padding:40px 10px;font-size:13px;line-height:1.8}
+.page{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;display:none;padding-top:env(safe-area-inset-top)}
+.page.open{display:block}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--bd);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.bar button{background:none;border:0;color:var(--p);font-weight:800;font-size:14px;cursor:pointer;padding:4px 8px}
+.card{max-width:800px;margin:14px auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 14px #0000000d}
+.card h1{text-align:center;font-size:22px;margin-bottom:12px}
+.pimg,.pav{display:block;margin:0 auto 12px;width:120px;height:120px;border-radius:50%;object-fit:cover}
+.pav{background:var(--p);color:#fff;display:grid;place-items:center;font-size:44px;font-weight:800}
+.fg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 14px}
+.fb{display:inline-flex;align-items:center;background:#ba4141;border-radius:8px;overflow:hidden}
+.fb a{color:#fff;padding:9px 14px;font-weight:700;font-size:13px}
+.fb i,.x{font-style:normal;color:#c33;cursor:pointer;padding:0 6px;font-weight:700;font-size:12px}
+.fb i{color:#fff;background:#00000030;padding:9px 8px}
+.sec{margin:18px 0}.sec h3{color:#ba4141;border-bottom:2px solid #ba4141;padding-bottom:5px;margin-bottom:8px;font-size:15px}
+.sec ul{list-style:none}.sec li{padding:5px 0;line-height:1.6;font-size:13.5px}.sec small{color:var(--m)}
+.pl{color:var(--p);font-weight:700;cursor:pointer;text-decoration:underline}
+.sec a{color:#1d4ed8}
+.modal{position:fixed;inset:0;background:#0007;z-index:80;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.mb{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px}
+.mb h4{color:var(--p);margin-bottom:10px}.mb label{display:block;font-size:11px;font-weight:700;color:#647d81;margin:9px 0 4px}
+.mb input,.mb select,.mb textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;outline:none}
+.mr{display:flex;gap:8px;margin-top:16px}.mr .btn{flex:1;padding:11px}
+.rh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px}.mb .rh label{margin:0}.btn.sm{padding:4px 10px;font-size:11px;border-radius:7px}
+.mh{position:sticky;top:0;background:#fff;margin:-18px -18px 8px;padding:14px 18px 8px;display:flex;justify-content:space-between;align-items:center;z-index:3}.mh h4{margin:0}
+.mh .cl{background:#eef4f4;border:0;color:var(--d);width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:700;cursor:pointer;line-height:1}
+.mb input:disabled,.mb textarea:disabled{background:#eef2f2;color:#7a8e91}
+.lockn{font-size:11px;color:var(--m);margin:2px 0 4px}
+.tr{display:flex;gap:8px;align-items:center}.lo.ic{display:none;padding:0;width:32px;height:32px;place-items:center}.lo.ic svg{display:block}
+.rel{background:#f0faf9;border:1px dashed var(--p);border-radius:10px;padding:10px;margin-bottom:4px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--d);color:#fff;padding:11px 22px;border-radius:30px;font-size:12px;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
+.fb a{cursor:pointer}
+.rm{background:none;border:0;color:#c33;font-size:12px;padding:6px 0 0}
+#vw{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column}#vw.open{display:flex}
+#vw b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;padding:0 6px}
+#vC{font-size:11px;color:var(--m);margin-right:8px;white-space:nowrap}
+#vD{color:var(--p);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e6f6f5}
+#vm{flex:1;min-height:0;position:relative}
+#vB{--z:1;position:absolute;inset:0;overflow:auto;text-align:center;touch-action:pan-y;overscroll-behavior:contain}
+#vB.zoomed{touch-action:pan-x pan-y}
+#vZ{width:calc(100% * var(--z));min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#vZ img{width:100%;height:calc(var(--h,70vh) * var(--z));object-fit:contain;flex:none}
+#vZ canvas{display:block;width:100%;height:auto;flex:none;margin:0 0 8px;box-shadow:0 1px 6px #0003}
+#vZ video{max-width:100%;max-height:var(--h,70vh)}
+#vZ audio{width:92%}#vZ iframe{flex:1;align-self:stretch;border:0;min-height:var(--h,70vh)}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:#0006;color:#fff;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.nav:disabled{display:none}#vP{left:6px}#vN{right:6px}
+#vF{display:none;margin:8px auto calc(8px + env(safe-area-inset-bottom));flex:none}
+#q{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:24px;outline:none;font-size:16px;background:var(--bg);position:sticky;top:52px;z-index:1}
+#q:focus{border-color:var(--p)}
+#qn{font-size:11px;color:var(--m);margin:6px 4px 0}
+.note{text-align:center;color:var(--m);padding:40px 10px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:12px}
+.tile{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:6px;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:5px;color:var(--d)}
+.th{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg);font-size:40px}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play{position:absolute;font-style:normal;font-size:14px;color:#fff;background:#0008;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.nm{font-size:11.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.tile small{font-size:10px;color:var(--m);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sec .idr{display:flex;align-items:center;gap:6px;white-space:nowrap}.idr>span{flex:none}.vbtn{flex:none;border:1px solid var(--p);background:#fff;color:var(--p);border-radius:12px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+.fw{display:flex;gap:6px;align-items:flex-start}.fw>input,.fw>textarea,.fw>.dt{flex:1;min-width:0}.fw>button{flex:none;width:40px;height:38px;border:1px solid var(--bd);background:#fff;border-radius:9px;font-size:17px;cursor:pointer}.fw>button.has{background:#d6f1ee;border-color:var(--p)}
+#ftr .fc{flex:1 0 auto;max-width:100%;white-space:normal;text-align:center;line-height:1.6}
+#app{padding-bottom:130px}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
+<div id="loading-message">
+  <span id="loading-text">Loading...</span>
+  <div id="login-box" style="display:none;margin-top:20px">
+    <p style="font-size:12px;color:var(--m);margin-bottom:15px">Please log in to access the family profile</p>
+    <button onclick="doLogin()" class="login-btn">Login with Google</button>
+    <div class="login-first"><b>শুধু প্রথমবারের জন্য:</b> Google একটি সতর্কতা দেখাতে পারে: “Google hasn’t verified this app”। এটা স্বাভাবিক। <b>Go to … (unsafe)</b></div>
+  </div>
+</div>
 
+<div id="app">
+  <div class="top">
+    <div><h2>Family Tree</h2><small id="who"></small></div>
+    <div class="tr"><button class="lo ic" id="addTop" onclick="openForm()" title="Add Member" aria-label="Add Member"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg></button><button class="lo" onclick="logout()">Logout ⎋</button></div>
+  </div>
+  <div id="adm">
+    <span>Admin View:</span><select id="av" onchange="setAct(this.value)"></select>
+    <button class="btn" onclick="openForm()">+ Add Member</button>
+  </div>
+  <div class="tree" id="tree"></div>
+</div>
 
-    <div class="container">
-        <!-- Header Section -->
-        <div class="header">
-            <h1>&lt;DeveloperHub /&gt;</h1>
-            <p>Quick access to your project dashboards & consoles</p>
-        </div>
+<div class="page" id="prof">
+  <div class="bar"><button onclick="back()">← Back</button><button id="editBtn" onclick="editCur()" style="display:none">✎ Edit</button></div>
+  <div class="card" id="pc"></div>
+</div>
 
-        <!-- Links Section -->
-        <div class="links-container">
-            <!-- Firebase Console -->
-            <a href="https://console.firebase.google.com/u/3/project/family-429c7/" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-fire"></i>
-                    <div class="link-text">
-                        <h3>Firebase Console</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
+<div class="page" id="ned" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Additional Notes</b><button onclick="saveNote()">Save</button></div>
+  <div class="tb"><button type="button" onpointerdown="event.preventDefault()" onclick="nf('bold')"><b>B</b></button><button type="button" onpointerdown="event.preventDefault()" onclick="nf('italic')"><i>I</i></button><button type="button" onpointerdown="event.preventDefault()" onclick="nf('underline')"><u>U</u></button><span class="sep"></span>
+    <button type="button" class="sw" style="background:#111827" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#111827')"></button><button type="button" class="sw" style="background:#dc2626" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#dc2626')"></button><button type="button" class="sw" style="background:#2563eb" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#2563eb')"></button><button type="button" class="sw" style="background:#16a34a" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#16a34a')"></button><button type="button" class="sw" style="background:#ea580c" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#ea580c')"></button><button type="button" class="sw" style="background:#7c3aed" onpointerdown="event.preventDefault()" onclick="nf('foreColor','#7c3aed')"></button><span class="sep"></span><button type="button" onpointerdown="event.preventDefault()" onclick="nf('removeFormat')" title="Clear formatting">Tx</button></div>
+  <div class="card"><small class="pv">🔒 Only the profile owner can see this section.</small><div id="nedit" contenteditable="true" spellcheck="false"></div></div></div>
+<div class="page" id="nsr" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Search notes</b><span></span></div><div class="card"><input id="nq" type="search" placeholder="Search in notes..." autocomplete="off" oninput="noteSearch()"><div id="nres"></div></div></div>
+<div class="page" id="cal" style="z-index:60"><div class="bar"><button onclick="back()">← Back</button><b>Events</b><span></span></div><div class="card" id="calB"></div></div>
+<div class="modal" id="fm"><div class="mb" id="fmb"></div></div>
+<div class="page" id="drv" style="z-index:55"><div class="bar"><button onclick="back()">← Back</button><b id="drvT"></b><span></span></div><div class="card"><input id="q" type="search" placeholder="🔍 ফাইল খুঁজুন (বাংলা বা English)" autocomplete="off" enterkeyhint="search"><div id="qn"></div><div id="drvB"></div></div></div>
+<div id="vw"><div class="bar"><button onclick="back()">← Back</button><b id="vT"></b><span id="vC"></span><a id="vD" title="Download" aria-label="Download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg></a></div>
+  <div id="vm"><div id="vB"><div id="vZ"></div></div><button class="nav" id="vP" onclick="step(-1)" aria-label="Previous">‹</button><button class="nav" id="vN" onclick="step(1)" aria-label="Next">›</button></div>
+  <button class="btn" id="vF" onclick="fullScreen()">⛶ Full Screen</button></div>
+<div id="toast"></div>
 
-            <!-- Firebase Messaging -->
-            <a href="https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <div class="link-text">
-                        <h3>Firebase Messaging</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import { initializeAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, getDocsFromServer, getDoc, doc, setDoc, updateDoc, deleteDoc, deleteField, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-            <!-- Github Dashboard -->
-            <a href="https://github.com/madinamanjeel/madinamanjeel.github.io" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-brands fa-github"></i>
-                    <div class="link-text">
-                        <h3>Github Dashboard</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
+const app = initializeApp({
+  apiKey: "AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U", authDomain: "family-429c7.firebaseapp.com",
+  projectId: "family-429c7", storageBucket: "family-429c7.firebasestorage.app",
+  messagingSenderId: "982876086618", appId: "1:982876086618:web:af742e97fd22b4f1f2d363"
+});
+const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+const db = getFirestore(app);
+const ADMIN = "madina.manjeel@gmail.com";
+const OAUTH_CLIENT_ID = "982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
+const OAUTH_SCOPE = "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
+const SILENT_FAILS = ["login_required", "interaction_required", "consent_required", "account_selection_required"];
 
-            <!-- Google Cloud -->
-            <a href="https://console.cloud.google.com/auth/clients?project=family-429c7" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-cloud"></i>
-                    <div class="link-text">
-                        <h3>Google Cloud</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
+const $ = id => document.getElementById(id);
+const lsG = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } };
+const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const ssG = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const ssS = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+const ssD = k => { try { sessionStorage.removeItem(k); } catch (e) {} };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const fmt = d => {
+  if (!d) return "";
+  const p = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d); if (!p) return d;
+  if (p[3]) { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "2-digit" }); }
+  if (p[2]) return MONTHS[+p[2] - 1] ? MONTHS[+p[2] - 1] + " " + p[1] : d;
+  return p[1];
+};
+/* তারিখ ম্যানুয়াল লেখা: YYYY / YYYY-MM / YYYY-MM-DD (dd/mm/yyyy ও বাংলা সংখ্যাও চলবে) */
+const normDate = s => {
+  s = (s || "").trim(); if (!s) return "";
+  let m;
+  if ((m = /^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/.exec(s))) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  if ((m = /^(\d{1,2})\s*[\/.-]\s*(\d{4})$/.exec(s))) return `${m[2]}-${m[1].padStart(2, "0")}`;
+  return s; // যা লেখা হবে তাই থাকবে (যেমন: ১৯৫০ সালের দিকে, abcd)
+};
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 2600); }
 
-            <!-- Google Script -->
-            <a href="https://script.google.com/home/projects/146OdnGIvfwY7IzFChMM_9_NP8EmEzwhPsjAt8CYiYzuUtKOlBOKAUsbt/edit" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-code"></i>
-                    <div class="link-text">
-                        <h3>Google Script</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
+let me = null, actAs = null, list = [], M = {}, cur = null, editId = null, itemKind = "", bridging = false, started = false;
+const isAdm = () => me === ADMIN;
 
-            <a href="script-editor.html" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-code"></i>
-                    <div class="link-text">
-                        <h3>Script Editor</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
-        </div>
-
-        <div id="acct">
-        <img id="pic" alt="" referrerpolicy="no-referrer" hidden>
-        <span id="who">Loading…</span>
-        <button id="switch" type="button">Switch</button>
-    </div>
-
-        <!-- Footer Section -->
-        <div class="footer">
-            Designed for Developer Workspace &bull; 2026
-        </div>
-    </div>
-
-
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script>
-        const CONFIG = { apiKey: "AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U", authDomain: "family-429c7.firebaseapp.com", projectId: "family-429c7", appId: "1:982876086618:web:af742e97fd22b4f1f2d363" };
-        const CLIENT_ID = '982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com';
-function goLogin(scope, prompt, hint) {
-  const state = Math.random().toString(36).slice(2) + Date.now();
-  localStorage.setItem('dh_state', state);
-  const p = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname, response_type: 'token', scope, state, include_granted_scopes: 'true' });
-  if (prompt) p.set('prompt', prompt);
-  if (hint) p.set('login_hint', hint);
-  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p;
+/* ---------- Layers: back বাটন শুধু মেইন পেইজে ফেরাবে (কখনো আগের অন্য পেইজে নয়) ---------- */
+const L = []; let pushed = 0, armed = false;
+/* ব্রাউজার ইউজার-স্পর্শ ছাড়া তৈরি history এন্ট্রি Back-এ বাদ দেয়; তাই পেইজ লোডের সময় নিজে-খোলা স্তরের এন্ট্রি প্রথম স্পর্শে তৈরি হয় */
+const activated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+function flushLayers() { while (pushed < L.length) { pushed++; history.pushState({ l: pushed }, ""); } }
+function armFlush() {
+  if (armed) return; armed = true;
+  const ev = ["click", "touchend", "pointerup", "keydown"];
+  const f = () => { if (!activated()) return; ev.forEach(t => removeEventListener(t, f, true)); armed = false; flushLayers(); };
+  ev.forEach(t => addEventListener(t, f, true));
 }
-function readLogin() {
+function layer(close) { L.push(close); if (activated()) flushLayers(); else armFlush(); }
+window.addEventListener("popstate", () => { const n = (history.state && history.state.l) || 0; while (L.length > n) L.pop()(); pushed = n; });
+window.back = () => { if (L.length > pushed) L.pop()(); else history.back(); };
+history.replaceState(null, "");
+
+/* ---------- Google OAuth login (মেডিকেল পেইজের মতোই) ---------- */
+function requestToken(prompt) {
+  const st = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+  ssS("hc_oauth_state", st); try { localStorage.setItem("hc_oauth_state", st); } catch (e) {}
+  const p = new URLSearchParams({ client_id: OAUTH_CLIENT_ID, redirect_uri: location.origin + location.pathname, response_type: "token", scope: OAUTH_SCOPE, state: st, include_granted_scopes: "true" });
+  if (prompt) p.set("prompt", prompt);
+  const hint = lsG("hc_email", "");
+  if (hint && prompt !== "select_account") p.set("login_hint", hint);
+  location.replace("https://accounts.google.com/o/oauth2/v2/auth?" + p);
+}
+function readAuthResult() {
+  if (!location.hash || location.hash.length < 2) return null;
   const h = new URLSearchParams(location.hash.slice(1));
-  if (!h.has('access_token') && !h.has('error')) return null;
-  history.replaceState(null, '', location.pathname);
-  const ok = h.get('state') === localStorage.getItem('dh_state');
-  localStorage.removeItem('dh_state');
-  return ok ? { token: h.get('access_token'), error: h.get('error') } : null;
+  if (!h.has("access_token") && !h.has("error")) return null;
+  history.replaceState(null, "", location.pathname + location.search);
+  const exp = [ssG("hc_oauth_state")]; try { exp.push(localStorage.getItem("hc_oauth_state")); } catch (e) {}
+  ssD("hc_oauth_state"); try { localStorage.removeItem("hc_oauth_state"); } catch (e) {}
+  if (h.has("error")) return { error: h.get("error") };
+  if (!h.get("state") || !exp.includes(h.get("state"))) return { error: "state_mismatch" };
+  return { token: h.get("access_token"), exp: Date.now() + (+h.get("expires_in") || 3600) * 1000 - 60000 };
 }
-        const login = readLogin();
-        const who = document.getElementById('who'), pic = document.getElementById('pic'), btn = document.getElementById('switch');
+function showLoad(t) { $("loading-message").style.display = "block"; $("app").style.display = "none"; $("loading-text").style.display = "inline"; $("loading-text").textContent = t; $("login-box").style.display = "none"; }
+function showLogin() { $("loading-message").style.display = "block"; $("app").style.display = "none"; $("loading-text").style.display = "none"; $("login-box").style.display = "block"; }
+function showApp() { $("loading-message").style.display = "none"; $("app").style.display = "block"; }
+window.doLogin = () => { showLoad("Opening Google Sign-In..."); ssD("hc_silent_failed"); requestToken("select_account"); };
+window.logout = async () => {
+  ["hc_signed", "hc_email", "hc_drive", "fp_user", "fp_cache"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  sentPics.clear(); syncedDocs.clear(); me = null; try { await caches.delete("fam-pics"); await caches.delete("fam-docs"); } catch (e) {}
+  bridging = true; try { await signOut(auth); } catch (e) {} bridging = false;
+  me = null; actAs = null; started = false; list = []; showLogin();
+};
+async function bridgeLogin(token) {
+  bridging = true;
+  try {
+    const r = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + token } });
+    if (!r.ok) throw new Error("userinfo " + r.status);
+    const email = ((await r.json()).email || "").toLowerCase().trim();
+    await auth.authStateReady();
+    const cu = auth.currentUser;
+    if (!cu || (cu.email || "").toLowerCase().trim() !== email) await signInWithCredential(auth, GoogleAuthProvider.credential(null, token));
+    lsS("hc_email", email); lsS("hc_signed", true);
+  } catch (err) { toast("Login failed: " + (err.code || err.message)); }
+  finally { bridging = false; if (!auth.currentUser) showLogin(); }
+}
 
-        
+/* ---------- Data ---------- */
+const lc = x => (x || "").toLowerCase().trim();
+const acc = m => [...new Set([m.email, m.mail, ...(m.accounts || [])].map(lc).filter(Boolean))]; // প্রোফাইল Email + অতিরিক্ত পারমিটেড Gmail
+const ident = m => lc(m.email) || lc(m.mail); // এই প্রোফাইলটি যে account-এর নিজের
+/* ---------- Photo cache (sw.js) ---------- */
+const sentPics = new Set();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+function syncPics() { // সব প্রোফাইল পিক ব্যাকগ্রাউন্ডে নামিয়ে/আপডেট করে রাখে (প্রতি পেজ লোডে একবার)
+  if (!("serviceWorker" in navigator)) return;
+  const all = [...new Set(list.map(m => m.photo).filter(Boolean).map(u => { try { return new URL(u, location.href).href; } catch (e) { return ""; } }).filter(u => u.startsWith("http")))];
+  const fresh = all.filter(u => !sentPics.has(u));
+  if (!fresh.length) return;
+  fresh.forEach(u => sentPics.add(u));
+  navigator.serviceWorker.ready.then(r => r.active.postMessage({ all, fresh })).catch(() => {});
+}
+function index() {
+  M = {}; list.forEach(m => M[m.id] = m);
+  list.forEach(m => { const o = M[m.parentOf]; if (o && !o.parentId) o.parentId = m.id; }); // "এর বাবা/মা" লিংক নতুন সদস্যের নিজের প্রোফাইলে থাকে
+  list.forEach(m => { const s = M[m.spouseId]; if (s && !M[s.spouseId]) s.spouseId = m.id; });
+  const famOf = email => {
+    const set = new Set(list.filter(m => acc(m).includes(email) || m.owner === email).map(m => m.id)); // নিজের এড করা সদস্যরাও (শ্বশুরবাড়ি/ভাই-বোন সহ) এই গ্রুপে
+    set.forEach(id => { const m = M[id]; if (M[m.spouseId]) set.add(m.spouseId); list.forEach(c => { if (c.parentId === id) set.add(c.id); }); });
+    return set;
+  };
+  const mine = list.filter(m => acc(m).includes(me)).map(m => m.id);
+  list = list.filter(m => { if (m._c === "fam_u" || !m.owner || m.owner === me) return true; const f = famOf(m.owner); return mine.some(id => f.has(id)); });
+  M = {}; list.forEach(m => M[m.id] = m);
+  syncPics();
+  setTimeout(() => syncDocs(list.filter(m => isAdm() || isOwner(m)).flatMap(m => [m.birthRegImg, m.smartIdImg, m.nidFormImg])), 0);
+}
+const bySen = (a, b) => (+a.childNo || 999) - (+b.childNo || 999) || (a.ord || 0) - (b.ord || 0);
+const manFirst = (a, b) => [a, b].filter(Boolean).sort((x, y) => (x.gender === "female") - (y.gender === "female"));
+async function load() {
+  let s;
+  try { s = await getDocsFromServer(collection(db, "fam_members")); }
+  catch (e) { try { s = await getDocs(collection(db, "fam_members")); } catch (e2) { if (e2.code === "permission-denied") s = { docs: [] }; else return { err: e2 }; } } // এডমিনের ট্রি-র অনুমতি না থাকলে শুধু নিজের অংশ
+  /* ইউজারদের যোগ করা সদস্য আলাদা কালেকশনে (fam_u): rules শুধু viewers-এ থাকা account-কে পড়তে দেয়, এডমিন সব দেখেন */
+  let u = [];
+  const uq = isAdm() ? collection(db, "fam_u") : query(collection(db, "fam_u"), where("viewers", "array-contains", me));
+  try { u = (await getDocsFromServer(uq)).docs; } catch (e) { try { u = (await getDocs(uq)).docs; } catch (e2) { u = []; } }
+  if (!s.docs.length && !u.length && !isAdm()) return { err: { code: "permission-denied" } };
+  list = [...s.docs.map(d => ({ id: d.id, ...d.data(), _c: "fam_members" })), ...u.map(d => ({ id: d.id, ...d.data(), _c: "fam_u" }))];
+  try { SHARED = (await getDocs(collection(db, "fam_events"))).docs.map(d => ({ id: d.id, ...d.data(), s: 1 })); } catch (e) { SHARED = []; } // এডমিনের সবার জন্য ইভেন্ট
+  index(); lsS("fp_cache", { u: me, list });
+  return {};
+}
+/* More information: আলাদা সাব-কালেকশনে (fam_members/{id}/private/extra), যাতে rules দিয়ে সত্যিই লুকানো যায় */
+const EX = {}, EXD = {}; let SHARED = [];
+const exRef = id => doc(db, colOf(id), id, "private", "extra");
+let lastD = [];
+const colOf = id => (M[id] && M[id]._c) || "fam_members";
+/* একজন ইউজারের যোগ করা সবার viewers = সে নিজে + তাদের সবার Email/অতিরিক্ত Gmail */
+async function syncViewers(o) {
+  if (!o) return;
+  const docs = list.filter(m => m._c === "fam_u" && m.owner === o), V = [...new Set([o, ...docs.flatMap(acc)])].slice(0, 100);
+  const b = writeBatch(db); let n = 0;
+  docs.forEach(m => { if (JSON.stringify([...(m.viewers || [])].sort()) !== JSON.stringify([...V].sort())) { b.update(doc(db, "fam_u", m.id), { viewers: V }); n++; } });
+  if (n) await b.commit();
+}
+const isOwner = m => acc(m).includes(me); // ওউনার = প্রোফাইলের নিজের Email বা অতিরিক্ত Email
+const pairKey = p => [p.id, M[p.spouseId] ? p.spouseId : ""].filter(Boolean).sort().join("|"); // স্বামী-স্ত্রী = এক পরিবার
+const famKeys = x => [pairKey(x), M[x.parentId] && pairKey(M[x.parentId])].filter(Boolean);
+const famSees = m => list.filter(isOwner).some(v => famKeys(v).some(k => famKeys(m).includes(k)));
+const links = s => String(s || "").split(/\s+/).filter(Boolean);
+const PRIV = ["tin", "tinImg", "eduImg", "jobImg", "marrImg"]; // শুধু private অংশে থাকে
+async function loadExtra(id) {
+  const m = M[id]; if (!m || !canEdit(m)) return [];
+  if (id in EXD) return EX[id];
+  try { const d = await getDoc(doc(db, colOf(id), id, "private", "extra")), dd = d.exists() ? d.data() : {}; EXD[id] = dd; EX[id] = dd.items || m.extra || []; }
+  catch (e) { EXD[id] = {}; EX[id] = m.extra || []; }
+  return EX[id];
+}
+async function migrateExtra() {
+  const old = list.filter(m => Array.isArray(m.extra) && m.extra.length);
+  if (!old.length) return;
+  try {
+    for (const m of old) {
+      await setDoc(doc(db, m._c || "fam_members", m.id, "private", "extra"), { items: m.extra }, { merge: true });
+      await updateDoc(doc(db, m._c || "fam_members", m.id), { extra: deleteField() });
+      EX[m.id] = m.extra; EXD[m.id] = { items: m.extra };
+    }
+    await load(); render(); toast(old.length + " টি প্রোফাইলের More information সরানো হয়েছে");
+  } catch (e) { toast("Migrate error: " + (e.code || e.message)); }
+}
+/* এডমিন: আগের ইউজার-যোগ-করা সদস্য (fam_members-এ owner সহ) নিরাপদ fam_u কালেকশনে সরানো */
+async function migrateOwned() {
+  try {
+    const snap = await getDocsFromServer(collection(db, "fam_members"));
+    const owned = snap.docs.filter(d => lc(d.data().owner));
+    if (!owned.length) return;
+    const V = {};
+    owned.forEach(d => { const o = lc(d.data().owner); V[o] = [...new Set([...(V[o] || [o]), ...acc(d.data())])]; });
+    for (const d of owned) {
+      const data = d.data(), o = lc(data.owner);
+      await setDoc(doc(db, "fam_u", d.id), { ...data, owner: o, viewers: V[o].slice(0, 100) });
+      const ex = await getDoc(doc(db, "fam_members", d.id, "private", "extra")).catch(() => null);
+      if (ex && ex.exists()) { await setDoc(doc(db, "fam_u", d.id, "private", "extra"), ex.data()); await deleteDoc(doc(db, "fam_members", d.id, "private", "extra")).catch(() => {}); }
+      await deleteDoc(doc(db, "fam_members", d.id));
+    }
+    await load(); render(); toast(owned.length + " টি ইউজার-যোগ-করা সদস্য নিরাপদ কালেকশনে সরানো হয়েছে");
+  } catch (e) { toast("Migrate error: " + (e.code || e.message)); }
+}
+const hasAccess = () => isAdm() || list.some(m => acc(m).includes(me));
 
-        {
-            firebase.initializeApp(CONFIG);
-            const auth = firebase.auth();
-            auth.onAuthStateChanged(u => {
-                who.textContent = u ? u.email : 'Not signed in';
-                btn.textContent = u ? 'Switch' : 'Sign in';
-                pic.hidden = !(u && u.photoURL);
-                if (u && u.photoURL) pic.src = u.photoURL;
-                document.querySelectorAll('.dev-link').forEach(a => {
-                    const url = new URL(a.href);
-                    if (!url.hostname.endsWith('.google.com') || url.pathname.includes('/macros/')) return;
-                    url.pathname = url.pathname.replace(/^\/u\/\d+/, '');
-                    if (u) url.searchParams.set('authuser', u.email);
-                    else url.searchParams.delete('authuser');
-                    a.href = url.href;
-                });
-            });
-            btn.onclick = () => goLogin('openid email profile', 'select_account');
-            if (login && login.token) auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null, login.token)).catch(e => who.textContent = e.code);
+/* ---------- Tree ---------- */
+function render() {
+  $("who").textContent = me || "";
+  $("adm").style.display = isAdm() ? "flex" : "none";
+  $("addTop").style.display = !isAdm() && hasAccess() ? "grid" : "none";
+  if (isAdm()) {
+    $("av").innerHTML = `<option value="">Admin (নিজে)</option>` + list.filter(m => acc(m)[0]).map(m => `<option value="${esc(acc(m)[0])}"${actAs === acc(m)[0] ? " selected" : ""}>${esc(m.name)}</option>`).join("");
+  }
+  const T = $("tree");
+  if (!hasAccess()) { T.innerHTML = `<div class="empty">Access denied: ${esc(me)}<br>এই পেইজ শুধু ফ্যামিলি ট্রি-র সদস্যদের জন্য। এডমিনকে আপনার Gmail ট্রি-তে যুক্ত করতে বলুন।</div>`; return; }
+  if (!list.length) { T.innerHTML = `<div class="empty">ট্রি এখনো ফাঁকা।${isAdm() ? `<br><br><button class="btn" onclick="openForm()">+ প্রথম সদস্য যোগ করুন</button> <button class="btn o" onclick="seed()">বর্তমান পরিবার লোড করুন</button>` : ""}</div>`; return; }
+  const vis = new Set(), ord = n => ["1st", "2nd", "3rd"][n] || (n + 1) + "th", hl = actAs || me;
+  const lk = (m, d, wife, mode) => `<a class="${wife ? "f" : "g" + Math.min(d + 1, 5)}${acc(m).includes(hl) && (!list.some(x => ident(x) === hl) || ident(m) === hl) ? " me" : ""}${m.dod ? " dead" : ""}" onclick="openP('${m.id}')">${esc(m.name)}</a>`;
+  const anc = m => { let x = m, n = 0; while (M[x.parentId] && n < 30) { x = M[x.parentId]; n++; } return [x, n]; };
+  const inLab = (mode, d) => { if (mode.other) return "পরিবার"; const L = d - mode.h; return L === -1 ? "বাবা-মা" : L === -2 ? "দাদা-নানা" : L < -2 ? "পূর্বপুরুষ" : L === 0 ? "ভাই-বোন" : L === 1 ? "ভাই-বোনের সন্তান" : "পরের প্রজন্ম"; };
+  /* স্ত্রী/স্বামীর পরিবার (শ্বশুর-শাশুড়ি, ভাই-বোন ইত্যাদি): কার্ডের নিচে ভাঁজ-করা অংশে; ডিফল্টে বন্ধ, তাই মূল ট্রি-র দৈর্ঘ্য বাড়ে না */
+  const fold = (title, html, n, open) => `<details class="inl"${open ? " open" : ""}><summary>🏠 ${esc(title)} <small>· ${n} জন</small></summary><div class="inl-body"><ul><li>${html}</li></ul></div></details>`;
+  /* স্বামী/স্ত্রীর নামের ডানে 🏠 আইকন; চাপলে তার পরিবারের ট্রি খোলে/বন্ধ হয় */
+  const inlaw = sp => {
+    const [top] = anc(sp); if (vis.has(top.id)) return null;
+    /* ছোট আকারের আড়াআড়ি ট্রি: দম্পতি এক লাইনে, সন্তানরা পরের লাইনে...; যার পরিবার সেই স্বামী/স্ত্রী নিজেও (হাইলাইট) এখানে আছেন */
+    const mini = (a, d) => {
+      vis.add(a.id); const conn = a.id === sp.id;
+      let s = conn ? null : M[a.spouseId]; if (s && vis.has(s.id)) s = null; if (s) vis.add(s.id);
+      const ids = [a.id, s && s.id].filter(Boolean);
+      const wife = d === 0 ? (s && a.gender === "female" ? a : s && s.gender === "female" ? s : null) : (s && s.gender === "female" ? s : null);
+      const kids = conn ? "" : list.filter(c => ids.includes(c.parentId)).sort(bySen).map(c => vis.has(c.id) && c.id !== sp.id ? "" : mini(c, d + 1)).join("");
+      const nm = x => `<a class="${x === wife ? "f" : "g" + Math.min(d + 1, 5)}${acc(x).includes(hl) ? " me" : ""}${x.dod ? " dead" : ""}" onclick="openP('${x.id}')">${esc(x.name)}</a>`;
+      return `<div class="mt-b"><div class="mt-c${conn ? " cn" : ""}"><span class="mg gb${Math.min(d + 1, 5)}">${ord(d)}</span>${manFirst(a, s).map(nm).join("<i>&amp;</i>")}</div>${kids ? `<div class="mt-r">${kids}</div>` : ""}</div>`;
+    };
+    const html = mini(top, 0), open = /class="[^"]*\bme\b/.test(html);
+    return { open, body: `<div class="fam-wrap${open ? " open" : ""}" id="fam_${sp.id}"><div class="fam-in"><div class="inl-body"><div class="mt">${html}</div></div></div></div>` };
+  };
+  function unit(a, d, mode, top) {
+    vis.add(a.id); const s = M[a.spouseId]; if (s) vis.add(s.id);
+    const ids = [a.id, s && s.id].filter(Boolean);
+    const wife = top ? (s && a.gender === "female" ? a : s && s.gender === "female" ? s : null) : (s && s.gender === "female" ? s : null);
+    const inner = list.filter(c => ids.includes(c.parentId)).sort(bySen).map(c => vis.has(c.id) ? "" : `<li>${unit(c, d + 1, mode)}</li>`).join("");
+    const fam = !mode && s && M[s.parentId] ? inlaw(s) : null;
+    const badge = `<span class="gen-badge gb${Math.min(d + 1, 5)}">${ord(d)} Gen</span>`;
+    return `<div class="node-card">${badge}${manFirst(a, s).map(x => lk(x, d, x === wife, mode) + (fam && x === s ? `<button type="button" class="fam-ic${fam.open ? " on" : ""}" title="${esc(s.name)} এর পরিবার" onclick="toggleFam('${s.id}',this)">🏠</button>` : "")).join(`<span class="amp">&amp;</span>`)}</div>${fam ? fam.body : ""}${inner ? `<ul>${inner}</ul>` : ""}`;
+  }
+  /* প্রতিটি সংযুক্ত গ্রুপের শুধু প্রাচীনতম (প্রথম যোগ হওয়া) মূল সদস্য মূল ট্রি-র শীর্ষে; বাকিরা কারো স্ত্রী/স্বামীর পরিবার হিসেবে ভেতরে বসে */
+  const par = {}, fd = x => par[x] === x ? x : (par[x] = fd(par[x]));
+  list.forEach(m => par[m.id] = m.id);
+  list.forEach(m => [m.parentId, m.spouseId].forEach(o => { if (M[o]) par[fd(m.id)] = fd(o); }));
+  const cand = list.filter(m => !(m.parentId && M[m.parentId])).filter(m => { const s = M[m.spouseId]; return !(s && s.parentId && M[s.parentId]); });
+  const seenC = new Set(), roots = cand.slice().sort((x, y) => (x.ord || 0) - (y.ord || 0)).filter(m => { const c = fd(m.id); if (seenC.has(c)) return false; seenC.add(c); return true; }).sort(bySen);
+  let out = `<ul>${roots.map(r => vis.has(r.id) ? "" : `<li>${unit(r, 0, null, true)}</li>`).join("")}</ul>`;
+  /* কোনো কারণে বাদ পড়া সংযুক্ত সদস্য */
+  const left = list.filter(m => !vis.has(m.id)).sort((x, y) => (x.ord || 0) - (y.ord || 0));
+  let extra = "";
+  left.forEach(m => { if (vis.has(m.id)) return; const top = anc(m)[0]; if (vis.has(top.id)) return; const n0 = vis.size, html = unit(top, 0, { h: 0, other: true }, true); extra += fold("অন্যান্য সংযুক্ত পরিবার", html, vis.size - n0, false); });
+  T.innerHTML = out + extra;
+  refreshFooter();
+  if (!window._treeScrolled) { window._treeScrolled = 1; requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight))); }
+}
+window.setAct = v => { actAs = v || null; render(); };
+
+/* ---------- Profile (full screen) ---------- */
+window.openP = id => {
+  if (!M[id]) return; if (cur !== id) { notePg = 0; noteHi = -1; } cur = id; paint(); loadExtra(id).then(x => { const d = EXD[id] || {}; if (isAdm() || isOwner(M[id] || {})) syncDocs([d.tinImg, d.eduImg, d.jobImg, d.marrImg, ...x.map(e => e.file)].flatMap(links)); if (cur === id && (x.length || PRIV.some(k => d[k]))) paint(); });
+  if (!$("prof").classList.contains("open")) { $("prof").classList.add("open"); document.body.style.overflow = "hidden"; layer(() => { $("prof").classList.remove("open"); document.body.style.overflow = ""; }); }
+  $("prof").scrollTop = 0;
+};
+function fitIds() { // শিরোনাম + নাম্বার + View এক লাইনে রাখতে প্রয়োজনে লেখা একটু ছোট করে
+  document.querySelectorAll("#pc .idr").forEach(li => {
+    li.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(li).fontSize);
+    while (li.scrollWidth > li.clientWidth && size > 9) li.style.fontSize = (size -= 0.5) + "px";
+  });
+}
+window.addEventListener("resize", fitIds);
+function paint() {
+  const m = M[cur]; if (!m) return;
+  const can = canEdit(m);
+  $("editBtn").style.display = can ? "inline-block" : "none";
+  const v = k => esc(/^(dob|dod|marr)/.test(k) ? fmt(m[k]) : m[k]).replace(/\n/g, "<br>");
+  const row = (l, k, a, al) => m[k] ? `<li><b>${l}:</b> ${v(k)}${m[a] ? `<br><small>(${al}: ${v(a)})</small>` : ""}</li>` : "";
+  const idRow = (l, k, o = m, lock) => {
+    const u = own ? o[k + "Img"] : "", n = (lock ? own : fam) && o[k] ? esc(o[k]) : ""; // View শুধু ওউনার, নাম্বার ফ্যামিলি
+    if (!u && !n) return "";
+    const lk = lock ? '<span class="lk" title="Private">🔒</span>' : "", txt = `<b>${l}:</b> ${n}`;
+    return `<li class="${lock ? "xl" : ""}">${lk}${u ? `<div class="idr"><span>${txt}</span>${btns(u, l)}</div>` : txt}</li>`;
+  };
+  const marrRow = () => {
+    const f = own ? links(X.marrImg) : [];
+    if (!f.length) return row("Marriage Date", "marr", "marrA", "Actual date");
+    const txt = `<span><b>Marriage Date:</b> ${m.marr ? v("marr") : ""}</span>`, b = btns(X.marrImg, "Marriage");
+    return `<li>${f.length === 1 ? `<div class="idr">${txt}${b}</div>` : `${txt}<br>${b}`}${m.marrA ? `<br><small>(Actual date: ${v("marrA")})</small>` : ""}</li>`;
+  };
+  const textRow = (k, t) => {
+    const b = own ? btns(X[k + "Img"], t) : "";
+    return m[k] || b ? `<li>${m[k] ? v(k) : ""} ${b}</li>` : "";
+  };
+  const Lk = x => `<a class="pl" onclick="openP('${x.id}')">${esc(x.name)}</a>`;
+  const sec = (t, b) => b ? `<div class="sec"><h3>${t}</h3>${b}</div>` : "";
+  const par = M[m.parentId], parSp = par && M[par.spouseId], sp = M[m.spouseId];
+  const kids = list.filter(c => c.parentId === m.id || (m.spouseId && c.parentId === m.spouseId)).sort(bySen);
+  const sibs = par ? list.filter(c => c.id !== m.id && (c.parentId === par.id || (par.spouseId && c.parentId === par.spouseId))).sort(bySen) : [];
+  const wa = (m.whatsapp || "").replace(/\D/g, "");
+  const folders = (m.folders || []).map(f => `<span class="fb"><a data-u="${esc(f.url)}" data-t="${esc(f.title)}" onclick="openFolder(this.dataset.u,this.dataset.t)">📁 ${esc(f.title)}</a></span>`).join("");
+  const own = isAdm() || isOwner(m), fam = own || famSees(m); // এডমিন সব দেখেন
+  const items = own ? (EX[m.id] ?? m.extra ?? []) : [], X = EXD[m.id] || {};
+  const btns = (val, t) => links(val).map((u, i, a) => `<button type="button" class="vbtn" data-u="${esc(u)}" data-t="${esc(t)}" onclick="openDoc(this.dataset.u,this.dataset.t)">View${a.length > 1 ? " " + (i + 1) : ""}</button>`).join(" ");
+  const li = (k, h) => [k, h];
+  const SECS = [
+    ["Contact", [li("mail", m.mail ? `<li><b>Email:</b> <a href="mailto:${esc(m.mail)}">${esc(m.mail)}</a></li>` : ""), li("mobile", m.mobile ? `<li><b>Mobile:</b> <a href="tel:${esc(m.mobile)}">${esc(m.mobile)}</a></li>` : ""), li("whatsapp", m.whatsapp ? `<li><b>WhatsApp:</b> <a href="https://wa.me/${wa}">${esc(m.whatsapp)}</a></li>` : "")]],
+    ["Personal Information", [li("name", `<li><b>Full Name:</b> ${esc(m.name)}</li>`), li("dob", row("Date of Birth", "dob", "dobA", "Actual date")), li("dod", row("Date of Death", "dod")), li("address", row("Permanent Address", "address")), li("present", row("Present Address", "present")), li("motherland", row("Motherland", "motherland")), li("birthReg", idRow("Birth Registration No", "birthReg")), li("smartId", idRow("Smart ID", "smartId")), li("nidForm", idRow("NID", "nidForm")), li("tin", own ? idRow("TIN", "tin", { tin: (EXD[m.id] || {}).tin ?? m.tin, tinImg: (EXD[m.id] || {}).tinImg ?? m.tinImg }, true) : ""), li("blood", m.blood ? `<li><b>Blood group:</b> <span class="bld">${v("blood")}</span></li>` : ""), li("nation", row("Nationality", "nation")), li("religion", row("Religion", "religion"))]],
+    ["Education", [li("edu", textRow("edu", "Education"))]],
+    ["Employment", [li("job", textRow("job", "Employment"))]],
+    ["Family Details", [li("parents", par ? `<li><b>Parents (tree):</b> ${manFirst(par, parSp).map(Lk).join(" &amp; ")}</li>` : ""), li("siblings", sibs.length ? `<li><b>Siblings:</b> ${sibs.map(Lk).join(", ")}</li>` : ""), li("father", row("Father", "father")), li("mother", row("Mother", "mother")), li("spouse", sp ? `<li><b>${sp.gender === "female" ? "Wife" : "Husband"}:</b> ${Lk(sp)}</li>` : ""), li("marr", marrRow()), li("kids", kids.length ? `<li><b>Children:</b> ${kids.map(Lk).join(", ")}</li>` : "")]]
+  ];
+  /* More information এখন আলাদা সেকশন নয়: প্রতিটি আইটেম প্রোফাইলের যেকোনো জায়গায় ▲▼ দিয়ে সরানো যায় (after = কোন ঘর/সেকশনের পরে) */
+  const valid = new Set(SECS.flatMap(([t, rs]) => ["§" + t, ...rs.map(r => r[0])]));
+  const anc2 = e => valid.has(e.after) ? e.after : "kids";
+  const D = [];
+  const xli = (e, i) => `<li class="xl"><span class="lk" title="Private">🔒</span><b>${esc(e.label)}:</b> ${esc(e.value).replace(/\n/g, "<br>")} ${btns(e.file, e.label)}</li>`;
+  const xs = k => items.map((e, i) => [e, i]).filter(([e]) => anc2(e) === k);
+  const secHtml = SECS.map(([t, rs]) => {
+    const loc = [], lis = [];
+    xs("§" + t).forEach(([e, i]) => { loc.push("x" + i); lis.push(xli(e, i)); });
+    rs.forEach(([k, h]) => { if (h) { loc.push(k); lis.push(h); } xs(k).forEach(([e, i]) => { loc.push("x" + i); lis.push(xli(e, i)); }); });
+    if (!lis.length) return "";
+    D.push("§" + t, ...loc);
+    return sec(t, `<ul>${lis.join("")}</ul>`);
+  }).join("");
+  lastD = D;
+  /* Additional Notes ও Events: শুধু প্রোফাইলের মালিক/যারা More information দেখতে পারেন; এখানে শুধু প্রদর্শন, এডিটর পূর্ণ পর্দায় খোলে */
+  const priv = !own ? "" :
+    `<div class="evb"><button type="button" class="btn o sm" onclick="openCal()">📅 Events</button></div>`
+    + `<div class="sec" id="nsec"><h3 class="hh">Additional Notes<span class="hb"><button type="button" class="ab" onclick="openNsr()" aria-label="Search notes">🔍</button><button type="button" class="ab" onclick="editNote()" aria-label="Edit notes">✎</button></span></h3><small class="pv">🔒 Only the profile owner can see this section.</small><div id="nbody">${noteBody(X)}</div></div>`;
+  $("pc").innerHTML = (m.photo ? `<img class="pimg${m.dod ? " dead" : ""}" src="${esc(m.photo)}" referrerpolicy="no-referrer" decoding="sync" alt="">` : `<div class="pav${m.dod ? " dead" : ""}">${esc((m.name || "?")[0].toUpperCase())}</div>`)
+    + `<h1${m.dod ? ' class="dead"' : ""}>${esc(m.name)}</h1><div class="fg">${folders}</div>`
+    + secHtml + priv;
+  requestAnimationFrame(fitIds); document.fonts && document.fonts.ready.then(fitIds);
+}
+const saveEx = async (id, patch, msg) => {
+  try { await setDoc(exRef(id), patch, { merge: true }); EXD[id] = { ...(EXD[id] || {}), ...patch }; if (patch.items) EX[id] = patch.items; if (msg) toast(msg); return true; }
+  catch (e) { toast("Error: " + (e.code || e.message)); return false; }
+};
+const openPage = id => { if (!$(id).classList.contains("open")) { $(id).classList.add("open"); layer(() => $(id).classList.remove("open")); } };
+const NOTE_PAGE = 20; let notePg = 0, noteHi = -1;
+const rgb2hex = c => { const m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c || ""); return m ? "#" + [m[1], m[2], m[3]].map(n => (+n).toString(16).padStart(2, "0")).join("") : /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : ""; };
+/* যেকোনো HTML থেকে নিরাপদ লাইন-তালিকা (শুধু bold/italic/underline/রঙ) */
+function htmlToLines(root) {
+  const lines = [[]], brk = () => lines.push([]);
+  const walk = (n, st) => {
+    if (n.nodeType === 3) { const t = n.nodeValue.replace(/\u00a0/g, " ").replace(/[\r\n]+/g, " "); if (t) lines[lines.length - 1].push({ t, ...st }); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName; if (tag === "BR") { brk(); return; }
+    if (/^(SCRIPT|STYLE|IFRAME|OBJECT)$/.test(tag)) return;
+    const s2 = { ...st }, css = n.style || {};
+    if (tag === "B" || tag === "STRONG" || /^(bold|[6-9]00)$/.test(css.fontWeight || "")) s2.b = 1;
+    if (tag === "I" || tag === "EM" || css.fontStyle === "italic") s2.i = 1;
+    if (tag === "U" || /underline/.test(css.textDecoration || css.textDecorationLine || "")) s2.u = 1;
+    const col = tag === "FONT" && n.getAttribute("color") ? n.getAttribute("color") : css.color; if (col) { const h = rgb2hex(col); if (h) s2.c = h; }
+    const block = /^(DIV|P|LI|H[1-6]|UL|OL|BLOCKQUOTE)$/.test(tag);
+    if (block && lines[lines.length - 1].length) brk();
+    n.childNodes.forEach(c => walk(c, s2));
+    if (block && lines[lines.length - 1].length) brk();
+  };
+  root.childNodes.forEach(c => walk(c, {}));
+  while (lines.length && !lines[lines.length - 1].length) lines.pop();
+  return {
+    html: lines.map(l => l.map(r => { let h = esc(r.t); if (r.c) h = `<span style="color:${r.c}">${h}</span>`; if (r.u) h = `<u>${h}</u>`; if (r.i) h = `<i>${h}</i>`; if (r.b) h = `<b>${h}</b>`; return h; }).join("")),
+    plain: lines.map(l => l.map(r => r.t).join(""))
+  };
+}
+function noteLines(X) {
+  if (!((X.noteH != null ? X.noteH : X.notes) || "").trim()) return { html: [], plain: [] };
+  if (X.noteH != null) { const t = document.createElement("template"); t.innerHTML = X.noteH.split("\n").map(l => `<div>${l || "<br>"}</div>`).join(""); return htmlToLines(t.content); }
+  const pl = X.notes.split("\n"); return { html: pl.map(esc), plain: pl };
+}
+function noteBody(X) {
+  const L = noteLines(X).html; if (!L.length) return `<div class="nt mu">No notes yet.</div>`;
+  const pages = Math.ceil(L.length / NOTE_PAGE), pg = Math.min(notePg, pages - 1); notePg = pg;
+  return `<div class="nt">${L.slice(pg * NOTE_PAGE, (pg + 1) * NOTE_PAGE).map((h, i) => `<div class="nl${pg * NOTE_PAGE + i === noteHi ? " hl" : ""}">${h || "&nbsp;"}</div>`).join("")}</div>`
+    + (pages > 1 ? `<div class="np">${pg > 0 ? `<button type="button" class="ab" onclick="notePage(-1)" aria-label="Previous page">‹</button>` : ""}${pg < pages - 1 ? `<button type="button" class="ab" onclick="notePage(1)" aria-label="Next page">›</button>` : ""}</div>` : "");
+}
+const drawNote = () => { const m = M[cur], e = $("nbody"); if (m && e) e.innerHTML = noteBody(EXD[m.id] || {}); };
+window.notePage = d => { notePg = Math.max(0, notePg + d); noteHi = -1; drawNote(); };
+window.nf = (c, v) => { $("nedit").focus(); document.execCommand("styleWithCSS", false, true); document.execCommand(c, false, v || null); };
+window.editNote = () => {
+  const m = M[cur]; if (!m) return; const ed = $("nedit");
+  ed.innerHTML = noteLines(EXD[m.id] || {}).html.map(h => `<div>${h || "<br>"}</div>`).join("") || "<div><br></div>";
+  if (!ed.dataset.p) { ed.dataset.p = 1; ed.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); }); }
+  openPage("ned");
+};
+window.saveNote = async () => {
+  const m = M[cur]; if (!m) return; const r = htmlToLines($("nedit"));
+  if (await saveEx(m.id, { noteH: r.html.join("\n"), notes: r.plain.join("\n") }, "Note saved")) { notePg = 0; noteHi = -1; history.back(); paint(); }
+};
+/* ---------- নোটে শক্তিশালী (ভুল/সংক্ষেপ-সহনশীল) সার্চ ---------- */
+const nrm = x => (x || "").toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+const subseq = (a, b) => { let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
+const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); } return d[m][n]; };
+function tokScore(t, words, line) {
+  let best = 0;
+  for (const w of words) {
+    let sc = 0;
+    if (w === t) sc = 5; else if (w.startsWith(t)) sc = 4.5; else if (w.includes(t)) sc = 4;
+    else if (t.length >= 3 && w.length >= t.length && w[0] === t[0] && subseq(t, w)) sc = 3;
+    else { const lim = t.length >= 8 ? 2 : t.length >= 4 ? 1 : 0; if (lim) { const d = Math.min(lev(t, w), lev(t, w.slice(0, t.length + 1)), lev(t, w.slice(0, t.length))); if (d <= lim) sc = 2.6 - d * 0.5; } }
+    if (sc > best) best = sc;
+  }
+  if (!best && /^\d{3,}$/.test(t) && line.replace(/\D/g, "").includes(t)) best = 3.5;
+  if (!best && t.length >= 3 && line.replace(/\s/g, "").includes(t)) best = 2.5;
+  return best;
+}
+window.openNsr = () => { $("nq").value = ""; $("nres").innerHTML = ""; openPage("nsr"); setTimeout(() => $("nq").focus(), 80); };
+window.noteSearch = () => {
+  const m = M[cur]; if (!m) return; const toks = nrm($("nq").value).split(" ").filter(Boolean), out = $("nres");
+  if (!toks.length) { out.innerHTML = ""; return; }
+  const P = noteLines(EXD[m.id] || {}).plain, hits = [];
+  P.forEach((line, i) => { const n = nrm(line), words = n.split(" ").filter(Boolean); const sc = toks.map(t => tokScore(t, words, n)); const ok = sc.filter(x => x > 0).length; if (ok) hits.push({ i, ok, sc: sc.reduce((a, b) => a + b, 0) }); });
+  const full = hits.filter(h => h.ok === toks.length), use = (full.length ? full : hits.filter(h => h.ok >= Math.ceil(toks.length / 2))).sort((a, b) => b.sc - a.sc || a.i - b.i).slice(0, 40);
+  const hi = t => { let h = esc(t); toks.forEach(k => { const r = new RegExp("(" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"); h = h.replace(r, "<mark>$1</mark>"); }); return h; };
+  out.innerHTML = use.length ? use.map(h => `<div class="nr" onclick="noteGo(${h.i})"><small>Line ${h.i + 1}</small>${hi(P[h.i].slice(0, 160)) || "&nbsp;"}</div>`).join("") : `<div class="nt mu">কিছু পাওয়া যায়নি।</div>`;
+};
+window.noteGo = i => { notePg = Math.floor(i / NOTE_PAGE); noteHi = i; history.back(); setTimeout(() => { drawNote(); const e = document.querySelector("#nbody .hl"); (e || $("nsec")).scrollIntoView({ block: "center" }); }, 60); };
+/* ---------- Events: পূর্ণ পর্দার ক্যালেন্ডার ---------- */
+let calY = 0, calM = 0, calSel = "";
+const pad2 = n => String(n).padStart(2, "0"), ymd = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+/* এডমিনের যোগ করা সদস্যদের জন্মদিন (Actual থাকলে সেটা)/বিবাহবার্ষিকী/মৃত্যুবার্ষিকী: নিজে থেকেই প্রতি বছরের ইভেন্ট */
+const autoEvents = () => {
+  const out = [], seen = new Set(), full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  list.filter(m => m._c === "fam_members" && !m.owner).forEach(m => {
+    if (!m.dod) { const d = m.dobA || m.dob; if (full(d)) out.push({ id: "ab" + m.id, t: "🎂 " + m.name + " এর জন্মদিন", d, y: 1, auto: 1 }); }
+    const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|"), md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr);
+    if (full(md) && !seen.has(key)) { seen.add(key); out.push({ id: "am" + m.id, t: "💍 " + manFirst(m, sp).map(x => x.name).join(" & ") + " এর বিবাহবার্ষিকী", d: md, y: 1, auto: 1 }); }
+    if (full(m.dod)) out.push({ id: "ad" + m.id, t: "🕊️ " + m.name + " এর মৃত্যুবার্ষিকী", d: m.dod, y: 1, auto: 1 });
+  });
+  return out;
+};
+const evOn = d => [...((EXD[cur] || {}).events || []), ...SHARED, ...autoEvents()].filter(e => e.d === d || (e.y && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && e.d.slice(5) === d.slice(5) && e.d.slice(0, 4) < d.slice(0, 4)));
+window.openCal = () => { const m = M[cur]; if (!m) return; const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calSel = ymd(calY, calM, t.getDate()); drawCal(); openPage("cal"); };
+window.calNav = n => { calM += n; while (calM < 0) { calM += 12; calY--; } while (calM > 11) { calM -= 12; calY++; } drawCal(); };
+window.calPick = d => { calSel = d; drawCal(); };
+let calYM = false;
+window.calYearMode = () => { calYM = true; drawCal(); };
+window.calYear = y => { calY = y; calYM = false; drawCal(); };
+function drawCal() {
+  if (calYM) {
+    const yrs = []; for (let y = 1900; y <= new Date().getFullYear() + 40; y++) yrs.push(y);
+    $("calB").innerHTML = `<div class="ch"><b>Select year</b><button type="button" onclick="calYear(${calY})" aria-label="Cancel">✕</button></div><div class="yl" id="yl">${yrs.map(y => `<button type="button" class="yi${y === calY ? " on" : ""}" onclick="calYear(${y})">${y}</button>`).join("")}</div>`;
+    const l = $("yl"), e = l.querySelector(".yi.on"); if (e) l.scrollTop = e.offsetTop - l.clientHeight / 2 + e.clientHeight / 2;
+    return;
+  }
+  const first = new Date(calY, calM, 1).getDay(), dim = new Date(calY, calM + 1, 0).getDate(), n = new Date(), today = ymd(n.getFullYear(), n.getMonth(), n.getDate());
+  let cells = ""; for (let i = 0; i < first; i++) cells += "<i></i>";
+  for (let d = 1; d <= dim; d++) { const k = ymd(calY, calM, d); cells += `<button type="button" class="cd${k === calSel ? " sel" : ""}${k === today ? " tdy" : ""}" onclick="calPick('${k}')">${d}${evOn(k).length ? "<u></u>" : ""}</button>`; }
+  const sel = evOn(calSel), bn = x => x.toLocaleString("bn-BD");
+  $("calB").innerHTML = `<div class="ch"><button type="button" onclick="calNav(-1)" aria-label="Previous month">‹</button><span class="cy"><b>${MONTHS[calM]}</b><button type="button" class="yb" onclick="calYearMode()">${calY} ▾</button></span><button type="button" onclick="calNav(1)" aria-label="Next month">›</button></div>
+    <div class="cw">${["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(x => `<span>${x}</span>`).join("")}</div><div class="cg">${cells}</div>
+    <div class="cs"><h4>${esc(fmt(calSel))}</h4>${sel.length ? sel.map(e => `<div class="el"><span>${e.auto ? "" : e.s ? "🏷️ " : e.y ? "🔁 " : "📌 "}${esc(e.t)}${e.tm ? " ⏰ " + esc(e.tm) : ""}${e.n ? `<small class="ed">${esc(e.n).replace(/\n/g, "<br>")}</small>` : ""}${e.d !== calSel ? ` <small>(${bn(+calSel.slice(0, 4) - +e.d.slice(0, 4))} ${e.auto ? "বছর" : "বছর আগের"})</small>` : ""}</span>${!e.auto && (!e.s || isAdm()) ? `<button type="button" onclick="delEv('${e.id}')" aria-label="Delete">✕</button>` : ""}</div>`).join("") : `<div class="nt mu">এই তারিখে কোনো ইভেন্ট নেই।</div>`}
+    <input type="text" id="evT" placeholder="Event title" autocomplete="off"><textarea id="evN" rows="2" placeholder="Description (optional)"></textarea><label>সময় (না দিলে রাত ১২টা)</label><input type="time" id="evTm"><label class="ck"><input type="checkbox" id="evY"> প্রতি বছর Flashback (নিচের ফুটারে) দেখাও</label>${isAdm() ? `<label class="ck"><input type="checkbox" id="evS" checked> সব account-এ (ফুটারে) দেখাও — Family event</label>` : ""}<button type="button" class="btn" onclick="addEv()">+ এই তারিখে ইভেন্ট যোগ করুন</button></div>`;
+}
+window.addEv = async () => {
+  const m = M[cur]; if (!m) return; const t = $("evT").value.trim(); if (!t) return toast("Event title দিন");
+  const ev = { id: "v" + Date.now().toString(36), t, d: calSel, y: $("evY").checked ? 1 : 0, ...($("evTm").value ? { tm: $("evTm").value } : {}), ...($("evN").value.trim() ? { n: $("evN").value.trim() } : {}) };
+  if (isAdm() && $("evS") && $("evS").checked) {
+    try { await setDoc(doc(db, "fam_events", ev.id), { ...ev, by: me }); SHARED.push({ ...ev, s: 1 }); toast("Family event saved"); drawCal(); refreshFooter(); }
+    catch (e) { toast("Error: " + (e.code || e.message)); }
+    return;
+  }
+  if (await saveEx(m.id, { events: [...((EXD[m.id] || {}).events || []), ev] }, "Event saved")) { drawCal(); refreshFooter(); }
+};
+window.delEv = async id => {
+  const m = M[cur]; if (!m) return;
+  if (SHARED.some(e => e.id === id)) {
+    if (!isAdm()) return;
+    try { await deleteDoc(doc(db, "fam_events", id)); SHARED = SHARED.filter(e => e.id !== id); drawCal(); refreshFooter(); } catch (e) { toast("Error: " + (e.code || e.message)); }
+    return;
+  }
+  if (await saveEx(m.id, { events: ((EXD[m.id] || {}).events || []).filter(e => e.id !== id) })) { drawCal(); refreshFooter(); }
+};
+/* ---------- সম্পাদনায়: More information-এর প্রোফাইলে অবস্থান (▲▼) ---------- */
+const LAY = [["Contact", [["mail", "Email"], ["mobile", "Mobile"], ["whatsapp", "WhatsApp"]]], ["Personal Information", [["name", "Full Name"], ["dob", "Date of Birth"], ["dod", "Date of Death"], ["address", "Permanent Address"], ["present", "Present Address"], ["motherland", "Motherland"], ["birthReg", "Birth Registration No"], ["smartId", "Smart ID"], ["nidForm", "NID"], ["tin", "TIN"], ["blood", "Blood group"], ["nation", "Nationality"], ["religion", "Religion"]]], ["Education", [["edu", "Education"]]], ["Employment", [["job", "Employment"]]], ["Family Details", [["parents", "Parents (tree)"], ["father", "Father"], ["mother", "Mother"], ["spouse", "Wife/Husband"], ["marr", "Marriage Date"], ["kids", "Children"]]]];
+const visK = (m, k) => k === "name" || (m && (k === "parents" ? !!M[m.parentId] : k === "spouse" ? !!M[m.spouseId] : k === "kids" ? list.some(c => c.parentId === m.id || (m.spouseId && c.parentId === m.spouseId)) : !!m[k]));
+function layoutD(m, items) {
+  const valid = new Set(LAY.flatMap(([t, rs]) => ["§" + t, ...rs.map(r => r[0])])), anc2 = e => valid.has(e.after) ? e.after : "kids", D = [];
+  LAY.forEach(([t, rs]) => {
+    const loc = [], xs = k => items.map((e, i) => [e, i]).filter(([e]) => anc2(e) === k);
+    xs("§" + t).forEach(([, i]) => loc.push({ t: "x" + i }));
+    rs.forEach(([k, l]) => { if (visK(m, k)) loc.push({ t: k, l, sec: t }); xs(k).forEach(([, i]) => loc.push({ t: "x" + i })); });
+    if (loc.length) D.push({ t: "§" + t, l: t, sec: t }, ...loc);
+  });
+  return D;
+}
+const formItems = () => [...$("r_extra").children].map(d => { const [label, value] = [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()); return { label, value, after: d.dataset.after || "" }; });
+window.refreshPos = () => {
+  if (!$("r_extra")) return;
+  const D = layoutD(editId ? M[editId] : null, formItems());
+  [...$("r_extra").children].forEach((r, i) => {
+    const p = D.findIndex(x => x.t === "x" + i); let prev = null;
+    for (let q = p - 1; q >= 0; q--) if (D[q].t[0] !== "x") { prev = D[q]; break; }
+    const el = r.querySelector(".pos span"); if (el) el.textContent = prev ? "📍 " + (prev.t[0] === "§" ? prev.l + " › শুরুতে" : prev.sec + " › " + prev.l + " এর পরে") : "";
+  });
+};
+window.mvRow = (btn, dir) => {
+  const rows = [...$("r_extra").children], i = rows.indexOf(btn.closest(".rel")), D = layoutD(editId ? M[editId] : null, formItems()).map(x => x.t);
+  const pos = D.indexOf("x" + i), np = pos + dir; if (pos < 0 || np < 1 || np >= D.length) return;
+  [D[pos], D[np]] = [D[np], D[pos]];
+  let last = D[0]; const after = {};
+  D.forEach(t => { if (t[0] === "x") after[+t.slice(1)] = last; else last = t; });
+  D.filter(t => t[0] === "x").map(t => +t.slice(1)).forEach(j => { rows[j].dataset.after = after[j]; $("r_extra").append(rows[j]); });
+  refreshPos();
+};
+/* ---------- নিচের স্থায়ী ফুটার: সবচেয়ে কাছের ইভেন্ট (তারিখ সহ) ---------- */
+/* আগামী ৬০ দিনের ইভেন্ট অ্যাপের অ্যালার্মে দিয়ে রাখা */
+let lastEventJson = "";
+async function scheduleEvents() {
+  const A = window.AndroidDownloader;
+  if (!A?.scheduleEvents || actAs || !list.length) return;
+  const src = [], seen = new Set();
+  const full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  const add = (id, d, yearly, what, name, tm, own, note) => { if (full(d)) src.push({ id, d, yearly, what, name, tm, own, note }); };
+  const tree = list.filter(m => m._c !== "fam_u" || (m.viewers || []).map(lc).includes(me)); // শুধু নিজের ট্রি
+  tree.forEach(m => {
+    if (!m.dod) add("b" + m.id, m.dobA || m.dob, 1, "🎂 জন্মদিন", m.name);
+    const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|"), md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr);
+    if (full(md) && !seen.has(key)) { seen.add(key); add("m" + m.id, md, 1, "💍 বিবাহবার্ষিকী", manFirst(m, sp).map(x => x.name).join(" ও ")); }
+    add("d" + m.id, m.dod, 1, "🕊️ মৃত্যুবার্ষিকী", m.name);
+  });
+  SHARED.forEach(e => add("s" + e.id, e.d, !!e.y, "🏷️ ইভেন্ট", e.t, e.tm, 1, e.n));
+  for (const m of tree.filter(m => isOwner(m) || m.owner === me)) {
+    const x = EXD[m.id] || (await getDoc(exRef(m.id)).catch(() => null))?.data() || {};
+    (x.events || []).forEach(e => add("p" + e.id, e.d, !!e.y, "📌 ইভেন্ট", e.t, e.tm, 1, e.n));
+  }
+  const now = Date.now(), today = new Date().setHours(0, 0, 0, 0), end = now + 60 * 864e5, out = [];
+  src.forEach(e => {
+    const [y, mo, da] = e.d.split("-").map(Number), [h, mi] = (e.tm || "00:00").split(":").map(Number);
+    const year = new Date().getFullYear();
+    (e.yearly ? [year, year + 1] : [y]).forEach(Y => {
+      const at = new Date(Y, mo - 1, da, h, mi).getTime();
+      if (Y < y || !(at >= today) || at > end) return;
+      const years = Y > y ? (Y - y).toLocaleString("bn-BD") + " বছর" : "";
+      out.push({ id: e.id + "_" + Y, at, title: e.own ? "📅 " + e.name : "📅 আজ " + e.what.slice(e.what.indexOf(" ") + 1),
+        body: e.own ? [e.note, years].filter(Boolean).join(" · ") : e.what.split(" ")[0] + " " + e.name + (years ? " · " + years : ""),
+        link: "https://madinamanjeel.github.io/profiles/index.html" });
+    });
+  });
+  const json = JSON.stringify(out.sort((a, b) => a.at - b.at).slice(0, 200));
+  if (json !== lastEventJson) { lastEventJson = json; A.scheduleEvents(json); }
+}
+async function refreshFooter() {
+  scheduleEvents().catch(e => console.error(e));
+  let el = $("ftr");
+  if (!el) { el = document.createElement("div"); el.id = "ftr"; $("app").appendChild(el); }
+  const draw = () => {
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+    const bn2 = n => n.toLocaleString("bn-BD");
+    const out = [];
+    const add = (d, yearly, id, h, t) => { // পরের যে দিন আসছে সেটি ধরে
+      if (!full(d)) return;
+      const [y, mo, da] = d.split("-").map(Number);
+      let at = new Date(y, mo - 1, da);
+      if (yearly && at < t0) { at = new Date(t0.getFullYear(), mo - 1, da); if (at < t0) at = new Date(t0.getFullYear() + 1, mo - 1, da); }
+      const diff = Math.round((at - t0) / 864e5);
+      if (diff >= 0) out.push({ diff, at, id, t, h: h(at.getFullYear() - y) });
+    };
+    const yrs = n => n > 0 ? " · " + bn2(n) + " বছর" : "";
+    const seen = new Set();
+    list.filter(m => m._c === "fam_members" && !m.owner).forEach(m => { // শুধু এডমিনের যোগ করা সদস্য; Actual date থাকলে সেটাই
+      if (!m.dod) add(m.dobA || m.dob, true, m.id, n => `🎂 <b>${esc(m.name)}</b> · জন্মদিন${yrs(n)}`);
+      const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|");
+      const md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr);
+      if (md && !seen.has(key)) { seen.add(key); add(md, true, m.id, n => `💍 <b>${esc(manFirst(m, sp).map(x => x.name).join(" & "))}</b> · বিবাহবার্ষিকী${yrs(n)}`); }
+      add(m.dod, true, m.id, n => `🕊️ <b>${esc(m.name)}</b> · মৃত্যুবার্ষিকী${yrs(n)}`);
+    });
+    const addEv = (e, id) => add(e.d, !!e.y, id, n => `${e.y && n > 0 ? "🕰️" : id ? "📌" : "🏷️"} <b>${esc(e.t)}</b>${e.y && n > 0 ? " · " + bn2(n) + " বছর পূর্তি" : ""}`, 1);
+    list.filter(isOwner).forEach(m => ((EXD[m.id] || {}).events || []).forEach(e => addEv(e, m.id))); // নিজের প্রোফাইলের ব্যক্তিগত ইভেন্ট
+    SHARED.forEach(e => addEv(e, null)); // এডমিনের Family event
+    const min = Math.min(...out.map(o => o.diff));
+    el.innerHTML = out.filter(o => o.diff === min).map(o => {
+      const when = o.diff === 0 ? "আজ" : o.diff === 1 ? "কাল" : bn2(o.diff) + " দিন পর";
+      const date = o.at.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+      return `<span class="fc${o.t ? " t" : ""}"${o.id ? ` onclick="openP('${o.id}')"` : ""}>${o.h}<br>📅 ${date} · ${when}</span>`;
+    }).join("") || `<span class="fc">কোনো আসন্ন ইভেন্ট নেই</span>`;
+    el.classList.add("on");
+  };
+  draw(); // সাথে সাথে দেখায়, তারপর ব্যক্তিগত ইভেন্ট এলে আবার
+  for (const m of list.filter(isOwner)) await loadExtra(m.id);
+  draw();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && me) refreshFooter(); });
+/* ---------- Drive explorer ---------- */
+function parseLink(s) {
+  s = s.trim(); if (/^[\w-]{20,}$/.test(s)) return "https://drive.google.com/drive/folders/" + s;
+  try { const u = new URL(s); return /(^|\.)google\.com$/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
+}
+const API = "https://www.googleapis.com/drive/v3/files", DIR = "application/vnd.google-apps.folder", SHORT = "application/vnd.google-apps.shortcut", DS = [];
+let reauth = false;
+async function gfetch(url, signal) {
+  const k = lsG("hc_drive", null);
+  const r = k && k.e > Date.now() ? await fetch(url, { headers: { Authorization: "Bearer " + k.t }, signal }) : null;
+  if (!r || r.status === 401) {
+    if (!reauth) {
+      reauth = true; ssS("hc_reopen", JSON.stringify([cur, DS]));
+      if (L.length) { window.addEventListener("popstate", () => requestToken(""), { once: true }); history.go(-L.length); }
+      else requestToken("");
+    }
+    throw new Error("Google-এ আবার সংযোগ হচ্ছে...");
+  }
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? "এই অ্যাকাউন্টের অনুমতি নেই" : "লোড করা যায়নি (" + r.status + ")");
+  return r;
+}
+
+/* ফোল্ডারের তালিকা (একবার আনলে মনে রাখে) */
+const dirCache = new Map();
+const coll = new Intl.Collator(["bn", "en"], { numeric: true, sensitivity: "base" });
+const zToA = (a, b) => (b.mimeType === DIR) - (a.mimeType === DIR) || coll.compare(b.name, a.name); // আগে ফোল্ডার, তারপর ফাইল — দুটোই Z→A
+async function listDir(id) {
+  if (dirCache.has(id)) return dirCache.get(id);
+  let files = [], page = "";
+  do {
+    const p = new URLSearchParams({ q: `'${id}' in parents and trashed=false`, fields: "nextPageToken,files(id,name,mimeType,size,thumbnailLink,shortcutDetails)", pageSize: 200, supportsAllDrives: true, includeItemsFromAllDrives: true, pageToken: page });
+    const j = await (await gfetch(API + "?" + p)).json();
+    files.push(...j.files); page = j.nextPageToken || "";
+  } while (page);
+  files = files.map(f => f.mimeType === SHORT && f.shortcutDetails ? { ...f, id: f.shortcutDetails.targetId, mimeType: f.shortcutDetails.targetMimeType } : f).sort(zToA);
+  dirCache.set(id, files);
+  return files;
+}
+
+/* ---------- স্মার্ট সার্চ: বানান ভুল + বাংলা নাম ইংরেজিতে ---------- */
+const BN = { "অ": "a", "আ": "a", "ই": "i", "ঈ": "i", "উ": "u", "ঊ": "u", "ঋ": "ri", "এ": "e", "ঐ": "oi", "ও": "o", "ঔ": "ou",
+  "া": "a", "ি": "i", "ী": "i", "ু": "u", "ূ": "u", "ৃ": "ri", "ে": "e", "ৈ": "oi", "ো": "o", "ৌ": "ou",
+  "ক": "k", "খ": "kh", "গ": "g", "ঘ": "gh", "ঙ": "ng", "চ": "ch", "ছ": "ch", "জ": "j", "ঝ": "jh", "ঞ": "n", "ট": "t", "ঠ": "th", "ড": "d", "ঢ": "dh", "ণ": "n",
+  "ত": "t", "থ": "th", "দ": "d", "ধ": "dh", "ন": "n", "প": "p", "ফ": "f", "ব": "b", "ভ": "bh", "ম": "m", "য": "j", "র": "r", "ল": "l", "শ": "sh", "ষ": "sh", "স": "s", "হ": "h",
+  "ৎ": "t", "ং": "ng", "ঃ": "", "ঁ": "", "্": "" };
+const CONS = /[\u0995-\u09B9]/;
+function latin(s) {
+  s = String(s).normalize("NFD").replace(/ো/g, "ো").replace(/ৌ/g, "ৌ")
+    .replace(/য়/g, "y").replace(/[ডঢ]়/g, "r").replace(/[̀-ͯ]/g, "")
+    .replace(/ক্ষ/g, "kkh").replace(/জ্ঞ/g, "gg").replace(/্য/g, "y")
+    .replace(/[০-৯]/g, d => d.charCodeAt(0) - 2534).toLowerCase();
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    out += BN[c] ?? c;
+    if (CONS.test(c) && s[i + 1] && CONS.test(s[i + 1])) out += "o"; // উহ্য "অ"
+  }
+  return out.replace(/[^a-z0-9]+/g, " ").trim();
+}
+const loose = w => w.replace(/ee/g, "i").replace(/oo/g, "u").replace(/ei/g, "i").replace(/o/g, "a").replace(/z/g, "j").replace(/v/g, "bh").replace(/ph/g, "f").replace(/(.)\1+/g, "$1");
+const bones = w => w.replace(/tion/g, "sn").replace(/ksh|kkh/g, "k").replace(/chh?/g, "C").replace(/c(?=[eiy])/g, "s").replace(/[cq]/g, "k").replace(/x/g, "ks")
+  .replace(/ph/g, "f").replace(/([bdtkgjs])h/g, "$1").replace(/z/g, "j").replace(/v/g, "b").replace(/[aeiouwy]/g, "").replace(/([a-z])\1+/gi, "$1");
+/* text-এর যেকোনো অংশের সাথে pat-এর সবচেয়ে কম ভুলের সংখ্যা (অক্ষর অদলবদল = ১ ভুল) */
+function typos(pat, text) {
+  let p2 = [], p1 = Array.from({ length: pat.length + 1 }, (_, i) => i), best = pat.length;
+  for (let j = 1; j <= text.length; j++) {
+    const c = [0];
+    for (let i = 1; i <= pat.length; i++) {
+      c[i] = Math.min(p1[i] + 1, c[i - 1] + 1, p1[i - 1] + (pat[i - 1] === text[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && pat[i - 1] === text[j - 2] && pat[i - 2] === text[j - 1]) c[i] = Math.min(c[i], p2[i - 2] + 1);
+    }
+    best = Math.min(best, c[pat.length]); p2 = p1; p1 = c;
+  }
+  return best;
+}
+const keys = new Map();
+function keyOf(name) {
+  if (!keys.has(name)) {
+    const w = latin(name).split(" ");
+    keys.set(name, { raw: name.normalize("NFC").toLowerCase(), l: w.map(loose).join(""), b: w.map(bones).join("") });
+  }
+  return keys.get(name);
+}
+function score(query, name) {
+  const n = keyOf(name), q = query.normalize("NFC").toLowerCase().trim();
+  if (n.raw.includes(q)) return 100;
+  let total = 0;
+  for (const word of latin(q).split(" ").filter(Boolean)) {
+    const l = loose(word), b = bones(word);
+    let s = 0;
+    if (n.l.includes(l)) s = 90;
+    else if (/^\d+$/.test(word)) return 0; // সাল/নম্বর হুবহু মিলতে হবে
+    else if (b.length >= 2 && n.b.includes(b)) s = 70;
+    else {
+      const max = l.length >= 7 ? 2 : l.length >= 4 ? 1 : 0;
+      const d = max ? typos(l, n.l) : 9;
+      if (d <= max) s = 60 - d * 10;
+      else if (b.length >= 4 && typos(b, n.b) <= 1) s = 30;
+    }
+    if (!s) return 0;
+    total += s;
+  }
+  return total / Math.max(1, latin(q).split(" ").filter(Boolean).length);
+}
+
+/* ---------- গ্রিড ---------- */
+const icon = t => t === DIR ? "📁" : t.startsWith("image/") ? "🖼️" : t.startsWith("video/") ? "🎬" : t.startsWith("audio/") ? "🎵" : t.includes("pdf") ? "📕" : "📄";
+let shown = [], sNo = 0, sTimer = 0;
+function thumb(f, box) {
+  const fallback = () => { box.textContent = icon(f.mimeType); };
+  if (f.mimeType === DIR) return fallback();
+  const img = document.createElement("img");
+  img.loading = "lazy"; img.referrerPolicy = "no-referrer"; img.alt = "";
+  let step = 0;
+  img.onerror = async () => {
+    step++;
+    if (step === 1) { img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w400`; return; }
+    const k = lsG("hc_drive", null);
+    if (step === 2 && f.mimeType.startsWith("image/") && +f.size < 5e6 && k) {
+      try {
+        const r = await fetch(`${API}/${f.id}?alt=media&supportsAllDrives=true`, { headers: { Authorization: "Bearer " + k.t } });
+        if (r.ok) { const u = URL.createObjectURL(await r.blob()); img.onload = () => URL.revokeObjectURL(u); img.src = u; return; }
+      } catch (e) {}
+    }
+    fallback();
+  };
+  if (f.thumbnailLink) img.src = f.thumbnailLink.replace(/=s\d+$/, "=s400"); else img.onerror();
+  box.append(img);
+}
+function tile(f, path) {
+  const b = document.createElement("button"), box = document.createElement("span"), n = document.createElement("span");
+  b.className = "tile"; b.title = f.name; box.className = "th"; n.className = "nm"; n.textContent = f.name;
+  thumb(f, box);
+  if (f.mimeType.startsWith("video/")) box.insertAdjacentHTML("beforeend", '<i class="play">▶</i>');
+  b.append(box, n);
+  if (path) { const s = document.createElement("small"); s.textContent = "📁 " + path; b.append(s); }
+  b.onclick = () => f.mimeType === DIR ? openFolder("folders/" + f.id, f.name) : openViewer(f);
+  return b;
+}
+function grid(items, empty) {
+  shown = items.filter(x => x.f.mimeType !== DIR).map(x => x.f); // সুইপে এই ক্রমই চলবে
+  const B = $("drvB");
+  B.className = items.length ? "grid" : "note";
+  if (!items.length) return void (B.textContent = empty);
+  B.replaceChildren(...items.map(x => tile(x.f, x.path)));
+}
+async function showDir() {
+  const d = DS[DS.length - 1], B = $("drvB"), my = ++sNo;
+  $("drvT").textContent = d.title; $("q").value = d.q || ""; $("qn").textContent = "";
+  if (d.q) return search(d.q);
+  B.className = "note"; B.textContent = "লোড হচ্ছে...";
+  try {
+    const files = await listDir(d.id);
+    if (my !== sNo) return;
+    grid(files.map(f => ({ f })), "ফোল্ডারটি ফাঁকা");
+  } catch (e) { if (my === sNo) B.textContent = e.message; }
+}
+/* এই ফোল্ডার + সব সাব ফোল্ডারে সার্চ */
+async function search(q) {
+  const d = DS[DS.length - 1], my = ++sNo, hits = [], seen = new Set([d.id]);
+  let queue = [{ id: d.id, path: "" }], failed = 0, last = 0;
+  const draw = done => {
+    hits.sort((a, b) => b.s - a.s || zToA(a.f, b.f));
+    $("qn").textContent = (done ? "" : "খোঁজা হচ্ছে... ") + hits.length + " টি পাওয়া গেছে" + (done && failed ? ` (${failed} টি ফোল্ডার খোলা যায়নি)` : "");
+    grid(hits, done ? "কিছু পাওয়া যায়নি" : "খোঁজা হচ্ছে...");
+  };
+  $("drvB").className = "note"; $("drvB").textContent = "খোঁজা হচ্ছে...";
+  while (queue.length && my === sNo) {
+    await Promise.all(queue.splice(0, 5).map(async dir => {
+      try {
+        for (const f of await listDir(dir.id)) {
+          const s = score(q, f.name);
+          if (s) hits.push({ f, s, path: dir.path });
+          if (f.mimeType === DIR && !seen.has(f.id) && seen.size < 500) { seen.add(f.id); queue.push({ id: f.id, path: (dir.path ? dir.path + " / " : "") + f.name }); }
         }
-    </script>
+      } catch (e) { failed++; }
+    }));
+    if (my === sNo && queue.length && Date.now() - last > 700) { draw(false); last = Date.now(); }
+  }
+  if (my === sNo) draw(true);
+}
+$("q").addEventListener("input", e => {
+  const q = e.target.value.trim(), d = DS[DS.length - 1];
+  clearTimeout(sTimer); sNo++;
+  if (d) sTimer = setTimeout(() => { d.q = q; showDir(); }, 300);
+});
+window.openFolder = (url, title) => {
+  const id = (url.match(/folders\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/) || [])[1];
+  if (!id) return window.open(url, "_blank", "noopener");
+  clearTimeout(sTimer);
+  DS.push({ id, title }); $("drv").classList.add("open"); $("drv").scrollTop = 0; showDir();
+  layer(() => { clearTimeout(sTimer); DS.pop(); if (DS.length) showDir(); else { sNo++; dirCache.clear(); $("drv").classList.remove("open"); } });
+};
 
+/* ---------- ফাইল ভিউয়ার ---------- */
+let vUrl = null, vNo = 0, vList = [], vI = 0, vAbort = null, Z = 1, canZoom = false;
+function setZoom(z) {
+  Z = Math.min(5, Math.max(1, z));
+  $("vB").style.setProperty("--z", Z);
+  $("vB").classList.toggle("zoomed", Z > 1);
+}
+function clearView() {
+  vNo++; if (vAbort) vAbort.abort();
+  setZoom(1); canZoom = false;
+  $("vZ").innerHTML = ""; $("vF").style.display = "none";
+  if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null;
+}
+function openViewer(f) {
+  vList = shown.slice(); vI = Math.max(0, vList.indexOf(f));
+  $("vw").classList.add("open");
+  layer(() => { clearView(); $("vw").classList.remove("open"); });
+  showFile();
+}
+/* ---------- NID/TIN ইত্যাদির ফাইল (ছবি বা PDF) ক্যাশ ---------- */
+const driveId = u => (/^https?:\/\/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/i.exec(u) || [])[1];
+const docKey = u => `${location.origin}/__doc__/${encodeURIComponent(me)}/${encodeURIComponent(u)}`; // প্রতি Email-এর আলাদা ক্যাশ
+const docCache = async () => { try { return await caches.open("fam-docs"); } catch (e) { return null; } };
+async function downloadDoc(url, get, old) {
+  const user = me, gid = driveId(url);
+  let res, ver = "", name = urlName(url);
+  if (gid) { // আগে তথ্য দেখে অনুমতি যাচাই; ফাইল না বদলালে আবার নামায় না
+    const j = await (await get(`${API}/${gid}?fields=name,mimeType,modifiedTime&supportsAllDrives=true`)).json();
+    ver = j.modifiedTime || "";
+    name = j.mimeType.startsWith("application/vnd.google-apps") ? j.name + ".pdf" : j.name;
+    if (old && ver && old.headers.get("x-ver") === ver && cachedName(old) === name) return named(await old.blob(), name);
+    res = await get(`${API}/${gid}${j.mimeType.startsWith("application/vnd.google-apps") ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`);
+  } else {
+    res = await fetch(url, { referrerPolicy: "no-referrer", cache: "no-cache" });
+    if (!res.ok) throw new Error("লোড করা যায়নি (" + res.status + ")");
+  }
+  let blob = await res.blob();
+  if (await blob.slice(0, 5).text() === "%PDF-") blob = new Blob([blob], { type: "application/pdf" });
+  if (!/^(image\/|application\/pdf)/.test(blob.type)) throw new Error("এটি ছবি বা PDF ফাইল নয়");
+  const c = await docCache();
+  if (c && user && user === me) await c.put(docKey(url), new Response(blob, { headers: { "Content-Type": blob.type, "x-ver": ver, "x-name": encodeURIComponent(name) } })).catch(() => {});
+  return named(blob, name);
+}
+/* ডাউনলোডের জন্য মূল ফাইলের নাম */
+const named = (blob, name) => Object.assign(blob, { fileName: name });
+const cachedName = r => decodeURIComponent((r && r.headers.get("x-name")) || "");
+const urlName = u => { try { const n = decodeURIComponent(new URL(u).pathname.split("/").pop()); return /\.[a-z0-9]{2,5}$/i.test(n) ? n : ""; } catch (e) { return ""; } };
+const syncedDocs = new Set();
+let docQueue = Promise.resolve();
+function syncDocs(urls) { // পেজ লোডে ব্যাকগ্রাউন্ডে নামানো/আপডেট; এখানে কখনো লগিন পেজে পাঠায় না
+  for (const url of urls.filter(u => u && !syncedDocs.has(u))) {
+    const k = lsG("hc_drive", null);
+    if (driveId(url) && !(k && k.e > Date.now())) continue;
+    syncedDocs.add(url);
+    docQueue = docQueue.then(async () => {
+      const c = await docCache(); if (!c || !me) return;
+      const get = async u => {
+        const r = await fetch(u, { headers: { Authorization: "Bearer " + k.t } });
+        if (r.status === 403 || r.status === 404) await c.delete(docKey(url)); // অনুমতি সরালে ক্যাশ থেকেও মুছে যায়
+        if (!r.ok) throw new Error(r.status);
+        return r;
+      };
+      await downloadDoc(url, get, await c.match(docKey(url)));
+    }).catch(() => {});
+  }
+}
+window.openDoc = (url, title) => {
+  const f = { name: title, mimeType: "", link: url };
+  shown = [f]; openViewer(f);
+};
+async function showLink(f, my) {
+  const B = $("vZ"), url = f.link;
+  try {
+    const c = await docCache(), hit = c && await c.match(docKey(url));
+    const blob = hit && (!driveId(url) || cachedName(hit)) ? named(await hit.blob(), cachedName(hit) || urlName(url)) : await downloadDoc(url, gfetch);
+    if (my !== vNo) return;
+    Object.assign(f, { mimeType: blob.type, size: blob.size, blob, fileName: blob.fileName }); delete f.link;
+    showFile();
+  } catch (e) {
+    if (my !== vNo) return;
+    if (driveId(url)) { B.textContent = /অনুমতি/.test(e.message) ? "পারমিটেড না — এই অ্যাকাউন্টের অনুমতি নেই" : e.message; return; }
+    const img = new Image(); // যে সার্ভার ক্যাশ করতে দেয় না, সেখান থেকে সরাসরি দেখানো
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => { if (my === vNo) { canZoom = true; B.replaceChildren(img); } };
+    img.onerror = () => {
+      if (my !== vNo) return;
+      const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "ফাইলটি আলাদা ট্যাবে খুলুন";
+      B.replaceChildren("এখানে দেখানো যাচ্ছে না (লিংক ভুল অথবা পারমিটেড না)। ", a);
+    };
+    img.src = url;
+  }
+}
+window.step = n => {
+  if (!$("vw").classList.contains("open") || !vList[vI + n]) return;
+  vI += n; showFile();
+};
+window.fullScreen = () => {
+  const e = $("vZ").querySelector("video,iframe"); if (!e) return;
+  const go = e.requestFullscreen || e.webkitRequestFullscreen || e.webkitEnterFullscreen;
+  if (go) go.call(e); else toast("এই ডিভাইসে ফুল স্ক্রিন সাপোর্ট নেই");
+};
+async function showFile() {
+  clearView();
+  const f = vList[vI], my = vNo, B = $("vZ"), D = $("vD"), t = f.mimeType;
+  const native = t.startsWith("application/vnd.google-apps"), pdf = native || t === "application/pdf";
+  const media = (t.match(/^(image|video|audio)\//) || [])[1];
+  $("vT").textContent = f.name; $("vC").textContent = `${vI + 1}/${vList.length}`;
+  $("vP").disabled = vI === 0; $("vN").disabled = vI === vList.length - 1;
+  D.style.visibility = "hidden"; B.textContent = "ফাইল খোলা হচ্ছে..."; $("vB").scrollTo(0, 0);
+  $("vB").style.setProperty("--h", $("vB").clientHeight + "px");
+  if (f.link) return showLink(f, my);
+  const preview = () => {
+    B.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    if (media === "video") $("vF").style.display = "block";
+  };
+  if (+f.size > 2e8) return preview();
+  try {
+    vAbort = new AbortController();
+    const blob = f.blob || await (await gfetch(`${API}/${f.id}${native ? "/export?mimeType=application/pdf" : "?alt=media&supportsAllDrives=true"}`, vAbort.signal)).blob();
+    if (my !== vNo) return;
+    vUrl = URL.createObjectURL(blob);
+    D.href = vUrl; D.download = f.fileName || (native || (f.blob && pdf) ? f.name + ".pdf" : f.blob ? f.name + "." + (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg") : f.name); D.style.visibility = "visible";
+    const dlName = D.download;
+    D.onclick = e => { // HealthCare পেজের মতো: অস্থায়ী লিংক বানিয়ে কোড থেকে ক্লিক, তাতে অ্যাপ ফাইলের নাম পায়
+      e.preventDefault();
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = dlName;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
+    if (media) {
+      const e = document.createElement(media === "image" ? "img" : media);
+      e.src = vUrl; e.controls = true;
+      if (media === "video") { e.playsInline = true; $("vF").style.display = "block"; }
+      canZoom = media === "image";
+      B.replaceChildren(e);
+    } else if (pdf && window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const doc_ = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+      if (my !== vNo) return;
+      B.innerHTML = ""; canZoom = true;
+      for (let i = 1; i <= doc_.numPages && my === vNo; i++) {
+        const pg = await doc_.getPage(i), vp = pg.getViewport({ scale: 1400 / pg.getViewport({ scale: 1 }).width }), c = document.createElement("canvas");
+        c.width = vp.width; c.height = vp.height; B.append(c);
+        await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      }
+    } else preview();
+  } catch (e) { if (my === vNo) B.textContent = e.message; }
+}
+
+/* ---------- টাচ: দুই আঙুলে জুম, এক আঙুলে সুইপ ---------- */
+(() => {
+  const B = $("vB");
+  let sw = null, pin = null, multi = false;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => { const r = B.getBoundingClientRect(); return { x: (t[0].clientX + t[1].clientX) / 2 - r.left, y: (t[0].clientY + t[1].clientY) / 2 - r.top }; };
+  B.addEventListener("touchstart", e => {
+    const t = e.touches;
+    if (t.length > 1) {
+      multi = true; sw = null;
+      if (canZoom) { const m = mid(t); pin = { d: dist(t), z: Z, x: (B.scrollLeft + m.x) / Z, y: (B.scrollTop + m.y) / Z }; }
+      return;
+    }
+    multi = false;
+    const v = e.target.closest("video,audio"), onControls = v && (v.tagName === "AUDIO" || t[0].clientY > v.getBoundingClientRect().bottom - 80);
+    sw = Z === 1 && !onControls ? { x: t[0].clientX, y: t[0].clientY } : null;
+  }, { passive: true });
+  B.addEventListener("touchmove", e => {
+    if (e.touches.length < 2) return;
+    e.preventDefault();
+    if (!pin) return;
+    setZoom(pin.z * dist(e.touches) / pin.d);
+    const m = mid(e.touches);
+    B.scrollLeft = pin.x * Z - m.x; B.scrollTop = pin.y * Z - m.y;
+  }, { passive: false });
+  const end = e => {
+    if (e.touches.length < 2) pin = null;
+    if (e.type === "touchend" && sw && !multi && !e.touches.length && Z === 1) {
+      const dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }
+    if (!e.touches.length) sw = null;
+  };
+  B.addEventListener("touchend", end); B.addEventListener("touchcancel", end);
+  document.addEventListener("gesturestart", e => { if ($("vw").classList.contains("open")) e.preventDefault(); });
+  document.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+})();
+
+/* ---------- Admin: member form ---------- */
+const F = [["name", "Full Name *", "text"], ["gender", "Gender", "sel"], ["photo", "Photo URL (ঐচ্ছিক)", "text"], ["mail", "Email (প্রোফাইলে দেখাবে)", "email"], ["mobile", "Mobile", "tel"], ["whatsapp", "WhatsApp", "tel"], ["dob", "Date of Birth", "date"], ["dobA", "Actual Date of Birth", "date"], ["dod", "Date of Death", "date"], ["address", "Permanent Address", "ta"], ["present", "Present Address", "ta"], ["motherland", "Motherland", "ta"], ["birthReg", "Birth Registration No", "text"], ["birthRegImg", "Birth Registration এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["smartId", "Smart ID", "text"], ["smartIdImg", "Smart ID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["nidForm", "NID", "text"], ["nidFormImg", "NID এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["tin", "TIN 🔒", "text"], ["tinImg", "🔒 TIN এর ছবি/PDF লিংক (ঐচ্ছিক)", "text"], ["blood", "Blood group", "text"], ["nation", "Nationality", "text"], ["religion", "Religion", "text"], ["edu", "Education", "ta"], ["eduImg", "🔒 Education এর ছবি/PDF লিংক (ঐচ্ছিক)", "ta"], ["job", "Employment", "ta"], ["jobImg", "🔒 Employment এর ছবি/PDF লিংক (ঐচ্ছিক)", "ta"], ["father", "Father (name, BR, NID)", "ta"], ["mother", "Mother (name, BR, NID)", "ta"], ["marr", "Marriage Date", "date"], ["marrA", "Actual Marriage Date", "date"], ["marrImg", "🔒 Marriage এর ছবি/PDF লিংক (ঐচ্ছিক)", "ta"]];
+const DEF = { gender: "male", mobile: "+880", whatsapp: "+880", nation: "Bangladeshi", religion: "Islam" };
+const LOCK = new Set(["smartId", "nidForm", "dod", "dob", "dobA", "marr", "marrA", "birthReg", "birthRegImg", "smartIdImg", "nidFormImg"]);
+const canEdit = m => isAdm() || m.owner === me || acc(m).includes(me);
+const ROWS = { accounts: ["Gmail"], folders: ["ফোল্ডারের নাম", "Drive Link বা Folder ID"], extra: ["শিরোনাম", "বিবরণ"] };
+/* ছবি/PDF লিংকের ঘর লুকানো থাকে; পাশের আইকনে চাপলে খোলে */
+function fileIcon(ctrl, box) {
+  const w = document.createElement("div"), b = document.createElement("button");
+  w.className = "fw"; b.type = "button"; b.textContent = "📄"; b.title = "ছবি/PDF লিংক"; b.setAttribute("aria-label", b.title);
+  const mark = () => b.classList.toggle("has", !!box.value.trim());
+  b.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) box.focus(); };
+  box.placeholder = "ছবি/PDF লিংক"; box.hidden = true; box.addEventListener("input", mark); mark();
+  ctrl.before(w); w.append(ctrl, b); w.after(box);
+}
+window.addRow = (k, a = "", b = "", after = "", file = "") => {
+  const [p, q] = ROWS[k], d = document.createElement("div");
+  d.className = "rel"; if (after) d.dataset.after = after;
+  d.innerHTML = `<input placeholder="${p}" value="${esc(a)}">${q ? `<textarea rows="1" placeholder="${q}">${esc(b)}</textarea>` : ""}${k === "extra" ? `<textarea rows="2" class="fl">${esc(file)}</textarea>` : ""}<button type="button" class="rm" onclick="this.parentNode.remove();window.refreshPos&&refreshPos()">বাদ দিন</button>${k === "extra" ? `<div class="pos"><span></span><button type="button" onclick="mvRow(this,-1)" aria-label="Up">▲</button><button type="button" onclick="mvRow(this,1)" aria-label="Down">▼</button></div>` : ""}`;
+  $("r_" + k).append(d); if (k === "extra") { const t = d.querySelectorAll("textarea"); fileIcon(t[0], t[1]); refreshPos(); }
+};
+const readRows = k => [...$("r_" + k).children].map(d => [...d.querySelectorAll("input,textarea")].map(e => e.value.trim()));
+const rowBox = (k, l) => `<div class="rh"><label>${l}</label><button type="button" class="btn o sm" onclick="addRow('${k}')">+ যোগ করুন</button></div><div id="r_${k}"></div>`;
+function fld(k, l, t, val, dis) {
+  dis = dis ? " disabled" : "";
+  if (t === "ta") return `<label>${l}</label><textarea id="f_${k}" rows="2"${dis}>${esc(val)}</textarea>`;
+  if (t === "sel") return `<label>${l}</label><select id="f_${k}"><option value="male"${val !== "female" ? " selected" : ""}>Male</option><option value="female"${val === "female" ? " selected" : ""}>Female</option></select>`;
+  if (t === "date") return `<label>${l}</label><div class="dt"><input id="f_${k}" type="text" value="${esc(val)}" autocomplete="off" oninput="delete this.dataset.auto"${dis}><span class="cal${dis ? " dis" : ""}" title="ক্যালেন্ডার থেকে বাছুন">📅<input type="date" tabindex="-1" value="${/^\d{4}-\d{2}-\d{2}$/.test(val) ? val : ""}" onchange="var t=document.getElementById('f_${k}');t.value=this.value;delete t.dataset.auto"></span></div>`;
+  return `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(val)}" autocomplete="off"${dis}>`;
+}
+window.leaveTree = async () => {
+  const m = M[editId]; if (!m || m._c !== "fam_u" || m.owner === me || !acc(m).includes(me)) return;
+  if (!confirm("এই ট্রি থেকে আপনার account সরিয়ে নেবেন? এরপর আপনি এই অংশ আর দেখতে পারবেন না।")) return;
+  try {
+    const b = writeBatch(db);
+    list.filter(x => x._c === "fam_u" && x.owner === m.owner).forEach(x => {
+      const u = {};
+      if ((x.viewers || []).includes(me)) u.viewers = x.viewers.filter(a => a !== me);
+      if ((x.accounts || []).some(a => lc(a) === me)) u.accounts = x.accounts.filter(a => lc(a) !== me);
+      if (lc(x.email) === me) u.email = "";
+      if (lc(x.mail) === me) u.mail = "";
+      if (Object.keys(u).length) b.update(doc(db, "fam_u", x.id), u);
+    });
+    await b.commit(); await load(); render();
+    L.length && history.go(-L.length); toast("আপনার account সরানো হয়েছে");
+  } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.toggleFam = (id, b) => { const e = document.getElementById("fam_" + id); if (!e) return; b.classList.toggle("on", e.classList.toggle("open")); };
+window.relCh = () => {
+  const r = $("f_rel"); if (!r) return;
+  const rel = r.value, m = editId ? M[editId] : {}, w = $("cnw");
+  if (w) w.style.display = (rel === "child" || rel === "sibling" || (rel === "keep" && M[m.parentId])) ? "" : "none";
+  const oo = M[$("f_oth") ? $("f_oth").value : ""], P2 = rel === "parent" && oo && M[oo.parentId] && !M[M[oo.parentId].spouseId] ? M[oo.parentId] : null;
+  /* Father/Mother ঘর শুধু অন্য পরিবার থেকে আসা স্ত্রীর জন্য (ট্রি-র মেয়ে সন্তানের জন্য নয়) */
+  const treeChild = rel === "child" || rel === "sibling" || (rel === "keep" && !!M[m.parentId]) || (rel === "parent" && !!M[m.parentId]);
+  const married = rel === "spouse" || !!P2 || (rel === "keep" && !!M[m.spouseId]) || (rel === "parent" && !!M[m.spouseId]);
+  const wife = $("f_gender").value === "female" && married && !treeChild;
+  ["father", "mother"].forEach(k => {
+    const f = $("f_" + k); if (!f) return;
+    f.hidden = !wife; if (f.previousElementSibling) f.previousElementSibling.hidden = !wife;
+  });
+  const o = rel === "spouse" ? oo : P2; // স্বামী/স্ত্রী হলেই কেবল বিবাহের তারিখ অটো ফিলাপ
+  ["marr", "marrA"].forEach(k => {
+    const f = $("f_" + k); if (!f || f.disabled) return;
+    if (f.value !== "" && !f.dataset.auto) return; // হাতে লেখা তারিখ ছোঁয়া হবে না
+    const val = o && o[k] || "";
+    f.value = val; if (val) f.dataset.auto = 1; else delete f.dataset.auto;
+    const c = f.parentNode.querySelector('input[type=date]'); if (c) c.value = /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : "";
+  });
+};
+window.editCur = async () => { await loadExtra(cur); openForm(cur); };
+window.openForm = id => {
+  if (id ? !canEdit(M[id]) : !hasAccess() && !isAdm()) return;
+  editId = id || null; const m = id ? M[id] : {}, full = isAdm() || !id || m.owner === me;
+  const others = list.filter(x => x.id !== id).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  const cr = id ? (M[m.spouseId] ? "বর্তমান: " + esc(M[m.spouseId].name) + " এর স্বামী/স্ত্রী" : M[m.parentId] ? "বর্তমান: " + esc(M[m.parentId].name) + " এর সন্তান" : "বর্তমান: কারো সন্তান/স্ত্রী নয়") : "";
+  const relOpen = full || (!M[m.spouseId] && !M[m.parentId]), locked = k => !full && id && LOCK.has(k) && m[k];
+  $("fmb").innerHTML = `<div class="mh"><h4>${id ? "সদস্য এডিট" : "নতুন সদস্য যোগ"}</h4><span class="hr"><button type="button" class="btn sv" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button><button type="button" class="cl" onclick="back()" aria-label="Close">✕</button></span></div>
+  ${full ? "" : `<div class="lockn">🔒 তালাবদ্ধ ঘরগুলো (জন্ম/মৃত্যু/বিবাহ তারিখ, NID, Smart ID, জন্ম নিবন্ধন ও এগুলোর ছবি, সম্পর্ক) শুধু এডমিন বদলাতে পারবেন; ফাঁকা থাকলে আপনি পূরণ করতে পারবেন।</div>`}
+  <div class="rel"${relOpen ? "" : " hidden"}><label style="margin-top:0">ট্রি-তে সম্পর্ক (কার সাথে কী লিংক) <span style="font-weight:400">${cr}</span></label>
+  ${list.length ? `<label style="margin-top:0">সদস্য নির্বাচন</label><select id="f_oth" onchange="relCh()">${others}</select><label>সম্পর্ক</label>` : ""}<select id="f_rel" onchange="relCh()">${id ? `<option value="keep">লিংক অপরিবর্তিত রাখুন</option>` : ""}${list.length && !id ? "" : `<option value="root">মূল সদস্য (কারো সাথে লিংক নেই)</option>`}${list.length ? `<option value="spouse">এর স্বামী/স্ত্রী</option><option value="child">এর সন্তান</option><option value="sibling">এর ভাই/বোন</option><option value="parent">এর বাবা/মা</option>` : ""}</select>
+  <div id="cnw"><label>Child no (সন্তান/ভাই-বোনের ক্রম: 1, 2, 3...)</label><input id="f_childNo" type="number" min="1" value="${esc(m.childNo)}"></div></div>`
+    + F.map(([k, l, t]) => fld(k, l, t, (PRIV.includes(k) ? (EXD[id] || {})[k] ?? m[k] : m[k]) || DEF[k] || "", locked(k))).join("")
+    + (isAdm() || !id || m.owner === me ? rowBox("accounts", "অতিরিক্ত Google Account (এই Gmail-গুলোও প্রোফাইল Email-এর মতো লগিন করে ট্রি দেখতে পারবে; প্রোফাইলে দেখাবে না)") : "")
+    + (id && m._c === "fam_u" && m.owner !== me && !isAdm() && acc(m).includes(me) ? `<div class="rh"><label style="color:#b91c1c">এই ট্রি-তে আপনার account যুক্ত আছে</label><button type="button" class="btn o sm" style="color:#b91c1c;border-color:#b91c1c" onclick="leaveTree()">নিজেকে সরান</button></div>` : "")
+    + rowBox("folders", "Drive Folders") + rowBox("extra", "More information")
+    + `<div class="mr"><button class="btn o" onclick="back()">Cancel</button><button class="btn" id="saveBtn" onpointerdown="event.preventDefault()" onclick="saveMember()">Save</button></div>`
+    + (id && (isAdm() || m.owner === me) ? `<div class="mr"><button class="btn o" style="color:#c33;border-color:#c33" onclick="delMember(this)">সদস্য মুছুন</button></div>` : "");
+  if (isAdm() || !id || m.owner === me) (m.accounts || []).filter(a => lc(a) !== lc(m.mail) && lc(a) !== lc(m.email)).forEach(a => addRow("accounts", a));
+  (m.folders || []).forEach(f => addRow("folders", f.title, f.url));
+  (EX[id] ?? m.extra ?? []).forEach(e => addRow("extra", e.label, e.value, e.after, e.file));
+  ["birthReg", "smartId", "nidForm", "tin", "edu", "job", "marr"].forEach(k => {
+    const f = $("f_" + k), box = $("f_" + k + "Img");
+    if (box.previousElementSibling) box.previousElementSibling.remove(); // আলাদা শিরোনাম লাগে না
+    fileIcon(f.closest(".dt") || f, box);
+  });
+  $("f_gender").onchange = relCh;
+  relCh();
+  $("fm").classList.add("open"); $("fmb").scrollTop = 0; layer(() => $("fm").classList.remove("open"));
+};
+window.saveMember = async () => {
+  const v = {}; F.forEach(([k]) => v[k] = $("f_" + k).value.trim());
+  if (!v.name) return toast("নাম দিন");
+  if (!editId) ["father", "mother"].forEach(k => { if ($("f_" + k).hidden) v[k] = ""; });
+  if ([...["birthRegImg", "smartIdImg", "nidFormImg", "tinImg", "eduImg", "jobImg", "marrImg"].map(k => v[k]), ...readRows("extra").map(r => r[2])].flatMap(links).some(u => !/^https?:\/\/\S+$/i.test(u))) return toast("ছবির সঠিক লিংক দিন (https://...)");
+  if (v.mobile === "+880") v.mobile = "";
+  if (v.whatsapp === "+880") v.whatsapp = "";
+  const prev = editId ? acc(M[editId]) : [];
+  const canAcc = isAdm() || !editId || M[editId].owner === me; // ইউজার নিজের যোগ করা সদস্যদের পারমিটেড Gmail সেট করতে পারবেন
+  const mailL = lc(v.mail), oldM = editId ? M[editId] : null;
+  if (mailL && !/^\S+@\S+\.\S+$/.test(mailL)) return toast("সঠিক Email দিন");
+  if (mailL && list.some(x => x.id !== editId && ident(x) === mailL)) return toast("এই Email অন্য একটি প্রোফাইলের");
+  let accounts = canAcc ? [...new Set(readRows("accounts").map(r => lc(r[0])).filter(a => a && a !== mailL))] : (oldM && oldM.accounts || []);
+  if (accounts.some(a => !/^\S+@\S+\.\S+$/.test(a))) return toast("সঠিক Gmail দিন"); // একই Gmail একাধিক প্রোফাইলে থাকলে সমস্যা নেই
+  const folders = [], extra = [];
+  for (const [i, [t, u]] of readRows("folders").entries()) { if (!t && !u) continue; const url = parseLink(u); if (!t || !url) return toast("ফোল্ডারের নাম ও সঠিক Drive লিংক দিন"); folders.push({ id: "f" + i, title: t, url }); }
+  const exAfter = [...$("r_extra").children].map(d => d.dataset.after || "");
+  readRows("extra").forEach(([label, value, file], i) => { if (label && (value || file)) extra.push({ id: "e" + i, label, value, ...(file ? { file } : {}), ...(exAfter[i] ? { after: exAfter[i] } : {}) }); });
+  for (const [k, l] of F.filter(x => x[2] === "date")) {
+    v[k] = normDate(v[k]);
+  }
+  const rel = $("f_rel").value, oid = $("f_oth") ? $("f_oth").value : "", old = editId ? M[editId] : null;
+  v.childNo = (rel === "child" || rel === "sibling" || (rel === "keep" && old && M[old.parentId])) ? $("f_childNo").value : (rel === "parent" && old ? old.childNo || "" : "");
+  const id = editId || doc(collection(db, "fam_members")).id, other = M[oid];
+  const patch = {}, ops = [];
+  if ((rel === "child" || rel === "sibling") && !v.childNo) return toast("Child no দিন");
+  if (rel === "spouse") {
+    if (!other || other.id === id) return toast("সদস্য নির্বাচন করুন");
+    if (other.spouseId && other.spouseId !== id) return toast(other.name + " এর স্বামী/স্ত্রী আগে থেকেই আছে");
+    patch.spouseId = oid;
+    if (isAdm()) { const sp = { spouseId: id }; if (!other.marr && v.marr) sp.marr = v.marr; if (!other.marrA && v.marrA) sp.marrA = v.marrA; ops.push([oid, sp]); }
+  } else if (rel === "child") {
+    if (!other) return toast("সদস্য নির্বাচন করুন");
+    patch.parentId = oid; patch.spouseId = "";
+  } else if (rel === "sibling") {
+    if (!other) return toast("সদস্য নির্বাচন করুন");
+    if (!other.parentId || !M[other.parentId]) return toast(other.name + " এর বাবা/মা ট্রি-তে নেই; আগে বাবা/মা যোগ করুন");
+    patch.parentId = other.parentId; patch.spouseId = "";
+  } else if (rel === "parent") {
+    if (!other) return toast("সদস্য নির্বাচন করুন");
+    const P = other.parentId && other.parentId !== id ? M[other.parentId] : null;
+    if (P) { // একজন বাবা/মা আগেই আছেন: নতুনজন তাঁর স্বামী/স্ত্রী হয়ে দুজন একসাথে বাবা-মা হবেন
+      if (P.spouseId && P.spouseId !== id && M[P.spouseId]) return toast(other.name + " এর বাবা ও মা দুজনই ট্রি-তে আছেন");
+      patch.spouseId = P.id; patch.parentOf = "";
+      if (!v.marr && P.marr) v.marr = patch.marr = P.marr; if (!v.marrA && P.marrA) v.marrA = patch.marrA = P.marrA;
+      if (isAdm()) ops.push([P.id, { spouseId: id }]);
+    } else patch.parentOf = oid;
+  } else if (rel === "root") { patch.parentId = ""; patch.spouseId = ""; }
+  if (rel !== "keep" && rel !== "parent") patch.parentOf = "";
+  if (old && old.spouseId && (rel === "root" || (rel === "spouse" && old.spouseId !== oid)) && M[old.spouseId] && isAdm()) ops.push([old.spouseId, { spouseId: "" }]);
+  const sec = {}; PRIV.forEach(k => { sec[k] = v[k]; delete v[k]; });
+  const data = { ...v, ...patch, ord: old ? (old.ord || Date.now()) : Date.now() };
+  Object.assign(data, { folders });
+  if (old && old.extra !== undefined) data.extra = deleteField();
+  if (!old && !isAdm()) data.owner = me;
+  const idn = mailL || (oldM && oldM.email) || "";
+  const col = old ? (old._c || "fam_members") : (isAdm() ? "fam_members" : "fam_u"), ownerE = col === "fam_u" ? (old ? old.owner : me) : "";
+  if (canAcc) {
+    Object.assign(data, { accounts, email: idn });
+    if (col === "fam_u") data.viewers = [...new Set([ownerE, idn, ...accounts, ...list.filter(x => x._c === "fam_u" && x.owner === ownerE && x.id !== id).flatMap(acc)].filter(Boolean))].slice(0, 100);
+  }
+  const btn = $("saveBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Saving...";
+  let step = "সদস্য সেভ", accFail = false, dropped = false;
+  try {
+    try { await setDoc(doc(db, col, id), data, { merge: true }); }
+    catch (e) { // ইউজারের জন্য rules এখনও email/accounts লেখা না দিলে বাকি তথ্য সেভ হবে, Gmail ছাড়া
+      if (isAdm() || e.code !== "permission-denied" || !canAcc) throw e;
+      const d2 = { ...data }; delete d2.accounts; delete d2.email; dropped = true;
+      await setDoc(doc(db, col, id), d2, { merge: true });
+    }
+    step = "More information";
+    if (extra.length || (EX[id] && EX[id].length)) await setDoc(doc(db, col, id, "private", "extra"), { items: extra }, { merge: true });
+    EX[id] = extra; EXD[id] = { ...(EXD[id] || {}), items: extra };
+    step = "Private তথ্য";
+    const was = EXD[id] || {};
+    if (PRIV.some(k => sec[k] || was[k] || (old && old[k]))) {
+      await setDoc(doc(db, col, id, "private", "extra"), sec, { merge: true });
+      EXD[id] = { ...EXD[id], ...sec };
+      if (old && PRIV.some(k => old[k] !== undefined)) await updateDoc(doc(db, col, id), Object.fromEntries(PRIV.map(k => [k, deleteField()])));
+    }
+    step = "সংযুক্ত সদস্য আপডেট";
+    for (const [o, p] of ops) await updateDoc(doc(db, colOf(o), o), p);
+    step = "লগিন অনুমতি";
+    if (canAcc && !dropped && col === "fam_members" && isAdm()) { // শুধু এডমিনের যোগ করা সদস্যের Gmail-ই পুরো ট্রি-র অনুমতি পায়; ইউজারের দেওয়া Gmail শুধু ইউজারের অংশ দেখে
+      const grant = [...new Set([idn, ...accounts].filter(Boolean))];
+      for (const a of prev.filter(a => !grant.includes(a) && !list.some(x => x.id !== id && x._c !== "fam_u" && acc(x).includes(a)))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
+      for (const a of grant) await setDoc(doc(db, "fam_access", a), { n: v.name });
+    }
+    await load();
+    if (col === "fam_u" && canAcc) { step = "গ্রুপ viewers"; await syncViewers(ownerE); await load(); }
+    render(); if ($("prof").classList.contains("open") && M[cur]) paint();
+    history.back(); toast(dropped ? "Saved — তবে Gmail সেভ হয়নি (rules-এ ইউজারের email/accounts লেখার অনুমতি লাগবে)" : accFail ? "Saved — তবে Gmail-এর লগিন অনুমতি চালু করতে এডমিনকে জানান" : "Saved");
+  } catch (e) { btn.disabled = false; btn.textContent = "Save"; toast("Error (" + step + "): " + (e.code || e.message)); }
+};
+window.delMember = async el => {
+  if (!el.dataset.s) { el.dataset.s = 1; el.textContent = "নিশ্চিত? আবার চাপুন"; setTimeout(() => { delete el.dataset.s; el.textContent = "সদস্য মুছুন"; }, 3000); return; }
+  const m = M[editId];
+  if (list.some(c => c.parentId === m.id)) return toast("আগে এর সন্তানদের লিংক বদলান বা মুছুন");
+  try {
+    if (isAdm() && m.spouseId && M[m.spouseId]) await updateDoc(doc(db, colOf(m.spouseId), m.spouseId), { spouseId: "" });
+    await deleteDoc(doc(db, m._c || "fam_members", m.id, "private", "extra")).catch(() => {});
+    await deleteDoc(doc(db, m._c || "fam_members", m.id));
+    if (isAdm() && m._c !== "fam_u") for (const a of acc(m).filter(a => !list.some(x => x.id !== m.id && x._c !== "fam_u" && acc(x).includes(a)))) await deleteDoc(doc(db, "fam_access", a)).catch(() => {});
+    await load(); if (m._c === "fam_u") { await syncViewers(m.owner).catch(() => {}); await load(); }
+    render();
+    if (L.length) history.go(-L.length);
+    toast("মুছে ফেলা হয়েছে");
+  } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.seed = async () => {
+  const S = [["a1", "Monsur Munshi", "male", "", "", "a2"], ["a2", "Shafia Khatun", "female", "", "", "a1"], ["b1", "Md Abdul Khaleque", "male", "abdulkhalequebaf@gmail.com", "a1", "b2"], ["b2", "Shariatunnesa Madina", "female", "shariatunnesa.madina@gmail.com", "", "b1"], ["c1", "Darul Ahmed", "male", "darulahmed467170@gmail.com", "b1", "c2"], ["c2", "Farjana Afrin", "female", "", "", "c1"], ["c3", "Mashayekh Ahmed", "male", "mashayekh.ahmed.archives@gmail.com", "b1", "c4"], ["c4", "Lima Akter", "female", "lima.akter.1323@gmail.com", "", "c3"], ["d1", "Afia Ahmed Adiba", "female", "afia.ahmed.adiba@gmail.com", "c1", ""], ["d2", "Nusaiba Jannat Alifa", "female", "nusaiba.jannat.alifa@gmail.com", "c1", ""], ["d3", "Ahmad Muttaqeen", "male", "ahmad.muttaqeen@gmail.com", "c3", ""]];
+  try {
+    let i = 0;
+    for (const [id, name, gender, email, parentId, spouseId] of S) {
+      await setDoc(doc(db, "fam_members", id), { name, gender, email, parentId, spouseId, ord: Date.now() + i++, folders: [], extra: [] });
+      if (email) await setDoc(doc(db, "fam_access", email), { n: name });
+    }
+    await load(); render(); toast("পরিবার লোড হয়েছে");
+  } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+
+/* ---------- Session ---------- */
+function autoOpen() { // লগিন করা ইউজারের Email কোনো প্রোফাইলের মালিক হলে সরাসরি সেই প্রোফাইল (Back করলে ট্রি)
+  if (window._autoOpened || !me || ssG("hc_reopen")) return;
+  const m = list.find(x => ident(x) === me); if (!m) return;
+  window._autoOpened = 1; openP(m.id);
+}
+function start(user) {
+  me = user.email.toLowerCase().trim(); started = true;
+  lsS("fp_user", { email: me }); lsS("hc_email", me); lsS("hc_signed", true);
+}
+const cu = lsG("fp_user", null), cc = lsG("fp_cache", null);
+if (cu && cc && cc.u === cu.email) { me = cu.email; list = cc.list || []; index(); started = true; showApp(); render(); autoOpen(); }
+else showLoad("Loading...");
+
+let authResult = readAuthResult();
+if (authResult && authResult.token) { ssD("hc_silent"); ssD("hc_silent_failed"); if (!cu) showLoad("Signing in..."); lsS("hc_drive", { t: authResult.token, e: authResult.exp }); bridgeLogin(authResult.token); }
+else if (authResult && authResult.error) {
+  if (SILENT_FAILS.includes(authResult.error)) ssS("hc_silent_failed", "1");
+  else toast(authResult.error === "access_denied" ? "অনুমতি দেওয়া হয়নি। আবার চেষ্টা করুন।" : "Login failed (" + authResult.error + ")");
+}
+
+onAuthStateChanged(auth, async user => {
+  if (user && user.email) {
+    const first = !started || me !== user.email.toLowerCase().trim();
+    start(user); if (first) { showApp(); render(); }
+    const r = await load();
+    if (r.err && !list.length) { $("tree").innerHTML = `<div class="empty">ডেটা লোড করা যায়নি (${esc(r.err.code || r.err.message)}).<br>Firestore rules চেক করুন।</div>`; return; }
+    if (!hasAccess()) { list = []; }
+    render();
+    if (isAdm()) migrateExtra().then(migrateOwned);
+    const back_ = ssG("hc_reopen"); if (back_) { window._autoOpened = 1; ssD("hc_reopen"); const [pid, dirs] = JSON.parse(back_); openP(pid); dirs.forEach(d => openFolder("folders/" + d.id, d.title)); } else autoOpen();
+  } else {
+    if (bridging) return;
+    try { localStorage.removeItem("fp_user"); } catch (e) {}
+    me = null; started = false;
+    const wasSigned = lsG("hc_signed", false), tried = ssG("hc_silent") === "1";
+    if (wasSigned && !authResult && !tried) { ssS("hc_silent", "1"); showLoad("Signing in..."); requestToken("none"); return; }
+    authResult = null; showLogin();
+  }
+});
+</script>
 </body>
 </html>
