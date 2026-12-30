@@ -737,7 +737,7 @@ async function scheduleEvents() {
   if (!A?.scheduleEvents || actAs || !list.length) return;
   const src = [], seen = new Set();
   const full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
-  const add = (id, d, yearly, what, name, tm) => { if (full(d)) src.push({ id, d, yearly, what, name, tm }); };
+  const add = (id, d, yearly, what, name, tm, own, note) => { if (full(d)) src.push({ id, d, yearly, what, name, tm, own, note }); };
   const tree = list.filter(m => m._c !== "fam_u" || (m.viewers || []).map(lc).includes(me)); // শুধু নিজের ট্রি
   tree.forEach(m => {
     if (!m.dod) add("b" + m.id, m.dobA || m.dob, 1, "🎂 জন্মদিন", m.name);
@@ -745,10 +745,10 @@ async function scheduleEvents() {
     if (full(md) && !seen.has(key)) { seen.add(key); add("m" + m.id, md, 1, "💍 বিবাহবার্ষিকী", manFirst(m, sp).map(x => x.name).join(" ও ")); }
     add("d" + m.id, m.dod, 1, "🕊️ মৃত্যুবার্ষিকী", m.name);
   });
-  SHARED.forEach(e => add("s" + e.id, e.d, !!e.y, "🏷️ ইভেন্ট", e.t, e.tm));
+  SHARED.forEach(e => add("s" + e.id, e.d, !!e.y, "🏷️ ইভেন্ট", e.t, e.tm, 1, e.n));
   for (const m of tree.filter(m => isOwner(m) || m.owner === me)) {
     const x = EXD[m.id] || (await getDoc(exRef(m.id)).catch(() => null))?.data() || {};
-    (x.events || []).forEach(e => add("p" + e.id, e.d, !!e.y, "📌 ইভেন্ট", e.t, e.tm));
+    (x.events || []).forEach(e => add("p" + e.id, e.d, !!e.y, "📌 ইভেন্ট", e.t, e.tm, 1, e.n));
   }
   const now = Date.now(), today = new Date().setHours(0, 0, 0, 0), end = now + 60 * 864e5, out = [];
   src.forEach(e => {
@@ -757,8 +757,9 @@ async function scheduleEvents() {
     (e.yearly ? [year, year + 1] : [y]).forEach(Y => {
       const at = new Date(Y, mo - 1, da, h, mi).getTime();
       if (Y < y || !(at >= today) || at > end) return;
-      out.push({ id: e.id + "_" + Y, at, title: "📅 আজ " + e.what.slice(e.what.indexOf(" ") + 1),
-        body: e.what.split(" ")[0] + " " + e.name + (Y > y ? " · " + (Y - y).toLocaleString("bn-BD") + " বছর" : ""),
+      const years = Y > y ? (Y - y).toLocaleString("bn-BD") + " বছর" : "";
+      out.push({ id: e.id + "_" + Y, at, title: e.own ? "📅 " + e.name : "📅 আজ " + e.what.slice(e.what.indexOf(" ") + 1),
+        body: e.own ? [e.note, years].filter(Boolean).join(" · ") : e.what.split(" ")[0] + " " + e.name + (years ? " · " + years : ""),
         link: "https://madinamanjeel.github.io/profiles/index.html" });
     });
   });
