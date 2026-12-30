@@ -737,18 +737,18 @@ async function scheduleEvents() {
   if (!A?.scheduleEvents || actAs || !list.length) return;
   const src = [], seen = new Set();
   const full = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
-  const add = (id, d, yearly, what, name, tm, own, note) => { if (full(d)) src.push({ id, d, yearly, what, name, tm, own, note }); };
+  const add = (id, d, yearly, title, body, tm) => { if (full(d)) src.push({ id, d, yearly, title, body, tm }); };
   const tree = list.filter(m => m._c !== "fam_u" || (m.viewers || []).map(lc).includes(me)); // শুধু নিজের ট্রি
   tree.forEach(m => {
-    if (!m.dod) add("b" + m.id, m.dobA || m.dob, 1, "🎂 জন্মদিন", m.name);
+    if (!m.dod) add("b" + m.id, m.dobA || m.dob, 1, "🎂 " + m.name + " এর জন্মদিন", "আজ জন্মদিন");
     const sp = M[m.spouseId], key = [m.id, m.spouseId].sort().join("|"), md = m.marrA || (sp && sp.marrA) || m.marr || (sp && sp.marr);
-    if (full(md) && !seen.has(key)) { seen.add(key); add("m" + m.id, md, 1, "💍 বিবাহবার্ষিকী", manFirst(m, sp).map(x => x.name).join(" ও ")); }
-    add("d" + m.id, m.dod, 1, "🕊️ মৃত্যুবার্ষিকী", m.name);
+    if (full(md) && !seen.has(key)) { seen.add(key); add("m" + m.id, md, 1, "💍 " + manFirst(m, sp).map(x => x.name).join(" ও ") + " এর বিবাহবার্ষিকী", "আজ বিবাহবার্ষিকী"); }
+    add("d" + m.id, m.dod, 1, "🕊️ " + m.name + " এর মৃত্যুবার্ষিকী", "আজ মৃত্যুবার্ষিকী");
   });
-  SHARED.forEach(e => add("s" + e.id, e.d, !!e.y, "🏷️ ইভেন্ট", e.t, e.tm, 1, e.n));
+  SHARED.forEach(e => add("s" + e.id, e.d, !!e.y, e.t, e.n || "আজকের ইভেন্ট", e.tm));
   for (const m of tree.filter(m => isOwner(m) || m.owner === me)) {
     const x = EXD[m.id] || (await getDoc(exRef(m.id)).catch(() => null))?.data() || {};
-    (x.events || []).forEach(e => add("p" + e.id, e.d, !!e.y, "📌 ইভেন্ট", e.t, e.tm, 1, e.n));
+    (x.events || []).forEach(e => add("p" + e.id, e.d, !!e.y, e.t, e.n || "আজকের ইভেন্ট", e.tm));
   }
   const now = Date.now(), today = new Date().setHours(0, 0, 0, 0), end = now + 60 * 864e5, out = [];
   src.forEach(e => {
@@ -757,9 +757,8 @@ async function scheduleEvents() {
     (e.yearly ? [year, year + 1] : [y]).forEach(Y => {
       const at = new Date(Y, mo - 1, da, h, mi).getTime();
       if (Y < y || !(at >= today) || at > end) return;
-      const years = Y > y ? (Y - y).toLocaleString("bn-BD") + " বছর" : "";
-      out.push({ id: e.id + "_" + Y, at, title: e.own ? "📅 " + e.name : "📅 আজ " + e.what.slice(e.what.indexOf(" ") + 1),
-        body: e.own ? [e.note, years].filter(Boolean).join(" · ") : e.what.split(" ")[0] + " " + e.name + (years ? " · " + years : ""),
+      out.push({ id: e.id + "_" + Y, at, title: e.title,
+        body: e.body + (Y > y ? " · " + (Y - y).toLocaleString("bn-BD") + " বছর" : ""),
         link: "https://madinamanjeel.github.io/profiles/index.html" });
     });
   });
