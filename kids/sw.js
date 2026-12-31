@@ -1,4 +1,4 @@
-const CACHE='kids-page-v1';
+const CACHE='kids-page-v2';
 const SOUNDS=['croudlaugh.mp3','success1.mp3','success2.mp3','success3.mp3','timer.mp3','wrong1.wav','wrong2.mp3','wrong3.mp3'];
 const DIR=new URL('./',self.location.href).pathname;
 
@@ -6,7 +6,7 @@ self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
     const pages=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-    const urls=[...pages.map(p=>p.url),...SOUNDS.map(f=>DIR+f)];
+    const urls=[...pages.map(p=>p.url),...SOUNDS.map(f=>DIR+'sound/'+f)];
     await Promise.all(urls.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})));
     await self.skipWaiting();
   })());
