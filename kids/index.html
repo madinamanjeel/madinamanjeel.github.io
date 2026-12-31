@@ -215,6 +215,9 @@ html.tvx .opts button.tvsel:not(.ok):not(.no),html.tvx .qgo.tvsel,html.tvx #qRun
 html.tvx *,html.tvx *:focus,html.tvx *:focus-visible{outline:0!important;outline-color:transparent!important;-webkit-tap-highlight-color:transparent}
 html.tvx *:not(.tvsel){outline:0!important}
 html.tvx .lg button.on:not(.tvsel){background:var(--grape);color:#fff;box-shadow:none!important;transform:none}
+.ic{width:1em;height:1em;vertical-align:middle}
+.disp .pic{display:block;height:min(16vh,150px);max-width:100%;object-fit:contain;border-radius:12px}
+.shape .pic{height:1.8em;max-width:100%;object-fit:contain;vertical-align:middle;border-radius:12px}
 </style>
 </head>
 <body>
@@ -291,6 +294,8 @@ const CH=[['🐸','সিসিমপুর',PL+'PLSUD7pi9T9Cqvu0H_L9F_7fTpqII-I
 const REQUIRE_LOGIN=false;
 const FB={apiKey:"",authDomain:"",projectId:"",appId:""};
 
+const ICONS={'@dates':'<svg class="ic" viewBox="0 0 64 64"><path d="M32 4q0 12-14 18M32 4q2 14 14 18M32 4v30" stroke="#6b8e23" stroke-width="3" fill="none"/><g fill="#8b3a12"><ellipse cx="16" cy="36" rx="9" ry="15" transform="rotate(20 16 36)"/><ellipse cx="48" cy="36" rx="9" ry="15" transform="rotate(-20 48 36)"/><ellipse cx="32" cy="46" rx="9" ry="15"/></g></svg>','@doel':'<svg class="ic" viewBox="0 0 64 64"><path d="M40 32 58 8l5 5-17 27Z" fill="#111"/><ellipse cx="32" cy="36" rx="18" ry="13" fill="#111"/><circle cx="18" cy="24" r="11" fill="#111"/><path d="M19 40q13 14 29-2-12 2-29 2Z" fill="#fff"/><path d="M28 33l20 3-18 4Z" fill="#fff"/><path d="M8 22 0 26l9 2Z" fill="#555"/><circle cx="15" cy="21" r="2" fill="#fff"/><path d="M28 48v12M37 48v12" stroke="#555" stroke-width="3"/></svg>','@king':'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="36" cy="36" rx="14" ry="18" fill="#1583c9"/><path d="M30 34q2 18 14 18-14 8-20-10Z" fill="#f28c28"/><circle cx="30" cy="20" r="13" fill="#1583c9"/><path d="M20 17 0 24l21 3Z" fill="#c0392b"/><circle cx="27" cy="18" r="2.5" fill="#111"/><path d="M42 48l14 14-18-9Z" fill="#0b5e91"/><path d="M8 56h40" stroke="#8a5a1c" stroke-width="4"/></svg>','@xray':'<svg class="ic" viewBox="0 0 64 64"><rect x="6" y="4" width="52" height="56" rx="6" fill="#12263f"/><g stroke="#dff4ff" stroke-width="4" stroke-linecap="round" fill="none"><path d="M32 12v40M18 20q14-7 28 0M17 30q15-7 30 0M19 40q13-6 26 0M23 52q9-7 18 0"/></g></svg>','@ektara':'<svg class="ic" viewBox="0 0 64 64"><path d="M29 6 20 44M35 6l9 38" stroke="#b7791f" stroke-width="4" fill="none"/><path d="M32 8v38" stroke="#555" stroke-width="1.5"/><ellipse cx="32" cy="48" rx="17" ry="13" fill="#d9822b"/><ellipse cx="32" cy="44" rx="14" ry="6" fill="#f6d7a0"/><rect x="26" y="4" width="12" height="7" rx="2" fill="#7a4a12"/></svg>','@dab':'<svg class="ic" viewBox="0 0 64 64"><path d="M32 12C52 14 58 30 52 46Q44 62 32 61Q20 62 12 46C6 30 12 14 32 12Z" fill="#5cb338"/><path d="M19 17q13-10 26 0l-7 6-6-5-6 5Z" fill="#2f7d20"/><path d="M32 13V3" stroke="#8a5a1c" stroke-width="5"/><path d="M19 30q-4 9 1 18" stroke="#b5e48c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>','@okra':'<svg class="ic" viewBox="0 0 64 64"><g transform="rotate(35 32 32)"><path d="M22 16h20q1 26-10 46Q21 42 22 16Z" fill="#4f9d3a"/><path d="M28 17q0 24 4 41M36 17q0 22-3 35" stroke="#a7d982" stroke-width="2.5" fill="none"/><path d="M20 17q12-10 24 0Z" fill="#2f6b22"/><path d="M32 12V3" stroke="#2f6b22" stroke-width="5"/></g></svg>','@latim':'<svg class="ic" viewBox="0 0 64 64"><path d="M10 24q22-14 44 0Q48 44 32 56Q16 44 10 24Z" fill="#e8563f"/><path d="M13 30q19 9 38 0M19 41q13 6 26 0" stroke="#ffd23f" stroke-width="4" fill="none"/><path d="M32 18V5" stroke="#7a4a12" stroke-width="6" stroke-linecap="round"/><path d="M32 55v8" stroke="#555" stroke-width="3"/></svg>','@shapla':'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="32" cy="50" rx="30" ry="10" fill="#3c9d5d"/><g fill="#fff" stroke="#d63d86" stroke-width="1.5"><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(-75 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(75 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(-50 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(50 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(-25 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(25 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(0 32 44)"/></g><circle cx="32" cy="41" r="6" fill="#ffc43d"/></svg>'};
+const ic=s=>ICONS[s]||s;
 const E=(s)=>s.split(',').map(x=>x.split('|'));
 const BN=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 const bnN=n=>String(n).replace(/\d/g,d=>BN[d]);
@@ -303,17 +308,17 @@ const DATA={
   parts:(it,ex)=>{const n=+it[0],o=[P(it[2],'en',GAP)];if(ex)o.push(P(it[2]+' apple'+(n>1?'s':''),'en',0));return o}},
  n2:{n:'১ ২ ৩ ৪',c:'#2fcf9b',items:BNW.map((w,i)=>[bnN(i+1),'🍎'.repeat(i+1),w]),
   parts:(it,ex)=>{const o=[P(it[2],'bn',GAP)];if(ex)o.push(P(it[2]+'টি আপেল','bn',0));return o}},
- abc:{n:'A B C D',c:'#3ea6ff',items:E('A|🍎|Apple,B|⚽|Ball,C|🐱|Cat,D|🐶|Dog,E|🐘|Elephant,F|🐟|Fish,G|🍇|Grapes,H|🏠|House,I|🍦|Ice cream,J|🧃|Juice,K|🪁|Kite,L|🦁|Lion,M|🌙|Moon,N|🪺|Nest,O|🍊|Orange,P|🦜|Parrot,Q|👑|Queen,R|🐰|Rabbit,S|☀️|Sun,T|🌳|Tree,U|☂️|Umbrella,V|🚐|Van,W|⌚|Watch,X|🎹|Xylophone,Y|🪀|Yo-yo,Z|🦓|Zebra'),
+ abc:{n:'A B C D',c:'#3ea6ff',items:E('A|🍎|Apple,B|⚽|Ball,C|🐱|Cat,D|🐶|Dog,E|🦅|Eagle,F|🐟|Fish,G|🐐|Goat,H|🐴|Horse,I|🍦|Ice cream,J|🧃|Juice,K|🪁|Kite,L|🦁|Lion,M|🌙|Moon,N|🪺|Nest,O|🍊|Orange,P|🖊️|Pen,Q|👑|Queen,R|🐰|Rabbit,S|☀️|Sun,T|🌳|Tree,U|☂️|Umbrella,V|🚐|Van,W|⌚|Watch,X|@xray|X-Ray,Y|🪀|Yo-yo,Z|🦓|Zebra'),
   parts:(it,ex)=>{const o=[P(it[0],'en',ex?400:0)];if(ex){o.push(P(it[0]+' for','en',250),P(it[2],'en',0))}return o}},
- sw:{n:'অ আ ই ঈ',c:'#ff6b57',items:E('অ|🐍|অজগর|অজোগর,আ|🥭|আম,ই|🐭|ইঁদুর,ঈ|🦅|ঈগল,উ|🐪|উট,ঊ|🌅|ঊষা,ঋ|🧘|ঋষি,এ|🎸|একতারা,ঐ|🐘|ঐরাবত,ও|🍠|ওল,ঔ|💊|ঔষধ'),
+ sw:{n:'অ আ ই ঈ',c:'#ff6b57',items:E('অ|🐍|অজগর|অজোগর,আ|🥭|আম,ই|🐭|ইঁদুর,ঈ|🦅|ঈগল,উ|🐪|উট,ঊ|🌅|ঊষা,ঋ|🍂|ঋতু,এ|@ektara|একতারা,ঐ|🐘|ঐরাবত,ও|⚖️|ওজন,ঔ|💊|ঔষধ'),
   parts:(it,ex)=>{const c=it[0],lb=('অআ'.includes(c)?'স্বরে ':'ইউ'.includes(c)?'হ্রস্ব ':'ঈঊ'.includes(c)?'দীর্ঘ ':'')+c;const o=[P(lb,'bn',ex?GAP:0)];if(ex)o.push(P(lb+' তে '+(it[3]||it[2]),'bn',0));return o}},
- bj:{n:'ক খ গ ঘ',c:'#8b5cf6',items:E('ক|🍌|কলা,খ|🐰|খরগোশ,গ|🐄|গরু,ঘ|⏰|ঘড়ি,ঙ|🐸|ব্যাঙ,চ|🌙|চাঁদ,ছ|☂️|ছাতা,জ|🚢|জাহাজ,ঝ|🐚|ঝিনুক,ট|🍅|টমেটো,ঠ|👄|ঠোঁট,ড|🥥|ডাব,ঢ|🥁|ঢাক,ত|⭐|তারা,থ|🍽️|থালা,দ|🚪|দরজা,ধ|🌾|ধান,ন|⛵|নৌকা,প|🐦|পাখি,ফ|🌸|ফুল,ব|📖|বই,ভ|🍚|ভাত,ম|🐟|মাছ,র|📻|রেডিও,ল|🍋|লেবু,শ|🦊|শিয়াল,ষ|🐂|ষাঁড়,স|☀️|সূর্য,হ|🐘|হাতি,ড়|🪁|ঘুড়ি,য়|🦚|ময়ূর'),
-  parts:(it,ex)=>{const o=[P(it[0],'bn',ex?GAP:0)];if(ex)o.push(P(it[0]+' তে '+it[2],'bn',0));return o}}
+ bj:{n:'ক খ গ ঘ',c:'#8b5cf6',items:E('ক|🍌|কলা,খ|@dates|খেজুর,গ|🌹|গোলাপ,ঘ|🐎|ঘোড়া,ঙ|🐸|ব্যাঙ,চ|🍫|চকলেট,ছ|🐐|ছাগল,জ|👕|জামা,ঝ|🧺|ঝুড়ি,ঞ|👳|মিঞা,ট|🍅|টমেটো,ঠ|🛒|ঠেলা গাড়ি,ড|@dab|ডাব,ঢ|@okra|ঢেঁড়স,ণ|🦌|হরিণ,ত|🍉|তরমুজ,থ|🍽️|থালা,দ|@doel|দোয়েল,ধ|🌾|ধান,ন|👴|নানা,প|💧|পানি,ফ|🍇|ফল,ব|📖|বই,ভ|🐻|ভাল্লুক,ম|@king|মাছরাঙা,য|🚌|যানবাহন,র|🤴|রাজা,ল|@latim|লাটিম,শ|@shapla|শাপলা,ষ|🐂|ষাঁড়,স|🦁|সিংহ,হ|🐘|হাতি,ড়|🪁|ঘুড়ি,ঢ়|🌧️|আষাঢ়,য়|⏰|সময়,ৎ|🐠|মৎস্য|খণ্ড ত,ং|🍖|মাংস|অনুস্বার,ঃ|😢|দুঃখ|বিসর্গ,ঁ|🌙|চাঁদ|চন্দ্রবিন্দু'),
+  parts:(it,ex)=>{const c=it[3]||it[0],o=[P(c,'bn',ex?GAP:0)];if(ex)o.push(P(c+' তে '+it[2],'bn',0));return o}}
 };
 DATA.n1.q='How many apples are here?';DATA.n1.ql='en';
 DATA.n2.q='এখানে কয়টি আপেল আছে?';DATA.n2.ql='bn';
 DATA.abc.q='Which letter does this picture start with?';DATA.abc.ql='en';
-DATA.sw.q=DATA.bj.q='এই ছবির প্রথম অক্ষর কোনটি?';DATA.sw.ql=DATA.bj.ql='bn';
+DATA.sw.q='এই ছবির প্রথম অক্ষর কোনটি?';DATA.bj.q='এই ছবির সাথে কোন অক্ষর মিলবে?';DATA.sw.ql=DATA.bj.ql='bn';
 const CAP={n1:'English Numbers',n2:'বাংলা সংখ্যা',abc:'English Letters',sw:'স্বরবর্ণ',bj:'ব্যঞ্জনবর্ণ'};
 let qVis=false,qSpoken=false,lastOp=null;
 let cur='n1',idx=0,stars=0,ans=null,mode='ex',gridFor='',muted=false;
@@ -322,6 +327,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let au=null,tk=0,tt;
 function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2500)}
 
+const KID_PITCH=1.3;
 function clip(t,l,my,i=0){
   return new Promise(res=>{
     if(my!==tk)return res();
@@ -333,7 +339,7 @@ function clip(t,l,my,i=0){
     if(i>=urls.length){
       try{
         if(!speechSynthesis.getVoices().length)throw 0;
-        const u=new SpeechSynthesisUtterance(t);u.lang=l==='bn'?'bn-BD':'en-US';u.rate=.5;
+        const u=new SpeechSynthesisUtterance(t);u.lang=l==='bn'?'bn-BD':'en-US';u.rate=.6;u.pitch=1.7;
         u.onend=u.onerror=()=>res();speechSynthesis.speak(u);
       }catch(e){toast('😕 সাউন্ড চলছে না (নেট/ব্লক?)');res()}
       return;
@@ -344,6 +350,8 @@ function clip(t,l,my,i=0){
     a.onplaying=()=>{st=true};
     a.onended=f;a.onerror=()=>st?f():nx();
     a.src=urls[i];
+    a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=false;
+    a.defaultPlaybackRate=a.playbackRate=KID_PITCH;
     const p=a.play();if(p&&p.catch)p.catch(nx);
     setTimeout(()=>{if(!st)nx()},3500);
     setTimeout(f,15000);
@@ -360,6 +368,49 @@ async function speakSeq(parts){
   }
 }
 const say=(t,l)=>speakSeq([P(t,l,0)]);
+const IMG={},IMGC='kids-img-v1';
+const IMGDIR=/\/kids$/.test(location.pathname)?location.pathname+'/':location.pathname.replace(/[^/]*$/,'');
+const pic=(k,f)=>IMG[k]?`<img class="pic" src="${IMG[k]}" alt="">`:ic(f);
+function useImg(k,src){
+  if(IMG[k]&&IMG[k].startsWith('blob:'))URL.revokeObjectURL(IMG[k]);
+  if(src)IMG[k]=src;else delete IMG[k];
+  if($('lp').classList.contains('show'))show();
+}
+async function loadImg(k){
+  const names=[...new Set([k.normalize('NFC'),k.replace('\u09a1\u09bc','\u09dc').replace('\u09a2\u09bc','\u09dd').replace('\u09af\u09bc','\u09df')])];
+  const urls=names.map(n=>IMGDIR+encodeURIComponent(n)+'.png');
+  if(location.protocol==='file:'){
+    for(const u of urls){const i=new Image();i.src=u;try{await i.decode();useImg(k,u);return}catch(e){}}
+    return;
+  }
+  let c=null;
+  try{c=await caches.open(IMGC)}catch(e){}
+  let had=false;
+  if(c)for(const u of urls){
+    try{const m=await c.match(u);if(m){useImg(k,URL.createObjectURL(await m.blob()));had=true;break}}catch(e){}
+  }
+  for(const u of urls){
+    try{
+      const res=await fetch(u,{cache:'no-cache'});
+      if(res.ok&&/^image\//.test(res.headers.get('content-type')||'')){
+        const copy=res.clone(),b=await res.blob();
+        if(c)c.put(u,copy).catch(()=>{});
+        useImg(k,URL.createObjectURL(b));return;
+      }
+      if(res.status!==404&&!res.ok)return;
+      if(c)await c.delete(u);
+    }catch(e){return}
+  }
+  if(had)useImg(k,null);
+}
+async function preloadImgs(){
+  const keys=['abc','sw','bj'].flatMap(g=>DATA[g].items.map(x=>x[0]));
+  const work=async()=>{while(keys.length)await loadImg(keys.shift())};
+  await Promise.all(Array.from({length:6},work));
+}
+preloadImgs();
+addEventListener('online',preloadImgs);
+if('serviceWorker' in navigator)navigator.serviceWorker.register(IMGDIR+'sw.js').catch(()=>{});
 
 $('gl').innerHTML=GAMES.filter(g=>!IS_TV||TV_GAMES.includes(g[2])).map(g=>`<a class="g" data-f href="${BASE+g[2]}/index.html" style="background:${g[3]}"><b>${g[1]}</b>${g[0]}<small>${g[4]}</small></a>`).join('');
 $('lcards').innerHTML=Object.keys(DATA).map(k=>`<button class="lc" data-f data-open="${k}" style="background:${DATA[k].c}"><b>${DATA[k].n}</b><small>${CAP[k]}</small></button>`).join('');
@@ -376,7 +427,7 @@ if(IS_TV){
 function show(){
   const d=DATA[cur],it=d.items[idx],ex=mode!=='only';
   $('ch').textContent=it[0];{const e=$('em'),num=cur==='n1'||cur==='n2',n=num?idx+1:1;
-  e.innerHTML=ex?(num?Array.from({length:n},()=>`<span>${it[1].slice(0,2)}</span>`).join(''):`<span>${it[1]}</span>`):'';
+  e.innerHTML=ex?(num?Array.from({length:n},()=>`<span>${it[1].slice(0,2)}</span>`).join(''):`<span>${pic(it[0],it[1])}</span>`):'';
   const base=n===1?56:n<=3?44:n<=6?34:28;
   e.style.fontSize=Math.min(base*(IS_TV?2.4:1),innerHeight*(IS_TV?.13:.075))+'px'}$('wd').textContent=ex?it[2]:'';
   $('disp').style.background=d.c;
@@ -430,7 +481,7 @@ function quiz(){
   const set=new Set([a]);while(set.size<Math.min(3,n))set.add(Math.floor(Math.random()*n));
   const o=[...set].sort(()=>Math.random()-.5);
   $('qq').textContent=d.q;
-  $('qs').textContent=d.items[a][1];
+  $('qs').innerHTML=pic(d.items[a][0],d.items[a][1]);
   $('qo').innerHTML=o.map(i=>`<button data-f data-o="${i}">${d.items[i][0]}</button>`).join('');
   if(IS_TV){
     const num=cur==='n1'||cur==='n2';
