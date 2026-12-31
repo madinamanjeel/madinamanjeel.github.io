@@ -219,6 +219,7 @@ html.tvx .lg button.on:not(.tvsel){background:var(--grape);color:#fff;box-shadow
 .disp .pic{display:block;height:min(16vh,150px);max-width:100%;object-fit:contain;border-radius:12px}
 .shape .pic{height:1.8em;max-width:100%;object-fit:contain;vertical-align:middle;border-radius:12px}
 html.tvx .shape .pic{height:26vh}
+.mk{font-family:'Baloo Da 2',sans-serif}
 </style>
 </head>
 <body>
@@ -297,6 +298,7 @@ const FB={apiKey:"",authDomain:"",projectId:"",appId:""};
 
 const ICONS={'@dates':'<svg class="ic" viewBox="0 0 64 64"><path d="M32 4q0 12-14 18M32 4q2 14 14 18M32 4v30" stroke="#6b8e23" stroke-width="3" fill="none"/><g fill="#8b3a12"><ellipse cx="16" cy="36" rx="9" ry="15" transform="rotate(20 16 36)"/><ellipse cx="48" cy="36" rx="9" ry="15" transform="rotate(-20 48 36)"/><ellipse cx="32" cy="46" rx="9" ry="15"/></g></svg>','@doel':'<svg class="ic" viewBox="0 0 64 64"><path d="M40 32 58 8l5 5-17 27Z" fill="#111"/><ellipse cx="32" cy="36" rx="18" ry="13" fill="#111"/><circle cx="18" cy="24" r="11" fill="#111"/><path d="M19 40q13 14 29-2-12 2-29 2Z" fill="#fff"/><path d="M28 33l20 3-18 4Z" fill="#fff"/><path d="M8 22 0 26l9 2Z" fill="#555"/><circle cx="15" cy="21" r="2" fill="#fff"/><path d="M28 48v12M37 48v12" stroke="#555" stroke-width="3"/></svg>','@king':'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="36" cy="36" rx="14" ry="18" fill="#1583c9"/><path d="M30 34q2 18 14 18-14 8-20-10Z" fill="#f28c28"/><circle cx="30" cy="20" r="13" fill="#1583c9"/><path d="M20 17 0 24l21 3Z" fill="#c0392b"/><circle cx="27" cy="18" r="2.5" fill="#111"/><path d="M42 48l14 14-18-9Z" fill="#0b5e91"/><path d="M8 56h40" stroke="#8a5a1c" stroke-width="4"/></svg>','@xray':'<svg class="ic" viewBox="0 0 64 64"><rect x="6" y="4" width="52" height="56" rx="6" fill="#12263f"/><g stroke="#dff4ff" stroke-width="4" stroke-linecap="round" fill="none"><path d="M32 12v40M18 20q14-7 28 0M17 30q15-7 30 0M19 40q13-6 26 0M23 52q9-7 18 0"/></g></svg>','@ektara':'<svg class="ic" viewBox="0 0 64 64"><path d="M29 6 20 44M35 6l9 38" stroke="#b7791f" stroke-width="4" fill="none"/><path d="M32 8v38" stroke="#555" stroke-width="1.5"/><ellipse cx="32" cy="48" rx="17" ry="13" fill="#d9822b"/><ellipse cx="32" cy="44" rx="14" ry="6" fill="#f6d7a0"/><rect x="26" y="4" width="12" height="7" rx="2" fill="#7a4a12"/></svg>','@dab':'<svg class="ic" viewBox="0 0 64 64"><path d="M32 12C52 14 58 30 52 46Q44 62 32 61Q20 62 12 46C6 30 12 14 32 12Z" fill="#5cb338"/><path d="M19 17q13-10 26 0l-7 6-6-5-6 5Z" fill="#2f7d20"/><path d="M32 13V3" stroke="#8a5a1c" stroke-width="5"/><path d="M19 30q-4 9 1 18" stroke="#b5e48c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>','@okra':'<svg class="ic" viewBox="0 0 64 64"><g transform="rotate(35 32 32)"><path d="M22 16h20q1 26-10 46Q21 42 22 16Z" fill="#4f9d3a"/><path d="M28 17q0 24 4 41M36 17q0 22-3 35" stroke="#a7d982" stroke-width="2.5" fill="none"/><path d="M20 17q12-10 24 0Z" fill="#2f6b22"/><path d="M32 12V3" stroke="#2f6b22" stroke-width="5"/></g></svg>','@latim':'<svg class="ic" viewBox="0 0 64 64"><path d="M10 24q22-14 44 0Q48 44 32 56Q16 44 10 24Z" fill="#e8563f"/><path d="M13 30q19 9 38 0M19 41q13 6 26 0" stroke="#ffd23f" stroke-width="4" fill="none"/><path d="M32 18V5" stroke="#7a4a12" stroke-width="6" stroke-linecap="round"/><path d="M32 55v8" stroke="#555" stroke-width="3"/></svg>','@shapla':'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="32" cy="50" rx="30" ry="10" fill="#3c9d5d"/><g fill="#fff" stroke="#d63d86" stroke-width="1.5"><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(-75 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(75 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(-50 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(50 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(-25 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(25 32 44)"/><path d="M32 44Q22 26 32 8Q42 26 32 44Z" transform="rotate(0 32 44)"/></g><circle cx="32" cy="41" r="6" fill="#ffc43d"/></svg>'};
 const ic=s=>ICONS[s]||s;
+const lab=c=>'ংঃঁ'.includes(c)?`<span class="mk">\u00a0${c}</span>`:c;
 const E=(s)=>s.split(',').map(x=>x.split('|'));
 const BN=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 const bnN=n=>String(n).replace(/\d/g,d=>BN[d]);
@@ -313,7 +315,7 @@ const DATA={
   parts:(it,ex)=>{const o=[P(it[0],'en',ex?400:0)];if(ex){o.push(P(it[0]+' for','en',250),P(it[2],'en',0))}return o}},
  sw:{n:'অ আ ই ঈ',c:'#ff6b57',items:E('অ|🐍|অজগর|অজোগর,আ|🥭|আম,ই|🐭|ইঁদুর,ঈ|🦅|ঈগল,উ|🐪|উট,ঊ|🌅|ঊষা,ঋ|🍂|ঋতু,এ|@ektara|একতারা,ঐ|🐘|ঐরাবত,ও|⚖️|ওজন,ঔ|💊|ঔষধ'),
   parts:(it,ex)=>{const c=it[0],lb=('অআ'.includes(c)?'স্বরে ':'ইউ'.includes(c)?'হ্রস্ব ':'ঈঊ'.includes(c)?'দীর্ঘ ':'')+c;const o=[P(lb,'bn',ex?GAP:0)];if(ex)o.push(P(lb+' তে '+(it[3]||it[2]),'bn',0));return o}},
- bj:{n:'ক খ গ ঘ',c:'#8b5cf6',items:E('ক|🍌|কলা,খ|@dates|খেজুর,গ|🌹|গোলাপ,ঘ|🐎|ঘোড়া,ঙ|🐸|ব্যাঙ,চ|🍫|চকলেট,ছ|🐐|ছাগল,জ|👕|জামা,ঝ|🧺|ঝুড়ি,ঞ|👳|মিঞা,ট|🍅|টমেটো,ঠ|🛒|ঠেলা গাড়ি,ড|@dab|ডাব,ঢ|@okra|ঢেঁড়স,ণ|🦌|হরিণ,ত|🍉|তরমুজ,থ|🍽️|থালা,দ|@doel|দোয়েল,ধ|🌾|ধান,ন|👴|নানা,প|💧|পানি,ফ|🍇|ফল,ব|📖|বই,ভ|🐻|ভাল্লুক,ম|@king|মাছরাঙা,য|🚌|যানবাহন,র|🤴|রাজা,ল|@latim|লাটিম,শ|@shapla|শাপলা,ষ|🐂|ষাঁড়,স|🦁|সিংহ,হ|🐘|হাতি,ড়|🪁|ঘুড়ি,ঢ়|🌧️|আষাঢ়,য়|⏰|সময়,ৎ|🐠|মৎস্য|খণ্ড ত,ং|🍖|মাংস|অনুস্বার,ঃ|😢|দুঃখ|বিসর্গ,ঁ|🌙|চাঁদ|চন্দ্রবিন্দু'),
+ bj:{n:'ক খ গ ঘ',c:'#8b5cf6',items:E('ক|🍌|কলা,খ|@dates|খেজুর,গ|🌹|গোলাপ,ঘ|🐎|ঘোড়া,ঙ|🐸|ব্যাঙ|উঁয়ো,চ|🍫|চকলেট,ছ|🐐|ছাগল,জ|👕|জামা|বর্গীয় জ,ঝ|🧺|ঝুড়ি,ঞ|👳|মিঞা|ইঁয়ো,ট|🍅|টমেটো,ঠ|🛒|ঠেলা গাড়ি,ড|@dab|ডাব,ঢ|@okra|ঢেঁড়স,ণ|🦌|হরিণ|মূর্ধন্য ণ,ত|🍉|তরমুজ,থ|🍽️|থালা,দ|@doel|দোয়েল,ধ|🌾|ধান,ন|👴|নানা|দন্ত্য ন,প|💧|পানি,ফ|🍇|ফল,ব|📖|বই,ভ|🐻|ভাল্লুক,ম|@king|মাছরাঙা,য|🚌|যানবাহন|অন্তঃস্থ য,র|🤴|রাজা|বয় শূন্য র,ল|@latim|লাটিম,শ|@shapla|শাপলা|তালব্য শ,ষ|🐂|ষাঁড়|মূর্ধন্য ষ,স|🦁|সিংহ|দন্ত্য স,হ|🐘|হাতি,ড়|🪁|ঘুড়ি|ডয় শূন্য ড়,ঢ়|🌧️|আষাঢ়|ঢয় শূন্য ঢ়,য়|⏰|সময়|অন্তঃস্থ অ,ৎ|🐠|মৎস্য|খণ্ড ত,ং|🍖|মাংস|অনুস্বার,ঃ|😢|দুঃখ|বিসর্গ,ঁ|🌙|চাঁদ|চন্দ্রবিন্দু'),
   parts:(it,ex)=>{const c=it[3]||it[0],o=[P(c,'bn',ex?GAP:0)];if(ex)o.push(P(c+' তে '+it[2],'bn',0));return o}}
 };
 DATA.n1.q='How many apples are here?';DATA.n1.ql='en';
@@ -328,7 +330,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let au=null,tk=0,tt;
 function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2500)}
 
-const KID_PITCH=1.3;
 function clip(t,l,my,i=0){
   return new Promise(res=>{
     if(my!==tk)return res();
@@ -340,7 +341,7 @@ function clip(t,l,my,i=0){
     if(i>=urls.length){
       try{
         if(!speechSynthesis.getVoices().length)throw 0;
-        const u=new SpeechSynthesisUtterance(t);u.lang=l==='bn'?'bn-BD':'en-US';u.rate=.6;u.pitch=1.7;
+        const u=new SpeechSynthesisUtterance(t);u.lang=l==='bn'?'bn-BD':'en-US';u.rate=.7;
         u.onend=u.onerror=()=>res();speechSynthesis.speak(u);
       }catch(e){toast('😕 সাউন্ড চলছে না (নেট/ব্লক?)');res()}
       return;
@@ -351,8 +352,6 @@ function clip(t,l,my,i=0){
     a.onplaying=()=>{st=true};
     a.onended=f;a.onerror=()=>st?f():nx();
     a.src=urls[i];
-    a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=false;
-    a.defaultPlaybackRate=a.playbackRate=KID_PITCH;
     const p=a.play();if(p&&p.catch)p.catch(nx);
     setTimeout(()=>{if(!st)nx()},3500);
     setTimeout(f,15000);
@@ -427,13 +426,13 @@ if(IS_TV){
 
 function show(){
   const d=DATA[cur],it=d.items[idx],ex=mode!=='only';
-  $('ch').textContent=it[0];{const e=$('em'),num=cur==='n1'||cur==='n2',n=num?idx+1:1;
+  $('ch').innerHTML=lab(it[0]);{const e=$('em'),num=cur==='n1'||cur==='n2',n=num?idx+1:1;
   e.innerHTML=ex?(num?Array.from({length:n},()=>`<span>${it[1].slice(0,2)}</span>`).join(''):`<span>${pic(it[0],it[1])}</span>`):'';
   const base=n===1?56:n<=3?44:n<=6?34:28;
   e.style.fontSize=Math.min(base*(IS_TV?2.4:1),innerHeight*(IS_TV?.13:.075))+'px'}$('wd').textContent=ex?it[2]:'';
   $('disp').style.background=d.c;
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
-  if(gridFor!==cur){gridFor=cur;$('grid').innerHTML=d.items.map((x,i)=>`<button data-f data-i="${i}">${x[0]}</button>`).join('')}
+  if(gridFor!==cur){gridFor=cur;$('grid').innerHTML=d.items.map((x,i)=>`<button data-f data-i="${i}">${lab(x[0])}</button>`).join('')}
   [...$('grid').children].forEach((b,i)=>b.classList.toggle('on',i===idx));
 }
 function speak(){const d=DATA[cur];speakSeq(d.parts(d.items[idx],mode!=='only'))}
@@ -483,7 +482,7 @@ function quiz(){
   const o=[...set].sort(()=>Math.random()-.5);
   $('qq').textContent=d.q;
   $('qs').innerHTML=pic(d.items[a][0],d.items[a][1]);
-  $('qo').innerHTML=o.map(i=>`<button data-f data-o="${i}">${d.items[i][0]}</button>`).join('');
+  $('qo').innerHTML=o.map(i=>`<button data-f data-o="${i}">${lab(d.items[i][0])}</button>`).join('');
   if(IS_TV){
     const num=cur==='n1'||cur==='n2';
     $('qs').style.fontSize=num?(a<4?'18vh':a<7?'12vh':'9vh'):'';
@@ -724,30 +723,43 @@ show();gate();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-import {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence,browserPopupRedirectResolver} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,signOut,indexedDBLocalPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
 const AUTH_DOMAIN="family-429c7.firebaseapp.com";
-const app=initializeApp({apiKey:"AIzaSyAXZwWx1egnLtdgExUDepoLB6b20CrGwms",authDomain:AUTH_DOMAIN,projectId:"family-429c7",storageBucket:"family-429c7.firebasestorage.app",messagingSenderId:"982876086618",appId:"1:982876086618:web:97d56fd46148561cf2d363"});
-const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence],popupRedirectResolver:browserPopupRedirectResolver});
-const prov=new GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:AUTH_DOMAIN,projectId:"family-429c7",storageBucket:"family-429c7.firebasestorage.app",messagingSenderId:"982876086618",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
+const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
 const g=id=>document.getElementById(id),btn=g('ab'),menu=g('am'),img=g('aimg'),gi=g('ag');
 let user=null;
 
-const ua=navigator.userAgent||'';
-const IN_APP=/;\s*wv\)|\bwv\b|FBAN|FBAV|Instagram|;\s*Line\//i.test(ua)||(/(iPhone|iPad|iPod)/.test(ua)&&!/Safari\//.test(ua));
+const OAUTH_CLIENT_ID='982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com';
+const OAUTH_SCOPE='https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
+const lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const lsD=k=>{try{localStorage.removeItem(k)}catch(e){}};
 function fail(e){console.error(e);alert('লগইন হয়নি: '+((e&&e.code)||(e&&e.message)||e))}
-async function signIn(){
-  try{
-    if(IN_APP||window.IS_TV){await signInWithRedirect(auth,prov);return}
-    await signInWithPopup(auth,prov);
-  }catch(e){
-    const c=e&&e.code;
-    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(c)){
-      try{await signInWithRedirect(auth,prov)}catch(e2){fail(e2)}
-    }else if(c!=='auth/popup-closed-by-user')fail(e);
-  }
+function signIn(){
+  const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  try{localStorage.setItem('kids_oauth_state',st)}catch(e){}
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:OAUTH_CLIENT_ID,redirect_uri:location.origin+location.pathname,response_type:'token',scope:OAUTH_SCOPE,state:st,include_granted_scopes:'true',prompt:'select_account'}));
 }
-getRedirectResult(auth).catch(e=>{if(e&&e.code!=='auth/no-auth-event')fail(e)});
+async function finishLogin(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(!h.has('access_token')&&!h.has('error'))return;
+  history.replaceState(history.state,'',location.pathname+location.search);
+  let st=null;
+  try{st=localStorage.getItem('kids_oauth_state')}catch(e){}
+  lsD('kids_oauth_state');
+  if(h.has('error')){if(h.get('error')!=='access_denied')fail(h.get('error'));return}
+  if(!st||h.get('state')!==st)return fail('state_mismatch');
+  try{
+    const token=h.get('access_token');
+    const res=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+token}});
+    if(!res.ok)throw new Error('userinfo '+res.status);
+    const email=((await res.json()).email||'').toLowerCase().trim();
+    await signInWithCredential(auth,GoogleAuthProvider.credential(null,token));
+    lsS('hc_email',email);lsS('hc_signed',true);
+  }catch(e){fail(e)}
+}
+finishLogin();
 
 function closeM(){menu.hidden=true;btn.setAttribute('aria-expanded','false')}
 onAuthStateChanged(auth,u=>{
@@ -765,7 +777,7 @@ btn.addEventListener('click',e=>{
   if(!menu.hidden)window.setF(g('aswitch'));
 });
 g('aswitch').addEventListener('click',()=>{closeM();signIn()});
-g('aout').addEventListener('click',async()=>{closeM();await signOut(auth)});
+g('aout').addEventListener('click',async()=>{closeM();['hc_signed','hc_email','hc_drive','fp_user','fp_cache'].forEach(lsD);await signOut(auth)});
 document.addEventListener('click',e=>{if(!g('acct').contains(e.target))closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeM();window.setF(btn)}});
 </script>
