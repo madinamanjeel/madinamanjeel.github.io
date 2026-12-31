@@ -218,6 +218,7 @@ html.tvx .lg button.on:not(.tvsel){background:var(--grape);color:#fff;box-shadow
 .ic{width:1em;height:1em;vertical-align:middle}
 .disp .pic{display:block;height:min(16vh,150px);max-width:100%;object-fit:contain;border-radius:12px}
 .shape .pic{height:1.8em;max-width:100%;object-fit:contain;vertical-align:middle;border-radius:12px}
+html.tvx .shape .pic{height:26vh}
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@ function useImg(k,src){
 }
 async function loadImg(k){
   const names=[...new Set([k.normalize('NFC'),k.replace('\u09a1\u09bc','\u09dc').replace('\u09a2\u09bc','\u09dd').replace('\u09af\u09bc','\u09df')])];
-  const urls=names.map(n=>IMGDIR+encodeURIComponent(n)+'.png');
+  const urls=names.map(n=>IMGDIR+'letter/'+encodeURIComponent(n)+'.png');
   if(location.protocol==='file:'){
     for(const u of urls){const i=new Image();i.src=u;try{await i.decode();useImg(k,u);return}catch(e){}}
     return;
@@ -455,9 +456,9 @@ const QSEC=120,PLUS=10,MINUS=3;
 const qs={on:false,end:0,score:0,right:0,wrong:0,id:0,answered:true,iv:null};
 let timerA=null,fxA=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function timerOn(){timerOff();timerA=new Audio('/kids/timer.mp3');timerA.loop=true;if(qVis)timerA.play().catch(()=>{})}
+function timerOn(){timerOff();timerA=new Audio('/kids/sound/timer.mp3');timerA.loop=true;if(qVis)timerA.play().catch(()=>{})}
 function timerOff(){if(timerA){try{timerA.pause()}catch(e){}timerA=null}}
-function fx(f){if(fxA){try{fxA.pause()}catch(e){}}fxA=new Audio('/kids/'+f);fxA.play().catch(()=>{});return fxA}
+function fx(f){if(fxA){try{fxA.pause()}catch(e){}}fxA=new Audio('/kids/sound/'+f);fxA.play().catch(()=>{});return fxA}
 function stopVoice(){tk++;try{speechSynthesis.cancel()}catch(e){}if(au){try{au.pause()}catch(e){}}}
 if(!IS_TV){
   new IntersectionObserver(es=>{
