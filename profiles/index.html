@@ -750,6 +750,7 @@ async function scheduleEvents() {
     const x = EXD[m.id] || (await getDoc(exRef(m.id)).catch(() => null))?.data() || {};
     (x.events || []).forEach(e => add("p" + e.id, e.d, !!e.y, "📌 ইভেন্ট", e.t, e.tm, 1, e.n));
   }
+  A.setCalendarEvents?.(JSON.stringify(src.map(e => ({ d: e.d, y: e.yearly ? 1 : 0, t: e.own ? e.name : e.what + " — " + e.name }))));
   const now = Date.now(), today = new Date().setHours(0, 0, 0, 0), end = now + 60 * 864e5, out = [];
   src.forEach(e => {
     const [y, mo, da] = e.d.split("-").map(Number), [h, mi] = (e.tm || "00:00").split(":").map(Number);
