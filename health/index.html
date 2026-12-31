@@ -3121,6 +3121,7 @@ a{text-decoration:none;color:inherit}
             <h4>${safeText(m.name)}</h4>
             <p>${safeText(m.dose || "")} (${safeText(m.pattern || "Custom")}) - ${safeText(m.meal || "After meal")}</p>
             <p>${safeText(m.start)} → ${m.end ? safeText(m.end) : 'Continuous (No End Date)'}</p>
+            ${cycleMonthLine(m)}
             ${m.cycle && m.cycle.days && m.cycle.days.length ? `<p style="color:#b43b6b;font-weight:600;"><i class="fa-solid fa-droplet"></i> প্রতি মাসে Day ${m.cycle.days.join(", ")} (Start: ${safeText(m.cycle.start)})</p>` : ''}
             ${m.note ? `<p style="font-size:10.5px;color:#087f83;margin-top:4px;font-weight:600;"><i class="fa-solid fa-note-sticky"></i> ${safeText(m.note)}</p>` : ''}
           </div>
@@ -3331,12 +3332,27 @@ a{text-decoration:none;color:inherit}
     };
   }
 
+  // চলতি মাসে কোন কোন তারিখে খেতে হবে
+  function cycleMonthLine(m) {
+    if (!m.cycle || !m.cycle.days || !m.cycle.days.length) return "";
+    const now = new Date(), y = now.getFullYear(), mo = now.getMonth(), pad = v => String(v).padStart(2, "0");
+    const days = [];
+    for (let d = 1; d <= new Date(y, mo + 1, 0).getDate(); d++) {
+      const date = `${y}-${pad(mo + 1)}-${pad(d)}`;
+      if (!(m.start && date < m.start) && !(m.end && date > m.end) && isCycleDay(m, date)) days.push(d);
+    }
+    const ranges = [];
+    days.forEach(d => { const r = ranges[ranges.length - 1]; if (r && d === r[1] + 1) r[1] = d; else ranges.push([d, d]); });
+    const text = ranges.map(([a, b]) => a === b ? bnNum(a) : bnNum(a) + "–" + bnNum(b)).join(", ");
+    return `<p style="color:#b43b6b;font-weight:800;">📅 ${now.toLocaleDateString("bn-BD", { month: "long" })} মাসে খেতে হবে: ${text ? text + " তারিখ" : "কোনো দিন নেই"}</p>`;
+  }
+
   function syncNativeReminders() {
     if (!window.AndroidDownloader?.scheduleReminders) return false;
     if (!currentUser || !allMedicines.length) return true;
     const me = currentUser.email.toLowerCase().trim(), mine = x => (x.userEmail || "").toLowerCase().trim() === me;
     const pad = v => String(v).padStart(2, "0"), list = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 35; i++) {
       const d = new Date(); d.setDate(d.getDate() + i);
       const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       allMedicines.filter(mine).forEach(m => {
