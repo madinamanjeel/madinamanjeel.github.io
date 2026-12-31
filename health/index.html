@@ -787,7 +787,7 @@ a{text-decoration:none;color:inherit}
   const $ = id => document.getElementById(id);
 
   let drive = lsGet("hc_drive", null);
-  function getDriveToken() { return (drive && drive.t && drive.e > Date.now() + 30000) ? drive.t : null; }
+  function getDriveToken() { if (!drive || drive.e <= Date.now() + 30000) drive = lsGet("hc_drive", null); return (drive && drive.t && drive.e > Date.now() + 30000) ? drive.t : null; }
   function setDriveToken(t, secs) { drive = { t, e: Date.now() + secs * 1000 }; lsSet("hc_drive", drive); }
   function clearDriveToken() { drive = null; try { localStorage.removeItem("hc_drive"); } catch (e) {} }
 
@@ -1799,12 +1799,17 @@ a{text-decoration:none;color:inherit}
     }
     async function fetchBlob(f) {
       if (V.cache.has(f.id)) return V.cache.get(f.id);
-      const r = await gfetch(`${API}/files/${f.id}?alt=media&supportsAllDrives=true`);
+      // ফাইল একবার নামলে ফোনে থাকবে; ফাইল বদলালে (modifiedTime) আবার নামবে
+      const key = `${location.origin}/__rc/${f.id}?v=${encodeURIComponent(f.modifiedTime || "")}`;
+      const store = await caches.open("rcfiles").catch(() => null);
+      const hit = store && await store.match(key);
+      const r = hit || await gfetch(`${API}/files/${f.id}?alt=media&supportsAllDrives=true`);
       if (!r.ok) {
         const e = new Error("http");
         e.status = r.status;
         throw e;
       }
+      if (!hit && store) await store.put(key, r.clone()).catch(() => {});
       const b = await r.blob();
       V.cache.set(f.id, b);
       if (V.cache.size > 6) V.cache.delete(V.cache.keys().next().value);
@@ -2104,6 +2109,7 @@ a{text-decoration:none;color:inherit}
     ["hc_signed", "hc_email", "hc_drive", LS_USER, LS_CACHE, LS_TREE].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     clearDriveToken();
     sessionStarted = false;
+    caches.delete("rcfiles").catch(() => {});
     signOut(auth).catch(() => {}).finally(() => requestToken("select_account"));
   };
 
@@ -2208,18 +2214,6 @@ a{text-decoration:none;color:inherit}
     viewingEmail = loggedEmail;
     sessionStarted = true;
 
-    // Drive টোকেন নবায়নের জন্য রিডাইরেক্টের পর আগের ভিউ ফিরিয়ে আনা
-    let resumeOpen = false;
-    if (!resumeChecked) {
-      resumeChecked = true;
-      const rs = takeResume();
-      if (rs && getDriveToken()) {
-        if (rs.acting && loggedEmail === ADMIN_EMAIL) actingEmail = rs.acting;
-        if (rs.viewing) viewingEmail = rs.viewing;
-        resumeOpen = true;
-      }
-    }
-
     if (window.AndroidDownloader && window.AndroidDownloader.registerUserEmail) {
       window.AndroidDownloader.registerUserEmail(loggedEmail);
       const st = $("notificationStatus");
@@ -2244,7 +2238,17 @@ a{text-decoration:none;color:inherit}
     }
     if (!user._stub) loadDataFromFirebase();
     startProfileWatchdog();
-    if (resumeOpen) setTimeout(() => window.openRecords(), 0);
+    setTimeout(tryResume, 0);
+  }
+
+  function tryResume() {
+    if (!sessionStarted || !currentUser || !getDriveToken()) return;
+    const rs = takeResume();
+    if (!rs) return;
+    if (rs.acting && currentUser.email.toLowerCase().trim() === ADMIN_EMAIL) actingEmail = rs.acting;
+    if (rs.viewing) viewingEmail = rs.viewing;
+    updateUserHeaderCard(); updateTargetAccountNote(); updateAgeLine(); renderAll();
+    setTimeout(() => window.openRecords(), 100);
   }
 
   const cachedUser = lsGet(LS_USER, null);
@@ -2258,6 +2262,7 @@ a{text-decoration:none;color:inherit}
   let authResult = readAuthResult();
   if (authResult && authResult.token) {
     setDriveToken(authResult.token, authResult.expires);
+    setTimeout(tryResume, 0);
     ssDel("hc_silent");
     ssDel("hc_silent_failed");
     ssDel("hc_reauth_n");
@@ -3138,13 +3143,45 @@ a{text-decoration:none;color:inherit}
   };
 
   function renderHistory() {
+    const iso = todayDate(), all = getActiveHistory(), groups = new Map();
+    const day = d => d ? new Date(d + "T00:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : "";
+    getActiveMedicines().forEach(m => groups.set(m.id, { m, h: [] }));
+    all.forEach(h => {
+      if (!groups.has(h.medId)) groups.set(h.medId, { m: { name: h.medName || "মুছে ফেলা ওষুধ", dose: h.medDose || "", deleted: true }, h: [] });
+      groups.get(h.medId).h.push(h);
+    });
+    const cards = [...groups.values()].map(({ m, h }) => {
+      const dates = h.map(x => x.date).filter(Boolean).sort();
+      const from = m.start || dates[0] || (m.createdAt || "").slice(0, 10);
+      const running = !m.deleted && (!m.end || m.end >= iso);
+      const to = running ? iso : (m.end && !m.deleted ? m.end : dates[dates.length - 1] || from);
+      const days = from && from <= to ? Math.round((new Date(to) - new Date(from)) / 86400000) + 1 : 0;
+      const taken = h.filter(x => x.status === "taken").length, skipped = h.filter(x => x.status === "skipped").length;
+      const rate = taken + skipped ? Math.round(taken * 100 / (taken + skipped)) : null;
+      const html = `<div class="med-row">
+        <div class="med-row-top"><div><h4>${safeText(m.name)}</h4>
+          <p>${[m.dose && "ডোজ: " + safeText(m.dose), m.pattern && "সকাল+দুপুর+রাত: " + bnNum(safeText(m.pattern))].filter(Boolean).join(" · ")}</p></div>
+          <span style="font-size:11px;font-weight:700;color:${running ? "#159968" : "#82979b"}">${running ? "চলছে" : "বন্ধ"}</span></div>
+        <p style="margin-top:6px;">${from ? day(from) + " থেকে " + (running ? "আজ পর্যন্ত" : day(to) + " পর্যন্ত") : "শুরুর তারিখ নেই"}${days ? " · মোট " + bnNum(days) + " দিন" : ""}</p>
+        <p style="margin-top:4px;">খেয়েছেন ${bnNum(taken)} বার · বাদ দিয়েছেন ${bnNum(skipped)} বার${rate === null ? "" : " · নিয়মিততা " + bnNum(rate) + "%"}</p>
+      </div>`;
+      return { running, from: from || "", html };
+    }).sort((a, b) => b.from.localeCompare(a.from));
+    if (!cards.length) return '<div class="empty">এখনো কোনো ওষুধের তথ্য নেই।</div>';
+    const section = (title, list) => list.length
+      ? `<div style="font-size:13px;font-weight:800;color:var(--primary);margin:16px 0 6px;">${title} (${bnNum(list.length)}টি)</div>` + list.map(c => c.html).join("") : "";
+    return section("এখন যেসব ওষুধ চলছে", cards.filter(c => c.running)) + section("আগে যেসব ওষুধ খাওয়া হতো", cards.filter(c => !c.running)) +
+      `<details style="margin-top:16px;"><summary style="font-weight:700;color:var(--primary);">গত ৩০ দিনের প্রতিটি রেকর্ড</summary>${renderRecentHistory()}</details>`;
+  }
+
+  function renderRecentHistory() {
     const limit = new Date();
     limit.setDate(limit.getDate() - 29);
     const minDate = `${limit.getFullYear()}-${String(limit.getMonth() + 1).padStart(2, "0")}-${String(limit.getDate()).padStart(2, "0")}`;
 
     const records = getActiveHistory().filter(h => h.date >= minDate);
     records.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-    if (!records.length) return '<div class="empty">No history available for the last 30 days.</div>';
+    if (!records.length) return '<div class="empty">গত ৩০ দিনের কোনো রেকর্ড নেই।</div>';
 
     const canEdit = currentUser && canModifyTarget(currentUser.email, viewingEmail);
     const medMap = new Map(allMedicines.map(x => [x.id, x]));
@@ -3278,6 +3315,22 @@ a{text-decoration:none;color:inherit}
 
   // অ্যাপ বন্ধ থাকলেও বাজার জন্য আগামী ৭ দিনের অ্যালার্ম অ্যাপকে দিয়ে রাখা
   let lastReminderJson = "";
+  const bnNum = v => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  const MEAL_BN = { "After meal": "খাবারের পরে", "Before meal": "খাবারের আগে" };
+  // এই সময়ে কয়টি: ডোজ প্যাটার্ন (সকাল+দুপুর+রাত) থেকে
+  function qtyText(m, hm) {
+    const i = ALL_PATTERN_TIMES.indexOf(hm);
+    const n = i < 0 || !m.pattern ? 0 : patternParts(m.pattern)[i];
+    return n ? (n === 0.5 ? "½" : n === 1.5 ? "১½" : bnNum(n)) + "টি" : "";
+  }
+  function reminderText(m, hm) {
+    const q = qtyText(m, hm);
+    return {
+      title: `ওষধ: ${m.name}${q ? " — " + q : ""}`,
+      body: [`ডোজ: ${m.dose || "উল্লেখ নেই"}`, `পরিমাণ: ${q || "উল্লেখ নেই"}`, MEAL_BN[m.meal] || m.meal || "খাবারের পরে", `সময়: ${bnNum(hm)}`].join(" · ")
+    };
+  }
+
   function syncNativeReminders() {
     if (!window.AndroidDownloader?.scheduleReminders) return false;
     if (!currentUser || !allMedicines.length) return true;
@@ -3291,8 +3344,8 @@ a{text-decoration:none;color:inherit}
         (m.times || []).forEach(hm => {
           const at = new Date(`${date}T${hm}:00`).getTime();
           if (!(at > Date.now()) || allHistory.some(h => mine(h) && h.medId === m.id && h.time === hm && h.date === date)) return;
-          list.push({ id: `${m.id}_${date}_${hm}`, at, title: `ওষধ খাওয়ার সময় হয়েছে: ${m.name}`,
-            body: `ডোজ: ${m.dose || 'নির্ধারিত পরিমাণ'} (${m.meal || 'After meal'}) · সময়: ${hm}` });
+          list.push({ id: `${m.id}_${date}_${hm}`, at, ...reminderText(m, hm),
+            med: m.name, dose: m.dose || "", qty: qtyText(m, hm), meal: MEAL_BN[m.meal] || m.meal || "" });
         });
       });
     }
@@ -3321,16 +3374,50 @@ a{text-decoration:none;color:inherit}
         const isTaken = userHist.some(h => h.medId === m.id && h.time === hm && h.date === dateStr);
         if (!localStorage.getItem(notifyKey) && !isTaken) {
           localStorage.setItem(notifyKey, "1");
-          sendNativeOrBrowserNotification(
-            `ওষধ খাওয়ার সময় হয়েছে: ${m.name}`,
-            `ডোজ: ${m.dose || 'নির্ধারিত পরিমাণ'} (${m.meal || 'After meal'}) · সময়: ${hm}`
-          );
+          const r = reminderText(m, hm);
+          sendNativeOrBrowserNotification(r.title, r.body);
         }
       }
     });
   }
 
   setInterval(checkAndTriggerUserNotifications, 30000);
+
+  // অ্যাপের অদৃশ্য পেইজ মেয়াদ শেষের আগেই Google সেশন নবায়ন করে রাখে
+  if (navigator.userAgent.includes("MadinaManjeelApp/bg")) {
+    const renew = () => {
+      if (!lsGet("hc_signed", false)) return;
+      const d = lsGet("hc_drive", null);
+      if (d && d.e - Date.now() > 15 * 60000) return;
+      if (Date.now() - lsGet("hc_bg_try", 0) < 10 * 60000) return;
+      lsSet("hc_bg_try", Date.now());
+      requestToken("none");
+    };
+    setTimeout(renew, 8000);
+    setInterval(renew, 60000);
+  }
+
+  // প্রোফাইল দেরিতে এলেও All Medical Records বোতাম নিজে থেকেই আসবে
+  const profileRetry = {};
+  setInterval(() => {
+    if (!currentUser || currentUser._stub || !viewingEmail || document.hidden) return;
+    const f = getFolders(viewingEmail);
+    if (!(f.prescriptions || f.reports) && (profileRetry[viewingEmail] = (profileRetry[viewingEmail] || 0) + 1) <= 8) ensureProfile(viewingEmail);
+    else updateRecordsBar();
+  }, 2000);
+
+  // ফোনের ব্যাক বোতাম: এক ধাপ পেছনে; মূল পেইজে থাকলে false
+  window.appBack = function () {
+    if (Rec.isOpen()) { history.back(); return true; }
+    const open = [...document.querySelectorAll(".modal-overlay")].reverse().find(e => getComputedStyle(e).display !== "none");
+    if (open) { open.style.display = "none"; return true; }
+    if (editingId) { editingId = null; clearMedForm(); $("formTitleText").textContent = "Add New Medicine"; return true; }
+    const first = document.querySelector(".med-tab");
+    if (first && !first.classList.contains("active")) { first.click(); return true; }
+    if (actingEmail && viewingEmail && viewingEmail !== actingEmail) { window.selectFamilyAccount(actingEmail); return true; }
+    if (window.scrollY > 300) { window.scrollTo({ top: 0, behavior: "smooth" }); return true; }
+    return false;
+  };
 
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && currentUser && sessionStarted && !currentUser._stub) loadDataFromFirebase();
