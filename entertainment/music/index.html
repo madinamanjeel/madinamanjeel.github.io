@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><title>(TV) Music Player</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--a:#ff3d81;--b:#7c5cff;--bg:#0d0b1f;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--m:#b9b0e0}
@@ -28,7 +29,8 @@ input[type=range]{width:100%;accent-color:var(--a);height:28px;outline:0;border-
 .c .on{color:var(--a)}
 .t.f,.c button.f,input[type=range].f{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px rgba(255,61,129,.45),0 0 30px rgba(124,92,255,.8);transform:scale(1.04);z-index:2;position:relative}
 .t.f{transform:scale(1.02)}
-@media (min-width:900px){
+</style>
+<style id="tvcss" media="(min-width:900px)">
  body{height:100vh;overflow:hidden}
  .w{max-width:none;height:100vh;padding:4vh 4vw;display:grid;grid-template-columns:42% 1fr;gap:3vw}
  .left{display:flex;flex-direction:column;justify-content:center;gap:3vh}
@@ -42,30 +44,111 @@ input[type=range]{width:100%;accent-color:var(--a);height:28px;outline:0;border-
  .c .p{width:clamp(68px,6.5vw,104px);height:clamp(68px,6.5vw,104px)}
  .list{height:92vh;overflow-y:auto;padding:12px 14px 12px 6px;scrollbar-width:none}
  .t{padding:1.2vh 1.2vw;gap:1.4vw}.t img{width:11vw;height:6.2vw}.t p{font-size:clamp(16px,1.7vw,28px)}.t em{font-size:clamp(14px,1.3vw,22px);width:2.4vw}
-}
-</style></head><body tabindex="-1" autofocus>
+</style>
+<style>
+/* ===== অ্যান্টিক ক্যাসেট থিম (টিভি + মোবাইল): শুধু রং ও সাজ, টিভির মাপ অপরিবর্তিত ===== */
+:root{--a:#e2702a;--b:#a8322a;--bg:#1b0e07;--card:rgba(234,217,176,.09);--line:rgba(196,154,74,.4);--m:#cdb483;--paper:#ead9b0;--ink:#2e1c0e;--brass:#c49a4a}
+html.m body,html.m dialog{font-family:'Tiro Bangla',Georgia,serif}
+body{color:#f4e6bf;
+ background:radial-gradient(ellipse at top,rgba(255,180,90,.2),transparent 60%),repeating-linear-gradient(90deg,#2a170d 0 78px,#1f1009 78px 80px,#321c0f 80px 158px,#1f1009 158px 160px) fixed}
+.now{background:linear-gradient(#4a3424,#24170f);border-color:var(--brass);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.5)}
+.now img{border:5px solid #15100c;box-shadow:0 0 0 3px var(--brass),0 0 26px rgba(226,112,42,.45);filter:sepia(.3)}
+.now b{color:#f8e7b8}
+.t{background:linear-gradient(rgba(74,52,36,.92),rgba(36,23,15,.92))}
+.t.cur{border-color:var(--a);background:linear-gradient(#7a3a1c,#4a2012)}
+.t img{filter:sepia(.3);border-radius:4px}
+html.m .bar{background:rgba(32,19,11,.97);border-top:3px double var(--brass)}
+@media (max-width:899px){.bar{background:rgba(32,19,11,.97);border-top:3px double var(--brass)}}
+.tm{color:#ffc46b}
+html.m .tm{font-family:ui-monospace,monospace}
+.c button{background:linear-gradient(#efe2bd,#b89c66);border-color:#6b4a24;color:#2e1c0e;box-shadow:0 4px 0 #3a2412}
+.c .p{background:linear-gradient(135deg,#e2702a,#a8322a);color:#fff3d6}
+.c .on{color:#fff3d6;background:linear-gradient(#b4532a,#7a2a1c)}
+.t.f,.c button.f,input[type=range].f{outline-color:#ffe3a3;box-shadow:0 0 0 8px rgba(226,112,42,.55),0 0 30px rgba(255,196,107,.8)}
+
+/* ===== নিচের সব শুধু মোবাইলের জন্য ===== */
+#hd,#shelf,.reel{display:none}
+html.m #hd{display:flex;position:sticky;top:0;z-index:3;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(#54311a,#32190c);border-bottom:3px double var(--brass)}
+#hd h1{flex:1;margin:0;font-size:1.3rem;font-weight:400;color:#f3d998;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:40px;height:40px;flex:none;border-radius:50%;border:2px solid var(--brass);background:#2a170d;color:#f3d998;font-size:1.3rem;line-height:1;display:grid;place-items:center;cursor:pointer}
+html.m #shelf{display:flex;gap:10px;overflow-x:auto;padding:5px 3px 12px;margin-bottom:12px;border-bottom:10px solid #6b4122}
+.tape{flex:0 0 132px;padding:7px 7px 6px;border:1px solid #0d0805;border-radius:8px;background:linear-gradient(#3c2b20,#1d130c);color:var(--ink);font:inherit;cursor:pointer}
+.tape span{display:block;height:44px;padding:3px 4px;overflow:hidden;font-size:.82rem;line-height:1.35;border-radius:4px;background:linear-gradient(var(--paper) 72%,#e2702a 72% 84%,#a8322a 84%)}
+.tape i{display:block;height:12px;margin:5px 14px 0;border-radius:8px;background:radial-gradient(circle at 8px 6px,#eee 3px,transparent 4px),radial-gradient(circle at calc(100% - 8px) 6px,#eee 3px,transparent 4px),#0d0805}
+.tape[aria-pressed=true]{border-color:#ffd98a;box-shadow:0 0 0 2px #e2702a;translate:0 -3px}
+html.m .now{display:grid;grid-template-columns:1fr auto 1fr;justify-items:center;gap:12px 8px;border-radius:14px}
+html.m .now>div{grid-column:1/-1;grid-row:1;width:100%;padding:8px 10px 16px;text-align:center;border-radius:6px;background:linear-gradient(var(--paper) 80%,#e2702a 80% 90%,#a8322a 90%)}
+html.m .now b{color:var(--ink);font-size:17px}html.m .now span{color:#6b4a24}
+html.m .now img{grid-column:2;grid-row:2;width:112px;height:70px;border-radius:6px;animation:none}
+html.m .reel{display:block;grid-row:2;align-self:center;width:58px;height:58px;border-radius:50%;border:7px solid #0d0805;background:radial-gradient(circle,#24170f 8px,transparent 9px),repeating-conic-gradient(#e9dcb8 0 22deg,#5b4636 22deg 60deg);box-shadow:0 0 0 2px var(--brass);animation:s 3s linear infinite;animation-play-state:paused}
+.reel.l{grid-column:1}.reel.r{grid-column:3}
+html.m .on .reel{animation-play-state:running}
+.note{text-align:center;padding:30px 10px;line-height:1.7}
+dialog{width:min(92vw,420px);max-height:85vh;padding:24px 20px;border:3px solid var(--brass);border-radius:14px;outline:1px solid var(--brass);outline-offset:-9px;background:radial-gradient(ellipse at center,#f4e6bf,#d9c08a);color:var(--ink)}
+dialog::backdrop{background:rgba(10,5,0,.7)}
+dialog h2{margin:0 0 12px;padding-bottom:8px;text-align:center;font-weight:400;font-size:1.2rem;color:#5a1f17;border-bottom:3px double #8a6a35}
+dialog label{display:block;margin:10px 0}
+dialog input{width:100%;padding:8px;font:inherit;border:1px solid #8a6a35;border-radius:6px;background:#f6ebcb;color:var(--ink)}
+.btn{padding:9px 18px;margin:4px 2px;font:inherit;border:1px solid var(--brass);border-radius:20px;background:#5a1f17;color:#f6e2a8;cursor:pointer}
+.acts{text-align:center;margin-top:12px}
+.row{display:flex;align-items:center;gap:6px;margin:6px 0;padding-bottom:6px;border-bottom:1px dashed #8a6a35}
+.row span{flex:1;overflow-wrap:anywhere}
+.row button{width:36px;height:36px;border-radius:50%;border:1px solid #8a6a35;background:#f6ebcb;color:var(--ink)}
+.row button:disabled{opacity:.35}
+html.m dialog :focus-visible{outline:2px solid #a8322a;outline-offset:2px}
+</style>
+<script>
+/* টিভি না মোবাইল: টিভি হলে আগের মতোই থাকবে */
+const Q=new URLSearchParams(location.search),UA=navigator.userAgent;
+const mob=Q.has("mobile")||!Q.has("tv")&&!/TV|BRAVIA|AFT[A-Z]|CrKey|Web0S|Tizen/i.test(UA)&&/Mobi|iPhone|iPad/i.test(UA)&&navigator.maxTouchPoints>0;
+if(mob){document.documentElement.classList.add("m");document.getElementById("tvcss").media="not all"}
+</script></head><body tabindex="-1" autofocus>
 <div id="yt"></div>
+<header id="hd"><h1>আমার ক্যাসেট</h1><button class="ic" id="add" aria-label="নতুন প্লে লিস্ট যোগ করুন">+</button><button class="ic" id="set" aria-label="সেটিং">⚙</button></header>
 <div class="w">
  <div class="left">
-  <div class="now" id="now"><img id="cv" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><b id="ti">লোড হচ্ছে…</b><span id="ct">ট্র্যাক –</span></div></div>
+  <div id="shelf"></div>
+  <div class="now" id="now"><img id="cv" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><b id="ti">লোড হচ্ছে…</b><span id="ct">ট্র্যাক –</span></div><i class="reel l"></i><i class="reel r"></i></div>
   <div class="bar"><div>
    <input type="range" id="sk" tabindex="-1" min="0" max="100" value="0" step="1"><div class="tm"><span id="cu">0:00</span><span id="du">0:00</span></div>
-   <div class="c"><button id="sh" tabindex="-1" title="শাফল">🔀</button><button id="pv" tabindex="-1">⏮</button><button class="p" id="pp" tabindex="-1">▶</button><button id="nx" tabindex="-1">⏭</button><button id="rp" tabindex="-1" title="রিপিট">🔁</button></div>
+   <div class="c"><button id="sh" tabindex="-1" title="শাফল">🔀︎</button><button id="pv" tabindex="-1">⏮︎</button><button class="p" id="pp" tabindex="-1">▶︎</button><button id="nx" tabindex="-1">⏭︎</button><button id="rp" tabindex="-1" title="রিপিট">🔁︎</button></div>
   </div></div>
  </div>
  <div class="list" id="ls"></div>
 </div>
+<dialog id="addD">
+ <h2 id="addT"></h2>
+ <label>নাম<input id="fn"></label>
+ <label>ইউটিউব প্লে লিস্টের লিংক<input id="fl" inputmode="url" placeholder="https://youtube.com/playlist?list=..."></label>
+ <p id="err" role="alert"></p>
+ <div class="acts"><button class="btn" id="save">সেভ করুন</button> <button class="btn" onclick="addD.close()">বাতিল</button></div>
+</dialog>
+<dialog id="setD">
+ <h2>সেটিং</h2>
+ <div id="mng"></div>
+ <p id="who"></p>
+ <div class="acts"><button class="btn" id="acct"></button> <button class="btn" onclick="setD.close()">বন্ধ করুন</button></div>
+</dialog>
+<dialog id="cf">
+ <h2 id="cfT"></h2><p id="cfM"></p>
+ <form method="dialog" class="acts"><button class="btn" value="yes" id="cfY"></button> <button class="btn" value="" id="cfN">বাতিল</button></form>
+</dialog>
 <script>
-const PL="PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i";
+const DEFPL="PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i"; /* শুধু টিভি, যতক্ষণ কোনো প্লে লিস্ট পাওয়া না যায় */
+let data={owner:"",lists:[],active:"",dirty:false};
+try{data={...data,...JSON.parse(localStorage.getItem("music_data"))}}catch(e){}
+const keep=()=>{try{localStorage.setItem("music_data",JSON.stringify(data))}catch(e){}};
+const activePL=()=>(data.lists.find(x=>x.pid===data.active)||data.lists[0]||{}).pid||(mob?"":DEFPL);
+let cur="",ok=false,poll;
 let pl,ids=[],titles={},tick;
 const $=i=>document.getElementById(i),f=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
-window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{height:"200",width:"200",playerVars:{listType:"playlist",list:PL,playsinline:1},events:{onReady:ready,onStateChange:st}})};
-function ready(){try{pl.getIframe().tabIndex=-1}catch(e){}grab();ids=pl.getPlaylist()||[];build();setTimeout(()=>{ids=pl.getPlaylist()||ids;build()},1500);setF("list",0);boot()}
-function build(){if(!ids.length)return;
+window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{height:"200",width:"200",playerVars:{playsinline:1,...((cur=activePL())?{listType:"playlist",list:cur}:{})},events:{onReady:ready,onStateChange:st}})};
+function ready(){ok=true;try{pl.getIframe().tabIndex=-1}catch(e){}grab();ids=pl.getPlaylist()||[];build();setTimeout(()=>{ids=pl.getPlaylist()||ids;build()},1500);setF("list",0);boot();apply()}
+function build(){if(!ids.length||!cur)return;
 $("ls").innerHTML=ids.map((id,i)=>`<div class="t" tabindex="-1" id="t${i}" data-i="${i}"><em>${i+1}</em><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
 document.querySelectorAll(".t").forEach(e=>e.onclick=()=>{setF("list",+e.dataset.i);pl.playVideoAt(+e.dataset.i)});
-ids.forEach((id,i)=>{if(titles[id])return;fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;const e=$("n"+i);if(e)e.textContent=d.title;mark()}).catch(()=>{})});mark();
+ids.forEach((id,i)=>{if(titles[id])return;fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;const e=$("n"+i);if(e&&ids[i]===id)e.textContent=d.title;mark()}).catch(()=>{})});mark();
 if(zone==="list")setF("list",ti)}
 function mark(){const i=pl.getPlaylistIndex();ids.forEach((id,k)=>{const e=$("t"+k);if(e)e.classList.toggle("cur",k===i)});
 if(i>=0&&ids[i]){$("cv").src="https://i.ytimg.com/vi/"+ids[i]+"/mqdefault.jpg";$("ti").textContent=titles[ids[i]]||pl.getVideoData().title||"…";$("ct").textContent="ট্র্যাক "+(i+1)+" / "+ids.length;ms(ids[i])}}
@@ -75,8 +158,8 @@ const m=navigator.mediaSession;
 m.setActionHandler("play",()=>pl.playVideo());m.setActionHandler("pause",()=>pl.pauseVideo());
 m.setActionHandler("nexttrack",()=>pl.nextVideo());m.setActionHandler("previoustrack",()=>pl.previousVideo());
 m.setActionHandler("seekto",d=>pl.seekTo(d.seekTime,true));}catch(e){}}
-function st(e){grab();const pn=e.data===1;$("pp").textContent=pn?"⏸":"▶";$("now").classList.toggle("on",pn);
-if(e.data===1||e.data===5){if(!ids.length){ids=pl.getPlaylist()||[];build()}mark();clearInterval(tick);tick=setInterval(()=>{const d=pl.getDuration(),c=pl.getCurrentTime();if(d&&!seeking){$("sk").value=c/d*100;$("cu").textContent=f(c);$("du").textContent=f(d)}},500)}
+function st(e){grab();const pn=e.data===1;$("pp").textContent=pn?"⏸\ufe0e":"▶\ufe0e";$("now").classList.toggle("on",pn);
+if(e.data===1||e.data===5){if(!ids.length&&cur){ids=pl.getPlaylist()||[];build()}mark();clearInterval(tick);tick=setInterval(()=>{const d=pl.getDuration(),c=pl.getCurrentTime();if(d&&!seeking){$("sk").value=c/d*100;$("cu").textContent=f(c);$("du").textContent=f(d)}},500)}
 if(e.data===2)clearInterval(tick)}
 let seeking=false,shf=false,rep=false;
 $("pp").onclick=()=>pl.getPlayerState()===1?pl.pauseVideo():pl.playVideo();
@@ -85,9 +168,10 @@ $("sk").oninput=e=>{seeking=true;clearTimeout(window._sk);const v=e.target.value
 $("sh").onclick=e=>{shf=!shf;pl.setShuffle(shf);e.currentTarget.classList.toggle("on",shf)};
 $("rp").onclick=e=>{rep=!rep;pl.setLoop(rep);e.currentTarget.classList.toggle("on",rep)};
 const row=["sh","pv","pp","nx","rp"].map($);
-const wide=()=>innerWidth>=900;
+const wide=()=>!mob&&innerWidth>=900;
 let zone="list",ci=3,ti=0,fe=null;
 function setF(z,i){
+ if(mob)return;
  if(fe)fe.classList.remove("f");
  zone=z;
  if(z==="list"){const t=document.querySelectorAll(".t");if(!t.length){fe=null;return}ti=Math.max(0,Math.min(t.length-1,i));fe=t[ti];fe.scrollIntoView({block:"nearest"})}
@@ -102,7 +186,7 @@ function act(i){
 function seekBy(d){const c=pl.getCurrentTime(),t=pl.getDuration();if(t)pl.seekTo(Math.max(0,Math.min(t,c+d)),true)}
 const kc={19:"ArrowUp",20:"ArrowDown",21:"ArrowLeft",22:"ArrowRight",23:"Enter",13:"Enter",32:" "};
 function onKey(e){
- if(e.__d)return;e.__d=1;
+ if(mob||e.__d)return;e.__d=1;
  const k=e.key&&e.key!=="Unidentified"?e.key:kc[e.keyCode];
  const mk={MediaPlayPause:()=>$("pp").click(),MediaPlay:()=>pl.playVideo(),MediaPause:()=>pl.pauseVideo(),MediaTrackNext:()=>pl.nextVideo(),MediaTrackPrevious:()=>pl.previousVideo(),MediaStop:()=>pl.pauseVideo()};
  if(mk[k]&&pl){e.preventDefault();return mk[k]()}
@@ -132,6 +216,7 @@ function onKey(e){
 window.addEventListener("keydown",onKey,true);
 document.addEventListener("keydown",onKey,true);
 function boot(){
+ if(mob)return;
  let n=0;
  const t=setInterval(()=>{
   n++;
@@ -140,6 +225,7 @@ function boot(){
   if(n>40)clearInterval(t)
  },250)}
 function grab(){
+ if(mob)return;
  if(fe&&fe.isConnected){if(document.activeElement!==fe){try{fe.focus({preventScroll:true})}catch(x){}}return}
  const a=document.activeElement;if(a&&a!==document.body){try{a.blur()}catch(x){}}
  try{window.focus();document.body.focus({preventScroll:true})}catch(x){}}
@@ -149,4 +235,142 @@ document.addEventListener("focusin",e=>{if(fe&&fe.isConnected&&e.target!==fe){tr
 window.addEventListener("load",()=>{try{window.focus();document.body.focus({preventScroll:true})}catch(x){}});
 document.addEventListener("click",()=>{try{window.focus()}catch(x){}},true);
 document.addEventListener("pointerdown",()=>{try{window.focus()}catch(x){}},true);
+
+/* ===== প্লে লিস্ট বদলানো (টিভি ও মোবাইল) ===== */
+const idle='লোড হচ্ছে…';
+function clearUI(msg){
+ clearInterval(tick);ids=[];ti=0;if(fe&&zone==="list"){fe=null}
+ $("ls").innerHTML="";$("ti").textContent=msg;$("ct").textContent="ট্র্যাক –";$("cv").src="data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+ $("sk").value=0;$("cu").textContent=$("du").textContent="0:00";$("pp").textContent="▶\ufe0e";$("now").classList.remove("on")}
+function apply(play){
+ shelf();
+ const p=activePL();
+ if(!ok)return;
+ if(p===cur){if(!p)clearUI("+ চেপে প্লে লিস্ট যোগ করুন");else if(play&&pl.getPlayerState()!==1)pl.playVideo();return}
+ const go=play||pl.getPlayerState()===1;
+ cur=p;clearInterval(poll);
+ const old=String(pl.getPlaylist()||[]);
+ clearUI(p?idle:"+ চেপে প্লে লিস্ট যোগ করুন");
+ shf=rep=false;$("sh").classList.remove("on");$("rp").classList.remove("on");
+ if(!p){pl.stopVideo();return}
+ pl[go?"loadPlaylist":"cuePlaylist"]({listType:"playlist",list:p});
+ let n=0;
+ poll=setInterval(()=>{
+  const now=pl.getPlaylist()||[];
+  if(now.length&&String(now)!==old){clearInterval(poll);ids=now;build();if(!mob&&zone==="list")setF("list",0)}
+  else if(++n>30){clearInterval(poll);$("ti").textContent="প্লে লিস্টটি খোলা যায়নি (Public বা Unlisted কিনা দেখুন)"}
+ },400)}
+
+/* ===== ক্লাউড থেকে আসা তথ্য ===== */
+let user=null;
+function save(){
+ data.dirty=true;keep();
+ if(user&&window.cloudSave){
+  window.cloudSave({lists:data.lists,active:data.active}).then(()=>{data.dirty=false;keep()})
+  .catch(e=>{if(mob)popup("অনলাইনে সেভ হয়নি","এই ফোনে রাখা হয়েছে, কিন্তু টিভিতে যাবে না। ("+(e.code||e.message)+")")})}}
+window.setUser=u=>{
+ user=u;
+ if(u&&data.owner&&data.owner!==u.uid)data={owner:u.uid,lists:[],active:"",dirty:false};
+ keep();refresh()};
+let first=true;
+window.gotCloud=d=>{
+ if(!user)return;
+ const guest=!data.owner&&data.lists.length;
+ data.owner=user.uid;
+ if(guest){ /* লগিনের আগে যোগ করা প্লে লিস্টগুলো অ্যাকাউন্টে মিশে যাবে */
+  const c=d?.lists||[];
+  data.lists=[...c,...data.lists.filter(x=>!c.some(y=>y.pid===x.pid))];data.active=data.active||d?.active||"";save()}
+ else if(first&&data.dirty)save();
+ else{data.lists=d?.lists||[];data.active=d?.active||"";data.dirty=false;keep()}
+ first=false;refresh()};
+function refresh(){if($("setD").open)manage();apply()}
+
+/* ===== মোবাইল: তাক, যোগ, সেটিং, ব্যাক বাটন ===== */
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function shelf(){
+ if(!mob)return;
+ if(!data.lists.length)return $("shelf").replaceChildren(el("div","note","এখনো কোনো ক্যাসেট নেই। উপরের + চেপে ইউটিউব প্লে লিস্ট যোগ করুন, অথবা ⚙ থেকে সংযোগ করুন।"));
+ const a=activePL();
+ $("shelf").replaceChildren(...data.lists.map(x=>{
+  const b=el("button","tape");b.append(el("span","",x.name),el("i"));b.setAttribute("aria-pressed",x.pid===a);
+  b.onclick=()=>{if(data.active!==x.pid){data.active=x.pid;save()}apply(true)};return b}))}
+
+/* খোলা প্রতিটি পপআপের একটা করে history এন্ট্রি, তাই ব্যাক চাপলে আগের ধাপে যায় */
+const L=[];let pushed=0;
+function show(d){d.showModal();L.push(d);history.pushState({d:++pushed},"")}
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>{
+ if(d.open||L[L.length-1]!==d)return;
+ L.pop();if(pushed>L.length){pushed=L.length;history.back()}}));
+addEventListener("popstate",e=>{const n=e.state?.d||0;pushed=n;while(L.length>n)L.pop().close()});
+function popup(title,msg,yes){
+ const c=$("cf");if(c.open)return Promise.resolve(false);
+ $("cfT").textContent=title;$("cfM").textContent=msg;$("cfY").textContent=yes||"ঠিক আছে";$("cfN").hidden=!yes;c.returnValue="";show(c);
+ return new Promise(r=>c.addEventListener("close",()=>r(c.returnValue==="yes"),{once:true}))}
+
+let editing=null;
+function openForm(x){
+ editing=x;$("addT").textContent=x?"এডিট করুন":"নতুন প্লে লিস্ট";
+ $("fn").value=x?x.name:"";$("fl").value=x?"https://youtube.com/playlist?list="+x.pid:"";$("err").textContent="";show($("addD"))}
+$("add").onclick=()=>openForm(null);
+$("save").onclick=()=>{
+ const name=$("fn").value.trim(),v=$("fl").value.trim();
+ const pid=(v.match(/[?&]list=([\w-]+)/)||v.match(/^((?:PL|OL|UU|FL|RD)[\w-]{10,})$/)||[])[1];
+ if(!name||!pid)return void($("err").textContent="নাম ও প্লে লিস্টের সঠিক লিংক দিন (লিংকে list= থাকতে হবে)।");
+ if(data.lists.some(x=>x.pid===pid&&x!==editing))return void($("err").textContent="এটি আগেই যোগ করা আছে।");
+ if(editing){const i=data.lists.indexOf(data.lists.find(x=>x.pid===editing.pid));if(data.active===editing.pid)data.active=pid;if(i>=0)data.lists[i]={name,pid};else data.lists.push({name,pid})}
+ else{data.lists.push({name,pid});data.active=pid}
+ $("addD").close();save();refresh()};
+function manage(){
+ $("mng").replaceChildren(...data.lists.map((x,i)=>{
+  const r=el("div","row");r.append(el("span","",x.name));
+  const btn=(t,label,fn,off)=>{const b=el("button","",t);b.setAttribute("aria-label",label);b.disabled=off;b.onclick=fn;r.append(b)};
+  const move=j=>()=>{const a=data.lists;[a[i],a[j]]=[a[j],a[i]];save();refresh()};
+  btn("↑","উপরে নিন",move(i-1),!i);btn("↓","নিচে নিন",move(i+1),i===data.lists.length-1);
+  btn("✎","এডিট করুন",()=>openForm(x));
+  btn("🗑","মুছুন",async()=>{
+   if(!await popup("সরাবেন?",`“${x.name}” আপনার তালিকা থেকে সরে যাবে। ইউটিউবে কিছু মুছবে না।`,"সরান"))return;
+   data.lists=data.lists.filter(y=>y.pid!==x.pid);save();refresh()});
+  return r}));
+ if(!data.lists.length)$("mng").append(el("p","note","কোনো প্লে লিস্ট নেই।"));
+ $("who").textContent=user?user.email:"টিভিতে একই প্লে লিস্ট পেতে Google দিয়ে সংযোগ করুন।";
+ $("acct").textContent=user?"অ্যাকাউন্ট বদলান":"সংযোগ করুন"}
+$("set").onclick=()=>{manage();show($("setD"))};
+
+/* ===== Google লগিন (লাইব্রেরি পেজের মতো) ===== */
+const CLIENT_ID="982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
+function login(){
+ const st=String(crypto.getRandomValues(new Uint32Array(2)).join(""));
+ try{sessionStorage.setItem("music_state",st)}catch(e){}
+ const to="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CLIENT_ID,redirect_uri:location.origin+location.pathname,response_type:"token",scope:"https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",state:st,prompt:"select_account"});
+ const go=()=>location.replace(to);
+ if(pushed){addEventListener("popstate",go,{once:true});history.go(-pushed)}else go()}
+$("acct").onclick=login;
+(()=>{
+ const h=new URLSearchParams(location.hash.slice(1));
+ try{if(h.get("access_token")&&h.get("state")===sessionStorage.getItem("music_state"))window.freshToken=h.get("access_token")}catch(e){}
+ history.replaceState({d:0},"",location.pathname+location.search);
+ if(Q.has("login")){history.replaceState({d:0},"",location.pathname);login()}
+ shelf();if(!activePL())$("ti").textContent="+ চেপে প্লে লিস্ট যোগ করুন";
+})();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,indexedDBLocalPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,setDoc} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
+const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}),db=getFirestore(app);
+let ref=null,stop=null;
+window.cloudSave=d=>setDoc(ref,d);
+await auth.authStateReady();
+let t=window.freshToken;
+try{const k=JSON.parse(localStorage.getItem("hc_drive"));if(!t&&!auth.currentUser&&k&&k.e>Date.now())t=k.t}catch(e){}
+if(t)try{await signInWithCredential(auth,GoogleAuthProvider.credential(null,t))}catch(e){console.warn(e)}
+onAuthStateChanged(auth,u=>{
+ if(stop){stop();stop=null}
+ ref=u?doc(db,"music",u.uid):null;
+ window.setUser(u?{uid:u.uid,email:u.email}:null);
+ if(u)stop=onSnapshot(ref,{includeMetadataChanges:true},s=>{
+  if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+  window.gotCloud(s.exists()?s.data():null)},e=>console.warn(e));
+});
 </script></body></html>
