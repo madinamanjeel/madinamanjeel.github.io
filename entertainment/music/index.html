@@ -108,7 +108,7 @@ if(mob){document.documentElement.classList.add("m");document.getElementById("tvc
 <div class="w">
  <div class="left">
   <div id="shelf"></div>
-  <div class="now" id="now"><img id="cv" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><b id="ti">লোড হচ্ছে…</b><span id="ct">ট্র্যাক –</span></div><i class="reel l"></i><i class="reel r"></i></div>
+  <div class="now" id="now"><img id="cv" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%2324170f'/%3E%3C/svg%3E"><div><b id="ti">লোড হচ্ছে…</b><span id="ct">ট্র্যাক –</span></div><i class="reel l"></i><i class="reel r"></i></div>
   <div class="bar"><div>
    <input type="range" id="sk" tabindex="-1" min="0" max="100" value="0" step="1"><div class="tm"><span id="cu">0:00</span><span id="du">0:00</span></div>
    <div class="c"><button id="sh" tabindex="-1" title="শাফল">🔀︎</button><button id="pv" tabindex="-1">⏮︎</button><button class="p" id="pp" tabindex="-1">▶︎</button><button id="nx" tabindex="-1">⏭︎</button><button id="rp" tabindex="-1" title="রিপিট">🔁︎</button></div>
@@ -139,6 +139,25 @@ try{data={...data,...JSON.parse(localStorage.getItem("music_data"))}}catch(e){}
 const keep=()=>{try{localStorage.setItem("music_data",JSON.stringify(data))}catch(e){}};
 const activePL=()=>(data.lists.find(x=>x.pid===data.active)||data.lists[0]||{}).pid||"";
 const noPL=()=>mob?"+ চেপে নতুন প্লে লিস্ট যোগ করুন":"কোনো প্লে লিস্ট নেই। মোবাইল থেকে নতুন প্লে লিস্ট যোগ করুন (একই Google অ্যাকাউন্টে)";
+/* থাম্বনেল মনে রাখা: প্রতি প্লে লিস্টের শেষ ছবি ও নাম ফোনে/টিভিতে জমা থাকে */
+const BLANK="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%2324170f'/%3E%3C/svg%3E";
+let thumbs={},want="";
+try{thumbs=JSON.parse(localStorage.getItem("music_thumbs"))||{}}catch(e){}
+const keepT=()=>{try{localStorage.setItem("music_thumbs",JSON.stringify(thumbs))}catch(e){}};
+function cover(pid,id,title){
+ const old=thumbs[pid],url="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg",key=pid+"/"+id;
+ if(old&&old.id===id){if(title&&old.title!==title){old.title=title;keepT()}if(want!==key)$("cv").src=old.img}
+ if(want===key)return;want=key;
+ const im=new Image();
+ im.onload=()=>{if(want!==key)return;
+  const put=img=>{thumbs[pid]={id,title:titles[id]||title||(thumbs[pid]?.id===id?thumbs[pid].title:""),img};keepT();if(want===key)$("cv").src=img};
+  fetch(url).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const r=new FileReader();r.onload=()=>put(r.result);r.readAsDataURL(b)})
+  .catch(()=>put(thumbs[pid]?.id===id?thumbs[pid].img:url))};
+ im.onerror=()=>{if(want===key)want=""}; /* নেট না থাকলে আগের ছবিই থাকবে */
+ im.src=url}
+function remembered(pid,msg){
+ const t=thumbs[pid];want="";
+ $("cv").src=t?t.img:BLANK;$("ti").textContent=t&&t.title||msg}
 let cur="",ok=false,poll;
 let pl,ids=[],titles={},tick;
 const $=i=>document.getElementById(i),f=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
@@ -146,12 +165,12 @@ const s=document.createElement("script");s.src="https://www.youtube.com/iframe_a
 window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{height:"200",width:"200",playerVars:{playsinline:1,...((cur=activePL())?{listType:"playlist",list:cur}:{})},events:{onReady:ready,onStateChange:st}})};
 function ready(){ok=true;try{pl.getIframe().tabIndex=-1}catch(e){}grab();ids=pl.getPlaylist()||[];build();setTimeout(()=>{ids=pl.getPlaylist()||ids;build()},1500);setF("list",0);boot();apply()}
 function build(){if(!ids.length||!cur)return;
-$("ls").innerHTML=ids.map((id,i)=>`<div class="t" tabindex="-1" id="t${i}" data-i="${i}"><em>${i+1}</em><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
+$("ls").innerHTML=ids.map((id,i)=>`<div class="t" tabindex="-1" id="t${i}" data-i="${i}"><em>${i+1}</em><img loading="lazy" alt="" onerror="this.onerror=null;this.src=BLANK" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><p id="n${i}">${titles[id]||"…"}</p></div>`).join("");
 document.querySelectorAll(".t").forEach(e=>e.onclick=()=>{setF("list",+e.dataset.i);pl.playVideoAt(+e.dataset.i)});
 ids.forEach((id,i)=>{if(titles[id])return;fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;const e=$("n"+i);if(e&&ids[i]===id)e.textContent=d.title;mark()}).catch(()=>{})});mark();
 if(zone==="list")setF("list",ti)}
 function mark(){const i=pl.getPlaylistIndex();ids.forEach((id,k)=>{const e=$("t"+k);if(e)e.classList.toggle("cur",k===i)});
-if(i>=0&&ids[i]){$("cv").src="https://i.ytimg.com/vi/"+ids[i]+"/mqdefault.jpg";$("ti").textContent=titles[ids[i]]||pl.getVideoData().title||"…";$("ct").textContent="ট্র্যাক "+(i+1)+" / "+ids.length;ms(ids[i])}}
+if(i>=0&&ids[i]){const name=titles[ids[i]]||pl.getVideoData().title||(thumbs[cur]?.id===ids[i]?thumbs[cur].title:"");cover(cur,ids[i],name);$("ti").textContent=name||"…";$("ct").textContent="ট্র্যাক "+(i+1)+" / "+ids.length;ms(ids[i])}}
 function ms(id){if(!("mediaSession" in navigator))return;try{
 navigator.mediaSession.metadata=new MediaMetadata({title:titles[id]||pl.getVideoData().title||"(TV) Music",artist:"Madina Manjeel TV",album:"(TV) Music",artwork:[{src:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg",sizes:"480x360",type:"image/jpeg"}]});
 const m=navigator.mediaSession;
@@ -240,7 +259,7 @@ document.addEventListener("pointerdown",()=>{try{window.focus()}catch(x){}},true
 const idle='লোড হচ্ছে…';
 function clearUI(msg){
  clearInterval(tick);ids=[];ti=0;if(fe&&zone==="list"){fe=null}
- $("ls").innerHTML="";$("ti").textContent=msg;$("ct").textContent="ট্র্যাক –";$("cv").src="data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+ $("ls").innerHTML="";remembered(cur,msg);$("ct").textContent="ট্র্যাক –";
  $("sk").value=0;$("cu").textContent=$("du").textContent="0:00";$("pp").textContent="▶\ufe0e";$("now").classList.remove("on")}
 function apply(play){
  shelf();
@@ -350,7 +369,7 @@ $("acct").onclick=login;
  try{if(h.get("access_token")&&h.get("state")===sessionStorage.getItem("music_state"))window.freshToken=h.get("access_token")}catch(e){}
  history.replaceState({d:0},"",location.pathname+location.search);
  if(Q.has("login")){history.replaceState({d:0},"",location.pathname);login()}
- shelf();if(!activePL())$("ti").textContent=noPL();
+ shelf();if(activePL())remembered(activePL(),idle);else $("ti").textContent=noPL();
 })();
 </script>
 <script type="module">
