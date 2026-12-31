@@ -134,11 +134,11 @@ if(mob){document.documentElement.classList.add("m");document.getElementById("tvc
  <form method="dialog" class="acts"><button class="btn" value="yes" id="cfY"></button> <button class="btn" value="" id="cfN">বাতিল</button></form>
 </dialog>
 <script>
-const DEFPL="PL1wlAgq3XR1oBwKCByxjb_3tE5FUuz11i"; /* শুধু টিভি, যতক্ষণ কোনো প্লে লিস্ট পাওয়া না যায় */
 let data={owner:"",lists:[],active:"",dirty:false};
 try{data={...data,...JSON.parse(localStorage.getItem("music_data"))}}catch(e){}
 const keep=()=>{try{localStorage.setItem("music_data",JSON.stringify(data))}catch(e){}};
-const activePL=()=>(data.lists.find(x=>x.pid===data.active)||data.lists[0]||{}).pid||(mob?"":DEFPL);
+const activePL=()=>(data.lists.find(x=>x.pid===data.active)||data.lists[0]||{}).pid||"";
+const noPL=()=>mob?"+ চেপে নতুন প্লে লিস্ট যোগ করুন":"কোনো প্লে লিস্ট নেই। মোবাইল থেকে নতুন প্লে লিস্ট যোগ করুন (একই Google অ্যাকাউন্টে)";
 let cur="",ok=false,poll;
 let pl,ids=[],titles={},tick;
 const $=i=>document.getElementById(i),f=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
@@ -158,7 +158,7 @@ const m=navigator.mediaSession;
 m.setActionHandler("play",()=>pl.playVideo());m.setActionHandler("pause",()=>pl.pauseVideo());
 m.setActionHandler("nexttrack",()=>pl.nextVideo());m.setActionHandler("previoustrack",()=>pl.previousVideo());
 m.setActionHandler("seekto",d=>pl.seekTo(d.seekTime,true));}catch(e){}}
-function st(e){grab();const pn=e.data===1;$("pp").textContent=pn?"⏸\ufe0e":"▶\ufe0e";$("now").classList.toggle("on",pn);
+function st(e){grab();if(!cur&&e.data===1){pl.stopVideo();return}const pn=e.data===1;$("pp").textContent=pn?"⏸\ufe0e":"▶\ufe0e";$("now").classList.toggle("on",pn);
 if(e.data===1||e.data===5){if(!ids.length&&cur){ids=pl.getPlaylist()||[];build()}mark();clearInterval(tick);tick=setInterval(()=>{const d=pl.getDuration(),c=pl.getCurrentTime();if(d&&!seeking){$("sk").value=c/d*100;$("cu").textContent=f(c);$("du").textContent=f(d)}},500)}
 if(e.data===2)clearInterval(tick)}
 let seeking=false,shf=false,rep=false;
@@ -246,11 +246,11 @@ function apply(play){
  shelf();
  const p=activePL();
  if(!ok)return;
- if(p===cur){if(!p)clearUI("+ চেপে প্লে লিস্ট যোগ করুন");else if(play&&pl.getPlayerState()!==1)pl.playVideo();return}
+ if(p===cur){if(!p)clearUI(noPL());else if(play&&pl.getPlayerState()!==1)pl.playVideo();return}
  const go=play||pl.getPlayerState()===1;
  cur=p;clearInterval(poll);
  const old=String(pl.getPlaylist()||[]);
- clearUI(p?idle:"+ চেপে প্লে লিস্ট যোগ করুন");
+ clearUI(p?idle:noPL());
  shf=rep=false;$("sh").classList.remove("on");$("rp").classList.remove("on");
  if(!p){pl.stopVideo();return}
  pl[go?"loadPlaylist":"cuePlaylist"]({listType:"playlist",list:p});
@@ -350,7 +350,7 @@ $("acct").onclick=login;
  try{if(h.get("access_token")&&h.get("state")===sessionStorage.getItem("music_state"))window.freshToken=h.get("access_token")}catch(e){}
  history.replaceState({d:0},"",location.pathname+location.search);
  if(Q.has("login")){history.replaceState({d:0},"",location.pathname);login()}
- shelf();if(!activePL())$("ti").textContent="+ চেপে প্লে লিস্ট যোগ করুন";
+ shelf();if(!activePL())$("ti").textContent=noPL();
 })();
 </script>
 <script type="module">
