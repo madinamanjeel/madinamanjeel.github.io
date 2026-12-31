@@ -8,7 +8,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--wood:#2a170d;--wood2:#4a2b17;--paper:#ead9b0;--ink:#2e1c0e;--brass:#c49a4a}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,a,.spine,.th img{-webkit-user-select:none;user-select:none}
 body{margin:0;min-height:100vh;font-family:'Tiro Bangla',Georgia,serif;color:var(--paper);
  background:radial-gradient(ellipse at top,rgba(255,190,100,.18),transparent 60%),repeating-linear-gradient(90deg,var(--wood) 0 78px,#1f1009 78px 80px,#321c0f 80px 158px,#1f1009 158px 160px)}
 button,input,select{font:inherit}
@@ -43,11 +44,38 @@ dialog input,dialog select{width:100%;padding:8px;border:1px solid #8a6a35;backg
 .row button{width:36px;height:36px;border:1px solid #8a6a35;background:#f6ebcb}
 #rd{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;background:#1b0e07}
 #rd.open{display:flex}
-#rb{flex:1;overflow:auto;text-align:center}
+#rb{position:relative;flex:1;overflow:auto;text-align:center;touch-action:pan-x pan-y}
+.cell{position:relative;display:grid;min-width:0}
+.star{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;border:1px solid var(--brass);background:#2a170d;color:#ffd36b;font-size:1.1rem}
+.list .star{top:50%;translate:0 -50%;right:10px}
+.list .item{padding-right:52px}
+.fav{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;border-bottom:14px solid #6b4122;margin-bottom:34px}
+.fav .cell{flex:0 0 112px}
+h2.sh{margin:0 0 10px;font-weight:400;font-size:1.15rem;color:#f3d998}
+.bar{width:min(80%,320px);height:14px;margin:14px auto;border:1px solid var(--brass);border-radius:8px;overflow:hidden;background:#2a170d}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(#f3d998,#a87a2c)}
+.bar.wait i{width:40%;animation:run 1s linear infinite}
+@keyframes run{from{translate:-100%}to{translate:250%}}
+.menu .btn{display:block;width:100%;margin:8px 0}
+.fly{position:fixed;z-index:10;margin:0;pointer-events:none}
 #pages{margin:auto}
 .pg{margin:0 auto 8px;background:#f4e8c8}
 .pg canvas,#rb img{width:100%;display:block}
 #rb iframe{width:100%;height:100%;border:0}
+dialog{border:3px solid var(--brass);border-radius:14px;outline:1px solid var(--brass);outline-offset:-9px;padding:24px 20px;background:radial-gradient(ellipse at center,#f4e6bf,#d9c08a);box-shadow:0 18px 50px #000}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+dialog h2{text-align:center;color:#5a1f17;border-bottom:3px double #8a6a35;padding-bottom:8px}
+dialog input{border-radius:6px}
+dialog .btn{border-radius:20px;margin:4px 2px}
+.acts{text-align:center;margin-top:12px}
+.row{border-bottom:1px dashed #8a6a35;padding-bottom:6px}
+.row button{border-radius:50%;color:var(--ink)}
+.row button:disabled{opacity:.35}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{padding:6px 14px;border:1px solid #8a6a35;border-radius:20px;background:#f6ebcb;color:var(--ink)}
+.chips button[aria-pressed=true]{background:#5a1f17;color:#f6e2a8}
 </style>
 </head>
 <body>
@@ -60,33 +88,48 @@ dialog input,dialog select{width:100%;padding:8px;border:1px solid #8a6a35;backg
 <main id="main"></main>
 
 <dialog id="addD">
-  <h2>নতুন ড্রাইভ ফোল্ডার</h2>
-  <label>ফোল্ডারের নাম<input id="fn"></label>
-  <label>ড্রাইভ লিংক বা Folder ID<input id="fl"></label>
+  <h2 id="addT"></h2>
+  <label>নাম<input id="fn"></label>
+  <label>ড্রাইভ ফোল্ডার বা যেকোনো সাইটের লিংক<input id="fl" inputmode="url"></label>
   <p id="err" role="alert"></p>
-  <button class="btn" id="save">ফোল্ডার যোগ করুন</button>
-  <button class="btn" onclick="addD.close()">বাতিল</button>
+  <div class="acts"><button class="btn" id="save">সেভ করুন</button> <button class="btn" onclick="addD.close()">বাতিল</button></div>
 </dialog>
 
 <dialog id="setD">
   <h2>সেটিং</h2>
-  <label>দেখার ধরন<select id="view"><option value="grid">গ্রিড</option><option value="list">লিস্ট</option></select></label>
-  <label>ফাইল সাজান<select id="sort"><option value="az">A → Z</option><option value="za">Z → A</option><option value="new">নতুন আগে</option><option value="old">পুরোনো আগে</option></select></label>
-  <label>তাকের ফোল্ডার সাজান<select id="fsort"><option value="my">নিজের মতো (↑ ↓)</option><option value="az">A → Z</option><option value="za">Z → A</option><option value="new">নতুন আগে</option><option value="old">পুরোনো আগে</option></select></label>
-  <h2>যোগ করা ফোল্ডার</h2>
+  <div>দেখার ধরন</div><div class="chips" data-k="view"></div>
+  <div>ফাইল সাজান</div><div class="chips" data-k="sort"></div>
+  <div>তাকের ফোল্ডার ও লিংক সাজান</div><div class="chips" data-k="fsort"></div>
+  <h2>ফোল্ডার ও লিংক</h2>
   <div id="mng"></div>
-  <button class="btn" onclick="setD.close()">বন্ধ করুন</button>
+  <p id="who"></p>
+  <div class="acts"><button class="btn" id="acct"></button> <button class="btn" onclick="setD.close()">বন্ধ করুন</button></div>
+</dialog>
+
+<dialog id="cf">
+  <h2 id="cfT"></h2>
+  <p id="cfM"></p>
+  <form method="dialog" class="acts"><button class="btn" value="yes" id="cfY">হ্যাঁ</button> <button class="btn" value="" id="cfN">বাতিল</button></form>
 </dialog>
 
 <div id="rd">
   <header>
     <button class="ic" onclick="history.back()" aria-label="বই বন্ধ করুন">‹</button>
     <h1 id="rt"></h1>
-    <button class="ic" onclick="zoom(-.25)" aria-label="ছোট করুন">−</button>
-    <button class="ic" onclick="zoom(.25)" aria-label="বড় করুন">+</button>
+    <button class="ic" id="more" aria-label="আরও অপশন">⋮</button>
   </header>
   <div id="rb"></div>
 </div>
+
+<dialog id="mn" class="menu">
+  <button class="btn" id="mS">বইয়ে খুঁজুন (Search)</button>
+  <button class="btn" id="mJ">পাতায় যান (Jump)</button>
+  <button class="btn" id="mD">ডাউনলোড (Download)</button>
+  <button class="btn" id="mF"></button>
+  <form id="ff" hidden><label><span id="fLab"></span><input id="fi" required></label><button class="btn">ঠিক আছে</button></form>
+  <p id="fo" role="status"></p><div id="hits"></div>
+  <button class="btn" onclick="mn.close()">বন্ধ করুন</button>
+</dialog>
 
 <script>
 const CLIENT_ID="982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com";
@@ -97,11 +140,18 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const coll=new Intl.Collator(["bn","en"],{numeric:true,sensitivity:"base"});
 
-let folders=get("lib_folders",[
+const ADMIN="madina.manjeel@gmail.com";
+const DEF=[
+ {id:"textbook",name:"পাঠ্যপুস্তক ২০২৬",url:"https://nctb.gov.bd/pages/static-pages/695b97ffc4774958d7b70329",t:0},
  {id:"14acaVXqqTKDmRp7HZhwNQo24Hn2SqKXg",name:"ইসলামিক বই",t:1},
- {id:"14S04CpAqBJvUho4IEHY-AGjlzb1SQ2fc",name:"তিন গোয়েন্দা সিরিজ",t:2}]);
+ {id:"14S04CpAqBJvUho4IEHY-AGjlzb1SQ2fc",name:"তিন গোয়েন্দা সিরিজ",t:2}];
+const isDef=x=>DEF.some(d=>d.id===x.id);
+let shared=get("lib_shared",DEF),mine=get("lib_folders",[]).filter(x=>!isDef(x)),email="",synced=false,editing=null;
+const isAdm=()=>email===ADMIN;
+const all=()=>[...shared,...mine.filter(m=>!shared.some(x=>x.id===m.id))];
 let opt=get("lib_opt",{view:"grid",sort:"az",fsort:"my"});
-let path=[],seq=0,z=1,io=null,pdf=null,url=null,reading=false;
+let path=[],seq=0,z=1,io=null,pdf=null,url=null,reading=false,book=null,blob=null,mode="",busy=false;
+let favs=get("lib_fav",[]);
 const cache=new Map();
 
 const order=(a,mode)=>mode==="my"?a:[...a].sort((x,y)=>
@@ -109,10 +159,10 @@ const order=(a,mode)=>mode==="my"?a:[...a].sort((x,y)=>
 
 /* Google সংযোগ: profile page এর টোকেন (hc_drive) থাকলে সেটাই ব্যবহার হয় */
 const token=()=>{const k=get("hc_drive",null);return k&&k.e>Date.now()?k.t:null};
-function login(){
+function login(choose){
  const st=String(crypto.getRandomValues(new Uint32Array(2)).join(""));
  try{sessionStorage.setItem("lib_state",st);sessionStorage.setItem("lib_path",JSON.stringify(path))}catch(e){}
- location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CLIENT_ID,redirect_uri:location.origin+location.pathname,response_type:"token",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email",state:st,login_hint:get("hc_email","")});
+ location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CLIENT_ID,redirect_uri:location.origin+location.pathname,response_type:"token",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",state:st,...(choose===true?{prompt:"select_account"}:{}),login_hint:get("hc_email","")});
 }
 async function gfetch(u){
  const t=token(),r=t&&await fetch(u,{headers:{Authorization:"Bearer "+t}});
@@ -133,57 +183,120 @@ async function listDir(id){
 }
 function fail(box,e){
  box.className="note";box.textContent=e.message;
- if(e.auth){const b=el("button","btn","Google দিয়ে সংযোগ করুন");b.onclick=login;box.append(el("br"),el("br"),b)}
+ if(e.auth){const b=el("button","btn","Google দিয়ে সংযোগ করুন");b.onclick=()=>login();box.append(el("br"),el("br"),b)}
+}
+
+const isFav=id=>favs.some(x=>x.id===id);
+function toggleFav(f){
+ favs=isFav(f.id)?favs.filter(x=>x.id!==f.id):[...favs,{id:f.id,name:f.name,mimeType:f.mimeType,size:f.size,thumbnailLink:f.thumbnailLink}];
+ put("lib_fav",favs);
+}
+function card(f){
+ const cell=el("div","cell"),b=el("button","item"),th=el("span","th"),dir=f.mimeType===DIR,ic=dir?"📁":"📕";
+ if(!dir){
+  const i=el("img");i.alt="";i.loading="lazy";i.referrerPolicy="no-referrer";
+  i.onerror=()=>{if(i.dataset.r)return th.textContent=ic;i.dataset.r=1;i.src=`https://drive.google.com/thumbnail?id=${f.id}&sz=w400`};
+  i.src=f.thumbnailLink?f.thumbnailLink.replace(/=s\d+$/,"=s400"):`https://drive.google.com/thumbnail?id=${f.id}&sz=w400`;th.append(i);
+ }else th.textContent=ic;
+ b.append(th,el("span","nm",f.name));
+ b.onclick=()=>pull(b,()=>dir?enter(f):read(f));
+ cell.append(b);
+ if(!dir){
+  const s=el("button","star",isFav(f.id)?"★":"☆");
+  s.setAttribute("aria-label","পছন্দে যোগ বা বাদ");
+  s.onclick=()=>{toggleFav(f);if(path.length)s.textContent=isFav(f.id)?"★":"☆";else render()};
+  cell.append(s);
+ }
+ return cell;
+}
+/* তাক থেকে বই নামানো: বইটা বেরিয়ে মাঝখানে এসে খোলে */
+async function pull(src,then){
+ if(busy)return;
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return then();
+ busy=true;
+ const r=src.getBoundingClientRect(),c=src.cloneNode(true);c.classList.add("fly");
+ Object.assign(c.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
+ document.body.append(c);src.style.visibility="hidden";
+ const dx=innerWidth/2-r.left-r.width/2,dy=innerHeight/2-r.top-r.height/2,k=Math.min(1.7,innerHeight*.6/r.height);
+ await c.animate([
+  {transform:"none"},
+  {transform:"translateY(-34px) rotate(-5deg)",offset:.3},
+  {transform:`translate(${dx}px,${dy}px) scale(${k})`,offset:.75},
+  {transform:`translate(${dx}px,${dy}px) perspective(700px) rotateY(-80deg) scale(${k*1.15})`,opacity:0}
+ ],{duration:750,easing:"ease-in-out"}).finished;
+ c.remove();src.style.visibility="";busy=false;then();
 }
 
 async function render(){
  const my=++seq,M=$("main"),d=path[path.length-1];
  $("bk").hidden=!d;$("title").textContent=d?d.name:"আমাদের লাইব্রেরি";
  if(!d){
+  const fav=el("div","fav");
+  fav.append(...(favs.length?order(favs.map((f,i)=>({...f,t:i})),opt.sort).map(card):[el("p","","বইয়ের ☆ চাপলে এই তাকে থাকবে।")]));
   const s=el("div","shelf"),col=["#6b1f1a","#1f4032","#1d2f52","#5a3a12","#43203f"];
-  const a=el("a","spine","পাঠ্যপুস্তক ২০২৬");a.href="https://nctb.gov.bd/pages/static-pages/695b97ffc4774958d7b70329";a.target="_blank";a.rel="noopener";a.style.setProperty("--c","#14484a");s.append(a);
-  order(folders,opt.fsort).forEach((f,i)=>{const b=el("button","spine",f.name);b.style.setProperty("--c",col[i%5]);b.onclick=()=>enter(f);s.append(b)});
-  M.replaceChildren(s);return;
+  order(all(),opt.fsort).forEach((f,i)=>{
+   const b=el(f.url?"a":"button","spine",f.name);b.style.setProperty("--c",f.url?"#14484a":col[i%5]);
+   if(f.url){b.href=f.url;b.target="_blank";b.rel="noopener"}else b.onclick=()=>pull(b,()=>enter(f));
+   s.append(b);
+  });
+  M.replaceChildren(el("h2","sh","পছন্দনীয় বই"),fav,s);return;
  }
  const box=el("div","note","তাক থেকে বই নামানো হচ্ছে...");M.replaceChildren(box);
  try{
   const files=await listDir(d.id);if(my!==seq)return;
   if(!files.length){box.textContent="ফোল্ডারটি ফাঁকা";return}
-  box.className=opt.view;box.textContent="";
-  const sorted=order(files,opt.sort).sort((a,b)=>(b.mimeType===DIR)-(a.mimeType===DIR));
-  for(const f of sorted){
-   const b=el("button","item"),th=el("span","th"),ic=f.mimeType===DIR?"📁":"📕";
-   if(f.thumbnailLink){const i=el("img");i.alt="";i.loading="lazy";i.referrerPolicy="no-referrer";i.onerror=()=>th.textContent=ic;i.src=f.thumbnailLink.replace(/=s\d+$/,"=s400");th.append(i)}else th.textContent=ic;
-   b.append(th,el("span","nm",f.name));
-   b.onclick=()=>f.mimeType===DIR?enter(f):read(f);
-   box.append(b);
-  }
+  box.className=opt.view;
+  box.replaceChildren(...order(files,opt.sort).sort((a,b)=>(b.mimeType===DIR)-(a.mimeType===DIR)).map(card));
  }catch(e){if(my===seq)fail(box,e)}
 }
 function enter(f){path.push({id:f.id,name:f.name});history.pushState({d:path.length},"");scrollTo(0,0);render()}
 
 /* বই পড়া: পাতা স্ক্রিনে এলে তবেই আঁকা হয়, তাই বড় বইও চলে */
-function zoom(n){z=Math.min(3,Math.max(.5,z+n));const p=$("pages");if(p)p.style.width=z*100+"%"}
-function closeBook(){reading=false;if(io)io.disconnect();if(pdf)pdf.destroy();if(url)URL.revokeObjectURL(url);io=pdf=url=null;$("rb").replaceChildren();$("rd").classList.remove("open")}
+const pages=()=>$("rb").querySelectorAll(".pg");
+function current(){
+ const top=$("rb").scrollTop;let n=0;const P=pages();
+ while(n<P.length-1&&P[n+1].offsetTop<=top+1)n++;
+ return P.length?{n,o:(top-P[n].offsetTop)/P[n].offsetHeight}:null;
+}
+function savePos(){
+ if(mode!=="pdf")return;const c=current();if(!c)return;
+ const all=get("lib_pos",{});all[book.id]=c;put("lib_pos",all);
+}
+function goPage(n,o=0){const p=pages()[n];if(p)$("rb").scrollTop=p.offsetTop+o*p.offsetHeight}
+let saveT;
+$("rb").addEventListener("scroll",()=>{clearTimeout(saveT);saveT=setTimeout(savePos,300)},{passive:true});
+addEventListener("pagehide",savePos);
+function closeBook(){clearTimeout(saveT);savePos();reading=false;mode="";mn.close();if(io)io.disconnect();if(pdf)pdf.destroy();if(url)URL.revokeObjectURL(url);io=pdf=url=blob=null;$("rb").replaceChildren();$("rd").classList.remove("open")}
+const isDoc=f=>f.mimeType.startsWith("application/vnd.google-apps");
+async function fetchBlob(f,onPart){
+ const r=await gfetch(`${API}/${f.id}${isDoc(f)?"/export?mimeType=application/pdf":"?alt=media&supportsAllDrives=true"}`);
+ const total=+f.size||0,type=isDoc(f)?"application/pdf":f.mimeType,rd=r.body.getReader(),parts=[];let got=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(onPart&&onPart(total?Math.min(1,got/total):null)===false){rd.cancel();break}}
+ return new Blob(parts,{type});
+}
 async function read(f){
- history.pushState({d:path.length+1},"");reading=true;z=1;
+ history.pushState({d:path.length+1},"");reading=true;z=1;book=f;mode="";blob=null;
  const B=$("rb"),my=++seq;$("rt").textContent=f.name;$("rd").classList.add("open");
  const live=()=>reading&&my===seq;
- const preview=()=>{const i=el("iframe");i.src=`https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview`;i.allow="fullscreen";B.replaceChildren(i)};
- const doc=f.mimeType.startsWith("application/vnd.google-apps"),isPdf=doc||f.mimeType==="application/pdf",isImg=f.mimeType.startsWith("image/");
- if((!isPdf&&!isImg)||+f.size>8e7||!window.pdfjsLib)return preview();
- B.className="note";B.textContent="বই খোলা হচ্ছে...";
+ const preview=()=>{mode="preview";B.className="";const i=el("iframe");i.src=`https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview`;i.allow="fullscreen";B.replaceChildren(i)};
+ const isPdf=isDoc(f)||f.mimeType==="application/pdf",isImg=f.mimeType.startsWith("image/");
+ if((!isPdf&&!isImg)||+f.size>1.5e8||(isPdf&&!window.pdfjsLib))return preview();
+ const bar=el("div","bar wait"),fill=el("i"),pc=el("div","","বই খোলা হচ্ছে...");bar.append(fill);
+ B.className="note";B.replaceChildren(pc,bar);
  try{
-  const blob=await(await gfetch(`${API}/${f.id}${doc?"/export?mimeType=application/pdf":"?alt=media&supportsAllDrives=true"}`)).blob();
+  const got=await fetchBlob(f,x=>{
+   if(!live())return false;
+   if(x!==null){bar.className="bar";fill.style.width=x*100+"%";pc.textContent="বই খোলা হচ্ছে... "+Math.round(x*100)+"%"}
+  });
   if(!live())return;
-  B.className="";
-  if(isImg){url=URL.createObjectURL(blob);const i=el("img");i.id="pages";i.src=url;B.replaceChildren(i);return}
+  blob=got;
+  if(isImg){B.className="";mode="img";url=URL.createObjectURL(blob);const i=el("img");i.id="pages";i.src=url;B.replaceChildren(i);return}
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   const p=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
   const first=(await p.getPage(1)).getViewport({scale:1});
   if(!live())return p.destroy();
-  pdf=p;
-  const wrap=el("div");wrap.id="pages";wrap.style.maxWidth="none";B.replaceChildren(wrap);
+  pdf=p;B.className="";
+  const wrap=el("div");wrap.id="pages";B.replaceChildren(wrap);
   io=new IntersectionObserver(es=>es.forEach(async e=>{
    const d=e.target;
    if(!e.isIntersecting){d.replaceChildren();d.dataset.on="";return}
@@ -193,39 +306,139 @@ async function read(f){
    await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
    if(d.dataset.on&&live())d.replaceChildren(c);
   }),{root:B,rootMargin:"900px 0px"});
-  for(let n=1;n<=p.numPages;n++){const d=el("div","pg");d.dataset.n=n;d.style.aspectRatio=first.width+"/"+first.height;wrap.append(d);io.observe(d)}
+  for(let n=1;n<=p.numPages;n++){const d=el("div","pg");d.dataset.n=n;d.style.aspectRatio=first.width+"/"+first.height;wrap.append(d)}
+  const last=get("lib_pos",{})[f.id];if(last)goPage(last.n,last.o);
+  mode="pdf";pages().forEach(d=>io.observe(d));
  }catch(e){if(live())e.auth?fail(B,e):preview()}
 }
+
+/* দুই আঙুলে জুম */
+let pin=null;
+const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+$("rb").addEventListener("touchstart",e=>{if(e.touches.length===2)pin={d:gap(e.touches),z}},{passive:true});
+$("rb").addEventListener("touchmove",e=>{
+ const p=$("pages"),B=$("rb");if(!pin||!p||e.touches.length!==2)return;
+ e.preventDefault();
+ const old=z,t=e.touches,r=B.getBoundingClientRect(),x=(t[0].clientX+t[1].clientX)/2-r.left,y=(t[0].clientY+t[1].clientY)/2-r.top;
+ z=Math.min(4,Math.max(1,pin.z*gap(t)/pin.d));
+ const sx=(B.scrollLeft+x)*z/old-x,sy=(B.scrollTop+y)*z/old-y;
+ p.style.width=z*100+"%";B.scrollLeft=sx;B.scrollTop=sy;
+},{passive:false});
+$("rb").addEventListener("touchend",e=>{if(e.touches.length<2)pin=null});
+
+/* তিন ডট মেনু */
+let ask="",job=0;
+const favLabel=()=>$("mF").textContent=isFav(book.id)?"★ পছন্দ থেকে সরান":"☆ পছন্দে যোগ করুন";
+$("more").onclick=()=>{job++;ff.hidden=true;$("fo").textContent="";$("hits").replaceChildren();$("mS").disabled=$("mJ").disabled=mode!=="pdf";favLabel();mn.showModal()};
+function form(kind,label){job++;ask=kind;ff.hidden=false;$("fLab").textContent=label;$("fi").value="";$("fi").inputMode=kind==="jump"?"numeric":"search";$("hits").replaceChildren();$("fo").textContent="";$("fi").focus()}
+$("mS").onclick=()=>form("find","যে শব্দ খুঁজবেন");
+$("mJ").onclick=()=>form("jump",`পাতা নম্বর (১ থেকে ${pdf.numPages}), এখন ${current().n+1}`);
+$("mF").onclick=()=>{toggleFav(book);favLabel()};
+ff.onsubmit=async e=>{
+ e.preventDefault();
+ const v=$("fi").value.trim(),out=$("fo");
+ if(ask==="jump"){
+  const n=+v.replace(/[০-৯]/g,c=>c.charCodeAt(0)-2534);
+  if(!Number.isInteger(n)||n<1||n>pdf.numPages)return void(out.textContent="সঠিক পাতা নম্বর দিন।");
+  mn.close();return goPage(n-1);
+ }
+ const clean=t=>t.normalize("NFC").toLowerCase().replace(/\s+/g,""),q=clean(v),my=++job,p=pdf;let found=0,text=false;
+ if(!q)return;$("hits").replaceChildren();
+ for(let n=1;n<=p.numPages;n++){
+  out.textContent=`খোঁজা হচ্ছে... ${n}/${p.numPages}`;
+  const t=clean((await(await p.getPage(n)).getTextContent()).items.map(i=>i.str).join(""));
+  if(my!==job||p!==pdf||!mn.open)return;
+  if(t)text=true;
+  if(t.includes(q)){found++;const b=el("button","btn","পাতা "+n);b.type="button";b.onclick=()=>{mn.close();goPage(n-1)};$("hits").append(b)}
+ }
+ out.textContent=found?found+" টি পাতায় পাওয়া গেছে":text?"কিছু পাওয়া যায়নি":"এই বইটি স্ক্যান করা ছবি, তাই লেখা খোঁজা যায় না।";
+};
+$("mD").onclick=async()=>{
+ const f=book,out=$("fo");
+ try{
+  const data=blob||await fetchBlob(f,x=>{out.textContent="নামানো হচ্ছে... "+(x===null?"":Math.round(x*100)+"%")});
+  const a=el("a"),u=URL.createObjectURL(data);a.href=u;a.download=isDoc(f)?f.name+".pdf":f.name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  out.textContent="ডাউনলোড শুরু হয়েছে।";
+ }catch(e){out.textContent=e.message}
+};
 addEventListener("popstate",e=>{
  const n=e.state?.d||0;
- if(reading){closeBook();if(n>=path.length)return}
+ if(reading){closeBook();if(n>=path.length){render();return}}
  path.length=Math.min(path.length,n);render();
 });
 $("bk").onclick=()=>history.back();
 
-/* যোগ, মোছা ও সাজানো */
-$("add").onclick=()=>{$("fn").value=$("fl").value=$("err").textContent="";addD.showModal()};
+/* থিমের পপআপ */
+function popup(title,msg,yes){
+ $("cfT").textContent=title;$("cfM").textContent=msg;$("cfY").textContent=yes||"ঠিক আছে";$("cfN").hidden=!yes;cf.returnValue="";cf.showModal();
+ return new Promise(res=>cf.addEventListener("close",()=>res(cf.returnValue==="yes"),{once:true}));
+}
+
+/* অ্যাডমিনের তাক সবার জন্য (Firestore), বাকিদের যোগ করা জিনিস নিজের ডিভাইসে */
+async function saveShared(next){
+ const old=shared;shared=next;put("lib_shared",shared);
+ try{await window.cloudSave(shared)}
+ catch(e){shared=old;put("lib_shared",shared);refresh();popup("সেভ হয়নি","সবার তাকে পরিবর্তন রাখা যায়নি। ("+(e.code||e.message)+")")}
+}
+const saveMine=next=>{mine=next;put("lib_folders",mine)};
+function refresh(){if(setD.open)manage();if(!path.length&&!reading)render()}
+window.setUser=e=>{email=e;synced=false;refresh()};
+window.gotShared=items=>{
+ synced=true;
+ if(items){shared=items;put("lib_shared",shared)}
+ if(isAdm()){
+  const extra=mine.filter(m=>!shared.some(x=>x.id===m.id));
+  if(!items||extra.length){saveShared([...shared,...extra]);saveMine([])}else if(mine.length)saveMine([]);
+ }
+ refresh();
+};
+
+function openForm(f){
+ if(isAdm()&&!synced)return popup("একটু অপেক্ষা করুন","সবার তাক এখনো লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");
+ editing=f;$("addT").textContent=f?"এডিট করুন":isAdm()?"সবার তাকে যোগ করুন":"নতুন ফোল্ডার বা লিংক";
+ $("fn").value=f?f.name:"";$("fl").value=f?f.url||"https://drive.google.com/drive/folders/"+f.id:"";$("err").textContent="";addD.showModal();
+}
+$("add").onclick=()=>openForm(null);
 $("save").onclick=()=>{
  const name=$("fn").value.trim(),s=$("fl").value.trim();
- const id=(s.match(/folders\/([\w-]+)/)||s.match(/[?&]id=([\w-]+)/)||s.match(/^([\w-]{20,})$/)||[])[1];
- if(!name||!id)return void($("err").textContent="নাম ও সঠিক ড্রাইভ ফোল্ডার লিংক দিন।");
- if(folders.some(f=>f.id===id))return void($("err").textContent="এই ফোল্ডারটি আগেই যোগ করা আছে।");
- folders.push({id,name,t:Date.now()});put("lib_folders",folders);addD.close();
- if(path.length)history.go(-path.length);else render();
+ const dir=(s.match(/^https:\/\/drive\.google\.com\/.*folders\/([\w-]+)/)||s.match(/^([\w-]{20,})$/)||[])[1];
+ if(!name||(!dir&&!/^https?:\/\/\S+\.\S+/i.test(s)))return void($("err").textContent="নাম ও সঠিক লিংক দিন।");
+ const item={id:dir||(editing?.url?editing.id:"link_"+Date.now()),name,t:editing?editing.t:Date.now(),...(dir?{}:{url:s})};
+ if(all().some(x=>x.id!==editing?.id&&(x.id===item.id||(item.url&&x.url===item.url))))return void($("err").textContent="এটি আগেই যোগ করা আছে।");
+ const inShared=editing?shared.some(x=>x.id===editing.id):isAdm(),list=inShared?shared:mine;
+ const next=editing?list.map(x=>x.id===editing.id?item:x):[...list,item];
+ addD.close();inShared?saveShared(next):saveMine(next);
+ if(path.length){setD.close();history.go(-path.length)}else refresh();
 };
 function manage(){
- const list=order(folders,opt.fsort);
- $("mng").replaceChildren(...list.map((f,i)=>{
-  const r=el("div","row");r.append(el("span","",f.name));
-  const btn=(x,label,fn,off)=>{const b=el("button","",x);b.setAttribute("aria-label",label);b.disabled=off;b.onclick=()=>{fn();put("lib_folders",folders);manage();if(!path.length)render()};r.append(b)};
-  const move=j=>()=>{[list[i],list[j]]=[list[j],list[i]];folders=[...list]};
-  if(opt.fsort==="my"){btn("↑","উপরে নিন",move(i-1),!i);btn("↓","নিচে নিন",move(i+1),i===list.length-1)}
-  btn("🗑","মুছুন",()=>{if(confirm(`“${f.name}” তাক থেকে সরাবেন? ড্রাইভের ফাইল মুছবে না।`))folders=folders.filter(x=>x!==f)});
+ const list=order(all(),opt.fsort);
+ $("mng").replaceChildren(...list.map(f=>{
+  const r=el("div","row"),inShared=shared.some(x=>x.id===f.id),can=!inShared||isAdm()&&synced;
+  r.append(el("span","",(f.url?"🔗 ":"📁 ")+f.name));
+  if(!can){r.append(el("small","","সবার তাক"));return r}
+  const src=inShared?shared:mine,i=src.findIndex(x=>x.id===f.id),apply=inShared?saveShared:saveMine;
+  const btn=(x,label,fn,off)=>{const b=el("button","",x);b.setAttribute("aria-label",label);b.disabled=off;b.onclick=fn;r.append(b)};
+  const move=j=>()=>{const n=[...src];[n[i],n[j]]=[n[j],n[i]];apply(n);refresh()};
+  if(opt.fsort==="my"){btn("↑","উপরে নিন",move(i-1),!i);btn("↓","নিচে নিন",move(i+1),i===src.length-1)}
+  btn("✎","এডিট করুন",()=>openForm(f));
+  btn("🗑","মুছুন",async()=>{
+   if(!await popup("তাক থেকে সরাবেন?",`“${f.name}” ${inShared?"সবার":"আপনার"} তাক থেকে সরে যাবে। ড্রাইভের ফাইল মুছবে না।`,"সরান"))return;
+   apply((inShared?shared:mine).filter(x=>x.id!==f.id));refresh();
+  });
   return r;
  }));
+ $("who").textContent=email?email+(isAdm()?" (অ্যাডমিন)":""):"সবার তাক দেখতে Google দিয়ে সংযোগ করুন।";
+ $("acct").textContent=email?"অ্যাকাউন্ট বদলান":"সংযোগ করুন";
 }
-$("set").onclick=()=>{for(const k of["view","sort","fsort"])$(k).value=opt[k];manage();setD.showModal()};
-for(const k of["view","sort","fsort"])$(k).onchange=e=>{opt[k]=e.target.value;put("lib_opt",opt);manage();render()};
+$("acct").onclick=()=>login(true);
+const CH={view:[["grid","গ্রিড"],["list","লিস্ট"]],sort:[["az","A → Z"],["za","Z → A"],["new","নতুন আগে"],["old","পুরোনো আগে"]]};
+CH.fsort=[["my","নিজের মতো"],...CH.sort];
+function chips(){
+ document.querySelectorAll(".chips").forEach(box=>{const k=box.dataset.k;box.replaceChildren(...CH[k].map(([v,t])=>{
+  const b=el("button","",t);b.setAttribute("aria-pressed",opt[k]===v);b.onclick=()=>{opt[k]=v;put("lib_opt",opt);chips();manage();render()};return b}))});
+}
+$("set").onclick=()=>{chips();manage();setD.showModal()};
 
 /* Google থেকে ফিরে আসা */
 (()=>{
@@ -233,12 +446,30 @@ for(const k of["view","sort","fsort"])$(k).onchange=e=>{opt[k]=e.target.value;pu
  history.replaceState({d:0},"",location.pathname+location.search);
  try{
   if(h.get("access_token")&&h.get("state")===sessionStorage.getItem("lib_state")){
+   window.freshToken=h.get("access_token");
    put("hc_drive",{t:h.get("access_token"),e:Date.now()+(+h.get("expires_in")||3600)*1000-60000});
   }
   saved=JSON.parse(sessionStorage.getItem("lib_path"))||[];sessionStorage.removeItem("lib_path");
  }catch(e){}
  render();saved.forEach(enter);
 })();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,indexedDBLocalPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
+const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}),ref=doc(getFirestore(app),"library","shared");
+window.cloudSave=items=>setDoc(ref,{items});
+await auth.authStateReady();
+let t=window.freshToken;
+try{const k=JSON.parse(localStorage.getItem("hc_drive"));if(!t&&!auth.currentUser&&k&&k.e>Date.now())t=k.t}catch(e){}
+if(t)try{await signInWithCredential(auth,GoogleAuthProvider.credential(null,t))}catch(e){console.warn(e)}
+onAuthStateChanged(auth,async u=>{
+ window.setUser((u?.email||"").toLowerCase());
+ if(!u)return;
+ try{const snap=await getDoc(ref);window.gotShared(snap.exists()?snap.data().items:null)}catch(e){console.warn(e)}
+});
 </script>
 </body>
 </html>
