@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Islamic Hub - Quran, Qiblah & Lectures</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Islamic Hub - Quran, Qiblah &amp; Lectures</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ===== TV MODE v2 (শুধু টিভিতে চালু হয়, মোবাইল অপরিবর্তিত) ===== -->
 <script>
 (function(){
@@ -19,42 +20,42 @@
 
   var css=`
   html.tv,html.tv *{scroll-behavior:auto!important}
-  html.tv{--bg:#0b1f1a;--card-bg:#13322a;--text-main:#f0fdf4;--text-muted:#a7c4b8;--primary-light:#134e3f}
-  html.tv body{height:100vh;overflow:hidden;padding:3vh 3vw;display:grid;grid-template-columns:40% 1fr;grid-template-rows:auto 1fr;column-gap:3vw;background:#0b1f1a;color:var(--text-main)}
+  html.tv{--card-bg:#0e342a}
+  html.tv body{height:100vh;overflow:hidden;padding:3vh 3vw;display:grid;grid-template-columns:40% 1fr;grid-template-rows:auto 1fr;column-gap:3vw;background:var(--star),radial-gradient(ellipse at top,#0f4536,#06211b 65%);color:var(--text-main)}
   html.tv .app-tabs,html.tv .create-pl-btn,html.tv .pl-manage-btn,html.tv .add-to-pl-btn,html.tv #tab-qiblah,html.tv #tab-lectures,html.tv .player-top-row button,html.tv .modal,html.tv #quran-player-bar audio{display:none!important}
   html.tv .global-sticky-header{position:static;grid-column:1;grid-row:1;background:none;border:0;box-shadow:none}
   html.tv .quran-header-content{padding:0;background:none}
   html.tv #tab-quran{display:contents!important}
   html.tv #tab-quran .main-container{grid-column:2;grid-row:1/3;height:94vh;overflow-y:auto;max-width:none;padding:0 1vw 0 0;scrollbar-width:none;margin:0}
   html.tv .surah-list{gap:1.4vh}
-  html.tv #quran-player-bar{position:static!important;display:flex!important;grid-column:1;grid-row:2;align-self:end;background:var(--card-bg);border:1px solid rgba(255,255,255,.12);border-radius:2vh;padding:2vh 1.5vw;box-shadow:none;backdrop-filter:none;transform:none}
+  html.tv #quran-player-bar{position:static!important;display:flex!important;grid-column:1;grid-row:2;align-self:end;background:var(--card-bg);border:1px solid rgba(217,180,90,.45);border-radius:2vh;padding:2vh 1.5vw;box-shadow:none;backdrop-filter:none;transform:none}
   html.tv .playlist-nav-container{background:var(--card-bg);padding:1.6vh 1.2vw}
   html.tv .playlist-header-row h3{color:var(--text-main);font-size:clamp(18px,1.8vw,30px)}
-  html.tv .playlist-tab{font-size:clamp(16px,1.6vw,28px);padding:1vh 1.4vw;background:#1c4a3d;color:#e6f4ee;border-color:transparent;outline:0;transition:none}
-  html.tv .playlist-tab.active{background:var(--primary)}
-  html.tv .search-box{font-size:clamp(16px,1.6vw,28px);padding:1.4vh 1.6vw;background:var(--card-bg);color:var(--text-main);border-color:#1c4a3d;margin-top:1.5vh}
-  html.tv .surah-card,html.tv .surah-card:hover{padding:1.6vh 1.4vw;border-radius:1.6vh;background:var(--card-bg);border:2px solid transparent;outline:0;transform:none;transition:none;box-shadow:none}
-  html.tv .surah-card.active{background:#0f5c46;border-color:var(--primary)}
+  html.tv .playlist-tab{font-size:clamp(16px,1.6vw,28px);padding:1vh 1.4vw;background:#0a2d24;color:#f6efdc;border-color:rgba(217,180,90,.35);outline:0;transition:none}
+  html.tv .playlist-tab.active{background:var(--primary);border-color:#d9b45a}
+  html.tv .search-box{font-size:clamp(16px,1.6vw,28px);padding:1.4vh 1.6vw;background:var(--card-bg);color:var(--text-main);border-color:rgba(217,180,90,.5);margin-top:1.5vh}
+  html.tv .surah-card,html.tv .surah-card:hover{padding:1.6vh 1.4vw;border-radius:1.6vh;background:linear-gradient(135deg,#11402f,#0c2f26);border:2px solid rgba(217,180,90,.22);outline:0;transform:none;transition:none;box-shadow:none}
+  html.tv .surah-card.active{background:linear-gradient(135deg,#1a6a4d,#11402f);border-color:#d9b45a}
   html.tv .surah-title{font-size:clamp(18px,1.9vw,32px);color:var(--text-main)}
   html.tv .surah-number{width:clamp(40px,3.4vw,60px);height:clamp(40px,3.4vw,60px);font-size:clamp(16px,1.5vw,26px)}
   html.tv .section-title{font-size:clamp(20px,2vw,34px)}
-  html.tv .current-surah-title{font-size:clamp(18px,1.8vw,30px);white-space:normal;color:#6ee7b7}
+  html.tv .current-surah-title{font-size:clamp(18px,1.8vw,30px);white-space:normal;color:#d9b45a}
   html.tv .player-top-row{justify-content:center}
-  html.tv .surah-card:focus,html.tv .playlist-tab:focus,html.tv .search-box:focus,html.tv .tvb:focus{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px rgba(16,185,129,.55),0 0 30px rgba(16,185,129,.8);position:relative;z-index:3}
+  html.tv .surah-card:focus,html.tv .playlist-tab:focus,html.tv .search-box:focus,html.tv .tvb:focus{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px rgba(217,180,90,.55),0 0 30px rgba(217,180,90,.8);position:relative;z-index:3}
   #tvCtl{display:none}
   html.tv #tvCtl{display:block;width:100%}
   .tvt{display:flex;justify-content:space-between;font-size:clamp(14px,1.4vw,22px);color:var(--text-muted)}
-  #tvSeek{width:100%;height:30px;accent-color:#10b981;border-radius:15px}
+  #tvSeek{width:100%;height:30px;accent-color:#d9b45a;border-radius:15px}
   .tvbtns{display:flex;justify-content:center;align-items:center;gap:1.6vw;margin-top:1.5vh}
-  .tvb{border:2px solid transparent;border-radius:50%;background:#1c4a3d;color:#fff;width:clamp(56px,5vw,84px);height:clamp(56px,5vw,84px);font-size:clamp(24px,2.4vw,40px);cursor:pointer;outline:0;transition:none}
+  .tvb{border:2px solid transparent;border-radius:50%;background:#11402f;color:#fff;width:clamp(56px,5vw,84px);height:clamp(56px,5vw,84px);font-size:clamp(24px,2.4vw,40px);cursor:pointer;outline:0;transition:none}
   .tvb.big{background:var(--primary);width:clamp(68px,6.4vw,104px);height:clamp(68px,6.4vw,104px)}
   .tvb.rep{border-radius:99px;width:auto;padding:0 1.4vw;font-size:clamp(16px,1.6vw,26px)}
   /* লং-প্রেস মেনু ও টোস্ট */
   #tvMenu{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;justify-content:center;align-items:center}
   #tvMenu.show{display:flex}
-  .tvm-box{background:#13322a;border:2px solid #10b981;border-radius:2vh;padding:3vh 3vw;min-width:30vw;display:flex;flex-direction:column;gap:2vh}
-  .tvm-title{color:#6ee7b7;font-size:clamp(18px,1.8vw,30px);font-weight:700;text-align:center}
-  .tvm-b{font-size:clamp(18px,1.8vw,30px);padding:1.8vh 2vw;border-radius:1.4vh;border:2px solid transparent;background:#1c4a3d;color:#fff;cursor:pointer;outline:0}
+  .tvm-box{background:#0b3027;border:2px solid #d9b45a;border-radius:2vh;padding:3vh 3vw;min-width:30vw;display:flex;flex-direction:column;gap:2vh}
+  .tvm-title{color:#d9b45a;font-size:clamp(18px,1.8vw,30px);font-weight:700;text-align:center}
+  .tvm-b{font-size:clamp(18px,1.8vw,30px);padding:1.8vh 2vw;border-radius:1.4vh;border:2px solid transparent;background:#11402f;color:#fff;cursor:pointer;outline:0}
   .tvm-b:focus{outline:4px solid #fff;outline-offset:3px;background:#059669}
   #tvToast{display:none;position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);background:#059669;color:#fff;padding:1.6vh 2.4vw;border-radius:99px;font-size:clamp(18px,1.8vw,30px);z-index:10000}
   `;
@@ -165,7 +166,7 @@
       var id=menuId,cs=cardsEl(),idx=cs.indexOf($("surah-"+id));
       var l=playlists["Favorites"]||(playlists["Favorites"]=[]),i=l.indexOf(id);
       if(i>-1){l.splice(i,1);toast("Removed from Favorites")}else{l.push(id);toast("Added to Favorites ⭐")}
-      localStorage.setItem("quran_playlists",JSON.stringify(playlists));
+      savePlaylists();
       menu.classList.remove("show");menuOpen=false;
       triggerSearch();
       var ns=cardsEl(),t=$("surah-"+id)||ns[Math.min(idx,ns.length-1)];
@@ -276,571 +277,142 @@
   });
 })();
 </script>
-    <style>
-        :root {
-            --primary: #059669;
-            --primary-hover: #047857;
-            --primary-light: #d1fae5;
-            --bg: #f9fafb;
-            --card-bg: #ffffff;
-            --text-main: #111827;
-            --text-muted: #6b7280;
-            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --danger: #ef4444;
-            --accent: #f59e0b;
-        }
-
-        body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
-            color: var(--text-main);
-            margin: 0;
-            padding: 0;
-            padding-bottom: 180px; 
-            scroll-behavior: smooth;
-        }
-
-        /* --- Global Sticky Header & App Tabs --- */
-        .global-sticky-header {
-            position: sticky;
-            top: 0;
-            background-color: var(--bg);
-            z-index: 50;
-            border-bottom: 1px solid #e5e7eb;
-            box-shadow: 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-        }
-
-        .app-tabs {
-            display: flex;
-            background-color: var(--primary);
-            box-shadow: var(--shadow-md);
-        }
-
-        .app-tab {
-            flex: 1;
-            text-align: center;
-            padding: 14px 0;
-            color: rgba(255, 255, 255, 0.7);
-            font-weight: 600;
-            font-size: 15px;
-            cursor: pointer;
-            border: none;
-            background: none;
-            transition: all 0.3s;
-            border-bottom: 3px solid transparent;
-        }
-
-        .app-tab:hover {
-            color: #ffffff;
-        }
-
-        .app-tab.active {
-            color: #ffffff;
-            border-bottom: 3px solid #ffffff;
-            background-color: var(--primary-hover);
-        }
-
-        .main-container {
-            max-width: 650px;
-            margin: 0 auto;
-            padding: 0 15px;
-        }
-
-        /* --- Quran Tab Specific Header --- */
-        .quran-header-content {
-            padding: 15px 15px 15px 15px;
-            display: none;
-            background-color: var(--bg);
-        }
-        .quran-header-content.active {
-            display: block;
-        }
-
-        /* Playlist Section Top */
-        .playlist-nav-container {
-            background: white;
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: var(--shadow-sm);
-            margin-bottom: 12px;
-        }
-
-        .playlist-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .playlist-header-row h3 {
-            margin: 0;
-            font-size: 16px;
-            color: var(--text-main);
-        }
-
-        .playlist-actions-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .create-pl-btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            font-size: 13px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .pl-manage-btn {
-            background: #f3f4f6;
-            border: 1px solid #e5e7eb;
-            color: var(--text-main);
-            padding: 6px 10px;
-            font-size: 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            display: none;
-        }
-
-        .pl-manage-btn:hover {
-            background: #e5e7eb;
-        }
-
-        .playlist-tabs {
-            display: flex;
-            flex-wrap: wrap; 
-            gap: 8px;
-            padding-bottom: 5px;
-        }
-
-        .playlist-tab {
-            background: #f3f4f6;
-            border: 1px solid #e5e7eb;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 14px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s;
-        }
-
-        .playlist-tab.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        .search-box {
-            width: 100%;
-            padding: 12px 20px;
-            font-size: 15px;
-            border: 2px solid #e5e7eb;
-            border-radius: 50px;
-            box-sizing: border-box;
-            outline: none;
-            transition: all 0.3s ease;
-            background-color: var(--card-bg);
-            margin-bottom: 0px;
-        }
-
-        .search-box:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-light);
-        }
-
-        /* --- Tab Content Controllers --- */
-        .tab-content { display: none; }
-        .tab-content.active { display: block; padding-top: 15px; }
-
-        /* --- Quran Surah List & Player --- */
-        .surah-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        
-        /* Section Titles for Extra and Ruqyah */
-        .section-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--primary);
-            margin: 15px 5px 5px 5px;
-            border-bottom: 2px solid var(--primary-light);
-            padding-bottom: 5px;
-        }
-
-        .surah-card {
-            background-color: var(--card-bg);
-            padding: 12px 15px;
-            border-radius: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--shadow-sm);
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.2s ease-in-out;
-        }
-
-        .surah-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-            border-color: var(--primary-light);
-        }
-
-        .surah-card.active {
-            border: 1px solid var(--primary);
-            background-color: var(--primary-light);
-        }
-
-        .surah-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-        
-        .surah-number {
-            background-color: var(--primary); color: white;
-            width: 36px; height: 36px; border-radius: 50%;
-            display: flex; justify-content: center; align-items: center;
-            font-weight: 700; font-size: 14px; flex-shrink: 0;
-        }
-        
-        .surah-title { 
-            font-size: 15px; 
-            font-weight: 600; 
-            color: var(--text-main); 
-            line-height: 1.4;
-            word-break: break-word;
-        }
-        
-        .actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-        /* Compact Add/Remove Playlist Button */
-        .add-to-pl-btn {
-            background: #f3f4f6; color: var(--text-muted); border: none; 
-            width: 36px; height: 36px; border-radius: 50%; font-size: 18px; 
-            font-weight: 700; cursor: pointer; display: flex; justify-content: center; 
-            align-items: center; transition: all 0.2s;
-        }
-        .add-to-pl-btn:hover { background: #e5e7eb; color: var(--text-main); }
-        .add-to-pl-btn.remove-btn { color: var(--danger); font-size: 16px; }
-
-        .empty-state { text-align: center; color: var(--text-muted); padding: 40px 20px; font-size: 15px; }
-
-        /* Bottom Fixed Player */
-        .player-bar {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
-            border-top: 1px solid rgba(229, 231, 235, 0.8);
-            padding: 12px 20px; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
-            display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 20;
-            transition: transform 0.3s ease-in-out;
-        }
-        .player-top-row { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 600px; }
-        .current-surah-title {
-            font-weight: 700; color: var(--primary-hover); font-size: 15px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            flex: 1; text-align: center;
-        }
-        .repeat-btn {
-            background: none; border: none; cursor: pointer; color: var(--text-muted);
-            padding: 5px; display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: bold;
-        }
-        .repeat-btn.active-all, .repeat-btn.active-one { color: var(--primary); }
-        .repeat-btn svg { width: 18px; height: 18px; fill: currentColor; }
-        audio { width: 100%; max-width: 600px; height: 40px; border-radius: 30px; outline: none; }
-
-        /* --- Qiblah Compass Styles --- */
-        .qiblah-wrapper {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 20px 20px; text-align: center;
-        }
-        .qiblah-title {
-            font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 30px;
-        }
-        .compass-container {
-            position: relative; width: 250px; height: 250px; 
-            border-radius: 50%; background-color: var(--card-bg); 
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); 
-            display: flex; justify-content: center; align-items: center; 
-            border: 6px solid var(--primary-light);
-        }
-        .compass-needle {
-            width: 0; height: 0; 
-            border-left: 18px solid transparent; 
-            border-right: 18px solid transparent; 
-            border-top: 80px solid var(--danger); 
-            position: absolute; top: 50%; left: 50%; 
-            transform-origin: 50% 50%; 
-            transform: translate(-50%, -100%); z-index: 1; 
-            transition: transform 0.1s ease-out;
-        }
-        .qibla-indicator {
-            position: absolute; top: 50%; left: 50%; 
-            width: 45px; height: 45px; 
-            transform: translate(-50%, -50%); 
-            background-size: contain; background-repeat: no-repeat; background-position: center; 
-            z-index: 2; display: flex; justify-content: center; align-items: center;
-        }
-        .qibla-indicator::after {
-            content: "🕋"; font-size: 30px; 
-            position: absolute; z-index: -1;
-        }
-        .compass-error { margin-top: 25px; color: var(--danger); font-weight: 600; font-size: 15px; display: none; }
-
-        .qiblah-instructions {
-            margin-top: 30px; 
-            color: var(--text-main); 
-            font-size: 15px; 
-            line-height: 1.5;
-            font-weight: 500;
-            background: var(--card-bg);
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--primary-light);
-        }
-
-        /* --- Lectures Styles --- */
-        .banner-container a {
-            display: block; width: 100%; text-decoration: none; border-radius: 12px; overflow: hidden;
-            box-shadow: var(--shadow-md); margin-bottom: 20px;
-        }
-        .banner-container img { width: 100%; height: auto; display: block; }
-        
-        .video-container {
-            position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
-            width: 100%; background: #000; border-radius: 12px; box-shadow: var(--shadow-md); margin-bottom: 20px;
-        }
-        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-        
-        .lecture-links-container { display: flex; flex-direction: column; gap: 12px; }
-        .lecture-card {
-            background-color: var(--card-bg); padding: 16px 20px; border-radius: 12px;
-            text-decoration: none; font-size: 16px; color: var(--text-main); font-weight: 600;
-            display: flex; align-items: center; gap: 15px; box-shadow: var(--shadow-sm);
-            border: 1px solid transparent; transition: all 0.2s ease-in-out;
-        }
-        .lecture-card:hover {
-            transform: translateY(-2px); box-shadow: var(--shadow-md);
-            border-color: var(--primary-light); color: var(--primary);
-        }
-        .lecture-card .icon-wrap {
-            background-color: #fee2e2; width: 40px; height: 40px; border-radius: 50%;
-            display: flex; justify-content: center; align-items: center;
-        }
-        .lecture-card svg { width: 22px; height: 22px; fill: var(--danger); }
-
-        /* --- Modals --- */
-        .modal {
-            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center;
-        }
-        .modal-content {
-            background: white; padding: 20px; border-radius: 12px;
-            width: 90%; max-width: 350px; box-shadow: var(--shadow-md);
-        }
-        .modal-content h3 { margin-top: 0; font-size: 18px; }
-        .modal-input {
-            width: 100%; padding: 10px; border: 1px solid #ccc;
-            border-radius: 6px; margin-bottom: 12px; box-sizing: border-box;
-        }
-        .playlist-checkboxes {
-            display: flex; flex-direction: column; gap: 8px;
-            max-height: 150px; overflow-y: auto; margin-bottom: 15px; padding: 5px 0;
-        }
-        .playlist-checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
-        .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
-        .modal-btns button {
-            padding: 6px 14px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600;
-        }
-        .btn-cancel { background: #e5e7eb; color: var(--text-main); }
-        .btn-save { background: var(--primary); color: white; }
-
-    </style>
+<style>
+:root{--primary:#11805f;--primary-hover:#0d664c;--primary-light:#124b3b;--bg:#06211b;--card-bg:#0e342a;--text-main:#f6efdc;--text-muted:#a9c2b5;--gold:#d9b45a;--danger:#b4533c;
+ --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%23d9b45a' stroke-opacity='.11'%3E%3Cpath d='M20 20h40v40H20zM40 12l28 28-28 28-28-28zM0 40h12M68 40h12M40 0v12M40 68v12'/%3E%3C/svg%3E")}
+*{-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;touch-action:manipulation}
+button:focus:not(:focus-visible),.playlist-tab:focus:not(:focus-visible){outline:0}
+body{margin:0;padding:0 0 180px;font-family:'Hind Siliguri',system-ui,sans-serif;color:var(--text-main);background:var(--star),radial-gradient(ellipse at top,#0f4536,var(--bg) 65%) fixed;background-color:var(--bg);min-height:100vh}
+.global-sticky-header{position:sticky;top:0;z-index:50;background:linear-gradient(#0b3a2e,#07261f);border-bottom:2px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.bismillah{display:flex;align-items:center;justify-content:center;position:relative;padding:8px 44px 2px;font-family:'Amiri',serif;font-size:1.35rem;color:var(--gold);direction:rtl}
+.editbtn{position:absolute;right:10px;top:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);background:#06211b;color:var(--gold);font-size:1rem;cursor:pointer}
+.editbtn.on{background:var(--gold);color:#06211b}
+.app-tabs{display:flex;gap:6px;padding:6px 10px 8px}
+.app-tab{flex:1;padding:9px 0;border:1px solid rgba(217,180,90,.4);border-radius:18px 18px 6px 6px;background:rgba(255,255,255,.04);color:var(--text-muted);font-size:15px;font-weight:600;cursor:pointer}
+.app-tab.active{background:linear-gradient(#e7c775,#bd943c);border-color:#f2dc9a;color:#082219}
+.main-container{max-width:650px;margin:0 auto;padding:0 14px}
+.quran-header-content{display:none;padding:4px 12px 12px}.quran-header-content.active{display:block}
+.playlist-nav-container{background:rgba(255,255,255,.05);border:1px solid rgba(217,180,90,.35);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.playlist-header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.playlist-header-row h3{margin:0;font-size:15px;color:var(--gold)}
+.playlist-actions-right{display:flex;gap:8px}
+.create-pl-btn,.pl-manage-btn{border:1px solid var(--gold);border-radius:16px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:var(--gold)}
+.create-pl-btn{background:var(--gold);color:#082219}.pl-manage-btn{display:none}
+.playlist-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.playlist-tab{padding:5px 14px;border-radius:20px;border:1px solid rgba(217,180,90,.35);background:#0a2d24;color:var(--text-main);font-size:14px;cursor:pointer;white-space:nowrap}
+.playlist-tab.active{background:var(--primary);border-color:var(--gold);color:#fff}
+.search-box{width:100%;box-sizing:border-box;padding:10px 18px;font:inherit;font-size:15px;border-radius:30px;border:1px solid rgba(217,180,90,.5);background:#06211b;color:var(--text-main);outline:0}
+.search-box:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,90,.25)}
+.tab-content{display:none}.tab-content.active{display:block;padding-top:14px}
+.surah-list{display:flex;flex-direction:column;gap:10px}
+.section-title{display:flex;align-items:center;gap:8px;margin:14px 2px 4px;padding-bottom:6px;font-size:18px;font-weight:700;color:var(--gold);border-bottom:1px solid rgba(217,180,90,.45)}
+.section-title::before{content:"۞"}.section-title span{flex:1}
+.surah-card{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,#11402f,#0c2f26);border:1px solid rgba(217,180,90,.22);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.surah-card.active{border-color:var(--gold);background:linear-gradient(135deg,#1a6a4d,#11402f)}
+.surah-info{display:flex;align-items:center;gap:13px;flex:1;min-width:0}
+.surah-number{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;flex-shrink:0;width:36px;height:36px;font-size:13px;font-weight:700;color:#082219}
+.surah-number::before,.surah-number::after{content:"";position:absolute;inset:12%;background:var(--gold);border-radius:3px;z-index:-1}
+.surah-number::after{transform:rotate(45deg)}
+.surah-number svg{fill:#082219}
+.surah-title{font-size:15px;font-weight:600;line-height:1.4;color:var(--text-main);word-break:break-word}
+.actions{display:flex;gap:6px;flex-shrink:0}
+.add-to-pl-btn,.mini{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid rgba(217,180,90,.45);background:#06211b;color:var(--gold);font-size:17px;display:inline-flex;justify-content:center;align-items:center;cursor:pointer;padding:0}
+.add-to-pl-btn.remove-btn{color:#ff9d85}.mini{font-size:14px}.mini:disabled{opacity:.3}
+.empty-state{text-align:center;color:var(--text-muted);padding:40px 20px;font-size:15px}
+.player-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(7,38,31,.97);border-top:2px solid var(--gold);border-radius:22px 22px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.45)}
+.player-top-row{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:600px}
+.current-surah-title{flex:1;text-align:center;font-weight:700;font-size:15px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repeat-btn{display:flex;align-items:center;gap:3px;padding:5px;border:0;background:none;color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer}
+.repeat-btn.active-all,.repeat-btn.active-one{color:var(--gold)}.repeat-btn svg{width:18px;height:18px;fill:currentColor}
+audio{width:100%;max-width:600px;height:40px;color-scheme:dark}
+.btn{padding:9px 18px;margin:4px;border-radius:22px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.gold{background:var(--gold);color:#082219}
+.center{text-align:center}
+/* কিবলা */
+.q-card{text-align:center;padding:16px 10px;border-radius:24px;border:1px solid rgba(217,180,90,.4);background:rgba(6,33,27,.75)}
+.q-turn{min-height:2.6em;font-size:1.45rem;font-weight:700;color:var(--gold);display:flex;align-items:center;justify-content:center}
+.q-stage{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:18px auto 8px}
+.q-stage svg{width:100%;height:100%;display:block;overflow:visible}
+#dial{transform-origin:150px 150px;transition:transform .12s linear}
+.q-top{position:absolute;left:50%;top:-16px;translate:-50%;border:11px solid transparent;border-top:20px solid var(--gold);border-bottom:0}
+.q-card.ok{border-color:#5ee6a8;box-shadow:0 0 30px rgba(94,230,168,.5)}.q-card.ok .q-turn{color:#5ee6a8}
+.q-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.q-stats div{padding:8px 4px;border-radius:12px;background:#0e342a;font-size:12px;color:var(--text-muted)}.q-stats b{display:block;font-size:1.15rem;color:var(--text-main)}
+.q-note{font-size:14px;line-height:1.7;color:var(--text-muted);white-space:pre-line}
+/* লেকচার */
+.frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--gold);margin-bottom:14px}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.banner{display:block;width:100%;padding:0;margin-bottom:14px;border:1px solid var(--gold);border-radius:14px;overflow:hidden;background:var(--card-bg);color:var(--text-main);cursor:pointer}
+.banner img{width:100%;display:block}
+.lecture-links-container,.vlist{display:flex;flex-direction:column;gap:10px}
+.lecture-card,.vrow{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,#11402f,#0c2f26);border:1px solid rgba(217,180,90,.22);font-weight:600}
+.lecture-card span{flex:1}
+.icon-wrap{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#082219}
+.vrow{padding:8px;font-size:14px;font-weight:500;line-height:1.4}.vrow img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:#06211b}
+.vrow.now{border-color:var(--gold);background:#1a6a4d}
+.lbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.lbar h3{margin:0;font-size:17px;color:var(--gold);flex:1}
+/* পপআপ */
+.sheet{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;align-items:center;background:rgba(0,10,8,.72)}
+.sheet>div{width:min(90vw,380px);max-height:86vh;overflow:auto;padding:20px 18px;border-radius:22px;border:2px solid var(--gold);background:#0b3027}
+.sheet h3{margin:0 0 12px;text-align:center;color:var(--gold);font-size:18px}
+.sheet label{display:block;margin:9px 0;font-size:14px}
+.sheet label.chk{display:flex;gap:10px;align-items:center}
+.sheet input:not([type=checkbox]),.sheet select,.sheet textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;font:inherit;border-radius:8px;border:1px solid rgba(217,180,90,.5);background:#06211b;color:var(--text-main)}
+.web{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#06211b}.web .lbar{padding:8px 12px;margin:0}.web iframe{flex:1;border:0;background:#fff}
+html.tv .mob{display:none!important}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
-
-    <!-- Unified Sticky Header -->
-    <div class="global-sticky-header">
-        <!-- Main App Tabs -->
-        <div class="app-tabs">
-            <button class="app-tab active" id="btn-quran" onclick="switchAppTab('quran')">Al Quran</button>
-            <button class="app-tab" id="btn-qiblah" onclick="switchAppTab('qiblah')">Qiblah</button>
-            <button class="app-tab" id="btn-lectures" onclick="switchAppTab('lectures')">Lectures</button>
-        </div>
-
-        <!-- Quran Search & Playlist Sub-Header -->
-        <div id="quran-header-content" class="quran-header-content active">
-            <div class="main-container" style="padding: 0;">
-                <div class="playlist-nav-container">
-                    <div class="playlist-header-row">
-                        <h3>Playlists</h3>
-                        <div class="playlist-actions-right">
-                            <button class="pl-manage-btn" id="renamePlBtn" onclick="openRenameModal()">Rename</button>
-                            <button class="pl-manage-btn" id="deletePlBtn" style="color:var(--danger);" onclick="deleteCurrentPlaylist()">Delete</button>
-                            <button class="create-pl-btn" onclick="openPlaylistModal()">+ New Playlist</button>
-                        </div>
-                    </div>
-                    <div class="playlist-tabs" id="playlistTabs"></div>
-                </div>
-                <!-- Updated Placeholder -->
-                <input type="text" id="searchInput" class="search-box" placeholder="Search Surah">
-            </div>
-        </div>
+<div class="global-sticky-header">
+ <div class="bismillah mob">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<button class="editbtn" id="editBtn" hidden aria-label="এডিট মোড">✎</button></div>
+ <div class="app-tabs">
+  <button class="app-tab active" id="btn-quran" onclick="switchAppTab('quran')">Al Quran</button>
+  <button class="app-tab" id="btn-qiblah" onclick="switchAppTab('qiblah')">Qiblah</button>
+  <button class="app-tab" id="btn-lectures" onclick="switchAppTab('lectures')">Lectures</button>
+ </div>
+ <div id="quran-header-content" class="quran-header-content active">
+  <div class="main-container" style="padding:0">
+   <div class="playlist-nav-container">
+    <div class="playlist-header-row"><h3>Playlists</h3>
+     <div class="playlist-actions-right"><button class="pl-manage-btn" id="renamePlBtn">Rename</button><button class="pl-manage-btn" id="deletePlBtn">Delete</button><button class="create-pl-btn" id="newPlBtn">+ New Playlist</button></div>
     </div>
-
-    <!-- TAB 1: AL QURAN -->
-    <div id="tab-quran" class="tab-content active">
-        <div class="main-container">
-            <div class="surah-list" id="surahContainer"></div>
-        </div>
-        
-        <!-- Quran Player Bar -->
-        <div class="player-bar" id="quran-player-bar">
-            <div class="player-top-row">
-                <div style="width: 40px;"></div>
-                <div class="current-surah-title" id="nowPlaying">No Audio Selected</div>
-                <button class="repeat-btn" id="repeatBtn" onclick="toggleRepeat()">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
-                    </svg>
-                    <span id="repeatText">Off</span>
-                </button>
-            </div>
-            <audio id="audioPlayer" controls preload="metadata"></audio>
-        </div>
-    </div>
-
-    <!-- TAB 2: QIBLAH -->
-    <div id="tab-qiblah" class="tab-content">
-        <div class="main-container">
-            <div class="qiblah-wrapper">
-                <div class="qiblah-title">Qiblah Direction</div>
-                <div class="compass-container">
-                    <div class="compass-needle" id="needle"></div>
-                    <div class="qibla-indicator"></div>
-                </div>
-                <div class="compass-error" id="error"></div>
-                
-                <div class="qiblah-instructions">
-                    ডিভাইসটি অনুভূমিক ভাবে রেখে তীরের মাথা কাবাঘর বরাবর আনুন। তীরের নির্দেশিত দিক পশ্চিম দিক।
-                </div>
-
-                <p style="margin-top: 15px; color: var(--text-muted); font-size: 13px;">
-                    Ensure your device's location is turned on and allow location access for accurate directions.
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 3: LECTURES -->
-    <div id="tab-lectures" class="tab-content">
-        <div class="main-container">
-            
-            <div class="video-container">
-                <iframe id="yt-player" src="https://www.youtube.com/embed/eIrRj6vDddU?autoplay=0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            </div>
-
-            <div class="banner-container">
-                <a href="https://hanafifiqh.net/" target="_blank">
-                    <img src="https://madinamanjeel.github.io/islamic/hanafifiqh.webp" alt="Hanafi Fiqh">
-                </a>
-            </div>
-
-            <div class="lecture-links-container">
-                <a class="lecture-card" href="https://youtube.com/playlist?list=PLoqNzfHlA__knCeUoKUHjQfZpUL6mj64w" target="_blank">
-                    <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg></div>
-                    <span>Al Quran</span>
-                </a>
-                <a class="lecture-card" href="https://youtube.com/@baseeramedia/videos" target="_blank">
-                    <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg></div>
-                    <span>Baseera</span>
-                </a>
-                <a class="lecture-card" href="https://youtube.com/@sheikhahmadullahofficial/videos" target="_blank">
-                    <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg></div>
-                    <span>Ahmadullah</span>
-                </a>
-                <a class="lecture-card" href="https://youtube.com/@drmizanurrahmanazharichannel/videos" target="_blank">
-                    <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg></div>
-                    <span>Mizanur Rahman Azhari</span>
-                </a>
-                <a class="lecture-card" href="https://youtube.com/@tawhaatv/videos" target="_blank">
-                    <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg></div>
-                    <span>Abu Tawha Adnan</span>
-                </a>
-                <a class="lecture-card" href="https://youtube.com/@ridjaalahmedofficial/videos" target="_blank">
-                    <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg></div>
-                    <span>Ridjaal Ahmed</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- Quran App Modals -->
-    <div class="modal" id="playlistModal">
-        <div class="modal-content">
-            <h3>Create New Playlist</h3>
-            <input type="text" id="playlistNameInput" class="modal-input" placeholder="Playlist Name">
-            <div class="modal-btns">
-                <button class="btn-cancel" onclick="closePlaylistModal()">Cancel</button>
-                <button class="btn-save" onclick="saveNewPlaylist()">Save</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="renamePlaylistModal">
-        <div class="modal-content">
-            <h3>Rename Playlist</h3>
-            <input type="text" id="playlistRenameInput" class="modal-input" placeholder="New Playlist Name">
-            <div class="modal-btns">
-                <button class="btn-cancel" onclick="closeRenameModal()">Cancel</button>
-                <button class="btn-save" onclick="saveRenamePlaylist()">Update</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="addToPlaylistModal">
-        <div class="modal-content">
-            <h3>Add to Playlists</h3>
-            <div class="playlist-checkboxes" id="playlistCheckboxesContainer"></div>
-            <div class="modal-btns">
-                <button class="btn-cancel" onclick="closeAddToPlaylistModal()">Cancel</button>
-                <button class="btn-save" onclick="saveSurahToSelectedPlaylists()">Done</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // ==========================================
-        // TAB SWITCHING LOGIC
-        // ==========================================
-        function switchAppTab(tabName) {
-            document.querySelectorAll('.app-tab').forEach(btn => btn.classList.remove('active'));
-            document.getElementById('btn-' + tabName).classList.add('active');
-
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            document.getElementById('tab-' + tabName).classList.add('active');
-
-            const quranHeader = document.getElementById('quran-header-content');
-            const playerBar = document.getElementById('quran-player-bar');
-            if(tabName === 'quran') {
-                quranHeader.classList.add('active');
-                playerBar.style.display = 'flex';
-            } else {
-                quranHeader.classList.remove('active');
-                playerBar.style.display = 'none';
-            }
-        }
-
-        // ==========================================
-        // QURAN & AUDIO LOGIC
-        // ==========================================
-        const quranBaseUrl = "https://github.com/madinamanjeel/madinamanjeel.github.io/releases/download/Al-Quran/";
+    <div class="playlist-tabs" id="playlistTabs"></div>
+   </div>
+   <input type="text" id="searchInput" class="search-box" placeholder="Search Surah">
+  </div>
+ </div>
+</div>
+<div id="tab-quran" class="tab-content active">
+ <div class="main-container"><div class="surah-list" id="surahContainer"></div></div>
+ <div class="player-bar" id="quran-player-bar">
+  <div class="player-top-row"><div style="width:40px"></div><div class="current-surah-title" id="nowPlaying">No Audio Selected</div>
+   <button class="repeat-btn" id="repeatBtn" onclick="toggleRepeat()"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><span id="repeatText">Off</span></button></div>
+  <audio id="audioPlayer" controls preload="metadata"></audio>
+ </div>
+</div>
+<div id="tab-qiblah" class="tab-content">
+ <div class="main-container">
+  <div class="q-card" id="qCard">
+   <div class="q-turn" id="qTurn">আপনার অবস্থান নেওয়া হচ্ছে…</div>
+   <div class="q-stage">
+    <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="146" fill="#0b3027" stroke="#d9b45a" stroke-width="4"/>
+     <g id="dial"><circle cx="150" cy="150" r="140" fill="none"/><g id="qTicks"></g>
+      <g id="qMark" style="display:none"><path d="M150 62L176 112H159V196H141V112H124Z" fill="#5ee6a8" stroke="#06211b" stroke-width="2"/>
+       <rect x="137" y="124" width="26" height="28" rx="2" fill="#111" stroke="#f6efdc"/><rect x="137" y="131" width="26" height="5" fill="#d9b45a"/></g></g>
+     <circle cx="150" cy="150" r="9" fill="#d9b45a"/></svg>
+   </div>
+   <div class="q-stats"><div>কিবলার কোণ<b id="qBear">–</b></div><div>আপনার মুখ<b id="qHead">–</b></div><div>কাবার দূরত্ব<b id="qDist">–</b></div></div>
+   <p class="q-note" id="qTip">চিত করে ধরুন, লোহা বা চুম্বক থেকে দূরে রাখুন</p>
+   <button class="btn gold" id="qAllow" hidden>কম্পাস চালু করুন</button><button class="btn" id="qRe">⌖ অবস্থান আবার নিন</button>
+  </div>
+  <p class="q-note center" id="qNote"></p>
+ </div>
+</div>
+<div id="tab-lectures" class="tab-content"><div class="main-container" id="lec"></div></div>
+<script>
+const quranBaseUrl = "https://github.com/madinamanjeel/madinamanjeel.github.io/releases/download/Al-Quran/";
         const specialBaseUrl = "https://github.com/madinamanjeel/madinamanjeel.github.io/releases/download/special-ayat/";
         const ruqyahBaseUrl = "https://github.com/madinamanjeel/madinamanjeel.github.io/releases/download/Ruqyah/";
 
@@ -915,417 +487,398 @@
             "রুকইয়াহ সিহর মাসস"
         ];
 
-        let globalIndex = 0;
-        const surahData = [];
 
-        // 1. Add Quran Files (1 - 114)
-        surahFiles.forEach((file, i) => {
-            const numStr = file.substring(0, 3);
-            const num = parseInt(numStr);
-            const enNameClean = file.replace(".mp3", "").replace(/^\d{3}(?:\.-\.|\.)/, "").replace(/\./g, " ");
-            surahData.push({ 
-                id: num, 
-                fullUrl: quranBaseUrl + file, 
-                displayName: enNameClean, 
-                bnName: bnNames[i], 
-                searchTags: "quran কুরআন " + bnNames[i] + " " + enNameClean,
-                index: globalIndex++,
-                type: 'quran',
-                displayTitle: `${num}. Surah ${enNameClean}`
-            });
-        });
+const DEF=(()=>{
+ const clean=f=>f.replace(/\.(m4a|mp3)$/,"").replace(/[\._-]/g," ").replace(/\s+/g," ").trim(),audio=[];
+ surahFiles.forEach((f,i)=>{const n=parseInt(f);audio.push({id:n,type:"quran",title:n+". Surah "+f.replace(".mp3","").replace(/^\d{3}(?:\.-\.|\.)/,"").replace(/\./g," "),bn:bnNames[i],url:quranBaseUrl+f})});
+ extraFiles.forEach((f,i)=>audio.push({id:115+i,type:"extra",title:clean(f),bn:extraBnNames[i],url:specialBaseUrl+f}));
+ ruqyahFiles.forEach((f,i)=>audio.push({id:115+extraFiles.length+i,type:"ruqyah",title:clean(f),bn:ruqyahBnNames[i]||"",url:ruqyahBaseUrl+f}));
+ return{sections:[{id:"quran",name:"Quran"},{id:"extra",name:"Extra"},{id:"ruqyah",name:"Ruqyah"}],audio,
+ tabs:["Al Quran","Qiblah","Lectures"],video:"https://youtu.be/eIrRj6vDddU",bannerUrl:"https://hanafifiqh.net/",
+ bannerImg:"https://madinamanjeel.github.io/islamic/hanafifiqh.webp",note:"ফোনটি চিত করে ধরুন। সবুজ তীর যেদিকে দেখাচ্ছে, সেদিকে মুখ করে নামাজে দাঁড়ান।",
+ lectures:[{"id": 1, "title": "Al Quran", "url": "https://youtube.com/playlist?list=PLoqNzfHlA__knCeUoKUHjQfZpUL6mj64w", "cid": ""}, {"id": 2, "title": "Baseera", "url": "https://youtube.com/@baseeramedia/videos", "cid": ""}, {"id": 3, "title": "Ahmadullah", "url": "https://youtube.com/@sheikhahmadullahofficial/videos", "cid": "UCuxth2BimHUigZ344JhcFPw"}, {"id": 4, "title": "Mizanur Rahman Azhari", "url": "https://youtube.com/@drmizanurrahmanazharichannel/videos", "cid": "UCxStLx7yb96MGBfIMo20x7Q"}, {"id": 5, "title": "Abu Tawha Adnan", "url": "https://youtube.com/@tawhaatv/videos", "cid": ""}, {"id": 6, "title": "Ridjaal Ahmed", "url": "https://youtube.com/@ridjaalahmedofficial/videos", "cid": ""}]}})();
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(c,t,fn,label)=>{const b=el("button",c,t);b.type="button";if(label){b.title=label;b.setAttribute("aria-label",label)}b.onclick=e=>{e.stopPropagation();fn(e)};return b};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ADMIN="madina.manjeel@gmail.com";
+const copy=o=>JSON.parse(JSON.stringify(o));
+let G=load("islamic_global")||copy(DEF),user=null,cloudErr="",editMode=false;
+const ready={g:false,u:false};
+const admin=()=>!!user&&user.admin&&!window.IS_TV;
 
-        // 2. Add Extra Files (115 onwards)
-        const extraIds = [];
-        extraFiles.forEach((file, i) => {
-            const num = 114 + i + 1;
-            const enNameClean = file.replace(/\.(m4a|mp3)$/, "").replace(/[\._-]/g, " ").replace(/\s+/g, " ").trim();
-            surahData.push({
-                id: num,
-                fullUrl: specialBaseUrl + file,
-                displayName: enNameClean,
-                bnName: extraBnNames[i],
-                searchTags: "extra এক্সট্রা sleep ঘুম relaxing آرام " + extraBnNames[i] + " " + enNameClean,
-                index: globalIndex++,
-                type: 'extra',
-                displayTitle: enNameClean
-            });
-            extraIds.push(num);
-        });
+/* ---------- অডিও তালিকা (টিভির কোডও এগুলোই ব্যবহার করে) ---------- */
+const surahData=[];
+const TAGS={quran:"quran কুরআন",extra:"extra এক্সট্রা sleep ঘুম relaxing آرام",ruqyah:"ruqyah রুকইয়াহ রুকইয়া রুক"};
+const container=$("surahContainer"),audioPlayer=$("audioPlayer"),nowPlayingText=$("nowPlaying"),searchInputBox=$("searchInput"),quranPlayerBar=$("quran-player-bar");
+let currentPlayingIndex=-1,currentId=null,searchTimeout,repeatMode=0,activePlaylist="All Surahs",curTab="quran";
+const FIXED=["All Surahs","Favorites","Ruqyah"];
+function buildData(){
+ const order=G.sections.map(s=>s.id);
+ const list=[...G.audio].sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
+ surahData.length=0;
+ list.forEach((a,index)=>surahData.push({id:a.id,type:a.type,fullUrl:a.url,displayTitle:a.title,displayName:a.title,bnName:a.bn||"",searchTags:(TAGS[a.type]||"")+" "+(a.bn||""),index}));
+ const cur=surahData.find(s=>s.id===currentId);currentPlayingIndex=cur?cur.index:-1}
+const idsOf=t=>G.audio.filter(a=>a.type===t).map(a=>a.id);
+const defaults=()=>({"All Surahs":[],"Favorites":idsOf("extra"),"Ruqyah":idsOf("ruqyah")});
+function normal(p){const o={...p};o["All Surahs"]=[];o.Favorites=o.Favorites||[];o.Ruqyah=o.Ruqyah||idsOf("ruqyah");return o}
 
-        // 3. Add Ruqyah Files (Next sequence)
-        const ruqyahIds = [];
-        ruqyahFiles.forEach((file, i) => {
-            const num = 114 + extraFiles.length + i + 1;
-            const enNameClean = file.replace(/\.(m4a|mp3)$/, "").replace(/[\._-]/g, " ").replace(/\s+/g, " ").trim();
-            surahData.push({
-                id: num,
-                fullUrl: ruqyahBaseUrl + file,
-                displayName: enNameClean,
-                bnName: ruqyahBnNames[i],
-                searchTags: "ruqyah রুকইয়াহ রুকইয়া রুক " + ruqyahBnNames[i] + " " + enNameClean,
-                index: globalIndex++,
-                type: 'ruqyah',
-                displayTitle: enNameClean
-            });
-            ruqyahIds.push(num);
-        });
+/* ---------- প্লে লিস্ট ও ফেভারিট: ফোনে + অনলাইনে ---------- */
+let meta=load("quran_meta"),playlists=load("quran_playlists");
+if(!meta){const d=defaults();meta={owner:"",dirty:false,touched:!!playlists&&JSON.stringify(normal(playlists))!==JSON.stringify(d)}}
+playlists=playlists?normal(playlists):defaults();
+const storeLocal=()=>{keep("quran_playlists",playlists);keep("quran_meta",meta)};
+const pack=()=>({lists:Object.keys(playlists).filter(n=>n!=="All Surahs").map(n=>({n,ids:playlists[n]}))});
+const unpack=d=>normal(Object.fromEntries((d.lists||[]).map(x=>[x.n,x.ids||[]])));
+function pushCloud(){
+ if(!user||!ready.u||!window.cloudSave)return;
+ window.cloudSave(false,pack()).then(()=>{meta.dirty=false;storeLocal()}).catch(e=>{if(!window.IS_TV)alertBox("সেভ হয়নি",errText(e.code||e.message))})}
+function savePlaylists(){meta.touched=true;meta.dirty=true;storeLocal();pushCloud()}
 
-        const container = document.getElementById("surahContainer");
-        const audioPlayer = document.getElementById("audioPlayer");
-        const nowPlayingText = document.getElementById("nowPlaying");
-        
-        const searchInputBox = document.getElementById("searchInput");
-        const quranPlayerBar = document.getElementById("quran-player-bar");
+/* ---------- ব্যাক বাটন: প্রতিটি ধাপের একটা করে history ---------- */
+const steps=[];
+function nav(go,undo){go();if(window.IS_TV)return;steps.push(undo);history.pushState({d:steps.length},"")}
+const back=()=>history.back();
+addEventListener("popstate",e=>{const n=e.state?e.state.d||0:0;while(steps.length>n)steps.pop()()});
+history.replaceState({d:0},"");
 
-        searchInputBox.addEventListener("focus", () => {
-            quranPlayerBar.style.display = 'none';
-        });
+/* ---------- পপআপ ---------- */
+function sheet(title,nodes,buttons){
+ const w=el("div","sheet mob"),box=el("div"),acts=el("div","center");
+ box.append(el("h3","",title),...nodes,acts);acts.append(...buttons);w.append(box);
+ nav(()=>document.body.append(w),()=>w.remove())}
+function alertBox(t,m){sheet(t,[el("p","center",m)],[btn("btn gold","ঠিক আছে",back)])}
+function confirmBox(t,m,ok,fn){sheet(t,[el("p","center",m)],[btn("btn gold",ok,()=>{addEventListener("popstate",fn,{once:true});back()}),btn("btn","বাতিল",back)])}
+function form(title,fields,onSave){
+ const err=el("p","center"),inputs={};
+ const nodes=fields.map(f=>{
+  const l=el("label","",f.label);let i;
+  if(f.options){i=el("select");i.append(...f.options.map(o=>new Option(o[1],o[0])))}
+  else{i=el(f.area?"textarea":"input");if(f.area)i.rows=3}
+  i.value=f.value||"";inputs[f.k]=i;l.append(i);return l});
+ sheet(title,[...nodes,err],[btn("btn gold","সেভ করুন",()=>{
+  const v={};for(const k in inputs)v[k]=inputs[k].value.trim();
+  const m=onSave(v);if(m)err.textContent=m;else back()}),btn("btn","বাতিল",back)])}
+const errText=c=>c==="permission-denied"?"Firebase অনুমতি দিচ্ছে না। Firestore → Rules-এ সর্বশেষ rules.txt পেস্ট করে Publish করুন।":"অনলাইনে রাখা যায়নি ("+c+")।";
 
-        searchInputBox.addEventListener("blur", () => {
-            setTimeout(() => {
-                if(document.getElementById('btn-quran').classList.contains('active')) {
-                    quranPlayerBar.style.display = 'flex';
-                }
-            }, 150);
-        });
-        
-        let currentPlayingIndex = -1; let searchTimeout; let repeatMode = 0; let selectedSurahIdForModal = null;
-        
-        let playlists = JSON.parse(localStorage.getItem('quran_playlists'));
-        if(!playlists) {
-            playlists = { 
-                "All Surahs": [], 
-                "Favorites": [...extraIds], 
-                "Ruqyah": [...ruqyahIds] 
-            };
-        } else {
-            if(!playlists["All Surahs"]) playlists["All Surahs"] = [];
-            if(!playlists["Favorites"]) playlists["Favorites"] = [];
-            if(!playlists["Ruqyah"]) playlists["Ruqyah"] = [...ruqyahIds];
-        }
-        localStorage.setItem('quran_playlists', JSON.stringify(playlists));
+/* ---------- ট্যাব ---------- */
+function showTab(t){
+ curTab=t;
+ document.querySelectorAll(".app-tab").forEach(b=>b.classList.toggle("active",b.id==="btn-"+t));
+ document.querySelectorAll(".tab-content").forEach(c=>c.classList.toggle("active",c.id==="tab-"+t));
+ $("quran-header-content").classList.toggle("active",t==="quran");
+ quranPlayerBar.style.display=t==="quran"?"flex":"none";
+ if(t==="qiblah")qiblaStart();else qiblaStop();
+ if(t==="lectures")renderLectures();else stopVideos();
+ scrollTo(0,0)}
+function switchAppTab(t){const p=curTab;if(t!==p)nav(()=>showTab(t),()=>showTab(p))}
 
-        let activePlaylist = "All Surahs";
+/* ---------- প্লে লিস্ট ---------- */
+function selectPlaylist(n){activePlaylist=playlists[n]?n:"All Surahs";renderPlaylistTabs();triggerSearch()}
+function choosePlaylist(n){const p=activePlaylist;if(n!==p)nav(()=>selectPlaylist(n),()=>selectPlaylist(p))}
+function renderPlaylistTabs(){
+ const box=$("playlistTabs");box.innerHTML="";
+ const own=!FIXED.includes(activePlaylist);
+ $("renamePlBtn").style.display=$("deletePlBtn").style.display=own?"inline-block":"none";
+ [...FIXED,...Object.keys(playlists).filter(n=>!FIXED.includes(n))].forEach(n=>{
+  const t=el("div","playlist-tab"+(activePlaylist===n?" active":""),n);t.onclick=()=>choosePlaylist(n);box.append(t)})}
+const badName=n=>!n?"নাম লিখুন।":(playlists[n]||/^__.*__$/.test(n))?"এই নাম ব্যবহার করা যাবে না।":"";
+$("newPlBtn").onclick=()=>form("নতুন প্লে লিস্ট",[{k:"n",label:"নাম"}],v=>{
+ const m=badName(v.n);if(m)return m;playlists[v.n]=[];savePlaylists();
+ addEventListener("popstate",()=>choosePlaylist(v.n),{once:true})}); /* নতুন লিস্টে যাওয়াটাও একটা ধাপ */
+$("renamePlBtn").onclick=()=>{const old=activePlaylist;form("নাম বদলান",[{k:"n",label:"নতুন নাম",value:old}],v=>{
+ if(v.n===old)return;const m=badName(v.n);if(m)return m;
+ playlists[v.n]=playlists[old];delete playlists[old];activePlaylist=v.n;savePlaylists();renderPlaylistTabs();triggerSearch()})};
+$("deletePlBtn").onclick=()=>{const old=activePlaylist;confirmBox("মুছবেন?",`“${old}” প্লে লিস্টটি মুছে যাবে।`,"মুছুন",()=>{delete playlists[old];savePlaylists();selectPlaylist("All Surahs")})};
+function addToPlaylist(id){
+ const names=Object.keys(playlists).filter(n=>n!=="All Surahs"),boxes=names.map(n=>{
+  const l=el("label","chk"),c=el("input");c.type="checkbox";c.value=n;c.checked=playlists[n].includes(id);l.append(c,el("span","",n));return l});
+ sheet("প্লে লিস্টে যোগ করুন",boxes,[btn("btn gold","হয়েছে",()=>{
+  boxes.forEach(l=>{const c=l.firstChild,n=c.value;if(!playlists[n])return;const has=playlists[n].includes(id);
+   if(c.checked&&!has)playlists[n].push(id);if(!c.checked&&has)playlists[n]=playlists[n].filter(x=>x!==id)});
+  savePlaylists();triggerSearch();back()}),btn("btn","বাতিল",back)])}
 
-        function openPlaylistModal() { document.getElementById('playlistModal').style.display = 'flex'; document.getElementById('playlistNameInput').value = ''; }
-        function closePlaylistModal() { document.getElementById('playlistModal').style.display = 'none'; }
-        function saveNewPlaylist() {
-            const name = document.getElementById('playlistNameInput').value.trim();
-            if(name && !playlists[name]) {
-                playlists[name] = []; localStorage.setItem('quran_playlists', JSON.stringify(playlists));
-                activePlaylist = name; renderPlaylistTabs(); triggerSearch();
-            }
-            closePlaylistModal();
-        }
+/* ---------- খোঁজা ---------- */
+function levenshteinDistance(a,b){
+ if(!a.length)return b.length;if(!b.length)return a.length;
+ let p=[...Array(a.length+1).keys()];
+ for(let i=1;i<=b.length;i++){const c=[i];for(let j=1;j<=a.length;j++)c[j]=b[i-1]===a[j-1]?p[j-1]:1+Math.min(p[j-1],c[j-1],p[j]);p=c}
+ return p[a.length]}
+function getSearchScore(query,surah){
+ let q=query.toLowerCase().trim();if(!q)return 1;
+ const syn={"ঘুম":"sleep relaxing","ঘুমানো":"sleep relaxing","রুকইয়াহ":"ruqyah","রুকিয়া":"ruqyah","শান্তি":"relaxing sleep","রাত্রি":"sleep"};
+ if(syn[q])q+=" "+syn[q];
+ const text=(surah.displayName+" "+surah.bnName+" "+surah.searchTags).toLowerCase();
+ if(q.replace(/\s+/g,"")===String(surah.id))return 100;
+ const words=q.split(/\s+/),targets=text.split(/\s+/);let m=0;
+ for(const w of words){if(!w)continue;
+  if(text.includes(w))m++;else if(targets.some(t=>t&&(t.includes(w)||w.includes(t)||levenshteinDistance(w,t)<=2)))m+=.8}
+ return m?m/words.length*80:0}
+function triggerSearch(){
+ const q=searchInputBox.value.trim();
+ renderSurahList(q?surahData.map(s=>({...s,score:getSearchScore(q,s)})).filter(s=>s.score>0).sort((a,b)=>b.score-a.score||a.index-b.index):surahData)}
+let searching=false;
+searchInputBox.addEventListener("input",()=>{
+ if(searchInputBox.value&&!searching){searching=true;nav(()=>{},()=>{searching=false;searchInputBox.value="";searchInputBox.blur();triggerSearch()})}
+ clearTimeout(searchTimeout);searchTimeout=setTimeout(triggerSearch,200)});
+searchInputBox.addEventListener("focus",()=>{if(!window.IS_TV)quranPlayerBar.style.display="none"});
+searchInputBox.addEventListener("blur",()=>setTimeout(()=>{if(curTab==="quran")quranPlayerBar.style.display="flex"},150));
 
-        function openRenameModal() {
-            if(activePlaylist === "All Surahs" || activePlaylist === "Favorites" || activePlaylist === "Ruqyah") return;
-            document.getElementById('renamePlaylistModal').style.display = 'flex';
-            document.getElementById('playlistRenameInput').value = activePlaylist;
-        }
-        function closeRenameModal() { document.getElementById('renamePlaylistModal').style.display = 'none'; }
-        function saveRenamePlaylist() {
-            const newName = document.getElementById('playlistRenameInput').value.trim();
-            if(newName && newName !== activePlaylist && !playlists[newName]) {
-                playlists[newName] = playlists[activePlaylist]; delete playlists[activePlaylist];
-                localStorage.setItem('quran_playlists', JSON.stringify(playlists));
-                activePlaylist = newName; renderPlaylistTabs(); triggerSearch();
-            }
-            closeRenameModal();
-        }
+function renderSurahList(list){
+ container.innerHTML="";
+ const editing=editMode&&admin(),q=searchInputBox.value.trim();
+ const shown=editing||activePlaylist==="All Surahs"?list:list.filter(s=>(playlists[activePlaylist]||[]).includes(s.id));
+ if(!shown.length&&!editing){container.append(el("div","empty-state","এই প্লে লিস্ট বা খোঁজে কোনো অডিও নেই।"));return}
+ const frag=document.createDocumentFragment();
+ G.sections.forEach((sec,k)=>{
+  const items=shown.filter(s=>s.type===sec.id);
+  if(!items.length&&!editing)return;
+  if(editing||sec.id!=="quran"){
+   const h=el("div","section-title");h.append(el("span","",sec.name));
+   if(editing)h.append(btn("mini","↑",()=>moveSec(k,k-1),"উপরে"),btn("mini","↓",()=>moveSec(k,k+1),"নিচে"),btn("mini","+",()=>editAudio(null,sec.id),"অডিও যোগ"),btn("mini","✎",()=>editSection(sec),"নাম বদল"),btn("mini","🗑",()=>delSection(sec),"মুছুন"));
+   h.querySelectorAll('[aria-label="উপরে"]').forEach(b=>b.disabled=!k);h.querySelectorAll('[aria-label="নিচে"]').forEach(b=>b.disabled=k===G.sections.length-1);
+   frag.append(h)}
+  items.forEach((s,i)=>{
+   const card=el("div","surah-card"+(currentId===s.id?" active":""));card.id="surah-"+s.id;
+   const info=el("div","surah-info"),num=el("div","surah-number"),acts=el("div","actions");
+   if(s.type==="quran"&&s.id<=114)num.textContent=s.id;else num.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+   info.append(num,el("div","surah-title",s.displayTitle));
+   if(editing){
+    if(!q){const u=btn("mini","↑",()=>moveAudio(s.id,items[i-1].id),"উপরে"),d=btn("mini","↓",()=>moveAudio(s.id,items[i+1].id),"নিচে");u.disabled=!i;d.disabled=i===items.length-1;acts.append(u,d)}
+    acts.append(btn("mini","✎",()=>editAudio(s.id),"এডিট"),btn("mini","🗑",()=>delAudio(s.id),"মুছুন"))}
+   else if(activePlaylist!=="All Surahs")acts.append(btn("add-to-pl-btn remove-btn","×",()=>{playlists[activePlaylist]=playlists[activePlaylist].filter(x=>x!==s.id);savePlaylists();triggerSearch()},"সরান"));
+   else acts.append(btn("add-to-pl-btn","+",()=>addToPlaylist(s.id),"প্লে লিস্টে যোগ"));
+   card.append(info,acts);card.addEventListener("click",()=>playSurah(s.fullUrl,s.index,s.id,s.displayTitle));frag.append(card)})});
+ if(editing){const d=el("div","center");d.append(btn("btn","+ নতুন সেকশন",()=>editSection(null)));frag.append(d)}
+ container.append(frag)}
 
-        function deleteCurrentPlaylist() {
-            if(activePlaylist === "All Surahs" || activePlaylist === "Favorites" || activePlaylist === "Ruqyah") return;
-            if(confirm(`Are you sure you want to delete the playlist "${activePlaylist}"?`)) {
-                delete playlists[activePlaylist]; localStorage.setItem('quran_playlists', JSON.stringify(playlists));
-                activePlaylist = "All Surahs"; renderPlaylistTabs(); triggerSearch();
-            }
-        }
+/* ---------- প্লেয়ার ---------- */
+function playSurah(url,index,id,title){
+ currentPlayingIndex=index;currentId=id;audioPlayer.src=url;const p=audioPlayer.play();if(p)p.catch(()=>{});
+ nowPlayingText.textContent="▶ "+title;
+ document.querySelectorAll(".surah-card").forEach(c=>c.classList.remove("active"));
+ const c=$("surah-"+id);if(c)c.classList.add("active")}
+function toggleRepeat(){
+ const b=$("repeatBtn");repeatMode=(repeatMode+1)%3;b.className="repeat-btn"+["",' active-all',' active-one'][repeatMode];
+ $("repeatText").textContent=["Off","All","One"][repeatMode];audioPlayer.loop=repeatMode===2}
+audioPlayer.addEventListener("ended",()=>{
+ if(repeatMode===2)return;
+ const l=activePlaylist==="All Surahs"?surahData:surahData.filter(s=>(playlists[activePlaylist]||[]).includes(s.id));
+ const i=l.findIndex(s=>s.index===currentPlayingIndex);
+ const n=i>-1&&i<l.length-1?l[i+1]:repeatMode===1?l[0]:null;
+ if(n)playSurah(n.fullUrl,n.index,n.id,n.displayTitle)});
 
-        function renderPlaylistTabs() {
-            const tabsContainer = document.getElementById('playlistTabs'); tabsContainer.innerHTML = '';
-            const renameBtn = document.getElementById('renamePlBtn'); const deleteBtn = document.getElementById('deletePlBtn');
+/* ---------- কিবলা ---------- */
+const KAABA=[21.4225,39.8262],rad=Math.PI/180;
+let loc=load("qibla_loc"),bearing=null,heading=null,listening=false,noSensor;
+function qiblaMath(){
+ if(!loc)return;
+ const p=loc[0]*rad,k=KAABA[0]*rad,dl=(KAABA[1]-loc[1])*rad;
+ bearing=(Math.atan2(Math.sin(dl)*Math.cos(k),Math.cos(p)*Math.sin(k)-Math.sin(p)*Math.cos(k)*Math.cos(dl))/rad+360)%360;
+ const a=Math.sin((k-p)/2)**2+Math.cos(p)*Math.cos(k)*Math.sin(dl/2)**2;
+ $("qDist").textContent=Math.round(12742*Math.asin(Math.sqrt(a))).toLocaleString("bn-BD")+" কিমি";
+ $("qBear").textContent=bn(bearing)+"°";
+ $("qMark").setAttribute("transform",`rotate(${bearing} 150 150)`);$("qMark").style.display="";
+ qiblaDraw()}
+const bn=n=>Math.round(n).toLocaleString("bn-BD");
+let shownRot=0;
+function qiblaDraw(){
+ const card=$("qCard");if(!card)return;
+ const h=heading==null?0:heading;
+ shownRot+=((-h-shownRot)%360+540)%360-180;
+ $("dial").style.transform=`rotate(${shownRot}deg)`;
+ $("qHead").textContent=heading==null?"–":bn(h%360)+"°";
+ $("qTurn").textContent=bearing==null?"আপনার অবস্থান নেওয়া হচ্ছে…":heading==null?"কম্পাস চালু হচ্ছে…":"তীর যেদিকে, কিবলা সেদিকে"}
+function onOrient(e){
+ let h=null;
+ if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
+ else if(e.alpha!=null&&(e.absolute||e.type==="deviceorientationabsolute"))h=360-e.alpha;
+ if(h==null)return;
+ const so=(screen.orientation&&screen.orientation.angle)||0;h=(h+so+360)%360;
+ heading=heading==null?h:(heading+(((h-heading)%360+540)%360-180)*.25+360)%360;
+ clearTimeout(noSensor);$("qAllow").hidden=true;
+ $("qTip").textContent=Math.abs(e.beta)>55||Math.abs(e.gamma)>55?"⚠ ফোনটি মাটির সমান্তরালে (চিত করে) রাখুন":"চিত করে ধরুন, লোহা বা চুম্বক থেকে দূরে রাখুন";
+ qiblaDraw()}
+function listen(){
+ if(listening)return;listening=true;
+ addEventListener("deviceorientationabsolute",onOrient,true);addEventListener("deviceorientation",onOrient,true);
+ noSensor=setTimeout(()=>{if(heading==null&&$("qTip")){$("qTip").textContent="কম্পাস সেন্সর পাওয়া যায়নি, তাই তীর নিজে ঘুরবে না।";$("qTurn").textContent="উত্তর থেকে ডানদিকে "+(bearing==null?"–":bn(bearing))+"° হলো কিবলা"}},3000)}
+function locate(){
+ if(!navigator.geolocation)return void($("qTip").textContent="এই ডিভাইসে অবস্থান জানা যায় না।");
+ navigator.geolocation.getCurrentPosition(p=>{loc=[p.coords.latitude,p.coords.longitude];keep("qibla_loc",loc);qiblaMath()},
+ ()=>{if(!loc&&$("qTurn")){$("qTurn").textContent="লোকেশন চালু করে অনুমতি দিন";}},{enableHighAccuracy:true,timeout:15000,maximumAge:600000})}
+function qiblaStart(){
+ if(!$("qCard"))return;
+ qiblaMath();qiblaDraw();locate();
+ const D=window.DeviceOrientationEvent;
+ $("qAllow").hidden=!(D&&typeof D.requestPermission==="function");
+ listen()}
+function qiblaStop(){
+ if(!listening)return;listening=false;clearTimeout(noSensor);heading=null;
+ removeEventListener("deviceorientationabsolute",onOrient,true);removeEventListener("deviceorientation",onOrient,true)}
+(()=>{
+ const g=$("qTicks");if(!g)return;let s="";
+ for(let a=0;a<360;a+=6)s+=`<line x1="150" y1="14" x2="150" y2="${a%30?21:27}" transform="rotate(${a} 150 150)" stroke="#d9b45a" stroke-width="${a%30?1:2}"/>`;
+ [["উত্তর",0],["পূর্ব",90],["দক্ষিণ",180],["পশ্চিম",270]].forEach(([t,a])=>s+=`<text x="150" y="48" transform="rotate(${a} 150 150)" text-anchor="middle" font-size="15" font-weight="700" fill="${a?"#f6efdc":"#ff9d85"}">${t}</text>`);
+ g.innerHTML=s;
+ $("qRe").onclick=()=>{locate()};
+ $("qAllow").onclick=()=>DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted"){$("qAllow").hidden=true;qiblaStop();listen()}}).catch(()=>{})})();
 
-            if(activePlaylist === "All Surahs" || activePlaylist === "Favorites" || activePlaylist === "Ruqyah") {
-                renameBtn.style.display = 'none'; deleteBtn.style.display = 'none';
-            } else { renameBtn.style.display = 'inline-block'; deleteBtn.style.display = 'inline-block'; }
+/* ---------- লেকচার: সব পেজের ভেতরে ---------- */
+function ytSource(u,cid){
+ let m;
+ if(cid&&/^UC[\w-]{22}$/.test(cid))return{list:"UU"+cid.slice(2)};
+ if(m=u.match(/[?&]list=([\w-]+)/))return{list:m[1]};
+ if(m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/))return{v:m[1]};
+ if(m=u.match(/\/channel\/UC([\w-]{22})/))return{list:"UU"+m[1]};
+ return null}
+function frame(src){const f=el("iframe");f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.src=src;return f}
+let player=null,openLec=null,apiWait=null;
+function ytApi(){
+ if(window.YT&&YT.Player)return Promise.resolve();
+ return apiWait||(apiWait=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=el("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{apiWait=null;s.remove();no()};document.head.append(s)}))}
+function stopVideos(){
+ const f=$("featured");if(f)f.replaceChildren();
+ try{player&&player.pauseVideo()}catch(e){}}
+function closeLecture(){openLec=null;try{player&&player.destroy()}catch(e){}player=null;renderLectures()}
+function renderLectures(){
+ const root=$("lec");if(!root)return;
+ if(openLec){if(!root.querySelector("#lecView"))showLecture(openLec);return}
+ const editing=editMode&&admin();
+ const feat=el("div"),v=ytSource(G.video||"");feat.id="featured";
+ if(v&&curTab==="lectures"){const w=el("div","frame");w.append(frame("https://www.youtube.com/embed/"+(v.v?v.v+"?playsinline=1":"videoseries?playsinline=1&list="+v.list)));feat.append(w)}
+ const nodes=[feat];
+ if(G.bannerUrl){const b=btn("banner","",()=>openWeb(G.bannerUrl),"ওয়েবসাইট খুলুন");
+  if(G.bannerImg){const i=el("img");i.src=G.bannerImg;i.alt="";i.onerror=()=>{b.textContent=G.bannerUrl;b.style.padding="16px"};b.append(i)}else{b.textContent=G.bannerUrl;b.style.padding="16px"}
+  nodes.push(b)}
+ const list=el("div","lecture-links-container");
+ G.lectures.forEach((x,i)=>{
+  const c=el("div","lecture-card");c.append(el("div","icon-wrap","▶"),el("span","",x.title));
+  if(editing){const u=btn("mini","↑",()=>moveLec(i,i-1),"উপরে"),d=btn("mini","↓",()=>moveLec(i,i+1),"নিচে");u.disabled=!i;d.disabled=i===G.lectures.length-1;
+   c.append(u,d,btn("mini","✎",()=>editLecture(x),"এডিট"),btn("mini","🗑",()=>delLecture(x),"মুছুন"))}
+  c.onclick=()=>{stopVideos();nav(()=>{openLec=x;showLecture(x)},closeLecture)};list.append(c)});
+ nodes.push(list);
+ if(editing){const d=el("div","center");d.append(btn("btn","+ নতুন লেকচার",()=>editLecture(null)),btn("btn","ভিডিও, ব্যানার ও লেখা",editTexts));nodes.push(d)}
+ root.replaceChildren(...nodes)}
+function showLecture(x){
+ const root=$("lec"),view=el("div"),bar=el("div","lbar"),wrap=el("div","frame"),host=el("div"),list=el("div","vlist"),src=ytSource(x.url,x.cid);
+ view.id="lecView";bar.append(btn("mini","←",back,"ফিরে যান"),el("h3","",x.title));
+ audioPlayer.pause();
+ if(!src){
+  const p=el("div","center");p.append(el("p","",admin()?"এই চ্যানেলটি পেজে চালাতে চ্যানেল আইডি (UC…) লাগবে। ✎ চেপে এডিট মোডে গিয়ে আইডি দিন।":"এই চ্যানেলটি এখনো পেজে চালানোর জন্য প্রস্তুত হয়নি।"));
+  const a=el("a","btn","YouTube-এ খুলুন");a.href=x.url;a.target="_blank";a.rel="noopener";p.append(a);view.append(bar,p);root.replaceChildren(view);return}
+ wrap.append(host);view.append(bar,wrap,list);root.replaceChildren(view);scrollTo(0,0);
+ const titles={};let ids=[],me;
+ const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;seen.unobserve(e.target);const id=e.target.dataset.id;
+  fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;e.target.lastChild.textContent=d.title}).catch(()=>{e.target.lastChild.textContent="ভিডিও"})}));
+ function draw(){
+  const now=me.getPlaylist&&me.getPlaylist()||[];
+  if(now.length&&String(now)!==String(ids)){ids=now;list.replaceChildren(...ids.map((id,i)=>{
+   const r=el("div","vrow"),im=el("img");r.dataset.id=id;im.loading="lazy";im.alt="";im.src="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg";r.append(im,el("div","",titles[id]||"…"));
+   r.onclick=()=>{me.playVideoAt(i);scrollTo(0,0)};seen.observe(r);return r}))}
+  const k=me.getPlaylistIndex?me.getPlaylistIndex():-1;[...list.children].forEach((r,i)=>r.classList.toggle("now",i===k))}
+ ytApi().then(()=>{
+  if(openLec!==x||!host.isConnected)return;
+  const o={width:"100%",height:"100%",playerVars:{playsinline:1,autoplay:1,rel:0},events:{onReady:()=>{draw();setTimeout(draw,1500)},onStateChange:draw}};
+  if(src.v)o.videoId=src.v;else Object.assign(o.playerVars,{listType:"playlist",list:src.list});
+  me=player=new YT.Player(host,o)}).catch(()=>{list.append(el("div","empty-state","ইউটিউব লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"))})}
+function openWeb(u){
+ if(!/^https?:\/\//i.test(u))return;
+ const w=el("div","web mob"),bar=el("div","lbar"),a=el("a","btn","↗ আলাদা খুলুন");a.href=u;a.target="_blank";a.rel="noopener";
+ bar.append(btn("mini","←",back,"ফিরে যান"),el("h3","",new URL(u).hostname),a);w.append(bar,frame(u));
+ stopVideos();nav(()=>document.body.append(w),()=>{w.remove();renderLectures()})}
 
-            const defaultTabs = ["All Surahs", "Favorites", "Ruqyah"];
-            const customTabs = Object.keys(playlists).filter(plName => !defaultTabs.includes(plName));
-            
-            [...defaultTabs, ...customTabs].forEach(plName => {
-                if(plName === "All Surahs" && !playlists["All Surahs"]) return; 
-                const tab = document.createElement('div');
-                tab.className = `playlist-tab ${activePlaylist === plName ? 'active' : ''}`; tab.innerText = plName;
-                tab.onclick = () => { activePlaylist = plName; renderPlaylistTabs(); triggerSearch(); };
-                tabsContainer.appendChild(tab);
-            });
-        }
+/* ---------- অ্যাডমিন এডিট ---------- */
+function canWrite(){
+ if(!admin())return false;
+ if(ready.g)return true;
+ alertBox("অনলাইনের তথ্য আসেনি",cloudErr?errText(cloudErr):"একটু পরে আবার চেষ্টা করুন।");return false}
+function commit(){
+ keep("islamic_global",G);applyData();
+ window.cloudSave(true,copy(G)).catch(e=>alertBox("সেভ হয়নি",errText(e.code||e.message)))}
+const webUrl=u=>/^https?:\/\/\S+$/i.test(u);
+const newId=()=>Date.now();
+function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
+function moveAudio(a,b){if(!canWrite())return;swap(G.audio,G.audio.findIndex(x=>x.id===a),G.audio.findIndex(x=>x.id===b));commit()}
+function moveSec(i,j){if(!canWrite())return;swap(G.sections,i,j);commit()}
+function moveLec(i,j){if(!canWrite())return;swap(G.lectures,i,j);commit()}
+function editAudio(id,type){
+ if(!canWrite())return;const x=G.audio.find(a=>a.id===id);
+ form(x?"অডিও এডিট":"নতুন অডিও",[{k:"title",label:"টাইটেল",value:x&&x.title},{k:"bn",label:"বাংলা নাম (খোঁজার জন্য)",value:x&&x.bn},{k:"url",label:"অডিওর ঠিকানা",value:x&&x.url},{k:"type",label:"সেকশন",value:x?x.type:type,options:G.sections.map(s=>[s.id,s.name])}],v=>{
+  if(!v.title||!webUrl(v.url))return"টাইটেল ও সঠিক ঠিকানা দিন।";
+  if(x)Object.assign(x,v);else G.audio.push({id:newId(),...v});commit()})}
+function delAudio(id){if(!canWrite())return;const x=G.audio.find(a=>a.id===id);confirmBox("মুছবেন?",`“${x.title}” সবার জন্য মুছে যাবে।`,"মুছুন",()=>{G.audio=G.audio.filter(a=>a.id!==id);commit()})}
+function editSection(s){if(!canWrite())return;form(s?"সেকশনের নাম":"নতুন সেকশন",[{k:"name",label:"নাম",value:s&&s.name}],v=>{if(!v.name)return"নাম লিখুন।";if(s)s.name=v.name;else G.sections.push({id:"s"+newId(),name:v.name});commit()})}
+function delSection(s){if(!canWrite())return;if(G.audio.some(a=>a.type===s.id))return alertBox("মোছা যাবে না","আগে এই সেকশনের অডিওগুলো সরান বা মুছুন।");confirmBox("মুছবেন?",`“${s.name}” সেকশনটি মুছে যাবে।`,"মুছুন",()=>{G.sections=G.sections.filter(y=>y.id!==s.id);commit()})}
+function editLecture(x){if(!canWrite())return;form(x?"লেকচার এডিট":"নতুন লেকচার",[{k:"title",label:"নাম",value:x&&x.title},{k:"url",label:"ইউটিউব লিংক (প্লে লিস্ট, ভিডিও বা চ্যানেল)",value:x&&x.url},{k:"cid",label:"চ্যানেল আইডি UC… (শুধু @ লিংকের জন্য)",value:x&&x.cid}],v=>{
+ if(!v.title||!webUrl(v.url))return"নাম ও সঠিক লিংক দিন।";if(v.cid&&!/^UC[\w-]{22}$/.test(v.cid))return"চ্যানেল আইডি UC দিয়ে শুরু, মোট ২৪ অক্ষর।";
+ if(x)Object.assign(x,v);else G.lectures.push({id:newId(),...v});commit()})}
+function delLecture(x){if(!canWrite())return;confirmBox("মুছবেন?",`“${x.title}” সবার জন্য মুছে যাবে।`,"মুছুন",()=>{G.lectures=G.lectures.filter(y=>y.id!==x.id);commit()})}
+function editTexts(){if(!canWrite())return;form("ভিডিও, ব্যানার ও লেখা",[
+ {k:"t1",label:"প্রথম ট্যাব",value:G.tabs[0]},{k:"t2",label:"দ্বিতীয় ট্যাব",value:G.tabs[1]},{k:"t3",label:"তৃতীয় ট্যাব",value:G.tabs[2]},
+ {k:"video",label:"উপরের ভিডিওর লিংক",value:G.video},{k:"bannerUrl",label:"ব্যানারের ওয়েবসাইট",value:G.bannerUrl},{k:"bannerImg",label:"ব্যানারের ছবি",value:G.bannerImg},{k:"note",label:"কিবলা পেজের লেখা",value:G.note,area:true}],v=>{
+ if(v.bannerUrl&&!webUrl(v.bannerUrl))return"ব্যানারের ওয়েবসাইটের ঠিকানা ঠিক নয়।";
+ Object.assign(G,{tabs:[v.t1||"Al Quran",v.t2||"Qiblah",v.t3||"Lectures"],video:v.video,bannerUrl:v.bannerUrl,bannerImg:v.bannerImg,note:v.note});commit()})}
+function setEdit(on){editMode=on;$("editBtn").classList.toggle("on",on);if(on&&activePlaylist!=="All Surahs")selectPlaylist("All Surahs");else triggerSearch();renderLectures()}
+$("editBtn").onclick=()=>editMode?back():nav(()=>setEdit(true),()=>setEdit(false));
 
-        function toggleSurahInPlaylistDirect(surahId, plName, event) {
-            event.stopPropagation(); if(plName === "All Surahs") return;
-            let list = playlists[plName];
-            if(list.includes(surahId)) playlists[plName] = list.filter(id => id !== surahId);
-            else playlists[plName].push(surahId);
-            localStorage.setItem('quran_playlists', JSON.stringify(playlists)); triggerSearch();
-        }
-
-        function openAddToPlaylistModal(surahId, event) {
-            event.stopPropagation(); selectedSurahIdForModal = surahId;
-            const containerBox = document.getElementById('playlistCheckboxesContainer'); containerBox.innerHTML = '';
-            const customLists = Object.keys(playlists).filter(p => p !== "All Surahs");
-            
-            if(customLists.length === 0) {
-                containerBox.innerHTML = `<div style="color:var(--text-muted); font-size:14px; text-align:center;">No playlists found. Create one first!</div>`;
-            } else {
-                customLists.forEach(plName => {
-                    const isChecked = playlists[plName].includes(surahId);
-                    const label = document.createElement('label'); label.className = 'playlist-checkbox-item';
-                    label.innerHTML = `<input type="checkbox" value="${plName}" ${isChecked ? 'checked' : ''}><span>${plName}</span>`;
-                    containerBox.appendChild(label);
-                });
-            }
-            document.getElementById('addToPlaylistModal').style.display = 'flex';
-        }
-
-        function closeAddToPlaylistModal() { document.getElementById('addToPlaylistModal').style.display = 'none'; selectedSurahIdForModal = null; }
-        
-        function saveSurahToSelectedPlaylists() {
-            if(selectedSurahIdForModal === null) return;
-            const checkboxes = document.querySelectorAll('#playlistCheckboxesContainer input[type="checkbox"]');
-            checkboxes.forEach(chk => {
-                const plName = chk.value; const list = playlists[plName] || [];
-                const isAlreadyIn = list.includes(selectedSurahIdForModal);
-                if(chk.checked && !isAlreadyIn) playlists[plName].push(selectedSurahIdForModal);
-                else if(!chk.checked && isAlreadyIn) playlists[plName] = list.filter(id => id !== selectedSurahIdForModal);
-            });
-            localStorage.setItem('quran_playlists', JSON.stringify(playlists));
-            closeAddToPlaylistModal(); triggerSearch();
-        }
-
-        function toggleRepeat() {
-            const btn = document.getElementById('repeatBtn'); const txt = document.getElementById('repeatText');
-            repeatMode = (repeatMode + 1) % 3; btn.className = 'repeat-btn';
-            if (repeatMode === 1) { btn.classList.add('active-all'); txt.innerText = 'All'; audioPlayer.loop = false; } 
-            else if (repeatMode === 2) { btn.classList.add('active-one'); txt.innerText = 'One'; audioPlayer.loop = true; } 
-            else { txt.innerText = 'Off'; audioPlayer.loop = false; }
-        }
-
-        // ==========================================
-        // SMART SEARCH ALGORITHM (Fuzzy + Semantic Synonyms)
-        // ==========================================
-        function getSearchScore(query, surah) {
-            let q = query.toLowerCase().trim();
-            if (!q) return 1;
-
-            const synonyms = {
-                "ঘুম": "sleep relaxing",
-                "ঘুমানো": "sleep relaxing",
-                "রুকইয়াহ": "ruqyah",
-                "রুকিয়া": "ruqyah",
-                "শান্তি": "relaxing sleep",
-                "রাত্রি": "sleep"
-            };
-
-            if (synonyms[q]) {
-                q += " " + synonyms[q];
-            }
-
-            const targetText = (surah.displayName + " " + surah.bnName + " " + surah.searchTags).toLowerCase();
-            
-            if (q.replace(/\s+/g, '') === surah.id.toString()) return 100;
-
-            let queryWords = q.split(/\s+/);
-            let matchedCount = 0;
-
-            for (let word of queryWords) {
-                if (word.length === 0) continue;
-                if (targetText.includes(word)) {
-                    matchedCount++;
-                } else {
-                    let subMatch = false;
-                    let targetWords = targetText.split(/\s+/);
-                    for (let tw of targetWords) {
-                        if (tw.includes(word) || word.includes(tw) || levenshteinDistance(word, tw) <= 2) {
-                            subMatch = true;
-                            break;
-                        }
-                    }
-                    if (subMatch) matchedCount += 0.8;
-                }
-            }
-
-            if (matchedCount > 0) {
-                return (matchedCount / queryWords.length) * 80;
-            }
-
-            return 0;
-        }
-
-        function levenshteinDistance(a, b) {
-            if (a.length === 0) return b.length;
-            if (b.length === 0) return a.length;
-            let matrix = [];
-            for (let i = 0; i <= b.length; i++) { matrix[i] = [i]; }
-            for (let j = 0; j <= a.length; j++) { matrix[0][j] = j; }
-            for (let i = 1; i <= b.length; i++) {
-                for (let j = 1; j <= a.length; j++) {
-                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
-                        matrix[i][j] = matrix[i - 1][j - 1];
-                    } else {
-                        matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, Math.min(matrix[i][j - 1] + 1, matrix[i - 1][j] + 1));
-                    }
-                }
-            }
-            return matrix[b.length][a.length];
-        }
-
-        function triggerSearch() {
-            let rawQuery = searchInputBox.value.trim();
-            if (rawQuery === '') { renderSurahList(surahData); return; }
-            
-            let scoredSurahs = surahData.map(s => { 
-                return { ...s, score: getSearchScore(rawQuery, s) }; 
-            }).filter(s => s.score > 0);
-            
-            scoredSurahs.sort((a, b) => { 
-                if (b.score !== a.score) return b.score - a.score; 
-                return a.id - b.id; 
-            });
-            
-            renderSurahList(scoredSurahs);
-        }
-
-        searchInputBox.addEventListener("input", () => {
-            clearTimeout(searchTimeout); searchTimeout = setTimeout(triggerSearch, 200); 
-        });
-
-        function renderSurahList(list) {
-            container.innerHTML = ""; 
-            let displayList = list;
-            
-            if(activePlaylist !== "All Surahs") {
-                const plSurahIds = playlists[activePlaylist] || []; 
-                displayList = list.filter(s => plSurahIds.includes(s.id));
-            }
-            if (displayList.length === 0) { 
-                container.innerHTML = `<div class="empty-state">No audio found in this playlist or search result.</div>`; 
-                return; 
-            }
-            
-            const quranList = displayList.filter(s => s.type === 'quran');
-            const extraList = displayList.filter(s => s.type === 'extra');
-            const ruqyahList = displayList.filter(s => s.type === 'ruqyah');
-
-            const fragment = document.createDocumentFragment();
-
-            function createCard(surah) {
-                const card = document.createElement("div"); card.className = "surah-card";
-                if(currentPlayingIndex === surah.index) card.classList.add("active");
-                card.id = `surah-${surah.id}`;
-                
-                let plActionButton = '';
-                if(activePlaylist !== "All Surahs") { 
-                    plActionButton = `<button class="add-to-pl-btn remove-btn" title="Remove" onclick="toggleSurahInPlaylistDirect(${surah.id}, '${activePlaylist}', event)">×</button>`; 
-                } else { 
-                    plActionButton = `<button class="add-to-pl-btn" title="Add to Playlist" onclick="openAddToPlaylistModal(${surah.id}, event)">+</button>`; 
-                }
-
-                let numberHtml = surah.type === 'quran' 
-                    ? `<div class="surah-number">${surah.id}</div>` 
-                    : `<div class="surah-number" style="background-color: var(--danger);"><svg fill="white" width="14" height="14" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>`;
-
-                card.innerHTML = `
-                    <div class="surah-info">
-                        ${numberHtml}
-                        <div class="surah-title">${surah.displayTitle}</div>
-                    </div>
-                    <div class="actions">
-                        ${plActionButton}
-                    </div>
-                `;
-                card.addEventListener("click", () => playSurah(surah.fullUrl, surah.index, surah.id, surah.displayTitle));
-                return card;
-            }
-
-            if (quranList.length > 0) {
-                quranList.forEach(surah => fragment.appendChild(createCard(surah)));
-            }
-            
-            if (extraList.length > 0) {
-                const extraHeader = document.createElement("div");
-                extraHeader.className = "section-title";
-                extraHeader.innerText = "Extra";
-                fragment.appendChild(extraHeader);
-                extraList.forEach(surah => fragment.appendChild(createCard(surah)));
-            }
-
-            if (ruqyahList.length > 0) {
-                const ruqyahHeader = document.createElement("div");
-                ruqyahHeader.className = "section-title";
-                ruqyahHeader.innerText = "Ruqyah";
-                fragment.appendChild(ruqyahHeader);
-                ruqyahList.forEach(surah => fragment.appendChild(createCard(surah)));
-            }
-
-            container.appendChild(fragment);
-        }
-
-        function playSurah(fullUrl, index, num, displayTitle) {
-            currentPlayingIndex = index;  
-            audioPlayer.src = fullUrl; audioPlayer.play();
-            nowPlayingText.innerText = `Now Playing: ${displayTitle}`;
-            document.querySelectorAll(".surah-card").forEach(c => c.classList.remove("active"));
-            const currentCard = document.getElementById(`surah-${num}`); if (currentCard) currentCard.classList.add("active");
-        }
-
-        audioPlayer.addEventListener("ended", () => {
-            if (repeatMode === 2) return;
-            let currentList = surahData;
-            if(activePlaylist !== "All Surahs") {
-                const plIds = playlists[activePlaylist] || []; currentList = surahData.filter(s => plIds.includes(s.id));
-            }
-            const currentIndexInView = currentList.findIndex(s => s.index === currentPlayingIndex);
-            if (currentIndexInView !== -1 && currentIndexInView < currentList.length - 1) {
-                const nextSurah = currentList[currentIndexInView + 1]; playSurah(nextSurah.fullUrl, nextSurah.index, nextSurah.id, nextSurah.displayTitle);
-            } else if (repeatMode === 1 && currentList.length > 0) {
-                const firstSurah = currentList[0]; playSurah(firstSurah.fullUrl, firstSurah.index, firstSurah.id, firstSurah.displayTitle);
-            }
-        });
-
-        renderPlaylistTabs(); renderSurahList(surahData);
-
-        // ==========================================
-        // COMPASS LOGIC
-        // ==========================================
-        const needle = document.getElementById('needle');
-        const errorDiv = document.getElementById('error');
-        const qiblaLat = 21.4225, qiblaLng = 39.8262;
-        let latitude, longitude;
-
-        function updateCompass(heading) {
-            if(!latitude) return;
-            const phiK = qiblaLat * Math.PI / 180, lambdaK = qiblaLng * Math.PI / 180;
-            const phi = latitude * Math.PI / 180, lambda = longitude * Math.PI / 180;
-            const y = Math.sin(lambdaK - lambda) * Math.cos(phiK);
-            const x = Math.cos(phi) * Math.sin(phiK) - Math.sin(phi) * Math.cos(phiK) * Math.cos(lambdaK - lambda);
-            const qiblaAngle = Math.atan2(y, x) * 180 / Math.PI;
-            needle.style.transform = `translate(-50%, -100%) rotate(${heading + qiblaAngle}deg)`;
-        }
-
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(position => {
-                latitude = position.coords.latitude; 
-                longitude = position.coords.longitude;
-                window.addEventListener('deviceorientationabsolute', e => { 
-                    if (e.alpha !== null) updateCompass(360 - e.alpha); 
-                }, true);
-            }, err => { 
-                errorDiv.style.display = 'block'; 
-                errorDiv.textContent = "Location Permission Required for Compass."; 
-            });
-        }
-    </script>
+/* ---------- তথ্য বসানো ---------- */
+function applyData(){
+ const focused=document.activeElement&&document.activeElement.classList.contains("surah-card")?document.activeElement.id:null;
+ buildData();
+ if(!meta.touched){playlists=defaults();storeLocal()}
+ ["quran","qiblah","lectures"].forEach((t,i)=>{const b=$("btn-"+t);if(b)b.textContent=G.tabs[i]});
+ if($("qNote"))$("qNote").textContent=G.note;
+ renderPlaylistTabs();triggerSearch();
+ if(!openLec&&curTab==="lectures")renderLectures();
+ if(focused&&window.IS_TV){const c=$(focused);if(c){c.tabIndex=-1;c.focus({preventScroll:true})}}}
+window.setUser=u=>{
+ user=u?{...u,admin:u.verified&&(u.email||"").toLowerCase()===ADMIN}:null;ready.u=false;
+ if(user&&meta.owner&&meta.owner!==user.uid){meta={owner:user.uid,dirty:false,touched:false};playlists=defaults();storeLocal()}
+ $("editBtn").hidden=!admin();if(!admin())editMode=false;
+ applyData()};
+window.cloudError=c=>{cloudErr=c};
+window.gotGlobal=d=>{
+ ready.g=true;const next=d?{...copy(DEF),...d}:copy(DEF);
+ if(JSON.stringify(next)===JSON.stringify(G))return;
+ G=next;keep("islamic_global",G);applyData()};
+window.gotMine=d=>{
+ if(!user)return;const first=!ready.u;ready.u=true;let push=false;
+ if(!meta.owner){
+  if(d&&meta.touched){const c=unpack(d);for(const n in playlists)c[n]=[...new Set([...(c[n]||[]),...playlists[n]])];playlists=c;push=true}
+  else if(d){playlists=unpack(d);meta.touched=true}else push=meta.touched}
+ else if(first&&meta.dirty)push=true;
+ else if(d){playlists=unpack(d);meta.touched=true;meta.dirty=false}
+ meta.owner=user.uid;storeLocal();
+ if(push){meta.dirty=true;pushCloud()}
+ if(!playlists[activePlaylist])activePlaylist="All Surahs";
+ const f=document.activeElement&&document.activeElement.id;
+ renderPlaylistTabs();triggerSearch();
+ if(window.IS_TV&&f&&$(f)&&$(f).classList.contains("surah-card")){$(f).tabIndex=-1;$(f).focus({preventScroll:true})}};
+applyData();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,indexedDBLocalPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,setDoc} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
+const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}),db=getFirestore(app);
+const shared=doc(db,"islamic_global","main");
+let own=null,stop=null;
+window.cloudSave=(g,d)=>setDoc(g?shared:own,d);
+const watch=(ref,fn)=>onSnapshot(ref,{includeMetadataChanges:true},s=>{
+ if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+ fn(s.exists()?s.data():null)},e=>{console.warn(e);window.cloudError(e.code||e.message)});
+watch(shared,window.gotGlobal);
+await auth.authStateReady();
+try{const k=JSON.parse(localStorage.getItem("hc_drive"));if(!auth.currentUser&&k&&k.e>Date.now())await signInWithCredential(auth,GoogleAuthProvider.credential(null,k.t))}catch(e){console.warn(e)}
+onAuthStateChanged(auth,u=>{
+ if(stop){stop();stop=null}
+ own=u?doc(db,"islamic",u.uid):null;
+ window.setUser(u?{uid:u.uid,email:u.email,verified:u.emailVerified}:null);
+ if(u)stop=watch(own,window.gotMine);
+});
+</script>
 </body>
 </html>
