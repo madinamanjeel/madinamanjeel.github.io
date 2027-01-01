@@ -192,8 +192,7 @@ $('add').onclick = () => {
   };
   showPanel(name,
     el('button', 'Create Script (.gs)', create('SERVER_JS', 'function myFunction() {\n  \n}\n')),
-    el('button', 'Create HTML', create('HTML', '<!DOCTYPE html>\n<html>\n  <head>\n    <base target="_top">\n  <style id="gate">body{visibility:hidden}</style>
-</head>\n  <body>\n    \n  </body>\n</html>\n')));
+    el('button', 'Create HTML', create('HTML', '<!DOCTYPE html>\n<html>\n  <head>\n    <base target="_top">\n  </head>\n  <body>\n    \n  </body>\n</html>\n')));
 };
 $('manage').onclick = () => { if (!needToken()) manage().catch(fail); };
 $('backup').onclick = () => {

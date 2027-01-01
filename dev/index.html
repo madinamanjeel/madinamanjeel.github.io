@@ -155,6 +155,14 @@
         #switch { padding: 3px 10px; }
     </style>
 <style id="gate">body{visibility:hidden}</style>
+<style>
+#gear{position:absolute;top:10px;right:10px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:6px}
+.sec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:#93c5fd}.sec h2{font-size:14px;margin-right:auto}
+.item{display:flex;gap:6px;align-items:center}.item .dev-link{flex:1;min-width:0}
+.sm,dialog input,dialog select{font:inherit;font-size:13px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px 10px}
+dialog{margin:auto;width:min(92vw,360px);background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:16px}
+dialog form{display:flex;flex-direction:column;gap:10px}
+</style>
 </head>
 <body>
 
@@ -162,80 +170,14 @@
     <div class="container">
         <!-- Header Section -->
         <div class="header">
+            <button id="gear" type="button" aria-label="সেটিং" hidden>⚙</button>
             <h1>&lt;DeveloperHub /&gt;</h1>
             <p>Quick access to your project dashboards & consoles</p>
         </div>
 
         <!-- Links Section -->
-        <div class="links-container">
-            <!-- Firebase Console -->
-            <a href="https://console.firebase.google.com/u/3/project/family-429c7/" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-fire"></i>
-                    <div class="link-text">
-                        <h3>Firebase Console</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
+        <div class="links-container" id="hub"></div>
 
-            <!-- Firebase Messaging -->
-            <a href="https://script.google.com/macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <div class="link-text">
-                        <h3>Firebase Messaging</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
-
-            <!-- Github Dashboard -->
-            <a href="https://github.com/madinamanjeel/madinamanjeel.github.io" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-brands fa-github"></i>
-                    <div class="link-text">
-                        <h3>Github Dashboard</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
-
-            <!-- Google Cloud -->
-            <a href="https://console.cloud.google.com/auth/clients?project=family-429c7" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-cloud"></i>
-                    <div class="link-text">
-                        <h3>Google Cloud</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
-
-            <!-- Google Script -->
-            <a href="https://script.google.com/home/projects/146OdnGIvfwY7IzFChMM_9_NP8EmEzwhPsjAt8CYiYzuUtKOlBOKAUsbt/edit" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-code"></i>
-                    <div class="link-text">
-                        <h3>Google Script</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
-
-            <a href="rules.html" class="dev-link"><div class="link-info"><i class="fa-solid fa-shield-halved"></i><div class="link-text"><h3>Firestore Rules</h3></div></div><i class="fa-solid fa-arrow-right"></i></a>
-<a href="json.html" class="dev-link"><div class="link-info"><i class="fa-solid fa-file-code"></i><div class="link-text"><h3>JSON Manager</h3></div></div><i class="fa-solid fa-arrow-right"></i></a>
-<a href="roles.html" class="dev-link"><div class="link-info"><i class="fa-solid fa-user-shield"></i><div class="link-text"><h3>Moderator</h3></div></div><i class="fa-solid fa-arrow-right"></i></a>
-<a href="script-editor.html" class="dev-link">
-                <div class="link-info">
-                    <i class="fa-solid fa-code"></i>
-                    <div class="link-text">
-                        <h3>Script Editor</h3>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
-        </div>
 
         <div id="acct">
         <img id="pic" alt="" referrerpolicy="no-referrer" hidden>
@@ -298,6 +240,84 @@ function readLogin() {
         }
     </script>
 
+<dialog id="dlg"><form method="dialog" id="frm">
+<input id="fT" placeholder="নাম" aria-label="নাম" required>
+<input id="fU" type="url" placeholder="https://..." aria-label="লিংক">
+<select id="fS" aria-label="সেকশন"></select>
+<button class="sm" value="ok">Save</button><button class="sm" value="no" formnovalidate>বাতিল</button>
+</form></dialog>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(()=>{
+const G='https://script.google.com/',F='Google Firebase',H='GitHub',C='Google Cloud ও Script',A='Admin';
+const FIXED=[
+ {t:'Firebase Messaging',u:G+'macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec',s:F,i:'fa-solid fa-paper-plane'},
+ {t:'Firestore Rules',u:'rules.html',s:F,i:'fa-solid fa-shield-halved'},
+ {t:'JSON Manager',u:'json.html',s:H,i:'fa-solid fa-file-code'},
+ {t:'Script Editor',u:'script-editor.html',s:C,i:'fa-solid fa-code'},
+ {t:'Moderator',u:'roles.html',s:A,i:'fa-solid fa-user-shield'}];
+const BASE=[F,H,C,A];
+let data={sections:[],links:[
+ {t:'Firebase Console',u:'https://console.firebase.google.com/project/family-429c7/',s:F},
+ {t:'Github Dashboard',u:'https://github.com/madinamanjeel/madinamanjeel.github.io',s:H},
+ {t:'Google Cloud',u:'https://console.cloud.google.com/auth/clients?project=family-429c7',s:C},
+ {t:'Google Script',u:G+'home/projects/146OdnGIvfwY7IzFChMM_9_NP8EmEzwhPsjAt8CYiYzuUtKOlBOKAUsbt/edit',s:C}]};
+const $=id=>document.getElementById(id);
+const el=(t,p,...c)=>{const n=Object.assign(document.createElement(t),p);n.append(...c);return n};
+const btn=(t,f)=>el('button',{type:'button',className:'sm',textContent:t,onclick:f});
+const ref=()=>firebase.firestore().collection('dev_hub').doc('main');
+let edit=false,mail='';
+const sections=()=>[...BASE,...data.sections];
+function link(l){
+  let href=l.u;
+  const url=new URL(l.u,location.href);
+  if(mail&&url.hostname.endsWith('.google.com')&&!url.pathname.includes('/macros/')){url.searchParams.set('authuser',mail);href=url.href}
+  return el('a',{href,className:'dev-link'},el('div',{className:'link-info'},el('i',{className:l.i||'fa-solid fa-link'}),el('div',{className:'link-text'},el('h3',{textContent:l.t}))),el('i',{className:'fa-solid fa-arrow-right'}));
+}
+async function save(next){
+  try{await ref().set(next);data=next;draw()}catch(e){alert('Save হয়নি: '+e.code)}
+}
+function form(values,isSection,done){
+  $('fT').value=values.t||'';$('fU').value=values.u||'';
+  $('fU').hidden=$('fS').hidden=isSection;$('fU').required=!isSection;
+  $('fS').replaceChildren(...sections().map(s=>new Option(s,s)));$('fS').value=values.s||F;
+  $('dlg').returnValue='';
+  $('dlg').onclose=()=>{if($('dlg').returnValue!=='ok')return;
+    const t=$('fT').value.trim(),u=$('fU').value.trim();
+    if(!t||(!isSection&&!/^https?:\/\//i.test(u)))return alert('নাম ও সঠিক লিংক দিন।');
+    done({t,u,s:$('fS').value})};
+  $('dlg').showModal();
+}
+const put=(i,v)=>{const links=[...data.links];i<0?links.push(v):links[i]=v;save({...data,links})};
+function draw(){
+  const out=[];
+  for(const s of sections()){
+    const items=[...data.links.map((l,i)=>({l,i})).filter(x=>x.l.s===s),...FIXED.filter(l=>l.s===s).map(l=>({l,i:-1}))];
+    if(!items.length&&!edit)continue;
+    const head=el('div',{className:'sec'},el('h2',{textContent:s}));
+    if(edit){
+      head.append(btn('+ লিংক',()=>form({s},false,v=>put(-1,v))));
+      if(data.sections.includes(s))head.append(
+        btn('নাম বদল',()=>form({t:s},true,v=>{if(sections().includes(v.t))return;save({sections:data.sections.map(x=>x===s?v.t:x),links:data.links.map(l=>l.s===s?{...l,s:v.t}:l)})})),
+        btn('Delete',()=>{if(confirm('সেকশন ও ভেতরের লিংক মুছবেন?'))save({sections:data.sections.filter(x=>x!==s),links:data.links.filter(l=>l.s!==s)})}));
+    }
+    out.push(head,...items.map(({l,i})=>{
+      const row=el('div',{className:'item'},link(l));
+      if(edit&&i>=0)row.append(btn('Edit',()=>form(l,false,v=>put(i,v))),btn('✕',()=>{if(confirm(l.t+' মুছবেন?'))save({...data,links:data.links.filter((_,n)=>n!==i)})}));
+      return row}));
+  }
+  if(edit)out.push(btn('+ নতুন সেকশন',()=>form({},true,v=>{if(!sections().includes(v.t))save({...data,sections:[...data.sections,v.t]})})));
+  $('hub').replaceChildren(...out);
+}
+$('gear').onclick=()=>{edit=!edit;draw()};
+draw();
+firebase.auth().onAuthStateChanged(async u=>{
+  mail=u?u.email.toLowerCase():'';edit=false;draw();
+  $('gear').hidden=true;if(!u)return;
+  try{const d=await ref().get();if(d.exists)data=d.data();$('gear').hidden=mail!=='madina.manjeel@gmail.com';draw()}catch(e){console.warn(e.code)}
+});
+})();
+</script>
 <script src="/admins.js"></script>
 <script src="gate.js"></script>
 </body>
