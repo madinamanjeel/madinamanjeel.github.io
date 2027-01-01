@@ -154,6 +154,7 @@
         #pic { width: 22px; height: 22px; }
         #switch { padding: 3px 10px; }
     </style>
+<style id="gate">body{visibility:hidden}</style>
 </head>
 <body>
 
@@ -222,7 +223,10 @@
                 <i class="fa-solid fa-arrow-right"></i>
             </a>
 
-            <a href="script-editor.html" class="dev-link">
+            <a href="rules.html" class="dev-link"><div class="link-info"><i class="fa-solid fa-shield-halved"></i><div class="link-text"><h3>Firestore Rules</h3></div></div><i class="fa-solid fa-arrow-right"></i></a>
+<a href="json.html" class="dev-link"><div class="link-info"><i class="fa-solid fa-file-code"></i><div class="link-text"><h3>JSON Manager</h3></div></div><i class="fa-solid fa-arrow-right"></i></a>
+<a href="roles.html" class="dev-link"><div class="link-info"><i class="fa-solid fa-user-shield"></i><div class="link-text"><h3>Moderator</h3></div></div><i class="fa-solid fa-arrow-right"></i></a>
+<a href="script-editor.html" class="dev-link">
                 <div class="link-info">
                     <i class="fa-solid fa-code"></i>
                     <div class="link-text">
@@ -294,5 +298,7 @@ function readLogin() {
         }
     </script>
 
+<script src="/admins.js"></script>
+<script src="gate.js"></script>
 </body>
 </html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firestore Rules</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f172a;color:#f8fafc;font:15px sans-serif;padding:10px;max-width:900px;margin:auto}
+button,select,input,textarea{font:inherit;color:#f8fafc;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 10px}
+button{cursor:pointer}.main{background:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.row input{flex:1;min-width:0}
+textarea{width:100%;height:65vh;font:13px/1.5 monospace;white-space:pre;background:#020617}
+#status{color:#93c5fd;margin-bottom:8px;white-space:pre-wrap}
+[hidden]{display:none!important}
+a{color:#93c5fd}
+</style>
+<style id="gate">body{visibility:hidden}</style>
+</head>
+<body>
+<div class="row"><a href="index.html">← Dev Hub</a></div>
+<div id="status" role="status"></div>
+
+<div class="row">
+<select id="project" aria-label="Project"><option>family-429c7</option><option>merryverse-official</option></select>
+<button id="rLoad" class="main">Load</button><button id="rSave">Publish</button>
+<button id="rUndo" hidden>আগেরটায় ফেরত</button><button id="rBack">Backup</button><button id="rSwitch">অন্য account</button>
+</div>
+<textarea id="rText" spellcheck="false" autocapitalize="off" aria-label="Rules"></textarea>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/admins.js"></script>
+<script src="gate.js"></script>
+<script>
+const CLIENT_ID = '982876086618-nr1bs1noljo8pi4vd50aidm6ltavsbdm.apps.googleusercontent.com';
+const $ = id => document.getElementById(id);
+const say = m => $('status').textContent = m;
+const act = fn => async () => { try { await fn(); } catch (e) { say('ব্যর্থ: ' + e.message); } };
+const store = sessionStorage;
+
+
+let loaded = null, previous = null; // loaded: {project, ruleset, text}
+const project = () => $('project').value;
+function login() {
+  const state = crypto.randomUUID();
+  store.setItem('mg_login', JSON.stringify({ state, project: project(), draft: $('rText').value, loaded }));
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname, response_type: 'token',
+    scope: 'https://www.googleapis.com/auth/firebase', prompt: 'select_account', state });
+}
+async function g(path, method = 'GET', body) {
+  const token = store.getItem('tk_' + project());
+  if (!token) { login(); throw new Error('Sign in হচ্ছে…'); }
+  const r = await fetch('https://firebaserules.googleapis.com/v1/' + path, {
+    method, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) {
+    if (r.status === 401) store.removeItem('tk_' + project());
+    throw new Error((d.error?.message || r.status) + (r.status === 401 ? '\nআবার চাপুন, sign in হবে।' : ''));
+  }
+  return d;
+}
+const release = () => `projects/${project()}/releases/cloud.firestore`;
+const point = rulesetName => g(release(), 'PATCH', { release: { name: release(), rulesetName } });
+async function loadRules() {
+  say('Loading…');
+  const { rulesetName } = await g(release());
+  const text = (await g(rulesetName)).source.files[0].content;
+  loaded = { project: project(), ruleset: rulesetName, text };
+  $('rText').value = text; previous = null; $('rUndo').hidden = true;
+  say(project() + ' এর live rules');
+}
+const dirty = () => loaded && $('rText').value !== loaded.text;
+$('rLoad').onclick = act(async () => { if (!dirty() || confirm('Save না করা পরিবর্তন মুছে যাবে?')) await loadRules(); });
+$('rSave').onclick = act(async () => {
+  if (loaded?.project !== project()) return say('আগে Load করুন।');
+  if (!confirm(project() + ' এ publish করবেন?')) return;
+  if ((await g(release())).rulesetName !== loaded.ruleset) return say('অন্য কোথাও rules বদলেছে। Backup নিয়ে আবার Load করুন।');
+  say('Publishing…');
+  const text = $('rText').value;
+  const set = await g(`projects/${project()}/rulesets`, 'POST', { source: { files: [{ name: 'firestore.rules', content: text }] } });
+  await point(set.name);
+  previous = loaded; loaded = { project: project(), ruleset: set.name, text };
+  $('rUndo').hidden = false; say('Publish হয়েছে।');
+});
+$('rUndo').onclick = act(async () => {
+  if (!confirm('শেষ publish এর আগের rules ফেরত আনবেন?')) return;
+  await point(previous.ruleset); await loadRules();
+});
+$('rBack').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('rText').value]));
+  a.download = project() + '.rules.txt'; a.click();
+};
+$('rSwitch').onclick = () => { store.removeItem('tk_' + project()); login(); };
+$('project').onchange = () => { loaded = previous = null; $('rText').value = ''; $('rUndo').hidden = true; say(''); };
+
+
+const hash = new URLSearchParams(location.hash.slice(1)), saved = JSON.parse(store.getItem('mg_login') || 'null');
+if (saved && hash.get('state') === saved.state) {
+  history.replaceState(null, '', location.pathname);
+  store.removeItem('mg_login');
+  $('project').value = saved.project; loaded = saved.loaded; $('rText').value = saved.draft;
+  if (hash.get('access_token')) {
+    store.setItem('tk_' + saved.project, hash.get('access_token'));
+    if (loaded?.project === saved.project) say('Sign in হয়েছে। বোতামটি আবার চাপুন।'); else act(loadRules)();
+  } else say('Sign in ব্যর্থ: ' + hash.get('error'));
+}
+</script>
+</body>
+</html>

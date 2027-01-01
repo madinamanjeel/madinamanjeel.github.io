@@ -20,6 +20,7 @@ input{font:inherit;color:#f8fafc;background:#020617;border:1px solid #334155;bor
 .dep{display:flex;flex-wrap:wrap;gap:6px;border:1px solid #334155;border-radius:8px;padding:10px}
 .dep b,.dep small{width:100%;word-break:break-all}
 </style>
+<style id="gate">body{visibility:hidden}</style>
 </head>
 <body>
 <div class="row">
@@ -191,7 +192,8 @@ $('add').onclick = () => {
   };
   showPanel(name,
     el('button', 'Create Script (.gs)', create('SERVER_JS', 'function myFunction() {\n  \n}\n')),
-    el('button', 'Create HTML', create('HTML', '<!DOCTYPE html>\n<html>\n  <head>\n    <base target="_top">\n  </head>\n  <body>\n    \n  </body>\n</html>\n')));
+    el('button', 'Create HTML', create('HTML', '<!DOCTYPE html>\n<html>\n  <head>\n    <base target="_top">\n  <style id="gate">body{visibility:hidden}</style>
+</head>\n  <body>\n    \n  </body>\n</html>\n')));
 };
 $('manage').onclick = () => { if (!needToken()) manage().catch(fail); };
 $('backup').onclick = () => {
@@ -214,5 +216,7 @@ if (login && login.token) {
 }
 addEventListener('beforeunload', e => { if (dirty() && !sessionStorage.getItem('dh_draft')) e.preventDefault(); });
 </script>
+<script src="/admins.js"></script>
+<script src="gate.js"></script>
 </body>
 </html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moderator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f172a;color:#f8fafc;font:15px sans-serif;padding:10px;max-width:900px;margin:auto}
+button,select,input,textarea{font:inherit;color:#f8fafc;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 10px}
+button{cursor:pointer}.main{background:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.row input{flex:1;min-width:0}
+textarea{width:100%;height:65vh;font:13px/1.5 monospace;white-space:pre;background:#020617}
+#status{color:#93c5fd;margin-bottom:8px;white-space:pre-wrap}
+[hidden]{display:none!important}
+a{color:#93c5fd}
+</style>
+<style id="gate">body{visibility:hidden}</style>
+</head>
+<body>
+<div class="row"><a href="index.html">← Dev Hub</a></div>
+<div id="status" role="status"></div>
+<div class="row"><input id="pat" type="password" placeholder="GitHub token" aria-label="GitHub token"></div>
+<div class="row"><button id="load" class="main">Load</button></div>
+<div class="row"><input id="mail" type="email" placeholder="Moderator এর Gmail" aria-label="email"><button id="add">Save moderator</button></div>
+<div class="row"><label><input type="checkbox" id="all"> All Page</label></div>
+<div class="row" id="pages"></div>
+<div id="list"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/admins.js"></script>
+<script src="gate.js"></script>
+<script>
+const $=id=>document.getElementById(id), say=m=>$('status').textContent=m;
+const act=fn=>async()=>{try{await fn()}catch(e){say('ব্যর্থ: '+e.message)}};
+const el=(t,p,...c)=>{const n=Object.assign(document.createElement(t),p);n.append(...c);return n};
+const REPO='https://api.github.com/repos/madinamanjeel/madinamanjeel.github.io/contents/';
+$('pat').value=sessionStorage.getItem('mg_pat')||'';
+async function gh(path,opt={}){
+  const pat=$('pat').value.trim(); if(!pat)throw new Error('GitHub token দিন।');
+  const r=await fetch(REPO+path,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+pat}});
+  const d=await r.json(); if(!r.ok)throw new Error(d.message); sessionStorage.setItem('mg_pat',pat); return d;
+}
+async function read(path){const d=await gh(path);return{sha:d.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}}
+async function write(path,data,sha){
+  const b=new TextEncoder().encode(JSON.stringify(data,null,2)+'\n');
+  return (await gh(path,{method:'PUT',body:JSON.stringify({message:'Update '+path,sha,content:btoa(Array.from(b,x=>String.fromCharCode(x)).join(''))})})).content.sha;
+}
+const P='madina.manjeel@gmail.com';
+const PAGES={health:'Health',social:'Social',gallery:'Gallery',profiles:'Profiles',archive:'Archive',library:'Library',news:'News',links:'Links',shopping:'Shopping',sports:'Sports',islamic:'Islamic',dev:'Developer'};
+let mods={},sha=null;
+const boss=()=>firebase.auth().currentUser?.email.toLowerCase()===P;
+$('pages').append(...Object.entries(PAGES).map(([k,v])=>el('label',{},el('input',{type:'checkbox',value:k}),' '+v+' ')));
+const boxes=()=>[...$('pages').querySelectorAll('input')];
+const lock=()=>boxes().forEach(c=>{if(c.value!=='dev'){c.disabled=$('all').checked;if(c.disabled)c.checked=false}});
+$('all').onchange=lock;
+const fill=(m,p)=>{$('mail').value=m;$('all').checked=p.includes('all');boxes().forEach(c=>c.checked=p.includes(c.value));lock()};
+const btn=(t,f)=>el('button',{textContent:t,onclick:f});
+function draw(){
+  $('list').replaceChildren(el('div',{className:'row'},P+' (স্থায়ী admin, সব পেইজ)'),...Object.entries(mods).map(([m,p])=>el('div',{className:'row'},
+    el('span',{textContent:m+' : '+p.map(k=>k==='all'?'All Page':PAGES[k]||k).join(', ')}),
+    ...(boss()?[btn('Edit',()=>fill(m,p)),btn('Delete',act(()=>change(m,null)))]:[]))));
+}
+async function change(mail,pages){
+  if(sha===null)throw new Error('আগে Load করুন।');
+  if(!boss()||mail===P)throw new Error('শুধু স্থায়ী admin পারবেন।');
+  if(!confirm(mail+(pages?' কে moderator হিসেবে save করবেন?':' কে বাদ দেবেন?')))return false;
+  const ref=firebase.firestore().collection('moderators').doc(mail);
+  pages?await ref.set({pages}):await ref.delete();
+  const next={...mods};pages?next[mail]=pages:delete next[mail];
+  sha=await write('moderators.json',next,sha);mods=next;draw();say('Save হয়েছে।');return true;
+}
+$('load').onclick=act(async()=>{({data:mods,sha}=await read('moderators.json'));draw();say('')});
+$('add').onclick=act(async()=>{
+  const m=$('mail').value.trim().toLowerCase(),pages=[...($('all').checked?['all']:[]),...boxes().filter(c=>c.checked).map(c=>c.value)];
+  if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(m))return say('সঠিক email দিন।');
+  if(!pages.length)return say('অন্তত একটা পেইজ বাছুন।');
+  if(await change(m,pages))fill('',[]);
+});
+</script>
+</body>
+</html>

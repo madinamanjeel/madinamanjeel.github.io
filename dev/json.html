@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f172a;color:#f8fafc;font:15px sans-serif;padding:10px;max-width:900px;margin:auto}
+button,select,input,textarea{font:inherit;color:#f8fafc;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 10px}
+button{cursor:pointer}.main{background:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.row input{flex:1;min-width:0}
+textarea{width:100%;height:65vh;font:13px/1.5 monospace;white-space:pre;background:#020617}
+#status{color:#93c5fd;margin-bottom:8px;white-space:pre-wrap}
+[hidden]{display:none!important}
+a{color:#93c5fd}
+</style>
+<style id="gate">body{visibility:hidden}</style>
+</head>
+<body>
+<div class="row"><a href="index.html">← Dev Hub</a></div>
+<div id="status" role="status"></div>
+<div class="row"><input id="pat" type="password" placeholder="GitHub token" aria-label="GitHub token"></div>
+<div class="row"><select id="path" aria-label="ফাইল"><option value="holidays.json">সরকারী ছুটি</option><option value="home_servers.json">Home server</option><option value="update.json">App update</option><option value="allowed_emails.json">Allowed email</option><option value=".well-known/assetlinks.json">App link</option></select><button id="load" class="main">Load</button><button id="save">Save</button></div>
+<div class="row"><button id="tB" class="main">Block</button><button id="tC">Code</button></div>
+<div id="block"></div><textarea id="code" spellcheck="false" aria-label="JSON" hidden></textarea>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/admins.js"></script>
+<script src="gate.js"></script>
+<script>
+const $=id=>document.getElementById(id), say=m=>$('status').textContent=m;
+const act=fn=>async()=>{try{await fn()}catch(e){say('ব্যর্থ: '+e.message)}};
+const el=(t,p,...c)=>{const n=Object.assign(document.createElement(t),p);n.append(...c);return n};
+const REPO='https://api.github.com/repos/madinamanjeel/madinamanjeel.github.io/contents/';
+$('pat').value=sessionStorage.getItem('mg_pat')||'';
+async function gh(path,opt={}){
+  const pat=$('pat').value.trim(); if(!pat)throw new Error('GitHub token দিন।');
+  const r=await fetch(REPO+path,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+pat}});
+  const d=await r.json(); if(!r.ok)throw new Error(d.message); sessionStorage.setItem('mg_pat',pat); return d;
+}
+async function read(path){const d=await gh(path);return{sha:d.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}}
+async function write(path,data,sha){
+  const b=new TextEncoder().encode(JSON.stringify(data,null,2)+'\n');
+  return (await gh(path,{method:'PUT',body:JSON.stringify({message:'Update '+path,sha,content:btoa(Array.from(b,x=>String.fromCharCode(x)).join(''))})})).content.sha;
+}
+let data,sha=null,code=false,year='';
+const btn=(t,f)=>el('button',{textContent:t,onclick:f});
+const inp=(value,label,set,type='text')=>el('input',{type,value:value??'',ariaLabel:label,placeholder:label,oninput:e=>set?.(e.target.value)});
+const row=(...c)=>el('div',{className:'row'},...c);
+const del=f=>btn('Delete',()=>{if(confirm('মুছবেন?')){f();draw()}});
+function list(arr,label){return[...arr.map((v,i)=>row(inp(v,label,x=>arr[i]=x),del(()=>arr.splice(i,1)))),row(btn('+ Add '+label,()=>{arr.push('');draw()}))]}
+const views={
+ 'holidays.json'(){
+  const d=inp('', 'তারিখ', null,'date'), t=inp('','ছুটির নাম');
+  const years=[...new Set(Object.keys(data).map(k=>k.slice(0,4)))].sort();
+  if(!years.includes(year))year=years.includes(String(new Date().getFullYear()))?String(new Date().getFullYear()):years.at(-1);
+  const pick=el('select',{ariaLabel:'বছর',onchange:e=>{year=e.target.value;draw()}},...years.map(y=>new Option(y,y)));pick.value=year;
+  return[el('h3',{textContent:'Add new holiday'}),row(d,t,btn('Add',()=>{
+    if(!d.value||!t.value.trim())return say('তারিখ ও নাম দিন।');
+    if(data[d.value])return say('এই তারিখে আগে থেকেই ছুটি আছে।');
+    data[d.value]=t.value.trim();year=d.value.slice(0,4);draw();say('যোগ হয়েছে। Save চাপুন।')})),
+   el('h3',{textContent:'Manage holidays'}),row(pick),
+   ...Object.keys(data).filter(k=>k.startsWith(year)).sort().map(k=>row(
+    el('input',{type:'date',value:k,ariaLabel:'তারিখ',onchange:e=>{const n=e.target.value;
+      if(!n||data[n]){e.target.value=k;return say('তারিখটি খালি বা আগে থেকেই আছে।')}
+      data[n]=data[k];delete data[k];year=n.slice(0,4);draw()}}),
+    inp(data[k],'ছুটির নাম',x=>data[k]=x),del(()=>delete data[k])))]},
+ 'home_servers.json'(){return[...data.map((s,i)=>row(...['name','type','host'].map(k=>inp(s[k],k,x=>s[k]=x)),del(()=>data.splice(i,1)))),row(btn('+ Add new server',()=>{data.push({name:'',type:'SMB',host:''});draw()}))]},
+ 'update.json'(){return['version','url'].map(k=>row(el('b',{textContent:k}),inp(data[k],k,x=>data[k]=x)))},
+ 'allowed_emails.json'(){return list(data,'email')},
+ '.well-known/assetlinks.json'(){return data.flatMap(a=>[el('h3',{textContent:'Package name'}),row(inp(a.target.package_name,'package',x=>a.target.package_name=x)),el('h3',{textContent:'SHA-256 fingerprint'}),...list(a.target.sha256_cert_fingerprints,'fingerprint')])}
+};
+function draw(){
+  $('block').hidden=code;$('code').hidden=!code;$('tB').className=code?'':'main';$('tC').className=code?'main':'';
+  if(sha===null)return;
+  if(code)$('code').value=JSON.stringify(data,null,2);else $('block').replaceChildren(...views[$('path').value]());
+}
+const sync=()=>{if(code&&sha!==null)data=JSON.parse($('code').value)};
+$('tB').onclick=act(()=>{sync();code=false;draw()});
+$('tC').onclick=act(()=>{if(!code){code=true;draw()}});
+$('load').onclick=act(async()=>{say('Loading…');({data,sha}=await read($('path').value));draw();say('খোলা হয়েছে।')});
+$('path').onchange=()=>{sha=null;$('block').replaceChildren();$('code').value=''};
+$('save').onclick=act(async()=>{if(sha===null)return say('আগে Load করুন।');sync();if(!confirm('Save করবেন?'))return;sha=await write($('path').value,data,sha);say('Save হয়েছে।')});
+</script>
+</body>
+</html>
