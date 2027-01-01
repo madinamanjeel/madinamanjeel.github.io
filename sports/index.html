@@ -82,6 +82,7 @@ body{color:#2e1c0e;background:radial-gradient(ellipse at top,rgba(255,220,140,.2
  <form method="dialog" class="acts"><button class="btn" value="yes" id="cfY"></button> <button class="btn" value="" id="cfN">বাতিল</button></form>
 </dialog>
 
+<script src="/admins.js"></script>
 <script>
 const ADMIN="madina.manjeel@gmail.com";
 const L0=(id,sec,title,url,icon)=>({id,sec,title,url,img:"",icon});
@@ -211,7 +212,7 @@ function manage(){
 $("set").onclick=()=>{manage();show($("setD"))};
 
 window.setUser=u=>{
- user=u?{...u,admin:u.verified&&(u.email||"").toLowerCase()===ADMIN}:null;
+ user=u?{...u,admin:u.verified&&isFamAdmin((u.email||"").toLowerCase())}:null;
  ready.u=false;U=(user&&load("sports_u_"+user.uid))||emptyMine();render()};
 window.gotGlobal=d=>{ready.g=true;G=d?{sections:d.sections||[],links:d.links||[]}:DEF;keep("sports_global",G);render()};
 window.gotMine=d=>{if(!user)return;ready.u=true;U={links:d?.links||[],order:d?.order||{}};keep("sports_u_"+user.uid,U);render()};
