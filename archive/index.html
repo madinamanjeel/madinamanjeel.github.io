@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family Archive</title>
+<script src="/admins.js"></script>
 <script>
 (function(){var ua=navigator.userAgent||"",q=location.search;
 var auto=/�(TV|SmartTV|SMART-TV|AFT[A-Z0-9]*|BRAVIA|Tizen|Web0S|WebOS|HbbTV|CrKey)�/i.test(ua)||(innerWidth>=960&&navigator.maxTouchPoints===0&&!matchMedia("(pointer:fine)").matches);
@@ -333,7 +334,7 @@ async function bridgeLogin(token) {
 /* ---- শুধু ফ্যামিলি ট্রি-র (এডমিনের যোগ করা) সদস্যরা: fam_access-এ থাকা Gmail ---- */
 async function allowed(user) {
   const em = lc(user.email);
-  if (em === ADMIN) return true;
+  if (isFamAdmin(em)) return true;
   try {
     const d = await getDoc(doc(db, "fam_access", em));
     if (d.exists()) { lsS("arch_allow", { e: em, t: Date.now() }); return true; }
