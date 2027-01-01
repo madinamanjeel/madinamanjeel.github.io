@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>আমাদের লাইব্রেরি</title>
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+<script src="/admins.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--wood:#2a170d;--wood2:#4a2b17;--paper:#ead9b0;--ink:#2e1c0e;--brass:#c49a4a}
@@ -147,7 +148,7 @@ const DEF=[
  {id:"14S04CpAqBJvUho4IEHY-AGjlzb1SQ2fc",name:"তিন গোয়েন্দা সিরিজ",t:2}];
 const isDef=x=>DEF.some(d=>d.id===x.id);
 let shared=get("lib_shared",DEF),mine=get("lib_folders",[]).filter(x=>!isDef(x)),email="",synced=false,editing=null;
-const isAdm=()=>email===ADMIN;
+const isAdm=()=>isFamAdmin(email);
 const all=()=>[...shared,...mine.filter(m=>!shared.some(x=>x.id===m.id))];
 let opt=get("lib_opt",{view:"grid",sort:"az",fsort:"my"});
 let path=[],seq=0,z=1,io=null,pdf=null,url=null,reading=false,book=null,blob=null,mode="",busy=false;
