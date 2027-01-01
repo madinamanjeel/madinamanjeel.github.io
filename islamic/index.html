@@ -334,7 +334,7 @@ audio{width:100%;max-width:600px;height:40px;color-scheme:dark}
 .q-turn{min-height:2.6em;font-size:1.45rem;font-weight:700;color:var(--gold);display:flex;align-items:center;justify-content:center}
 .q-stage{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:18px auto 8px}
 .q-stage svg{width:100%;height:100%;display:block;overflow:visible}
-#dial{transform-origin:150px 150px;transition:transform .12s linear}
+#dial{transform-origin:150px 150px}
 .q-top{position:absolute;left:50%;top:-16px;translate:-50%;border:11px solid transparent;border-top:20px solid var(--gold);border-bottom:0}
 .q-card.ok{border-color:#5ee6a8;box-shadow:0 0 30px rgba(94,230,168,.5)}.q-card.ok .q-turn{color:#5ee6a8}
 .q-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
@@ -362,6 +362,10 @@ audio{width:100%;max-width:600px;height:40px;color-scheme:dark}
 .web{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#06211b}.web .lbar{padding:8px 12px;margin:0}.web iframe{flex:1;border:0;background:#fff}
 html.tv .mob{display:none!important}
 [hidden]{display:none!important}
+.wide{display:block;box-sizing:border-box;width:100%;margin:10px 0 14px;text-align:center}
+.lec-main{flex:1;min-width:0;display:flex;align-items:center;gap:13px;color:inherit;text-decoration:none}
+a.banner{box-sizing:border-box;text-decoration:none;text-align:center;overflow-wrap:anywhere;padding:0}
+a.banner:not(:has(img)){padding:14px}
 </style>
 </head>
 <body>
@@ -399,15 +403,17 @@ html.tv .mob{display:none!important}
    <div class="q-stage">
     <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="146" fill="#0b3027" stroke="#d9b45a" stroke-width="4"/>
      <g id="dial"><circle cx="150" cy="150" r="140" fill="none"/><g id="qTicks"></g>
-      <g id="qMark" style="display:none"><path d="M150 62L176 112H159V196H141V112H124Z" fill="#5ee6a8" stroke="#06211b" stroke-width="2"/>
+      <g id="qMark"><path d="M150 62L176 112H159V196H141V112H124Z" fill="#5ee6a8" stroke="#06211b" stroke-width="2"/>
        <rect x="137" y="124" width="26" height="28" rx="2" fill="#111" stroke="#f6efdc"/><rect x="137" y="131" width="26" height="5" fill="#d9b45a"/></g></g>
      <circle cx="150" cy="150" r="9" fill="#d9b45a"/></svg>
    </div>
    <div class="q-stats"><div>কিবলার কোণ<b id="qBear">–</b></div><div>আপনার মুখ<b id="qHead">–</b></div><div>কাবার দূরত্ব<b id="qDist">–</b></div></div>
    <p class="q-note" id="qTip">চিত করে ধরুন, লোহা বা চুম্বক থেকে দূরে রাখুন</p>
    <button class="btn gold" id="qAllow" hidden>কম্পাস চালু করুন</button><button class="btn" id="qRe">⌖ অবস্থান আবার নিন</button>
+   <p class="q-note">ফোন ঘোরালে তীরের দিক সরে গেলে: ফোনটি হাতে নিয়ে বাতাসে ইংরেজি 8 আকারে কয়েকবার ঘোরান। চুম্বকওয়ালা কভার খুলে রাখুন।</p>
   </div>
   <p class="q-note center" id="qNote"></p>
+  <button class="btn wide mob" id="editNote" hidden>✎ উপরের লেখাটি বদলান</button>
  </div>
 </div>
 <div id="tab-lectures" class="tab-content"><div class="main-container" id="lec"></div></div>
@@ -528,12 +534,14 @@ function normal(p){const o={...p};o["All Surahs"]=[];o.Favorites=o.Favorites||[]
 let meta=load("quran_meta"),playlists=load("quran_playlists");
 if(!meta){const d=defaults();meta={owner:"",dirty:false,touched:!!playlists&&JSON.stringify(normal(playlists))!==JSON.stringify(d)}}
 playlists=playlists?normal(playlists):defaults();
-const storeLocal=()=>{keep("quran_playlists",playlists);keep("quran_meta",meta)};
-const pack=()=>({lists:Object.keys(playlists).filter(n=>n!=="All Surahs").map(n=>({n,ids:playlists[n]}))});
+let myLec=load("my_lectures")||[];
+const storeLocal=()=>{keep("my_lectures",myLec);keep("quran_playlists",playlists);keep("quran_meta",meta)};
+const pack=()=>({lectures:myLec,lists:Object.keys(playlists).filter(n=>n!=="All Surahs").map(n=>({n,ids:playlists[n]}))});
 const unpack=d=>normal(Object.fromEntries((d.lists||[]).map(x=>[x.n,x.ids||[]])));
 function pushCloud(){
  if(!user||!ready.u||!window.cloudSave)return;
  window.cloudSave(false,pack()).then(()=>{meta.dirty=false;storeLocal()}).catch(e=>{if(!window.IS_TV)alertBox("সেভ হয়নি",errText(e.code||e.message))})}
+function saveMyLectures(){meta.dirty=true;storeLocal();pushCloud();renderLectures()}
 function savePlaylists(){meta.touched=true;meta.dirty=true;storeLocal();pushCloud()}
 
 /* ---------- ব্যাক বাটন: প্রতিটি ধাপের একটা করে history ---------- */
@@ -650,7 +658,7 @@ function renderSurahList(list){
    else if(activePlaylist!=="All Surahs")acts.append(btn("add-to-pl-btn remove-btn","×",()=>{playlists[activePlaylist]=playlists[activePlaylist].filter(x=>x!==s.id);savePlaylists();triggerSearch()},"সরান"));
    else acts.append(btn("add-to-pl-btn","+",()=>addToPlaylist(s.id),"প্লে লিস্টে যোগ"));
    card.append(info,acts);card.addEventListener("click",()=>playSurah(s.fullUrl,s.index,s.id,s.displayTitle));frag.append(card)})});
- if(editing){const d=el("div","center");d.append(btn("btn","+ নতুন সেকশন",()=>editSection(null)));frag.append(d)}
+ if(editing){const d=el("div","center");d.append(btn("btn","+ নতুন সেকশন",()=>editSection(null)),btn("btn","✎ ট্যাবের নাম বদলান",editTabs));frag.append(d)}
  container.append(frag)}
 
 /* ---------- প্লেয়ার ---------- */
@@ -673,13 +681,13 @@ audioPlayer.addEventListener("ended",()=>{
 const KAABA=[21.4225,39.8262],rad=Math.PI/180;
 let loc=load("qibla_loc"),bearing=null,heading=null,listening=false,noSensor;
 function qiblaMath(){
- if(!loc)return;
- const p=loc[0]*rad,k=KAABA[0]*rad,dl=(KAABA[1]-loc[1])*rad;
+ const at=loc||[23.8103,90.4125]; /* আসল অবস্থান আসার আগে ঢাকা ধরে সাথে সাথে দেখায় */
+ const p=at[0]*rad,k=KAABA[0]*rad,dl=(KAABA[1]-at[1])*rad;
  bearing=(Math.atan2(Math.sin(dl)*Math.cos(k),Math.cos(p)*Math.sin(k)-Math.sin(p)*Math.cos(k)*Math.cos(dl))/rad+360)%360;
  const a=Math.sin((k-p)/2)**2+Math.cos(p)*Math.cos(k)*Math.sin(dl/2)**2;
  $("qDist").textContent=Math.round(12742*Math.asin(Math.sqrt(a))).toLocaleString("bn-BD")+" কিমি";
  $("qBear").textContent=bn(bearing)+"°";
- $("qMark").setAttribute("transform",`rotate(${bearing} 150 150)`);$("qMark").style.display="";
+ $("qMark").setAttribute("transform",`rotate(${bearing} 150 150)`);
  qiblaDraw()}
 const bn=n=>Math.round(n).toLocaleString("bn-BD");
 let shownRot=0;
@@ -689,16 +697,20 @@ function qiblaDraw(){
  shownRot+=((-h-shownRot)%360+540)%360-180;
  $("dial").style.transform=`rotate(${shownRot}deg)`;
  $("qHead").textContent=heading==null?"–":bn(h%360)+"°";
- $("qTurn").textContent=bearing==null?"আপনার অবস্থান নেওয়া হচ্ছে…":heading==null?"কম্পাস চালু হচ্ছে…":"তীর যেদিকে, কিবলা সেদিকে"}
+ $("qMark").style.opacity=heading==null?.45:1;
+ $("qTurn").textContent=heading==null?"কম্পাস চালু হচ্ছে…":loc?"তীর যেদিকে, কিবলা সেদিকে":"তীর যেদিকে, কিবলা সেদিকে (ঢাকা ধরে)"}
 function onOrient(e){
  let h=null;
  if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
  else if(e.alpha!=null&&(e.absolute||e.type==="deviceorientationabsolute"))h=360-e.alpha;
  if(h==null)return;
  const so=(screen.orientation&&screen.orientation.angle)||0;h=(h+so+360)%360;
- heading=heading==null?h:(heading+(((h-heading)%360+540)%360-180)*.25+360)%360;
+ if(heading==null)heading=h;
+ else{const d=((h-heading)%360+540)%360-180,k=Math.min(1,Math.max(.25,Math.abs(d)/15)); /* ঘোরালে সাথে সাথে, স্থির থাকলে কাঁপবে না */
+  heading=(heading+d*k+360)%360}
  clearTimeout(noSensor);$("qAllow").hidden=true;
  $("qTip").textContent=Math.abs(e.beta)>55||Math.abs(e.gamma)>55?"⚠ ফোনটি মাটির সমান্তরালে (চিত করে) রাখুন":"চিত করে ধরুন, লোহা বা চুম্বক থেকে দূরে রাখুন";
+ if(e.webkitCompassAccuracy>20)$("qTip").textContent="⚠ কম্পাস অনিশ্চিত, ফোনটি ৮ আকারে কয়েকবার ঘোরান";
  qiblaDraw()}
 function listen(){
  if(listening)return;listening=true;
@@ -707,7 +719,7 @@ function listen(){
 function locate(){
  if(!navigator.geolocation)return void($("qTip").textContent="এই ডিভাইসে অবস্থান জানা যায় না।");
  navigator.geolocation.getCurrentPosition(p=>{loc=[p.coords.latitude,p.coords.longitude];keep("qibla_loc",loc);qiblaMath()},
- ()=>{if(!loc&&$("qTurn")){$("qTurn").textContent="লোকেশন চালু করে অনুমতি দিন";}},{enableHighAccuracy:true,timeout:15000,maximumAge:600000})}
+ ()=>{if(!loc&&$("qTip"))$("qTip").textContent="নিখুঁত দিকের জন্য লোকেশন চালু করে অনুমতি দিন";},{enableHighAccuracy:false,timeout:15000,maximumAge:86400000})}
 function qiblaStart(){
  if(!$("qCard"))return;
  qiblaMath();qiblaDraw();locate();
@@ -722,6 +734,7 @@ function qiblaStop(){
  for(let a=0;a<360;a+=6)s+=`<line x1="150" y1="14" x2="150" y2="${a%30?21:27}" transform="rotate(${a} 150 150)" stroke="#d9b45a" stroke-width="${a%30?1:2}"/>`;
  [["উত্তর",0],["পূর্ব",90],["দক্ষিণ",180],["পশ্চিম",270]].forEach(([t,a])=>s+=`<text x="150" y="48" transform="rotate(${a} 150 150)" text-anchor="middle" font-size="15" font-weight="700" fill="${a?"#f6efdc":"#ff9d85"}">${t}</text>`);
  g.innerHTML=s;
+ qiblaMath(); /* পেজ খোলার সময়ই তীর তৈরি থাকে */
  $("qRe").onclick=()=>{locate()};
  $("qAllow").onclick=()=>DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted"){$("qAllow").hidden=true;qiblaStop();listen()}}).catch(()=>{})})();
 
@@ -742,33 +755,50 @@ function stopVideos(){
  const f=$("featured");if(f)f.replaceChildren();
  try{player&&player.pauseVideo()}catch(e){}}
 function closeLecture(){openLec=null;try{player&&player.destroy()}catch(e){}player=null;renderLectures()}
+const KNOWN={baseeramedia:"UCLkXpkmKHzxIzfaAIaYbesg",sheikhahmadullahofficial:"UCuxth2BimHUigZ344JhcFPw",drmizanurrahmanazharichannel:"UCxStLx7yb96MGBfIMo20x7Q",tawhaatv:"UCVhUNnaQ0S7ywSApsc1Hx0Q",ridjaalahmedofficial:"UC7zqmimg8g6_j1LPHvRU0eA"};
+const isYT=u=>/^https?:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//i.test(u);
+const lecSource=x=>isYT(x.url)?ytSource(x.url,x.cid||KNOWN[(x.url.match(/\/@([\w.-]+)/)||[,""])[1].toLowerCase()]):null;
+const leaving=()=>{try{sessionStorage.setItem("isl_tab","lectures")}catch(e){}};
+function linkTo(c,u){const a=el("a",c);a.href=/^https?:\/\//i.test(u)?u:"#";a.onclick=leaving;return a}
+function lectureCard(x,tools){
+ const src=lecSource(x),row=el("div","lecture-card"),main=src?el("div","lec-main"):linkTo("lec-main",x.url);
+ main.append(el("div","icon-wrap",src?"▶":"🔗"),el("span","",x.title));
+ if(src)main.onclick=()=>{stopVideos();nav(()=>{openLec=x;showLecture(x)},closeLecture)};
+ row.append(main,...tools);return row}
+const note=t=>el("div","section-title",t);
 function renderLectures(){
  const root=$("lec");if(!root)return;
  if(openLec){if(!root.querySelector("#lecView"))showLecture(openLec);return}
- const editing=editMode&&admin();
+ const editing=editMode&&admin(),nodes=[];
  const feat=el("div"),v=ytSource(G.video||"");feat.id="featured";
  if(v&&curTab==="lectures"){const w=el("div","frame");w.append(frame("https://www.youtube.com/embed/"+(v.v?v.v+"?playsinline=1":"videoseries?playsinline=1&list="+v.list)));feat.append(w)}
- const nodes=[feat];
- if(G.bannerUrl){const b=btn("banner","",()=>openWeb(G.bannerUrl),"ওয়েবসাইট খুলুন");
-  if(G.bannerImg){const i=el("img");i.src=G.bannerImg;i.alt="";i.onerror=()=>{b.textContent=G.bannerUrl;b.style.padding="16px"};b.append(i)}else{b.textContent=G.bannerUrl;b.style.padding="16px"}
+ nodes.push(feat);
+ if(editing)nodes.push(btn("btn wide","✎ উপরের ভিডিওটি বদলান",editVideo));
+ if(G.bannerUrl){const b=linkTo("banner",G.bannerUrl),text=()=>{b.textContent="🔗 "+G.bannerUrl};
+  if(G.bannerImg){const i=el("img");i.src=G.bannerImg;i.alt="";i.onerror=text;b.append(i)}else text();
   nodes.push(b)}
+ if(editing)nodes.push(btn("btn wide","✎ ওয়েবসাইট ব্যানারটি বদলান",editBanner));
  const list=el("div","lecture-links-container");
  G.lectures.forEach((x,i)=>{
-  const c=el("div","lecture-card");c.append(el("div","icon-wrap","▶"),el("span","",x.title));
+  const t=[];
   if(editing){const u=btn("mini","↑",()=>moveLec(i,i-1),"উপরে"),d=btn("mini","↓",()=>moveLec(i,i+1),"নিচে");u.disabled=!i;d.disabled=i===G.lectures.length-1;
-   c.append(u,d,btn("mini","✎",()=>editLecture(x),"এডিট"),btn("mini","🗑",()=>delLecture(x),"মুছুন"))}
-  c.onclick=()=>{stopVideos();nav(()=>{openLec=x;showLecture(x)},closeLecture)};list.append(c)});
+   t.push(u,d,btn("mini","✎",()=>editLecture(x),"এডিট"),btn("mini","🗑",()=>delLecture(x),"মুছুন"))}
+  list.append(lectureCard(x,t))});
  nodes.push(list);
- if(editing){const d=el("div","center");d.append(btn("btn","+ নতুন লেকচার",()=>editLecture(null)),btn("btn","ভিডিও, ব্যানার ও লেখা",editTexts));nodes.push(d)}
+ if(editing)nodes.push(btn("btn gold wide","+ সবার জন্য লেকচার যোগ করুন",()=>editLecture(null)));
+ else{
+  if(myLec.length){const mine=el("div","lecture-links-container");
+   myLec.forEach(x=>mine.append(lectureCard(x,[btn("mini","✎",()=>editMine(x),"এডিট"),btn("mini","🗑",()=>delMine(x),"মুছুন")])));
+   nodes.push(note("আমার যোগ করা"),mine)}
+  nodes.push(btn("btn gold wide","+ আমার লেকচার যোগ করুন",()=>editMine(null)))}
  root.replaceChildren(...nodes)}
 function showLecture(x){
- const root=$("lec"),view=el("div"),bar=el("div","lbar"),wrap=el("div","frame"),host=el("div"),list=el("div","vlist"),src=ytSource(x.url,x.cid);
+ const root=$("lec"),view=el("div"),bar=el("div","lbar"),wrap=el("div","frame"),host=el("div"),list=el("div","vlist"),src=lecSource(x);
  view.id="lecView";bar.append(btn("mini","←",back,"ফিরে যান"),el("h3","",x.title));
  audioPlayer.pause();
- if(!src){
-  const p=el("div","center");p.append(el("p","",admin()?"এই চ্যানেলটি পেজে চালাতে চ্যানেল আইডি (UC…) লাগবে। ✎ চেপে এডিট মোডে গিয়ে আইডি দিন।":"এই চ্যানেলটি এখনো পেজে চালানোর জন্য প্রস্তুত হয়নি।"));
-  const a=el("a","btn","YouTube-এ খুলুন");a.href=x.url;a.target="_blank";a.rel="noopener";p.append(a);view.append(bar,p);root.replaceChildren(view);return}
- wrap.append(host);view.append(bar,wrap,list);root.replaceChildren(view);scrollTo(0,0);
+ if(!src)return;
+ const out=linkTo("btn wide",x.url);out.textContent="না চললে YouTube-এ খুলুন";
+ wrap.append(host);view.append(bar,wrap,out,list);root.replaceChildren(view);scrollTo(0,0);
  const titles={};let ids=[],me;
  const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;seen.unobserve(e.target);const id=e.target.dataset.id;
   fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;e.target.lastChild.textContent=d.title}).catch(()=>{e.target.lastChild.textContent="ভিডিও"})}));
@@ -783,12 +813,6 @@ function showLecture(x){
   const o={width:"100%",height:"100%",playerVars:{playsinline:1,autoplay:1,rel:0},events:{onReady:()=>{draw();setTimeout(draw,1500)},onStateChange:draw}};
   if(src.v)o.videoId=src.v;else Object.assign(o.playerVars,{listType:"playlist",list:src.list});
   me=player=new YT.Player(host,o)}).catch(()=>{list.append(el("div","empty-state","ইউটিউব লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"))})}
-function openWeb(u){
- if(!/^https?:\/\//i.test(u))return;
- const w=el("div","web mob"),bar=el("div","lbar"),a=el("a","btn","↗ আলাদা খুলুন");a.href=u;a.target="_blank";a.rel="noopener";
- bar.append(btn("mini","←",back,"ফিরে যান"),el("h3","",new URL(u).hostname),a);w.append(bar,frame(u));
- stopVideos();nav(()=>document.body.append(w),()=>{w.remove();renderLectures()})}
-
 /* ---------- অ্যাডমিন এডিট ---------- */
 function canWrite(){
  if(!admin())return false;
@@ -811,16 +835,23 @@ function editAudio(id,type){
 function delAudio(id){if(!canWrite())return;const x=G.audio.find(a=>a.id===id);confirmBox("মুছবেন?",`“${x.title}” সবার জন্য মুছে যাবে।`,"মুছুন",()=>{G.audio=G.audio.filter(a=>a.id!==id);commit()})}
 function editSection(s){if(!canWrite())return;form(s?"সেকশনের নাম":"নতুন সেকশন",[{k:"name",label:"নাম",value:s&&s.name}],v=>{if(!v.name)return"নাম লিখুন।";if(s)s.name=v.name;else G.sections.push({id:"s"+newId(),name:v.name});commit()})}
 function delSection(s){if(!canWrite())return;if(G.audio.some(a=>a.type===s.id))return alertBox("মোছা যাবে না","আগে এই সেকশনের অডিওগুলো সরান বা মুছুন।");confirmBox("মুছবেন?",`“${s.name}” সেকশনটি মুছে যাবে।`,"মুছুন",()=>{G.sections=G.sections.filter(y=>y.id!==s.id);commit()})}
-function editLecture(x){if(!canWrite())return;form(x?"লেকচার এডিট":"নতুন লেকচার",[{k:"title",label:"নাম",value:x&&x.title},{k:"url",label:"ইউটিউব লিংক (প্লে লিস্ট, ভিডিও বা চ্যানেল)",value:x&&x.url},{k:"cid",label:"চ্যানেল আইডি UC… (শুধু @ লিংকের জন্য)",value:x&&x.cid}],v=>{
- if(!v.title||!webUrl(v.url))return"নাম ও সঠিক লিংক দিন।";if(v.cid&&!/^UC[\w-]{22}$/.test(v.cid))return"চ্যানেল আইডি UC দিয়ে শুরু, মোট ২৪ অক্ষর।";
- if(x)Object.assign(x,v);else G.lectures.push({id:newId(),...v});commit()})}
+const lecFields=x=>[{k:"title",label:"নাম",value:x&&x.title},{k:"url",label:"লিংক (ইউটিউব হলে পেজেই চলবে, অন্য সাইট হলে সাধারণ লিংক)",value:x&&x.url},{k:"cid",label:"চ্যানেল আইডি UC… (শুধু ইউটিউবের @চ্যানেল পেজে চালাতে)",value:x&&x.cid}];
+const checkLec=v=>(!v.title||!webUrl(v.url))?"নাম ও সঠিক লিংক দিন (https:// সহ)।":(v.cid&&!/^UC[\w-]{22}$/.test(v.cid))?"চ্যানেল আইডি UC দিয়ে শুরু, মোট ২৪ অক্ষর।":"";
+function editLecture(x){if(!canWrite())return;form(x?"লেকচার এডিট":"সবার জন্য নতুন লেকচার",lecFields(x),v=>{
+ const m=checkLec(v);if(m)return m;if(x)Object.assign(x,v);else G.lectures.push({id:newId(),...v});commit()})}
 function delLecture(x){if(!canWrite())return;confirmBox("মুছবেন?",`“${x.title}” সবার জন্য মুছে যাবে।`,"মুছুন",()=>{G.lectures=G.lectures.filter(y=>y.id!==x.id);commit()})}
-function editTexts(){if(!canWrite())return;form("ভিডিও, ব্যানার ও লেখা",[
- {k:"t1",label:"প্রথম ট্যাব",value:G.tabs[0]},{k:"t2",label:"দ্বিতীয় ট্যাব",value:G.tabs[1]},{k:"t3",label:"তৃতীয় ট্যাব",value:G.tabs[2]},
- {k:"video",label:"উপরের ভিডিওর লিংক",value:G.video},{k:"bannerUrl",label:"ব্যানারের ওয়েবসাইট",value:G.bannerUrl},{k:"bannerImg",label:"ব্যানারের ছবি",value:G.bannerImg},{k:"note",label:"কিবলা পেজের লেখা",value:G.note,area:true}],v=>{
- if(v.bannerUrl&&!webUrl(v.bannerUrl))return"ব্যানারের ওয়েবসাইটের ঠিকানা ঠিক নয়।";
- Object.assign(G,{tabs:[v.t1||"Al Quran",v.t2||"Qiblah",v.t3||"Lectures"],video:v.video,bannerUrl:v.bannerUrl,bannerImg:v.bannerImg,note:v.note});commit()})}
-function setEdit(on){editMode=on;$("editBtn").classList.toggle("on",on);if(on&&activePlaylist!=="All Surahs")selectPlaylist("All Surahs");else triggerSearch();renderLectures()}
+function editMine(x){form(x?"লেকচার এডিট":"আমার নতুন লেকচার",lecFields(x),v=>{
+ const m=checkLec(v);if(m)return m;const i=x?myLec.findIndex(y=>y.id===x.id):-1;
+ if(i>-1)myLec[i]={id:x.id,...v};else myLec.push({id:newId(),...v});saveMyLectures()})}
+function delMine(x){confirmBox("মুছবেন?",`“${x.title}” আপনার তালিকা থেকে মুছে যাবে।`,"মুছুন",()=>{myLec=myLec.filter(y=>y.id!==x.id);saveMyLectures()})}
+function editVideo(){if(!canWrite())return;form("উপরের ভিডিও",[{k:"video",label:"ইউটিউব ভিডিও বা প্লে লিস্টের লিংক (ফাঁকা রাখলে ভিডিও থাকবে না)",value:G.video}],v=>{
+ if(v.video&&!ytSource(v.video))return"ইউটিউব ভিডিও বা প্লে লিস্টের লিংক দিন।";G.video=v.video;commit()})}
+function editBanner(){if(!canWrite())return;form("ওয়েবসাইট ব্যানার",[{k:"bannerUrl",label:"কোন ওয়েবসাইটে যাবে (ফাঁকা রাখলে ব্যানার থাকবে না)",value:G.bannerUrl},{k:"bannerImg",label:"ব্যানারের ছবির ঠিকানা",value:G.bannerImg}],v=>{
+ if(v.bannerUrl&&!webUrl(v.bannerUrl))return"ওয়েবসাইটের ঠিকানা ঠিক নয়।";Object.assign(G,v);commit()})}
+function editNote(){if(!canWrite())return;form("কিবলা পেজের লেখা",[{k:"note",label:"লেখা",value:G.note,area:true}],v=>{G.note=v.note;commit()})}
+function editTabs(){if(!canWrite())return;form("ট্যাবের নাম",G.tabs.map((t,i)=>({k:"t"+i,label:(i+1)+" নম্বর ট্যাব",value:t})),v=>{G.tabs=G.tabs.map((t,i)=>v["t"+i]||t);commit()})}
+$("editNote").onclick=editNote;
+function setEdit(on){editMode=on;$("editBtn").classList.toggle("on",on);if(on&&activePlaylist!=="All Surahs")selectPlaylist("All Surahs");else triggerSearch();$("editNote").hidden=!on;renderLectures()}
 $("editBtn").onclick=()=>editMode?back():nav(()=>setEdit(true),()=>setEdit(false));
 
 /* ---------- তথ্য বসানো ---------- */
@@ -835,8 +866,8 @@ function applyData(){
  if(focused&&window.IS_TV){const c=$(focused);if(c){c.tabIndex=-1;c.focus({preventScroll:true})}}}
 window.setUser=u=>{
  user=u?{...u,admin:u.verified&&(u.email||"").toLowerCase()===ADMIN}:null;ready.u=false;
- if(user&&meta.owner&&meta.owner!==user.uid){meta={owner:user.uid,dirty:false,touched:false};playlists=defaults();storeLocal()}
- $("editBtn").hidden=!admin();if(!admin())editMode=false;
+ if(user&&meta.owner&&meta.owner!==user.uid){meta={owner:user.uid,dirty:false,touched:false};playlists=defaults();myLec=[];storeLocal()}
+ $("editBtn").hidden=!admin();if(!admin()){editMode=false;$("editNote").hidden=true}
  applyData()};
 window.cloudError=c=>{cloudErr=c};
 window.gotGlobal=d=>{
@@ -845,9 +876,12 @@ window.gotGlobal=d=>{
  G=next;keep("islamic_global",G);applyData()};
 window.gotMine=d=>{
  if(!user)return;const first=!ready.u;ready.u=true;let push=false;
+ const cl=(d&&d.lectures)||[],guestLec=!meta.owner?myLec.filter(x=>!cl.some(y=>y.id===x.id)):[];
+ if(!meta.owner){myLec=[...cl,...guestLec];if(guestLec.length)push=true}
+ else if(!(first&&meta.dirty)&&d)myLec=cl;
  if(!meta.owner){
   if(d&&meta.touched){const c=unpack(d);for(const n in playlists)c[n]=[...new Set([...(c[n]||[]),...playlists[n]])];playlists=c;push=true}
-  else if(d){playlists=unpack(d);meta.touched=true}else push=meta.touched}
+  else if(d){playlists=unpack(d);meta.touched=true}else push=push||meta.touched}
  else if(first&&meta.dirty)push=true;
  else if(d){playlists=unpack(d);meta.touched=true;meta.dirty=false}
  meta.owner=user.uid;storeLocal();
@@ -855,8 +889,13 @@ window.gotMine=d=>{
  if(!playlists[activePlaylist])activePlaylist="All Surahs";
  const f=document.activeElement&&document.activeElement.id;
  renderPlaylistTabs();triggerSearch();
+ if(!openLec&&curTab==="lectures")renderLectures();
  if(window.IS_TV&&f&&$(f)&&$(f).classList.contains("surah-card")){$(f).tabIndex=-1;$(f).focus({preventScroll:true})}};
 applyData();
+
+/* বাইরের লিংক থেকে ফিরলে আগের ট্যাবেই থাকবে */
+try{const t=sessionStorage.getItem("isl_tab");if(t){sessionStorage.removeItem("isl_tab");switchAppTab(t)}}catch(e){}
+addEventListener("pageshow",()=>{try{sessionStorage.removeItem("isl_tab")}catch(e){}});
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
