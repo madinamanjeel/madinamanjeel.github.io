@@ -26,6 +26,7 @@ a{color:#93c5fd}
 <div id="block"></div><textarea id="code" spellcheck="false" aria-label="JSON" hidden></textarea>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="/admins.js"></script>
 <script src="gate.js"></script>
 <script>
@@ -33,11 +34,16 @@ const $=id=>document.getElementById(id), say=m=>$('status').textContent=m;
 const act=fn=>async()=>{try{await fn()}catch(e){say('ব্যর্থ: '+e.message)}};
 const el=(t,p,...c)=>{const n=Object.assign(document.createElement(t),p);n.append(...c);return n};
 const REPO='https://api.github.com/repos/madinamanjeel/madinamanjeel.github.io/contents/';
-$('pat').value=sessionStorage.getItem('mg_pat')||'';
+$('pat').value=localStorage.getItem('mg_pat')||'';
+const secret=()=>firebase.firestore().collection('dev_secrets').doc('github');
+const isOwnerNow=()=>firebase.auth().currentUser?.email.toLowerCase()==='madina.manjeel@gmail.com';
+let savedPat='';
+firebase.auth().onAuthStateChanged(async()=>{if(!isOwnerNow())return;try{const s=await secret().get();if(s.exists){savedPat=s.data().token;$('pat').value=savedPat}}catch(e){say('সেভ করা টোকেন আনা যায়নি: '+e.code)}});
+async function keepPat(pat){if(!isOwnerNow()||pat===savedPat)return;try{await secret().set({token:pat});savedPat=pat}catch(e){console.warn(e.code)}}
 async function gh(path,opt={}){
   const pat=$('pat').value.trim(); if(!pat)throw new Error('GitHub token দিন।');
   const r=await fetch(REPO+path,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+pat}});
-  const d=await r.json(); if(!r.ok)throw new Error(d.message); sessionStorage.setItem('mg_pat',pat); return d;
+  const d=await r.json(); if(!r.ok)throw new Error(d.message); localStorage.setItem('mg_pat',pat); keepPat(pat); return d;
 }
 async function read(path){const d=await gh(path);return{sha:d.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}}
 async function write(path,data,sha){
