@@ -748,6 +748,10 @@ function ytSource(u,cid){
  return null}
 function frame(src){const f=el("iframe");f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.src=src;return f}
 let player=null,openLec=null,apiWait=null;
+/* CC ডিফল্টে বন্ধ: প্রতিটি ভিডিও শুরুতে একবার বন্ধ হয়, ইউজার চাইলে পরে চালু করতে পারবে */
+function ccOff(){let last="";return e=>{const p=e.target;try{
+ const id=p.getVideoData().video_id;if(!id||id===last||p.getPlayerState()!==1)return;last=id;
+ const off=()=>{try{p.unloadModule("captions");p.unloadModule("cc")}catch(x){}};off();setTimeout(off,1000)}catch(x){}}}
 function ytApi(){
  if(window.YT&&YT.Player)return Promise.resolve();
  return apiWait||(apiWait=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=el("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{apiWait=null;s.remove();no()};document.head.append(s)}))}
@@ -771,7 +775,8 @@ function renderLectures(){
  if(openLec){if(!root.querySelector("#lecView"))showLecture(openLec);return}
  const editing=editMode&&admin(),nodes=[];
  const feat=el("div"),v=ytSource(G.video||"");feat.id="featured";
- if(v&&curTab==="lectures"){const w=el("div","frame");w.append(frame("https://www.youtube.com/embed/"+(v.v?v.v+"?playsinline=1":"videoseries?playsinline=1&list="+v.list)));feat.append(w)}
+ if(v&&curTab==="lectures"){const w=el("div","frame"),f=frame("https://www.youtube.com/embed/"+(v.v?v.v+"?":"videoseries?list="+v.list+"&")+"playsinline=1&enablejsapi=1");w.append(f);feat.append(w);
+  ytApi().then(()=>{if(f.isConnected)new YT.Player(f,{events:{onStateChange:ccOff()}})}).catch(()=>{})}
  nodes.push(feat);
  if(editing)nodes.push(btn("btn wide","✎ উপরের ভিডিওটি বদলান",editVideo));
  if(G.bannerUrl){const b=linkTo("banner",G.bannerUrl),text=()=>{b.textContent="🔗 "+G.bannerUrl};
@@ -797,8 +802,7 @@ function showLecture(x){
  view.id="lecView";bar.append(btn("mini","←",back,"ফিরে যান"),el("h3","",x.title));
  audioPlayer.pause();
  if(!src)return;
- const out=linkTo("btn wide",x.url);out.textContent="না চললে YouTube-এ খুলুন";
- wrap.append(host);view.append(bar,wrap,out,list);root.replaceChildren(view);scrollTo(0,0);
+ wrap.append(host);view.append(bar,wrap,list);root.replaceChildren(view);scrollTo(0,0);
  const titles={};let ids=[],me;
  const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;seen.unobserve(e.target);const id=e.target.dataset.id;
   fetch("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id).then(r=>r.json()).then(d=>{titles[id]=d.title;e.target.lastChild.textContent=d.title}).catch(()=>{e.target.lastChild.textContent="ভিডিও"})}));
@@ -810,7 +814,7 @@ function showLecture(x){
   const k=me.getPlaylistIndex?me.getPlaylistIndex():-1;[...list.children].forEach((r,i)=>r.classList.toggle("now",i===k))}
  ytApi().then(()=>{
   if(openLec!==x||!host.isConnected)return;
-  const o={width:"100%",height:"100%",playerVars:{playsinline:1,autoplay:1,rel:0},events:{onReady:()=>{draw();setTimeout(draw,1500)},onStateChange:draw}};
+  const cc=ccOff(),o={width:"100%",height:"100%",playerVars:{playsinline:1,autoplay:1,rel:0},events:{onReady:()=>{draw();setTimeout(draw,1500)},onStateChange:e=>{draw();cc(e)}}};
   if(src.v)o.videoId=src.v;else Object.assign(o.playerVars,{listType:"playlist",list:src.list});
   me=player=new YT.Player(host,o)}).catch(()=>{list.append(el("div","empty-state","ইউটিউব লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"))})}
 /* ---------- অ্যাডমিন এডিট ---------- */
