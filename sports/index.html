@@ -1,58 +1,245 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sports</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        .newspaper {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 15px;
-        }
-        .newspaper a {
-            display: inline-block;
-            width: 80%;
-            text-align: center;
-            padding: 10px;
-            background-color: #003366;
-            border: 1px solid #002244;
-            border-radius: 10px;
-            text-decoration: none;
-            font-size: 18px;
-            color: #FFFFFF;
-            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
-            background-image: linear-gradient(135deg, #003366, #002244);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        .newspaper a:hover {
-            background-color: #002244;
-            transform: scale(1.05);
-            box-shadow: 0 0 15px 5px rgba(0, 150, 255, 0.5);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sports</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+:root{--brass:#a9803a;--ink:#3a2410;--red:#7d2a1e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:'Tiro Bangla',Georgia,serif;color:var(--ink);
+ background:radial-gradient(ellipse at center,transparent 45%,rgba(90,55,20,.45)),repeating-linear-gradient(0deg,rgba(120,85,40,.07) 0 1px,transparent 1px 4px),#e6d3a3 fixed}
+header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(#5a3a1e,#38210f);box-shadow:0 4px 12px rgba(40,20,0,.45)}
+header h1{flex:1;margin:0;font-size:1.35rem;font-weight:400;color:#f3d998}
+.awn{height:18px;margin-top:4px;background:radial-gradient(ellipse 13px 7px at 50% 50%,transparent 55%,var(--brass) 60% 95%,transparent) 0 50%/34px 18px repeat-x,linear-gradient(var(--brass),var(--brass)) 17px 50%/34px 3px repeat-x}
+.ic{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--brass);background:#2a170d;color:#f3d998;font-size:1.15rem;line-height:1;display:grid;place-items:center;cursor:pointer}
+main{max-width:900px;margin:auto;padding:12px 14px 40px}
+.sec{margin-bottom:28px}
+.sec h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:1.25rem;font-weight:400;color:var(--red)}
+.sec h2::before,.sec h2::after{content:"";flex:1;border-top:3px double var(--brass)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px 12px;text-decoration:none;text-align:center;color:var(--ink);
+ background:linear-gradient(160deg,#fbf0cf,#e3c98d);border:1px solid #8a6a35;border-radius:6px;outline:1px solid #8a6a35;outline-offset:-5px;box-shadow:0 4px 9px rgba(70,40,10,.4);transition:transform .2s}
+.tile::before{content:"";position:absolute;top:8px;left:50%;translate:-50%;width:8px;height:8px;border-radius:50%;background:#3a2410;box-shadow:0 0 0 2px var(--brass)}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px) rotate(-1deg)}
+.pic{width:100%;height:60px;display:grid;place-items:center}
+.pic img{max-width:64px;max-height:56px}
+.pic i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.45rem;color:#f6e2a8;background:var(--red);box-shadow:0 0 0 2px #e3c98d,0 0 0 4px var(--red)}
+.tile span{font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}
+.note{text-align:center;opacity:.8;line-height:1.7}
+dialog{width:min(92vw,440px);max-height:85vh;padding:22px 18px;border:3px solid var(--brass);border-radius:14px;outline:1px solid var(--brass);outline-offset:-9px;background:radial-gradient(ellipse at center,#f4e6bf,#d9c08a);color:var(--ink)}
+dialog::backdrop{background:rgba(10,5,0,.7)}
+dialog h2{margin:0 0 10px;padding-bottom:8px;text-align:center;font-weight:400;font-size:1.2rem;color:#5a1f17;border-bottom:3px double #8a6a35}
+dialog label{display:block;margin:10px 0}
+dialog input,dialog select{width:100%;padding:8px;font:inherit;border:1px solid #8a6a35;border-radius:6px;background:#f6ebcb;color:var(--ink)}
+.btn{padding:8px 18px;margin:4px 2px;font:inherit;border:1px solid var(--brass);border-radius:20px;background:#5a1f17;color:#f6e2a8;cursor:pointer}
+.acts{text-align:center;margin-top:12px}
+.row{display:flex;align-items:center;gap:5px;padding:5px 0;border-bottom:1px dashed #8a6a35}
+.row span{flex:1;overflow-wrap:anywhere}
+.row.head{margin-top:14px;border-bottom:3px double #8a6a35;color:#5a1f17;font-size:1.05rem}
+.row button{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid #8a6a35;background:#f6ebcb;color:var(--ink);cursor:pointer}
+.row button:disabled{opacity:.3}
+
+body{color:#2e1c0e;background:radial-gradient(ellipse at top,rgba(255,220,140,.22),transparent 60%),repeating-linear-gradient(90deg,#234026 0 60px,#1c3420 60px 120px) fixed}
+.sec h2{color:#f3d998}
+.awn{height:6px;margin-top:4px;background:#c49a4a}
+.tile{background:linear-gradient(#f4e6bf,#dcc38c);border:0;outline:2px dashed #7d2a1e;outline-offset:-7px;padding:16px 14px;
+ -webkit-mask:radial-gradient(circle at 0 50%,transparent 10px,#000 11px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 10px,#000 11px) right/51% 100% no-repeat;
+ mask:radial-gradient(circle at 0 50%,transparent 10px,#000 11px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 10px,#000 11px) right/51% 100% no-repeat}
+.tile::before{display:none}
+.pic i{background:#234026;box-shadow:0 0 0 2px #e3c98d,0 0 0 4px #234026}
+</style>
 </head>
 <body>
-  <br></br>  <div class="newspaper">
-        <a href="https://youtube.com/@tsportsbd/videos">T Sports</a>
-    </div>
+<header><h1>খেলার ময়দান</h1><button class="ic" id="add" aria-label="নতুন লিংক যোগ করুন">+</button><button class="ic" id="set" aria-label="সেটিং">⚙</button></header>
+<div class="awn"></div>
+<main id="main"></main>
 
-    <div class="newspaper">
-        <a href="https://bdcrictime.com/">BDCrictime</a>
-    </div>
-    
-    <div class="newspaper">
-        <a href="https://espncricinfo.com">ESPN Cricinfro</a>
-    </div>
+<dialog id="linkD">
+ <h2 id="linkT"></h2>
+ <label>সেকশন<select id="fs"></select></label>
+ <label>টাইটেল<input id="ft"></label>
+ <label>লিংকের ঠিকানা<input id="fu" inputmode="url" placeholder="https://..."></label>
+ <label>ছবির ঠিকানা (না দিলে আইকন দেখাবে)<input id="fi" inputmode="url" placeholder="https://.../logo.png"></label>
+ <p id="err" role="alert"></p>
+ <div class="acts"><button class="btn" id="saveL">সেভ করুন</button> <button class="btn" onclick="linkD.close()">বাতিল</button></div>
+</dialog>
+<dialog id="secD">
+ <h2 id="secT"></h2>
+ <label>সেকশনের নাম<input id="sn"></label>
+ <div class="acts"><button class="btn" id="saveS">সেভ করুন</button> <button class="btn" onclick="secD.close()">বাতিল</button></div>
+</dialog>
+<dialog id="setD">
+ <h2>সেটিং</h2>
+ <p class="note" id="who"></p>
+ <div id="mng"></div>
+ <div class="acts"><button class="btn" id="newS">+ নতুন সেকশন</button> <button class="btn" onclick="setD.close()">বন্ধ করুন</button></div>
+</dialog>
+<dialog id="cf">
+ <h2 id="cfT"></h2><p id="cfM"></p>
+ <form method="dialog" class="acts"><button class="btn" value="yes" id="cfY"></button> <button class="btn" value="" id="cfN">বাতিল</button></form>
+</dialog>
 
-    <div class="newspaper">
-        <a href="https://www.whoscored.com/LiveScores">FootballLive Score</a>
-    </div>
+<script>
+const ADMIN="madina.manjeel@gmail.com";
+const L0=(id,sec,title,url,icon)=>({id,sec,title,url,img:"",icon});
+/* অ্যাডমিন প্রথমবার কিছু বদলানো পর্যন্ত এই তালিকাই দেখাবে */
+const DEF={"sections": [{"id": "play", "name": "খেলাধুলা"}], "links": [{"id": "s0", "sec": "play", "title": "T Sports", "url": "https://youtube.com/@tsportsbd/videos", "img": "", "icon": "fa-tv"},
+ {"id": "s1", "sec": "play", "title": "BDCrictime", "url": "https://bdcrictime.com/", "img": "", "icon": "fa-baseball-ball"},
+ {"id": "s2", "sec": "play", "title": "ESPN Cricinfo", "url": "https://espncricinfo.com", "img": "", "icon": "fa-chart-line"},
+ {"id": "s3", "sec": "play", "title": "Football Live Score", "url": "https://www.whoscored.com/LiveScores", "img": "", "icon": "fa-futbol"}]};
+
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const emptyMine=()=>({links:[],order:{}});
+
+let user=null,G=load("sports_global")||DEF,U=emptyMine();
+const ready={g:false,u:false}; /* সার্ভারের তথ্য না আসা পর্যন্ত কিছু লেখা হবে না */
+const admin=()=>!!user&&user.admin;
+const mine=id=>U.links.some(x=>x.id===id);
+
+function sections(){
+ const s=[...G.sections],known=new Set(s.map(x=>x.id));
+ if([...G.links,...U.links].some(x=>!known.has(x.sec)))s.push({id:"_other",name:"সেকশন ছাড়া",other:true});
+ return s}
+function items(sid){
+ const known=new Set(G.sections.map(x=>x.id));
+ const a=[...G.links,...(admin()?[]:U.links)].filter(x=>sid==="_other"?!known.has(x.sec):x.sec===sid);
+ const o=admin()?[]:U.order[sid]||[],n=x=>{const i=o.indexOf(x.id);return i<0?1e9:i};
+ return a.sort((p,q)=>n(p)-n(q))}
+
+function tile(x){
+ const a=el("a","tile");a.href=/^https?:\/\//i.test(x.url)?x.url:"#";
+ const p=el("div","pic"),letter=()=>p.replaceChildren(el("i","fas "+(x.icon||"fa-link")));
+ if(x.img){const i=el("img");i.alt="";i.onerror=letter;i.src=x.img;p.append(i)}else letter();
+ a.append(p,el("span","",x.title));return a}
+function render(){
+ $("main").replaceChildren(...sections().map(s=>{
+  const list=items(s.id);if(!list.length)return null;
+  const d=el("section","sec"),g=el("div","grid");g.append(...list.map(tile));d.append(el("h2","",s.name),g);return d}).filter(Boolean));
+ if($("setD").open)manage()}
+
+/* ব্যাক বাটন চাপলে খোলা পপআপ বন্ধ হবে */
+const stack=[];let pushed=0;
+function show(d){d.showModal();stack.push(d);history.pushState({d:++pushed},"")}
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>{
+ if(d.open||stack[stack.length-1]!==d)return;
+ stack.pop();if(pushed>stack.length){pushed=stack.length;history.back()}}));
+addEventListener("popstate",e=>{const n=e.state?.d||0;pushed=n;while(stack.length>n)stack.pop().close()});
+function popup(title,msg,yes){
+ const c=$("cf");if(c.open)return Promise.resolve(false);
+ $("cfT").textContent=title;$("cfM").textContent=msg;$("cfY").textContent=yes||"ঠিক আছে";$("cfN").hidden=!yes;c.returnValue="";show(c);
+ return new Promise(r=>c.addEventListener("close",()=>r(c.returnValue==="yes"),{once:true}))}
+
+function canEdit(){
+ if(!user){popup("লগিন নেই","লিংক যোগ বা সাজাতে আগে আমাদের অন্য পেজে লগিন করুন, তারপর এই পেজে আসুন।");return false}
+ if(admin()?!ready.g:!ready.u){popup("একটু অপেক্ষা করুন","অনলাইনের তথ্য এখনো আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");return false}
+ return true}
+function save(){
+ const g=admin(),d=g?{sections:G.sections,links:G.links}:{links:U.links,order:U.order};
+ keep(g?"sports_global":"sports_u_"+user.uid,d);render();
+ window.cloudSave(g,d).catch(e=>popup("সেভ হয়নি","অনলাইনে রাখা যায়নি ("+(e.code||e.message)+")। Firestore Rules দেখুন।"))}
+
+let editing=null,editSec=null;
+function openLink(x){
+ if(!canEdit())return;
+ editing=x;$("linkT").textContent=x?"লিংক এডিট করুন":"নতুন লিংক";
+ $("fs").replaceChildren(...G.sections.map(s=>new Option(s.name,s.id)));
+ if(!G.sections.length)return popup("সেকশন নেই","আগে একটি সেকশন দরকার।");
+ $("fs").value=x&&G.sections.some(s=>s.id===x.sec)?x.sec:G.sections[0].id;
+ $("ft").value=x?x.title:"";$("fu").value=x?x.url:"";$("fi").value=x?x.img:"";$("err").textContent="";show($("linkD"))}
+$("add").onclick=()=>openLink(null);
+$("saveL").onclick=()=>{
+ const title=$("ft").value.trim(),img=$("fi").value.trim(),sec=$("fs").value;let url=$("fu").value.trim();
+ if(url&&!/^[a-z][\w+.-]*:/i.test(url))url="https://"+url;
+ if(!title||!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url))return void($("err").textContent="টাইটেল ও সঠিক লিংক দিন।");
+ const list=admin()?G.links:U.links,rec={id:editing?editing.id:newId(),sec,title,url,img,icon:editing?.icon||""};
+ const i=list.findIndex(x=>x.id===rec.id),next=[...list];
+ if(i<0)next.push(rec);else next[i]=rec;
+ if(admin())G={...G,links:next};else U={...U,links:next};
+ $("linkD").close();save()};
+
+function openSec(s){
+ if(!admin()||!canEdit())return;
+ editSec=s;$("secT").textContent=s?"সেকশন এডিট করুন":"নতুন সেকশন";$("sn").value=s?s.name:"";show($("secD"))}
+$("newS").onclick=()=>openSec(null);
+$("saveS").onclick=()=>{
+ const name=$("sn").value.trim();if(!name)return;
+ G={...G,sections:editSec?G.sections.map(s=>s.id===editSec.id?{...s,name}:s):[...G.sections,{id:newId(),name}]};
+ $("secD").close();save()};
+
+function moveLink(sid,i,j){
+ if(!canEdit())return;
+ const v=items(sid);
+ if(admin()){const a=[...G.links],p=a.findIndex(x=>x.id===v[i].id),q=a.findIndex(x=>x.id===v[j].id);[a[p],a[q]]=[a[q],a[p]];G={...G,links:a}}
+ else{const o=v.map(x=>x.id);[o[i],o[j]]=[o[j],o[i]];U={...U,order:{...U.order,[sid]:o}}}
+ save()}
+function moveSec(i,j){
+ if(!canEdit())return;
+ const a=[...G.sections];[a[i],a[j]]=[a[j],a[i]];G={...G,sections:a};save()}
+async function delLink(x){
+ if(!canEdit()||!await popup("মুছবেন?",`“${x.title}” মুছে যাবে${admin()?" (সবার অ্যাকাউন্ট থেকে)":""}।`,"মুছুন"))return;
+ if(admin())G={...G,links:G.links.filter(y=>y.id!==x.id)};else U={...U,links:U.links.filter(y=>y.id!==x.id)};
+ save()}
+async function delSec(s){
+ if(!canEdit())return;
+ if(G.links.some(x=>x.sec===s.id))return popup("মোছা যাবে না","আগে এই সেকশনের লিংকগুলো সরান বা মুছুন।");
+ if(!await popup("মুছবেন?",`“${s.name}” সেকশনটি সবার জন্য মুছে যাবে।`,"মুছুন"))return;
+ G={...G,sections:G.sections.filter(y=>y.id!==s.id)};save()}
+
+function manage(){
+ const box=[],secs=sections();
+ const row=(cls,text)=>{const r=el("div",cls);r.append(el("span","",text));box.push(r);return r};
+ const btn=(r,t,label,fn,off)=>{const b=el("button","",t);b.setAttribute("aria-label",label);b.title=label;b.disabled=!!off;b.onclick=fn;r.append(b)};
+ secs.forEach((s,k)=>{
+  const h=row("row head",s.name),list=items(s.id);
+  if(admin()&&!s.other){
+   btn(h,"↑","সেকশন উপরে",()=>moveSec(k,k-1),!k);btn(h,"↓","সেকশন নিচে",()=>moveSec(k,k+1),k>=G.sections.length-1);
+   btn(h,"✎","নাম বদলান",()=>openSec(s));btn(h,"🗑","সেকশন মুছুন",()=>delSec(s))}
+  list.forEach((x,i)=>{
+   const r=row("row",x.title);
+   btn(r,"↑","উপরে",()=>moveLink(s.id,i,i-1),!i);btn(r,"↓","নিচে",()=>moveLink(s.id,i,i+1),i===list.length-1);
+   if(admin()||mine(x.id)){btn(r,"✎","এডিট",()=>openLink(x));btn(r,"🗑","মুছুন",()=>delLink(x))}})});
+ $("mng").replaceChildren(...box);
+ $("who").textContent=!user?"লগিন নেই। অন্য পেজে লগিন করলে এখানেও চালু হবে।":user.email+(admin()?" (অ্যাডমিন: পরিবর্তন সবার কাছে যাবে)":"");
+ $("newS").hidden=!admin()}
+$("set").onclick=()=>{manage();show($("setD"))};
+
+window.setUser=u=>{
+ user=u?{...u,admin:u.verified&&(u.email||"").toLowerCase()===ADMIN}:null;
+ ready.u=false;U=(user&&load("sports_u_"+user.uid))||emptyMine();render()};
+window.gotGlobal=d=>{ready.g=true;G=d?{sections:d.sections||[],links:d.links||[]}:DEF;keep("sports_global",G);render()};
+window.gotMine=d=>{if(!user)return;ready.u=true;U={links:d?.links||[],order:d?.order||{}};keep("sports_u_"+user.uid,U);render()};
+history.replaceState({d:0},"");
+render();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import {initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,indexedDBLocalPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,setDoc} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDomain:"family-429c7.firebaseapp.com",projectId:"family-429c7",appId:"1:982876086618:web:af742e97fd22b4f1f2d363"});
+const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}),db=getFirestore(app);
+const shared=doc(db,"sports_global","main");
+let own=null,stop=null;
+window.cloudSave=(g,d)=>setDoc(g?shared:own,d);
+const watch=(ref,fn)=>onSnapshot(ref,{includeMetadataChanges:true},s=>{
+ if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+ fn(s.exists()?s.data():null)},e=>console.warn(e));
+watch(shared,window.gotGlobal);
+/* অন্য পেজের লগিনই এখানে চলবে */
+await auth.authStateReady();
+try{const k=JSON.parse(localStorage.getItem("hc_drive"));if(!auth.currentUser&&k&&k.e>Date.now())await signInWithCredential(auth,GoogleAuthProvider.credential(null,k.t))}catch(e){console.warn(e)}
+onAuthStateChanged(auth,u=>{
+ if(stop){stop();stop=null}
+ own=u?doc(db,"sports",u.uid):null;
+ window.setUser(u?{uid:u.uid,email:u.email,verified:u.emailVerified}:null);
+ if(u)stop=watch(own,window.gotMine);
+});
+</script>
 </body>
 </html>
