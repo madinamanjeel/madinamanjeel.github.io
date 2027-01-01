@@ -102,6 +102,7 @@ button.who{display:flex;gap:12px;align-items:center;width:100%;background:none;t
 </div>
 </main>
 <div id="view" class="full" hidden></div><div id="crop" class="full" hidden><div class="top"><button id="cx">&#10005;</button><b class="grow">Crop photo</b><button id="cs" class="main">Save</button></div><canvas id="cv" width="512" height="512"></canvas><input type="range" id="zm" min="1" max="4" step="0.01" aria-label="Zoom"></div><div id="viewer" class="full" hidden></div>
+<script src="/admins.js"></script>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/11.1.0/";
 const [{initializeApp},{initializeAuth,GoogleAuthProvider,onAuthStateChanged,signInWithCredential,signOut,indexedDBLocalPersistence,browserLocalPersistence},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocsFromCache,getDocFromCache,collection,doc,getDoc,getDocs,limit,orderBy,setDoc,addDoc,deleteDoc,query,where,onSnapshot,serverTimestamp}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
@@ -122,7 +123,7 @@ async function push(title,body,link){const a=window.AndroidDownloader;
   const r=await navigator.serviceWorker?.getRegistration();r?r.showNotification(title,{body}):new Notification(title,{body})}
 // নোটিফিকেশনে চাপলে ঠিক সেই পোস্ট বা প্রোফাইল খোলা
 if(/^#(post=|user=|reports$)/.test(location.hash))sessionStorage.setItem("go",location.hash);
-function route(){if((location.hash||sessionStorage.getItem("go"))==="#reports"&&me){sessionStorage.removeItem("go");history.replaceState(history.state,"",location.pathname+location.search);if(me===ADMIN)showReports();return}const m=(location.hash||sessionStorage.getItem("go")||"").match(/^#(post|user)=(.+)$/);if(!m||!me)return;sessionStorage.removeItem("go");history.replaceState(history.state,"",location.pathname+location.search);const[id,ph]=m[2].split("~").map(decodeURIComponent);
+function route(){if((location.hash||sessionStorage.getItem("go"))==="#reports"&&me){sessionStorage.removeItem("go");history.replaceState(history.state,"",location.pathname+location.search);if(isFamAdmin(me))showReports();return}const m=(location.hash||sessionStorage.getItem("go")||"").match(/^#(post|user)=(.+)$/);if(!m||!me)return;sessionStorage.removeItem("go");history.replaceState(history.state,"",location.pathname+location.search);const[id,ph]=m[2].split("~").map(decodeURIComponent);
   if(m[1]==="user")return profile(id);getDoc(doc(db,"soc_posts",id)).then(x=>{if(x.exists()){const p={id:x.id,...x.data()};view(p);const i=(p.photos||[]).indexOf(ph);if(i>=0)slideshow(p.photos.map(id=>({p,id})),i)}else toast("This post is not available")}).catch(()=>toast("This post is not available to you"))}
 window.addEventListener("hashchange",route);
 const asOther=()=>me!==real;
@@ -294,9 +295,9 @@ onAuthStateChanged(auth,async user=>{
   stop?.();$("app").hidden=true;unsub.forEach(f=>f());$("feed").replaceChildren();
   $("in").hidden=!!user;$("out").hidden=!user;
   if(!user){$("msg").textContent="Family members, please log in.";return}
-  real=low(user.email);me=(real===ADMIN&&sessionStorage.getItem("viewas"))||real;beat();
+  real=low(user.email);me=(isFamAdmin(real)&&sessionStorage.getItem("viewas"))||real;beat();
   try{
-    if(me!==ADMIN&&!(await fast(doc(db,"fam_access",me))).exists()&&!(await getDoc(doc(db,"fam_access",me))).exists())guest=true;
+    if(!isFamAdmin(me)&&!(await fast(doc(db,"fam_access",me))).exists()&&!(await getDoc(doc(db,"fam_access",me))).exists())guest=true;
     else guest=false;
     if(!asOther())setDoc(doc(db,"soc_dir",me),{name:user.displayName||me}).catch(()=>{});
     await setup();
@@ -313,11 +314,11 @@ async function setup(){
     return{id:m.id,name:m.name,photo:m.photo,mails};
   }).filter(m=>m.mails.length).sort((a,b)=>a.name.localeCompare(b.name));
   const role=guest?null:(await fast(doc(db,"soc_roles",me))).data()?.role;
-  isMod=me===ADMIN||role==="admin"||role==="moderator";
+  isMod=isFamAdmin(me)||role==="admin"||role==="moderator";
   $("pick").replaceChildren(...members.filter(m=>!m.mails.includes(me)).map(m=>{
     const l=el("label"),c=el("input");c.type="checkbox";c.value=m.mails.join(",");l.append(c," "+m.name);return l}));
   $("am").replaceChildren(...members.map(m=>{const o=el("option",m.name);o.value=m.mails.join(",");return o}));
-  $("adm").hidden=$("rp").hidden=me!==ADMIN;$("va").hidden=real!==ADMIN;banner();
+  $("adm").hidden=$("rp").hidden=!isFamAdmin(me);$("va").hidden=!isFamAdmin(real);banner();
   server=(await fast(doc(db,"soc_roles","_worker"))).data()?.url||"";$("wurl").value=server;
   $("date").value=new Date().toLocaleDateString("en-CA");
   $("msg").textContent="";$("app").hidden=false;tools();
@@ -336,7 +337,7 @@ const other=f=>f.users.find(u=>u!==me);
 const incoming=()=>friends.filter(f=>f.status==="pending"&&f.to===me);
 const memKey=()=>"mem_"+new Date().toLocaleDateString("en-CA");
 const bell=()=>badge("nc",notes.filter(d=>!d.data().read).length+incoming().length+waiting().length+(memories.length&&!localStorage.getItem(memKey())?1:0)+newReports());
-const newReports=()=>me===ADMIN?reports.filter(d=>d.data().at>+(localStorage.getItem("rep_seen")||0)).length:0;
+const newReports=()=>isFamAdmin(me)?reports.filter(d=>d.data().at>+(localStorage.getItem("rep_seen")||0)).length:0;
 async function person(mail){if(!names[mail])names[mail]=(await getDoc(doc(db,"soc_dir",mail))).data()?.name||mail}
 async function meet(mail){await person(mail).catch(()=>{});if(!profiles[mail])profiles[mail]=(await getDoc(doc(db,"soc_profiles",mail)).catch(()=>null))?.data()||{}}
 async function onFriends(s){
@@ -356,7 +357,7 @@ function load(){
   const md=new Date().toLocaleDateString("en-CA").slice(5);
   if(!guest)getDocs(query(collection(db,"soc_posts"),seeAll(),where("md","==",md))).then(s=>{memories=sorted(s).filter(p=>p.date.slice(0,4)<String(new Date().getFullYear()));bell();if(memories.length)once(memKey(),"Memories",memories.length+" memories from this day")}).catch(fail);
   const spaceSub=guest?null:onSnapshot(collection(db,"soc_spaces"),onSpaces,fail);
-  const repSub=me===ADMIN?onSnapshot(collection(db,"soc_reports"),q=>{reports=q.docs;for(const d of reports)once("r"+d.id,"New report",d.data().reason,d.data().at,"#reports");bell()},()=>{}):null;
+  const repSub=isFamAdmin(me)?onSnapshot(collection(db,"soc_reports"),q=>{reports=q.docs;for(const d of reports)once("r"+d.id,"New report",d.data().reason,d.data().at,"#reports");bell()},()=>{}):null;
   setTimeout(route,1200);
   unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();for(const d of notes){const n=d.data();if(!n.read)person(n.from).catch(()=>{}).then(()=>once("n"+d.id,names[n.from]||n.from,n.text,n.at,"#post="+n.post))}},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
@@ -530,7 +531,7 @@ $("find").onclick=async()=>{const i=el("input"),hit=el("div"),out=el("div");i.pl
     ...[...spaceMap.values()].filter(x=>!shut(x)&&low(x.name).includes(q)).map(x=>btn((x.type==="page"?"\ud83d\udcc4 ":"\ud83d\udc6a ")+x.name,()=>openSpace(x),"box grow")),
     ...posts.filter(p=>low(p.text+" "+names[p.author]).includes(q)).map(p=>card(p,true))]:[]))};
 };
-$("bell").onclick=()=>panel("Notifications",[...(me===ADMIN&&reports.length?[btn("\u2691 "+reports.length+" report(s) to check",showReports,"box wide")]:[]),...waiting().map(x=>btn(x.requests.length+" join request(s): "+x.name,()=>openSpace(x),"box grow")),...incoming().map(f=>{const b=el("div","","box");b.append(el("div",names[other(f)]+" ("+other(f)+") sent a friend request"),
+$("bell").onclick=()=>panel("Notifications",[...(isFamAdmin(me)&&reports.length?[btn("\u2691 "+reports.length+" report(s) to check",showReports,"box wide")]:[]),...waiting().map(x=>btn(x.requests.length+" join request(s): "+x.name,()=>openSpace(x),"box grow")),...incoming().map(f=>{const b=el("div","","box");b.append(el("div",names[other(f)]+" ("+other(f)+") sent a friend request"),
   btn("Accept",async()=>{await setDoc(doc(db,"soc_friends",f.id),{status:"accepted"},{merge:true});$("view").hidden=true},"main"),btn("Decline",async()=>{await deleteDoc(doc(db,"soc_friends",f.id));$("view").hidden=true}));return b}),
   ...friends.filter(f=>f.status==="accepted"&&f.from===me).map(f=>el("div",names[other(f)]+" accepted your friend request","box")),...memories.map(p=>btn("\ud83d\udd70\ufe0f A memory from "+p.date,()=>view(p),"box wide")),...notes.map(d=>{const n=d.data();
   return btn((n.read?"":"\ud83d\udd35 ")+(names[n.from]||n.from)+" "+n.text,async()=>{if(!asOther())setDoc(d.ref,{read:true},{merge:true});const x=await getDoc(doc(db,"soc_posts",n.post));if(x.exists())view({id:x.id,...x.data()})},"box wide")})]);
@@ -749,7 +750,7 @@ async function postsBy(mails){
 function person_(mail,name,fn){const b=btn("",fn,"person");b.append(avatar(mail),el("span",name));return b}
 // reload the whole app as the chosen person (kept until Exit or the tab is closed)
 function viewAs(mail){
-  if(real!==ADMIN)return;
+  if(!isFamAdmin(real))return;
   if(mail&&mail!==ADMIN)sessionStorage.setItem("viewas",mail);else sessionStorage.removeItem("viewas");
   sessionStorage.removeItem("y");sessionStorage.removeItem("go");
   for(const id of ["side","view","editor","viewer","crop"])$(id).hidden=true;
