@@ -659,6 +659,7 @@ a{text-decoration:none;color:inherit}
 </div>
 </div>
 
+<script src="/admins.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
   import {
@@ -985,7 +986,7 @@ a{text-decoration:none;color:inherit}
     if (!loggedInEmail || !targetEmail) return false;
     const logged = loggedInEmail.toLowerCase().trim();
     const target = targetEmail.toLowerCase().trim();
-    if (logged === ADMIN_EMAIL) return true;
+    if (isFamAdmin(logged)) return true;
     if (logged === target) return true;
     if (logged === "mashayekh.ahmed.archives@gmail.com" && FAMILY_GROUP_1.includes(target)) return true;
     if (logged === "darulahmed467170@gmail.com" && DARUL_MODIFIABLE.includes(target)) return true;
@@ -1266,7 +1267,7 @@ a{text-decoration:none;color:inherit}
     $("content-wrapper").style.display = 'block';
 
     const adminPanel = $("adminPanelBox");
-    if (adminPanel) adminPanel.style.display = (loggedEmail === ADMIN_EMAIL) ? "block" : "none";
+    if (adminPanel) adminPanel.style.display = (isFamAdmin(loggedEmail)) ? "block" : "none";
 
     const hasCache = loadCache(loggedEmail);
     updateUserHeaderCard();
@@ -1321,7 +1322,7 @@ a{text-decoration:none;color:inherit}
     if (topAddBtn) topAddBtn.style.display = canEdit ? "inline-flex" : "none";
     if (medFormContainer) medFormContainer.style.display = canEdit ? "block" : "none";
 
-    if (loggedEmail === ADMIN_EMAIL && viewingEmail !== ADMIN_EMAIL) {
+    if (isFamAdmin(loggedEmail) && viewingEmail !== ADMIN_EMAIL) {
       note.textContent = `Admin Mode: Managing medicines for ${info.name} (${info.email})`;
     } else if (actingEmail !== viewingEmail) {
       note.textContent = canEdit
@@ -1372,7 +1373,7 @@ a{text-decoration:none;color:inherit}
     loadingData = true;
     try {
       const loggedEmail = currentUser.email.toLowerCase().trim();
-      const isAdmin = loggedEmail === ADMIN_EMAIL;
+      const isAdmin = isFamAdmin(loggedEmail);
 
       const [usersSnap, linksSnap] = await Promise.all([
         getDocs(collection(db, "users")).catch(e => { console.error("Users load error:", e); return null; }),
@@ -1432,7 +1433,7 @@ a{text-decoration:none;color:inherit}
   /* ---------- Dropdowns ---------- */
   function populateAdminDropdown() {
     if (!currentUser) return;
-    if (currentUser.email.toLowerCase().trim() !== ADMIN_EMAIL) return;
+    if (!isFamAdmin(currentUser.email.toLowerCase().trim())) return;
 
     const usersSet = new Set([ADMIN_EMAIL, ...FAMILY_GROUP_1, ...FAMILY_GROUP_2]);
     Object.keys(userProfiles).forEach(e => usersSet.add(e));
@@ -1619,7 +1620,7 @@ a{text-decoration:none;color:inherit}
     const loggedEmail = currentUser.email.toLowerCase().trim();
     const req = allFamilyLinks.find(r => r.id === reqId);
     if (!req) return;
-    const isAdmin = loggedEmail === ADMIN_EMAIL;
+    const isAdmin = isFamAdmin(loggedEmail);
     const isTarget = (req.targetEmail || "").toLowerCase().trim() === loggedEmail;
     if (!isAdmin && !isTarget) { showToast("You do not have permission to respond to this request."); return; }
 
@@ -1741,7 +1742,7 @@ a{text-decoration:none;color:inherit}
     if (!isSubmit || !currentUser) return;
 
     const loggedEmail = currentUser.email.toLowerCase().trim();
-    const isAdmin = loggedEmail === ADMIN_EMAIL;
+    const isAdmin = isFamAdmin(loggedEmail);
     const inputVal = $("promptEmailInput").value.trim().toLowerCase();
     const customName = $("promptNameInput").value.trim();
 

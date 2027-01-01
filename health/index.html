@@ -709,6 +709,7 @@ a{text-decoration:none;color:inherit}
   </div>
 </div>
 
+<script src="/admins.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
   import {
@@ -1220,7 +1221,7 @@ a{text-decoration:none;color:inherit}
     if (!loggedInEmail || !targetEmail) return false;
     const logged = loggedInEmail.toLowerCase().trim();
     const target = targetEmail.toLowerCase().trim();
-    if (logged === ADMIN_EMAIL) return true;
+    if (isFamAdmin(logged)) return true;
     if (logged === target) return true;
     return treeCanEdit(logged, target) || linkEditAccess(logged, target);
   }
@@ -2224,7 +2225,7 @@ a{text-decoration:none;color:inherit}
     $("content-wrapper").style.display = 'block';
 
     const adminPanel = $("adminPanelBox");
-    if (adminPanel) adminPanel.style.display = (loggedEmail === ADMIN_EMAIL) ? "block" : "none";
+    if (adminPanel) adminPanel.style.display = (isFamAdmin(loggedEmail)) ? "block" : "none";
 
     const hasCache = loadCache(loggedEmail);
     loadProfilesCache();
@@ -2245,7 +2246,7 @@ a{text-decoration:none;color:inherit}
     if (!sessionStarted || !currentUser || !getDriveToken()) return;
     const rs = takeResume();
     if (!rs) return;
-    if (rs.acting && currentUser.email.toLowerCase().trim() === ADMIN_EMAIL) actingEmail = rs.acting;
+    if (rs.acting && isFamAdmin(currentUser.email.toLowerCase().trim())) actingEmail = rs.acting;
     if (rs.viewing) viewingEmail = rs.viewing;
     updateUserHeaderCard(); updateTargetAccountNote(); updateAgeLine(); renderAll();
     setTimeout(() => window.openRecords(), 100);
@@ -2323,7 +2324,7 @@ a{text-decoration:none;color:inherit}
     if (topAddBtn) topAddBtn.style.display = canEdit ? "inline-flex" : "none";
     if (medFormContainer) medFormContainer.style.display = canEdit ? "block" : "none";
 
-    if (loggedEmail === ADMIN_EMAIL && viewingEmail !== ADMIN_EMAIL) {
+    if (isFamAdmin(loggedEmail) && viewingEmail !== ADMIN_EMAIL) {
       note.textContent = `Admin Mode: Managing medicines for ${info.name} (${info.email})`;
     } else if (actingEmail !== viewingEmail) {
       note.textContent = canEdit
@@ -2402,7 +2403,7 @@ a{text-decoration:none;color:inherit}
     loadingData = true;
     try {
       const loggedEmail = currentUser.email.toLowerCase().trim();
-      const isAdmin = loggedEmail === ADMIN_EMAIL;
+      const isAdmin = isFamAdmin(loggedEmail);
 
       // নিজের ও বর্তমান ভিউয়ের প্রোফাইল (Age + Medical Records) সবার আগে আনা
       const earlyProfiles = Promise.all([...new Set([loggedEmail, actingEmail, viewingEmail].filter(Boolean))].map(e => ensureProfile(e)));
@@ -2467,7 +2468,7 @@ a{text-decoration:none;color:inherit}
   /* ---------- Dropdowns ---------- */
   function populateAdminDropdown() {
     if (!currentUser) return;
-    if (currentUser.email.toLowerCase().trim() !== ADMIN_EMAIL) return;
+    if (!isFamAdmin(currentUser.email.toLowerCase().trim())) return;
 
     const usersSet = new Set([ADMIN_EMAIL]);
     treeMembers.forEach(m => { const e = identOf(m); if (e && !m.dod) usersSet.add(e); }); // ট্রি-র সবাই
@@ -2661,7 +2662,7 @@ a{text-decoration:none;color:inherit}
     const loggedEmail = currentUser.email.toLowerCase().trim();
     const req = allFamilyLinks.find(r => r.id === reqId);
     if (!req) return;
-    const isAdmin = loggedEmail === ADMIN_EMAIL;
+    const isAdmin = isFamAdmin(loggedEmail);
     const isTarget = (req.targetEmail || "").toLowerCase().trim() === loggedEmail;
     if (!isAdmin && !isTarget) { showToast("You do not have permission to respond to this request."); return; }
 
@@ -2786,7 +2787,7 @@ a{text-decoration:none;color:inherit}
     if (!isSubmit || !currentUser) return;
 
     const loggedEmail = currentUser.email.toLowerCase().trim();
-    const isAdmin = loggedEmail === ADMIN_EMAIL;
+    const isAdmin = isFamAdmin(loggedEmail);
     const inputVal = $("promptEmailInput").value.trim().toLowerCase();
     const customName = $("promptNameInput").value.trim();
 
