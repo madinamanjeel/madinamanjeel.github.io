@@ -209,6 +209,7 @@ html,body{overflow-anchor:none}
   <button class="btn" id="vF" onclick="fullScreen()">⛶ Full Screen</button></div>
 <div id="toast"></div>
 
+<script src="/admins.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
@@ -253,7 +254,7 @@ const normDate = s => {
 function toast(t) { const e = $("toast"); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, 2600); }
 
 let me = null, actAs = null, list = [], M = {}, cur = null, editId = null, itemKind = "", bridging = false, started = false;
-const isAdm = () => me === ADMIN;
+const isAdm = () => isFamAdmin(me);
 
 /* ---------- Layers: back বাটন শুধু মেইন পেইজে ফেরাবে (কখনো আগের অন্য পেইজে নয়) ---------- */
 const L = []; let pushed = 0, armed = false;
