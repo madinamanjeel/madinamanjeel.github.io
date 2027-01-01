@@ -6,6 +6,7 @@
 <title>Islamic Hub - Quran, Qiblah &amp; Lectures</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ===== TV MODE v2 (শুধু টিভিতে চালু হয়, মোবাইল অপরিবর্তিত) ===== -->
+<script src="/admins.js"></script>
 <script>
 (function(){
   var ua=navigator.userAgent||"",q=location.search,forced=null;
@@ -869,7 +870,7 @@ function applyData(){
  if(!openLec&&curTab==="lectures")renderLectures();
  if(focused&&window.IS_TV){const c=$(focused);if(c){c.tabIndex=-1;c.focus({preventScroll:true})}}}
 window.setUser=u=>{
- user=u?{...u,admin:u.verified&&(u.email||"").toLowerCase()===ADMIN}:null;ready.u=false;
+ user=u?{...u,admin:u.verified&&isFamAdmin((u.email||"").toLowerCase())}:null;ready.u=false;
  if(user&&meta.owner&&meta.owner!==user.uid){meta={owner:user.uid,dirty:false,touched:false};playlists=defaults();myLec=[];storeLocal()}
  $("editBtn").hidden=!admin();if(!admin()){editMode=false;$("editNote").hidden=true}
  applyData()};
