@@ -158,7 +158,7 @@
 <style>
 #gear{position:absolute;top:10px;right:10px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:6px}
 .sec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:#93c5fd}.sec h2{font-size:14px;margin-right:auto}
-.item{display:flex;gap:6px;align-items:center}.item .dev-link{flex:1;min-width:0}
+.item{display:flex;gap:6px;align-items:center}.sm:disabled{opacity:.3}.item .dev-link{flex:1;min-width:0}
 .sm,dialog input,dialog select{font:inherit;font-size:13px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px 10px}
 dialog{margin:auto;width:min(92vw,360px);background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:16px}
 dialog form{display:flex;flex-direction:column;gap:10px}
@@ -249,14 +249,22 @@ function readLogin() {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (()=>{
-const G='https://script.google.com/',F='Google Firebase',H='GitHub',C='Google Cloud ও Script',A='Admin';
+const G='https://script.google.com/',F='Google',H='GitHub',C='Google',A='Admin';
 const FIXED=[
  {t:'Firebase Messaging',u:G+'macros/s/AKfycbz4_sNpnvy_En_z-AVjX1Lu4zZpQGNNQbrdsjqhtUIh3qpusJRKnR3Il2P4FEqwCZQz/exec',s:F,i:'fa-solid fa-paper-plane'},
  {t:'Firestore Rules',u:'rules.html',s:F,i:'fa-solid fa-shield-halved'},
  {t:'JSON Manager',u:'json.html',s:H,i:'fa-solid fa-file-code'},
  {t:'Script Editor',u:'script-editor.html',s:C,i:'fa-solid fa-code'},
  {t:'Moderator',u:'roles.html',s:A,i:'fa-solid fa-user-shield'}];
-const BASE=[F,H,C,A];
+const BASE=[F,H,A];
+const DEF=['Firebase Console','Firebase Messaging','Firestore Rules','Google Cloud','Google Script','Script Editor','Github Dashboard','JSON Manager','Moderator'];
+const secOf=l=>['Google Firebase','Google Cloud ও Script'].includes(l.s)?F:l.s;
+const rank=l=>{const n=(data.order||[]).indexOf(l.u);if(n>=0)return n;const d=DEF.indexOf(l.t);return 1000+(d<0?DEF.length:d)};
+const itemsOf=s=>[...data.links.map((l,i)=>({l,i})),...FIXED.map(l=>({l,i:-1}))].filter(x=>secOf(x.l)===s).sort((a,b)=>rank(a.l)-rank(b.l));
+function move(s,n,step){
+  const list=itemsOf(s);[list[n],list[n+step]]=[list[n+step],list[n]];
+  save({...data,order:sections().flatMap(x=>(x===s?list:itemsOf(x)).map(y=>y.l.u))});
+}
 let data={sections:[],links:[
  {t:'Firebase Console',u:'https://console.firebase.google.com/project/family-429c7/',s:F},
  {t:'Github Dashboard',u:'https://github.com/madinamanjeel/madinamanjeel.github.io',s:H},
@@ -280,7 +288,7 @@ async function save(next){
 function form(values,isSection,done){
   $('fT').value=values.t||'';$('fU').value=values.u||'';
   $('fU').hidden=$('fS').hidden=isSection;$('fU').required=!isSection;
-  $('fS').replaceChildren(...sections().map(s=>new Option(s,s)));$('fS').value=values.s||F;
+  $('fS').replaceChildren(...sections().map(s=>new Option(s,s)));$('fS').value=values.s?secOf(values):F;
   $('dlg').returnValue='';
   $('dlg').onclose=()=>{if($('dlg').returnValue!=='ok')return;
     const t=$('fT').value.trim(),u=$('fU').value.trim();
@@ -288,11 +296,11 @@ function form(values,isSection,done){
     done({t,u,s:$('fS').value})};
   $('dlg').showModal();
 }
-const put=(i,v)=>{const links=[...data.links];i<0?links.push(v):links[i]=v;save({...data,links})};
+const put=(i,v)=>{const links=[...data.links],old=links[i]?.u,order=(data.order||[]).map(u=>u===old?v.u:u);i<0?links.push(v):links[i]=v;save({...data,links,order})};
 function draw(){
   const out=[];
   for(const s of sections()){
-    const items=[...data.links.map((l,i)=>({l,i})).filter(x=>x.l.s===s),...FIXED.filter(l=>l.s===s).map(l=>({l,i:-1}))];
+    const items=itemsOf(s);
     if(!items.length&&!edit)continue;
     const head=el('div',{className:'sec'},el('h2',{textContent:s}));
     if(edit){
@@ -301,9 +309,14 @@ function draw(){
         btn('নাম বদল',()=>form({t:s},true,v=>{if(sections().includes(v.t))return;save({sections:data.sections.map(x=>x===s?v.t:x),links:data.links.map(l=>l.s===s?{...l,s:v.t}:l)})})),
         btn('Delete',()=>{if(confirm('সেকশন ও ভেতরের লিংক মুছবেন?'))save({sections:data.sections.filter(x=>x!==s),links:data.links.filter(l=>l.s!==s)})}));
     }
-    out.push(head,...items.map(({l,i})=>{
+    out.push(head,...items.map(({l,i},n)=>{
       const row=el('div',{className:'item'},link(l));
       if(edit&&i>=0)row.append(btn('Edit',()=>form(l,false,v=>put(i,v))),btn('✕',()=>{if(confirm(l.t+' মুছবেন?'))save({...data,links:data.links.filter((_,n)=>n!==i)})}));
+      if(edit){
+        const up=btn('▲',()=>move(s,n,-1)),down=btn('▼',()=>move(s,n,1));
+        up.disabled=n===0;down.disabled=n===items.length-1;up.ariaLabel='উপরে';down.ariaLabel='নিচে';
+        row.prepend(up,down);
+      }
       return row}));
   }
   if(edit)out.push(btn('+ নতুন সেকশন',()=>form({},true,v=>{if(!sections().includes(v.t))save({...data,sections:[...data.sections,v.t]})})));
