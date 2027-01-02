@@ -56,9 +56,21 @@ const inp=(value,label,set,type='text')=>el('input',{type,value:value??'',ariaLa
 const row=(...c)=>el('div',{className:'row'},...c);
 const del=f=>btn('Delete',()=>{if(confirm('মুছবেন?')){f();draw()}});
 function list(arr,label){return[...arr.map((v,i)=>row(inp(v,label,x=>arr[i]=x),del(()=>arr.splice(i,1)))),row(btn('+ Add '+label,()=>{arr.push('');draw()}))]}
-let district='',picking=false;
+let district='';
 const DEF=['05:12','17:55'];
-const ALL='ঢাকা গাজীপুর নারায়ণগঞ্জ নরসিংদী মুন্সিগঞ্জ মানিকগঞ্জ টাঙ্গাইল কিশোরগঞ্জ ফরিদপুর গোপালগঞ্জ মাদারীপুর রাজবাড়ী শরীয়তপুর চট্টগ্রাম কক্সবাজার কুমিল্লা ব্রাহ্মণবাড়িয়া চাঁদপুর ফেনী নোয়াখালী লক্ষ্মীপুর খাগড়াছড়ি রাঙ্গামাটি বান্দরবান রাজশাহী নাটোর নওগাঁ চাঁপাইনবাবগঞ্জ পাবনা সিরাজগঞ্জ বগুড়া জয়পুরহাট খুলনা যশোর সাতক্ষীরা বাগেরহাট নড়াইল মাগুরা ঝিনাইদহ চুয়াডাঙ্গা মেহেরপুর কুষ্টিয়া বরিশাল ভোলা পটুয়াখালী পিরোজপুর বরগুনা ঝালকাঠি সিলেট মৌলভীবাজার হবিগঞ্জ সুনামগঞ্জ রংপুর দিনাজপুর গাইবান্ধা কুড়িগ্রাম লালমনিরহাট নীলফামারী পঞ্চগড় ঠাকুরগাঁও ময়মনসিংহ জামালপুর নেত্রকোনা শেরপুর'.split(' ');
+const DIV={
+ 'ঢাকা':'গাজীপুর নারায়ণগঞ্জ নরসিংদী মুন্সিগঞ্জ মানিকগঞ্জ টাঙ্গাইল কিশোরগঞ্জ ফরিদপুর গোপালগঞ্জ মাদারীপুর রাজবাড়ী শরীয়তপুর',
+ 'বরিশাল':'বরিশাল পটুয়াখালী ভোলা পিরোজপুর বরগুনা ঝালকাঠি',
+ 'খুলনা':'খুলনা যশোর সাতক্ষীরা বাগেরহাট নড়াইল মাগুরা ঝিনাইদহ চুয়াডাঙ্গা মেহেরপুর কুষ্টিয়া',
+ 'সিলেট':'সিলেট মৌলভীবাজার হবিগঞ্জ সুনামগঞ্জ',
+ 'চট্টগ্রাম':'চট্টগ্রাম কক্সবাজার কুমিল্লা ব্রাহ্মণবাড়িয়া চাঁদপুর ফেনী নোয়াখালী লক্ষ্মীপুর খাগড়াছড়ি রাঙ্গামাটি বান্দরবান',
+ 'রাজশাহী':'রাজশাহী নাটোর নওগাঁ চাঁপাইনবাবগঞ্জ পাবনা সিরাজগঞ্জ বগুড়া জয়পুরহাট',
+ 'রংপুর':'রংপুর দিনাজপুর গাইবান্ধা কুড়িগ্রাম লালমনিরহাট নীলফামারী পঞ্চগড় ঠাকুরগাঁও',
+ 'ময়মনসিংহ':'ময়মনসিংহ জামালপুর নেত্রকোনা শেরপুর'};
+// অন্য জেলার সময় = ঢাকার সময় ± মিনিট
+const shift=(t,m)=>{const[h,n]=t.split(':').map(Number),x=(h*60+n+m+1440)%1440;return[x/60|0,x%60].map(v=>String(v).padStart(2,'0')).join(':')};
+function derive(){for(const[n,m] of Object.entries(data.offsets||{}))data.times[n]=Object.fromEntries(Object.entries(data.times['ঢাকা']||{}).map(([d,t])=>[d,t.map(x=>x?shift(x,m):x)]))}
+let tab='dhaka',sign=-1,mins=1,ticked=new Set();
 const plus=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 function ramDays(){const out=[];if(data.start&&data.end)for(let d=data.start;d<=data.end&&out.length<30;d=plus(d,1))out.push(d);return out}
 function fill(n){const T=data.times[n]||={};for(const d of [...ramDays(),...data.extra])T[d]||=[...DEF]}
@@ -72,11 +84,21 @@ function setRange(start,end){
 }
 const times=d=>['সেহরি শেষ','ইফতার'].map((n,i)=>el('label',{style:'flex:1;min-width:0'},n,el('input',{type:'time',value:data.times[district][d][i],style:'display:block;width:100%',onchange:e=>data.times[district][d][i]=e.target.value})));
 const nice=d=>new Date(d+'T00:00:00Z').toLocaleDateString('bn-BD',{day:'numeric',month:'long',weekday:'short',timeZone:'UTC'});
-function districtUI(){
-  const out=[el('h3',{textContent:'জেলা'}),row(btn(district+' ▾',()=>{picking=!picking;draw()}))];
-  if(picking)out.push(row(...ALL.map(n=>Object.assign(btn((data.times[n]?'✓ ':'')+n,()=>{district=n;picking=false;draw()}),{className:n===district?'main':''}))));
-  if(data.times[district])out.push(row(btn(district+' জেলার সব সময় মুছুন',()=>{if(!confirm(district+' এর সব সময় মুছবেন?'))return;delete data.times[district];draw()})));
-  return out;
+function otherUI(){
+  const label=m=>(m<0?'−':'+')+Math.abs(m)+' মিনিট';
+  const dir=el('select',{ariaLabel:'যোগ বা বিয়োগ',onchange:e=>sign=+e.target.value},new Option('− কম','-1'),new Option('+ বেশি','1'));dir.value=sign;
+  const num=el('input',{type:'number',min:0,max:30,value:mins,ariaLabel:'মিনিট',oninput:e=>mins=+e.target.value});
+  const groups=Object.entries(DIV).flatMap(([name,list])=>[el('p',{},el('b',{textContent:name+' বিভাগ'})),
+    row(...list.split(' ').map(n=>el('label',{style:'width:48%'},el('input',{type:'checkbox',checked:ticked.has(n),onchange:e=>e.target.checked?ticked.add(n):ticked.delete(n)}),
+      ' '+n+(n in data.offsets?' ('+label(data.offsets[n])+')':''))))]);
+  const added=Object.keys(data.times).filter(n=>n!=='ঢাকা');
+  return[el('p',{textContent:'ঢাকার সময় থেকে কত মিনিট কম বা বেশি:'}),row(dir,num),...groups,
+    row(Object.assign(btn('Add',()=>{
+      if(!ticked.size)return say('আগে জেলায় টিক দিন।');
+      if(!Number.isInteger(mins)||mins<0||mins>30)return say('মিনিট ০ থেকে ৩০ এর মধ্যে দিন।');
+      ticked.forEach(n=>data.offsets[n]=sign*mins);const c=ticked.size;ticked.clear();draw();say(c+'টি জেলা যোগ হয়েছে। Save চাপুন।')}),{className:'main'})),
+    el('h3',{textContent:'যোগ করা জেলা'}),
+    ...added.map(n=>row(el('b',{style:'flex:1',textContent:n+' · '+(n in data.offsets?label(data.offsets[n]):'আলাদা সময়')}),del(()=>{delete data.offsets[n];delete data.times[n]})))];
 }
 function extraUI(){
   const name=inp('','কিসের রোজা'),date=inp('','তারিখ',null,'date');name.setAttribute('list','fasts');
@@ -97,13 +119,13 @@ function extraUI(){
 const views={
  'ramadan.json'(){
   data.times||={};data.names||={};data.extra=(data.extra||[]).filter(Boolean);
-  district||=Object.keys(data.times)[0]||'ঢাকা';
-  if(data.times[district])fill(district);
+  data.offsets||={};district='ঢাকা';fill(district);derive();
+  const tabs=row(...[['dhaka','ঢাকা'],['other','অন্য জেলা']].map(([k,t])=>Object.assign(btn(t,()=>{tab=k;draw()}),{className:tab===k?'main':''})));
+  if(tab==='other')return[tabs,...otherUI()];
   const dateRow=(label,k,set)=>row(el('b',{textContent:label}),el('input',{type:'date',value:data[k]||'',ariaLabel:label,onchange:e=>{set(e.target.value);draw()}}));
-  const head=[dateRow('রমজান শুরু','start',v=>{if(v>'2000')setRange(v,plus(v,29))}),
+  const head=[tabs,dateRow('রমজান শুরু','start',v=>{if(v>'2000')setRange(v,plus(v,29))}),
     dateRow('রমজান শেষ','end',v=>{if(!data.start||v<data.start||v>plus(data.start,29))return say('শেষের তারিখ শুরু থেকে ৩০ দিনের মধ্যে দিন।');setRange(data.start,v)}),
-    ...districtUI()];
-  if(!data.times[district])return[...head,el('p',{textContent:district+' এর কোনো ডাটা নেই।'}),row(btn(district+' এর সময় যোগ করুন',()=>{fill(district);draw()}))];
+    ];
   const days=ramDays();
   return[...head,el('h3',{textContent:district+' — রমজানের সময়'}),
     el('p',{textContent:days.length?'ডিফল্ট সময় বসানো আছে, প্রতিদিনের সঠিক সময় দিয়ে বদলে নিন।':'রমজান শুরুর তারিখ দিলে ৩০ দিনের তালিকা আসবে।'}),
@@ -140,7 +162,7 @@ $('tB').onclick=act(()=>{sync();code=false;draw()});
 $('tC').onclick=act(()=>{if(!code){code=true;draw()}});
 $('load').onclick=act(async()=>{say('Loading…');({data,sha}=await read($('path').value));draw();say('খোলা হয়েছে।')});
 $('path').onchange=()=>{sha=null;$('block').replaceChildren();$('code').value=''};
-$('save').onclick=act(async()=>{if(sha===null)return say('আগে Load করুন।');sync();if(!confirm('Save করবেন?'))return;sha=await write($('path').value,data,sha);say('Save হয়েছে।')});
+$('save').onclick=act(async()=>{if(sha===null)return say('আগে Load করুন।');sync();if($('path').value==='ramadan.json'&&data.times){derive()}if(!confirm('Save করবেন?'))return;sha=await write($('path').value,data,sha);say('Save হয়েছে।')});
 </script>
 </body>
 </html>
