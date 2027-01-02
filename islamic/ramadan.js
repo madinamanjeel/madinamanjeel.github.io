@@ -10,7 +10,7 @@ if(!names.length){window.AndroidDownloader?.scheduleRamadan?.('[]');window.Andro
 const day=()=>{const n=new Date();return [n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-')};
 const fasting=d=>(D.start&&d>=D.start&&(!D.end||d<=D.end))||(D.extra||[]).includes(d);
 const at=t=>{const[h,m]=t.split(':');return new Date().setHours(+h,+m,0,0)};
-const ALL='ঢাকা গাজীপুর নারায়ণগঞ্জ নরসিংদী মুন্সিগঞ্জ মানিকগঞ্জ টাঙ্গাইল কিশোরগঞ্জ ফরিদপুর গোপালগঞ্জ মাদারীপুর রাজবাড়ী শরীয়তপুর চট্টগ্রাম কক্সবাজার কুমিল্লা ব্রাহ্মণবাড়িয়া চাঁদপুর ফেনী নোয়াখালী লক্ষ্মীপুর খাগড়াছড়ি রাঙ্গামাটি বান্দরবান রাজশাহী নাটোর নওগাঁ চাঁপাইনবাবগঞ্জ পাবনা সিরাজগঞ্জ বগুড়া জয়পুরহাট খুলনা যশোর সাতক্ষীরা বাগেরহাট নড়াইল মাগুরা ঝিনাইদহ চুয়াডাঙ্গা মেহেরপুর কুষ্টিয়া বরিশাল ভোলা পটুয়াখালী পিরোজপুর বরগুনা ঝালকাঠি সিলেট মৌলভীবাজার হবিগঞ্জ সুনামগঞ্জ রংপুর দিনাজপুর গাইবান্ধা কুড়িগ্রাম লালমনিরহাট নীলফামারী পঞ্চগড় ঠাকুরগাঁও ময়মনসিংহ জামালপুর নেত্রকোনা শেরপুর'.split(' ');
+const ALL='ঢাকা বরিশাল পটুয়াখালী খুলনা সিলেট যশোর গাজীপুর নারায়ণগঞ্জ নরসিংদী মুন্সিগঞ্জ মানিকগঞ্জ টাঙ্গাইল কিশোরগঞ্জ ফরিদপুর গোপালগঞ্জ মাদারীপুর রাজবাড়ী শরীয়তপুর চট্টগ্রাম কক্সবাজার কুমিল্লা ব্রাহ্মণবাড়িয়া চাঁদপুর ফেনী নোয়াখালী লক্ষ্মীপুর খাগড়াছড়ি রাঙ্গামাটি বান্দরবান রাজশাহী নাটোর নওগাঁ চাঁপাইনবাবগঞ্জ পাবনা সিরাজগঞ্জ বগুড়া জয়পুরহাট সাতক্ষীরা বাগেরহাট নড়াইল মাগুরা ঝিনাইদহ চুয়াডাঙ্গা মেহেরপুর কুষ্টিয়া ভোলা পিরোজপুর বরগুনা ঝালকাঠি মৌলভীবাজার হবিগঞ্জ সুনামগঞ্জ রংপুর দিনাজপুর গাইবান্ধা কুড়িগ্রাম লালমনিরহাট নীলফামারী পঞ্চগড় ঠাকুরগাঁও ময়মনসিংহ জামালপুর নেত্রকোনা শেরপুর'.split(' ');
 let district=window.cloudDistrict||localStorage.getItem('ramadan_district')||names[0];
 let on=localStorage.getItem('ramadan_sound')!=='0', last=Date.now(), views=null;
 const A={timer:new Audio('/islamic/sehritimer.mp3'),siren:new Audio('/islamic/sehrisiren.mp3'),iftar:new Audio('/islamic/iftar.mp3')};
@@ -68,16 +68,16 @@ function current(){
 function build(){
   views=heads.map(h=>{
     [...h.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());
-    const times=el('span'),count=el('b');
+    const times=el('span'),count=el('b');count.style.whiteSpace='nowrap';
     const cal=el('button',{type:'button',textContent:'📅',ariaLabel:'রমজানের সময়সূচি',style:css,onclick:month});
     const pick=el('select',{ariaLabel:'জেলা',onchange:e=>{district=e.target.value;localStorage.setItem('ramadan_district',district);window.saveDistrict?.(district);schedule();last=Date.now();A.timer.pause()}},...ALL.map(n=>new Option(n,n)));
     const spk=el('button',{type:'button',ariaLabel:'সাউন্ড',onclick:()=>{on=!on;localStorage.setItem('ramadan_sound',on?'1':'0');if(on)unlock();else Object.values(A).forEach(a=>a.pause());schedule()}});
-    pick.style.cssText=css+';max-width:8.5em';spk.style.cssText=css;
+    pick.style.cssText=css+';max-width:7.5em';spk.style.cssText=css;
     // টিভিতে শুধু সময় ও টাইমার
     const tv=window.IS_TV;
     const box=el('div',{dir:'ltr'},line(times,tv?'':cal),line(count,tv?'':pick,tv?'':spk));
     box.style.cssText='font:13px/1.6 sans-serif;text-align:center;display:flex;flex-direction:column;gap:3px';
-    if(tv)(document.querySelector('.global-sticky-header')||h).append(box);else h.prepend(box);
+    if(tv)(document.querySelector('.global-sticky-header')||h).append(box);else h.prepend(box);h.style.paddingLeft=h.style.paddingRight='8px';box.style.flex='1';box.style.padding='0 28px';
     return{times,count,cal,pick,spk};
   });
 }
