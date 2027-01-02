@@ -375,7 +375,7 @@ a.banner:not(:has(img)){padding:14px}
  <div class="app-tabs">
   <button class="app-tab active" id="btn-quran" onclick="switchAppTab('quran')">Al Quran</button>
   <button class="app-tab" id="btn-qiblah" onclick="switchAppTab('qiblah')">Qiblah</button>
-  <button class="app-tab" id="btn-lectures" onclick="switchAppTab('lectures')">Lectures</button>
+  <button class="app-tab" id="btn-lectures" onclick="switchAppTab('lectures')">Contents</button>
  </div>
  <div id="quran-header-content" class="quran-header-content active">
   <div class="main-container" style="padding:0">
@@ -501,7 +501,7 @@ const DEF=(()=>{
  extraFiles.forEach((f,i)=>audio.push({id:115+i,type:"extra",title:clean(f),bn:extraBnNames[i],url:specialBaseUrl+f}));
  ruqyahFiles.forEach((f,i)=>audio.push({id:115+extraFiles.length+i,type:"ruqyah",title:clean(f),bn:ruqyahBnNames[i]||"",url:ruqyahBaseUrl+f}));
  return{sections:[{id:"quran",name:"Quran"},{id:"extra",name:"Extra"},{id:"ruqyah",name:"Ruqyah"}],audio,
- tabs:["Al Quran","Qiblah","Lectures"],video:"https://youtu.be/eIrRj6vDddU",bannerUrl:"https://hanafifiqh.net/",
+ tabs:["Al Quran","Qiblah","Contents"],video:"https://youtu.be/eIrRj6vDddU",bannerUrl:"https://hanafifiqh.net/",
  bannerImg:"https://madinamanjeel.github.io/islamic/hanafifiqh.webp",note:"ফোনটি চিত করে ধরুন। সবুজ তীর যেদিকে দেখাচ্ছে, সেদিকে মুখ করে নামাজে দাঁড়ান।",
  lectures:[{"id": 1, "title": "Al Quran", "url": "https://youtube.com/playlist?list=PLoqNzfHlA__knCeUoKUHjQfZpUL6mj64w", "cid": ""}, {"id": 2, "title": "Baseera", "url": "https://youtube.com/@baseeramedia/videos", "cid": ""}, {"id": 3, "title": "Ahmadullah", "url": "https://youtube.com/@sheikhahmadullahofficial/videos", "cid": "UCuxth2BimHUigZ344JhcFPw"}, {"id": 4, "title": "Mizanur Rahman Azhari", "url": "https://youtube.com/@drmizanurrahmanazharichannel/videos", "cid": "UCxStLx7yb96MGBfIMo20x7Q"}, {"id": 5, "title": "Abu Tawha Adnan", "url": "https://youtube.com/@tawhaatv/videos", "cid": ""}, {"id": 6, "title": "Ridjaal Ahmed", "url": "https://youtube.com/@ridjaalahmedofficial/videos", "cid": ""}]}})();
 const $=i=>document.getElementById(i);
@@ -864,7 +864,7 @@ function applyData(){
  const focused=document.activeElement&&document.activeElement.classList.contains("surah-card")?document.activeElement.id:null;
  buildData();
  if(!meta.touched){playlists=defaults();storeLocal()}
- ["quran","qiblah","lectures"].forEach((t,i)=>{const b=$("btn-"+t);if(b)b.textContent=G.tabs[i]});
+ ["quran","qiblah","lectures"].forEach((t,i)=>{const b=$("btn-"+t);if(b)b.textContent=G.tabs[i]==="Lectures"?"Contents":G.tabs[i]});
  if($("qNote"))$("qNote").textContent=G.note;
  renderPlaylistTabs();triggerSearch();
  if(!openLec&&curTab==="lectures")renderLectures();
@@ -924,5 +924,7 @@ onAuthStateChanged(auth,u=>{
  if(u)stop=watch(own,window.gotMine);
 });
 </script>
+<script src="ramadan.js"></script>
+<script src="/ytcc.js"></script>
 </body>
 </html>
