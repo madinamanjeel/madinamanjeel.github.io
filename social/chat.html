@@ -58,6 +58,7 @@ body:not(.inroom) h1{color:#0866ff;font-size:28px;font-weight:800;letter-spacing
 video:fullscreen,iframe:fullscreen{box-sizing:border-box!important;padding-bottom:64px!important;background:#000}
 /* bottom sheets: slide up, and follow the finger down to close */
 .shade.low>.sheet{animation:up .25s ease-out;overscroll-behavior:contain}.shade.low .sheet *{overscroll-behavior:contain}@keyframes up{from{transform:translateY(100%)}}
+.m .tick{order:9}.mt{color:var(--m);font-size:11px}.dotw[data-ago]:not(.on):after{content:attr(data-ago);width:auto;height:auto;border-radius:9px;background:#e6f6e8;color:#1b6b2a;font-size:10px;font-weight:600;line-height:14px;padding:0 4px;right:-4px}
 </style></head><body>
 <header><button id="back" class="ib" aria-label="Back">&#8592;</button><span id="hav"></span><h1 id="title" class="grow">Chats</h1><button id="new" class="ib" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M18 3l3 3-9 9H9v-3z"/></svg></button><button id="about" class="ib" aria-label="Chat info" hidden>&#9432;</button></header>
 <main><p id="msg">Loading&hellip;</p>
@@ -123,6 +124,7 @@ function row(id,d){
   r.append(col);col.append(b);
   if(own)col.append(el("div","\u2713","tick"));
   hold(r,()=>menu(id,d,r));
+  b.addEventListener("click",e=>{if(document.querySelector(".shade")||e.target.closest("a,img,video,audio,button"))return;const t=col.querySelector(".mt");t?t.remove():col.insertBefore(el("small",when(x.at,true),"mt"),b)});
   if(x.data)(async()=>{
     const key=x.k?await chatKey(id):await C.decrypt({name:"RSA-OAEP"},priv,un(x.keys[me])).then(k=>C.importKey("raw",k,"AES-GCM",false,["decrypt"]));
     const m=JSON.parse(new TextDecoder().decode(await C.decrypt({name:"AES-GCM",iv:un(x.iv)},key,un(x.data))));
@@ -303,18 +305,24 @@ const when=(at,full)=>{const d=new Date(at),n=new Date(),t=d.toLocaleTimeString(
   if(d.toDateString()===n.toDateString())return t;
   const day=d.toLocaleDateString("en-US",{month:"short",day:"numeric",...(d.getFullYear()!==n.getFullYear()&&{year:"numeric"})});return full?day+" at "+t:day};
 const unread=c=>!!c.last?.by&&!mine().includes(c.last.by)&&c.lastAt>+(localStorage.getItem("seen_"+c.id)||0);
+const cleared=id=>profiles[me]?.cleared?.[id]||0;
+async function dropChat(c){
+  if(await dialog("Delete this conversation?",[["Delete","yes","main"],["Cancel"]])!=="yes")return;
+  try{const at=Date.now();await setDoc(doc(db,"soc_profiles",me),{cleared:{[c.id]:at}},{merge:true});
+    (profiles[me]||={}).cleared={...profiles[me].cleared,[c.id]:at};list()}catch(e){fail(e)}
+}
 function list(){
   const q=low($("q").value);
-  $("chats").replaceChildren(...chats.filter(c=>(c.group||c.last)&&low(title(c)).includes(q)&&(tab==="all"||(tab==="group"?c.group:unread(c)))).map(c=>{
+  $("chats").replaceChildren(...chats.filter(c=>(c.group||c.last)&&!(cleared(c.id)&&cleared(c.id)>=c.lastAt)&&low(title(c)).includes(q)&&(tab==="all"||(tab==="group"?c.group:unread(c)))).map(c=>{
     const b=el("button","",unread(c)?"unread":""),info=el("span","","info"),p=el("small","\u2026");info.append(el("b",title(c)),p);
-    b.append(face(c,"xl"),info,el("span",c.lastAt?when(c.lastAt):"","when"));b.onclick=()=>room(c.id,title(c));preview(c,p).catch(()=>p.textContent="Message");return b}));
+    b.append(face(c,"xl"),info,el("span",c.lastAt?when(c.lastAt):"","when"));let held=false;hold(b,()=>{held=true;dropChat(c)});b.addEventListener("pointerdown",()=>held=false);b.onclick=()=>{if(!held)room(c.id,title(c))};preview(c,p).catch(()=>p.textContent="Message");return b}));
   if(tab==="group"){const b=el("button","");b.id="create";b.append(el("span","\uff0b","gi"),el("span","Create group"));b.onclick=()=>maker("group");$("chats").prepend(b)}
 }
 const title=c=>c.page?(visitor(c)?c.pageName:(names[c.createdBy]||c.createdBy)+" \u00b7 "+c.pageName):c.group?c.name:[...new Set(c.members.filter(m=>!mine(c).includes(m)).map(m=>names[m]||m))].join(", ");
 const mine=()=>members.find(m=>m.mails.includes(me))?.mails||[me];
 // online = the page was open on their phone in the last two and a half minutes
 const isOn=mails=>mails.some(a=>Date.now()-(profiles[a]?.seen||0)<15e4);
-const dots=()=>document.querySelectorAll("[data-who]").forEach(x=>x.classList.toggle("on",isOn(x.dataset.who.split(","))));
+const dots=()=>document.querySelectorAll("[data-who]").forEach(x=>{const w=x.dataset.who.split(",");x.classList.toggle("on",isOn(w));const m=Math.max(1,Math.floor((Date.now()-Math.max(0,...w.map(a=>profiles[a]?.seen||0)))/6e4));if(m<1440)x.dataset.ago=m<60?m+"m":Math.floor(m/60)+"h";else delete x.dataset.ago});
 const beat=()=>{const u=auth.currentUser;if(u&&document.visibilityState==="visible")setDoc(doc(db,"soc_profiles",low(u.email)),{seen:Date.now()},{merge:true}).catch(()=>{})};
 setInterval(()=>{beat();dots()},6e4);document.addEventListener("visibilitychange",()=>{beat();dots()});
 function people(){
@@ -324,7 +332,7 @@ let stopProf;
 const picKey=()=>Object.keys(profiles).filter(k=>profiles[k].photo).sort().map(k=>k+profiles[k].photo).join();
 function home(){stopRoom?.();cur=null;document.body.classList.remove("inroom","group");$("hav").replaceChildren();$("about").hidden=true;$("room").hidden=true;$("home").hidden=false;$("title").textContent="Chats";if(me)list();scrollTo(0,listY)}
 $("back").onclick=()=>cur||!$("maker").hidden?history.back():location.href="./";
-function room(id,name){
+function room(id,name){window.AndroidDownloader?.markRead?.("chat="+id);
   if(!cur)listY=scrollY;stopRoom?.();cur=id;$("maker").hidden=true;states={};shown=[];nodes.clear();localStorage.setItem("seen_"+id,Date.now());$("home").hidden=true;$("room").hidden=false;$("title").textContent=name;$("msgs").replaceChildren();
   const info=chats.find(c=>c.id===id);document.body.classList.add("inroom");document.body.classList.toggle("group",!!info?.group);
   $("hav").replaceChildren(info?face(info):avatar([],name));$("about").hidden=false;
@@ -332,7 +340,7 @@ function room(id,name){
   let docs=[],down=true;
   const draw=()=>{
     const gone=states[me]?.hidden||[];
-    shown=docs.filter(d=>!gone.includes(d.id)).map(d=>[nodes.get(d.id)||nodes.set(d.id,row(id,d)).get(d.id),d.data()]);
+    shown=docs.filter(d=>!gone.includes(d.id)&&d.data().at>cleared(id)).map(d=>[nodes.get(d.id)||nodes.set(d.id,row(id,d)).get(d.id),d.data()]);
     const gap=(a,b)=>!a||!b||b.at-a.at>9e5;
     $("msgs").replaceChildren(...shown.flatMap(([n,x],i)=>{const p=shown[i-1]?.[1],q=shown[i+1]?.[1];
       n.classList.toggle("first",gap(p,x)||p.from!==x.from);n.classList.toggle("last",gap(x,q)||q.from!==x.from);
@@ -436,4 +444,5 @@ onAuthStateChanged(auth,async user=>{
     },fail);
   }catch(e){fail(e)}
 });
-</script></body></html>
+</script><script src="/ytcc.js"></script>
+</body></html>

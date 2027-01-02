@@ -359,9 +359,9 @@ function load(){
   const spaceSub=guest?null:onSnapshot(collection(db,"soc_spaces"),onSpaces,fail);
   const repSub=isFamAdmin(me)?onSnapshot(collection(db,"soc_reports"),q=>{reports=q.docs;for(const d of reports)once("r"+d.id,"New report",d.data().reason,d.data().at,"#reports");bell()},()=>{}):null;
   setTimeout(route,1200);
-  unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();for(const d of notes){const n=d.data();if(!n.read)person(n.from).catch(()=>{}).then(()=>once("n"+d.id,names[n.from]||n.from,n.text,n.at,"#post="+n.post))}},fail),
+  unsub=[()=>repSub?.(),()=>spaceSub?.(),onSnapshot(muteRef(),d=>{muted=new Set(d.data()?.list||[]);merge()},()=>{}),onSnapshot(query(collection(db,"soc_notifs",me,"items"),orderBy("at","desc"),limit(20)),s=>{notes=s.docs;bell();for(const d of notes){const n=d.data(),app=window.AndroidDownloader;if(!n.read&&n.at<=+(app?.inboxReadAt?.()||0)){setDoc(d.ref,{read:true},{merge:true}).catch(()=>{});continue}if(n.read)app?.markRead?.("#post="+n.post);if(!n.read)person(n.from).catch(()=>{}).then(()=>once("n"+d.id,names[n.from]||n.from,n.text,n.at,"#post="+n.post))}},fail),
     onSnapshot(query(collection(db,"soc_friends"),where("users","array-contains",me)),onFriends,fail),
-    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))person(by).then(()=>lastText(d)).then(t=>t&&once("m"+d.id+c.lastAt,c.page&&by!==c.createdBy?c.pageName:names[by]||by,t,c.lastAt,"chat.html?chat="+d.id)).catch(()=>{})}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
+    asOther()?()=>{}:onSnapshot(query(collection(db,"soc_chats"),where("members","array-contains",me)),s=>(s.docs.forEach(delivered),s.docs.forEach(d=>{const c=d.data(),by=c.last?.by;if(c.lastAt<=+(window.AndroidDownloader?.inboxReadAt?.()||0))localStorage.setItem("seen_"+d.id,c.lastAt);if(by&&!myMails().includes(by)&&c.lastAt>+(localStorage.getItem("seen_"+d.id)||0))person(by).then(()=>lastText(d)).then(t=>t&&once("m"+d.id+c.lastAt,c.page&&by!==c.createdBy?c.pageName:names[by]||by,t,c.lastAt,"chat.html?chat="+d.id)).catch(()=>{})}),badge("mc",s.docs.filter(d=>d.data().last?.by&&!(members.find(m=>m.mails.includes(me))?.mails||[me]).includes(d.data().last.by)&&d.data().lastAt>+(localStorage.getItem("seen_"+d.id)||0)).length)))];
 }
 function delivered(d){const c=d.data();if(c.last?.by&&c.last.by!==me&&c.lastAt>+(localStorage.getItem("dl_"+d.id)||0))
   setDoc(doc(db,"soc_chats",d.id,"state",me),{d:c.lastAt},{merge:true}).then(()=>localStorage.setItem("dl_"+d.id,c.lastAt)).catch(()=>{})}
@@ -1034,7 +1034,7 @@ function card(p,isMem,ph,pop){
     if(guest)await Promise.all(docs.map(d=>meet(d.data().author)));
     const boss=p.author===me||isMod||(p.space&&isStaff(spaceMap.get(p.space)||{}));
     const see=docs.filter(d=>!d.data().hidden||d.data().author===me||boss),ids=new Set(see.map(d=>d.id));
-    const tops=see.filter(d=>!ids.has(d.data().parent)).sort((a,b)=>!!b.data().pinned-!!a.data().pinned);
+    const tops=see.filter(d=>!d.data().parent).sort((a,b)=>!!b.data().pinned-!!a.data().pinned);
     const all=ph||pop||open.has(p.id),shown=all?tops:[...new Set([...tops.filter(d=>d.data().pinned),...tops.slice(-2)])];
     const make=(d,reply)=>{
       const x=d.data(),r=el("div","",reply?"cm reply":"cm"),col=el("div"),bub=el("div","","bub"),acts=el("div","","acts");
@@ -1055,7 +1055,7 @@ function card(p,isMem,ph,pop){
         if(c==="reply")replyB.click();
         if(c==="edit")edit();
         if(c==="copy")navigator.clipboard?.writeText(x.text);
-        if(c==="del"&&await ask("Delete this comment?"))try{await deleteDoc(d.ref);await comments()}catch(e){toast(e.code)}});const total=el("small");
+        if(c==="del"&&await ask("Delete this comment?"))try{if(!x.parent)await Promise.allSettled((await getDocs(cref)).docs.filter(c=>c.data().parent===d.id).map(c=>deleteDoc(c.ref)));await deleteDoc(d.ref);await comments()}catch(e){toast(e.code)}});const total=el("small");
       const set=async e=>{try{await(e?setDoc(doc(refs,me),{e}):deleteDoc(doc(refs,me)));if(e)tell(x.author,p.id,"reacted "+e+" to your comment");await load()}catch(err){toast(err.code)}};
       const load=async()=>{const q=(await getDocs(refs)).docs;my=q.find(v=>v.id===me)?.data().e;like.textContent=my?my+" Liked":"Like";like.classList.toggle("on",!!my);
         total.textContent=q.length?[...new Set(q.map(v=>v.data().e))].join("")+" "+q.length:""};
@@ -1106,5 +1106,6 @@ function card(p,isMem,ph,pop){
   return c;
 }
 </script>
+<script src="/ytcc.js"></script>
 </body>
 </html>
