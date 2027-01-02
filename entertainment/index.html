@@ -47,13 +47,14 @@ a:focus{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 26px #ffcf6b}
 </main>
 <script>
 (function(){
-  const L=[...document.querySelectorAll("a")];
+  let L=[...document.querySelectorAll("a")];
   let pick=0,last=-1e9;
   try{pick=+sessionStorage.getItem("home")||0}catch(e){}
   L.forEach((a,i)=>a.addEventListener("focus",()=>{try{sessionStorage.setItem("home",i)}catch(e){}}));
   if(!matchMedia("(pointer:coarse)").matches)(L[pick]||L[0]).focus();
   const CODE={37:[-1,0],38:[0,-1],39:[1,0],40:[0,1],21:[-1,0],19:[0,-1],22:[1,0],20:[0,1]};
   addEventListener("keydown",e=>{
+    L=[...document.querySelectorAll("a")];
     const a=document.activeElement;
     if(e.keyCode===23&&L.includes(a)){e.preventDefault();a.click();return}
     const d=CODE[e.keyCode];if(!d)return;
@@ -70,5 +71,6 @@ a:focus{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 26px #ffcf6b}
   },true);
 })();
 </script>
+<script type="module" src="links.js"></script>
 </body>
 </html>
