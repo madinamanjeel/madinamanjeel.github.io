@@ -21,7 +21,7 @@ a{color:#93c5fd}
 <div class="row"><a href="index.html">← Dev Hub</a></div>
 <div id="status" role="status"></div>
 <div class="row"><input id="pat" type="password" placeholder="GitHub token" aria-label="GitHub token"></div>
-<div class="row"><select id="path" aria-label="ফাইল"><option value="holidays.json">সরকারী ছুটি</option><option value="home_servers.json">Home server</option><option value="update.json">App update</option><option value="allowed_emails.json">Allowed email</option><option value=".well-known/assetlinks.json">App link</option></select><button id="load" class="main">Load</button><button id="save">Save</button></div>
+<div class="row"><select id="path" aria-label="ফাইল"><option value="ramadan.json">রমজান ও রোজার সময়</option><option value="holidays.json">সরকারী ছুটি</option><option value="home_servers.json">Home server</option><option value="update.json">App update</option><option value="allowed_emails.json">Allowed email</option><option value=".well-known/assetlinks.json">App link</option></select><button id="load" class="main">Load</button><button id="save">Save</button></div>
 <div class="row"><button id="tB" class="main">Block</button><button id="tC">Code</button></div>
 <div id="block"></div><textarea id="code" spellcheck="false" aria-label="JSON" hidden></textarea>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -56,7 +56,28 @@ const inp=(value,label,set,type='text')=>el('input',{type,value:value??'',ariaLa
 const row=(...c)=>el('div',{className:'row'},...c);
 const del=f=>btn('Delete',()=>{if(confirm('মুছবেন?')){f();draw()}});
 function list(arr,label){return[...arr.map((v,i)=>row(inp(v,label,x=>arr[i]=x),del(()=>arr.splice(i,1)))),row(btn('+ Add '+label,()=>{arr.push('');draw()}))]}
+let district='ঢাকা';
 const views={
+ 'ramadan.json'(){
+  data.times||={};data.extra||=[];
+  const T=data.times[district]||{};
+  const pick=el('input',{value:district,ariaLabel:'জেলা',onchange:e=>{district=e.target.value.trim()||'ঢাকা';draw()}});
+  const area=el('textarea',{ariaLabel:'সময়',placeholder:'2027-02-09 05:12 17:55\nপ্রতি লাইনে: তারিখ সেহরি-শেষ ইফতার (২৪ ঘণ্টা)'});area.style.height='140px';
+  const dateRow=(label,k)=>row(el('b',{textContent:label}),inp(data[k],label,v=>data[k]=v,'date'));
+  return[dateRow('রমজান শুরু','start'),dateRow('রমজান শেষ','end'),el('h3',{textContent:'জেলা'}),row(pick),
+   el('p',{textContent:'জেলা আছে: '+(Object.keys(data.times).join(', ')||'এখনো নেই')}),area,
+   row(btn('সময় যোগ করুন',()=>{
+    const bad=[],add={};
+    for(const line of area.value.split('\n').map(x=>x.trim()).filter(Boolean)){
+      const m=line.match(/^(\d{4}-\d\d-\d\d)\s+([01]?\d|2[0-3]):([0-5]\d)\s+([01]?\d|2[0-3]):([0-5]\d)$/);
+      if(!m||+m[2]>11||+m[4]<12){bad.push(line);continue}
+      add[m[1]]=[m[2].padStart(2,'0')+':'+m[3],m[4]+':'+m[5]];
+    }
+    if(bad.length)return say('ভুল লাইন:\n'+bad.join('\n'));
+    data.times[district]={...T,...add};draw();say('যোগ হয়েছে। Save চাপুন।')})),
+   el('h3',{textContent:'অতিরিক্ত রোজার দিন (রমজানের বাইরে)'}),...list(data.extra,'YYYY-MM-DD'),
+   el('h3',{textContent:district+' এর সময়'}),
+   ...Object.keys(T).sort().map(d=>row(el('b',{textContent:d}),...['সেহরি','ইফতার'].map((n,i)=>inp(T[d][i],n,v=>T[d][i]=v,'time')),del(()=>delete T[d])))]},
  'holidays.json'(){
   const d=inp('', 'তারিখ', null,'date'), t=inp('','ছুটির নাম');
   const years=[...new Set(Object.keys(data).map(k=>k.slice(0,4)))].sort();
