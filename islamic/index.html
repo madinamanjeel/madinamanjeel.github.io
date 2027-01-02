@@ -910,7 +910,8 @@ const app=initializeApp({apiKey:"AIzaSyBqCgsnAfsz0WqRkk8Bx6X7f2OJjkPdc3U",authDo
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}),db=getFirestore(app);
 const shared=doc(db,"islamic_global","main");
 let own=null,stop=null;
-window.cloudSave=(g,d)=>setDoc(g?shared:own,d);
+// mergeFields: রমজানের জেলা যেন মুছে না যায়
+window.cloudSave=(g,d)=>g?setDoc(shared,d):setDoc(own,d,{mergeFields:Object.keys(d)});
 const watch=(ref,fn)=>onSnapshot(ref,{includeMetadataChanges:true},s=>{
  if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
  fn(s.exists()?s.data():null)},e=>{console.warn(e);window.cloudError(e.code||e.message)});
@@ -921,7 +922,12 @@ onAuthStateChanged(auth,u=>{
  if(stop){stop();stop=null}
  own=u?doc(db,"islamic",u.uid):null;
  window.setUser(u?{uid:u.uid,email:u.email,verified:u.emailVerified}:null);
- if(u)stop=watch(own,window.gotMine);
+ window.saveDistrict=u?n=>setDoc(own,{ramadanDistrict:n},{merge:true}).catch(e=>console.warn(e)):null;
+ if(u)stop=watch(own,d=>{
+  const n=d&&d.ramadanDistrict;
+  if(n){window.cloudDistrict=n;dispatchEvent(new Event('ramadan-district'))}
+  else{const l=localStorage.getItem('ramadan_district');if(l&&!window.IS_TV)window.saveDistrict(l)}
+  window.gotMine(d&&Object.keys(d).some(k=>k!=='ramadanDistrict')?d:null)});
 });
 </script>
 <script src="ramadan.js"></script>

@@ -10,7 +10,8 @@ if(!names.length){window.AndroidDownloader?.scheduleRamadan?.('[]');window.Andro
 const day=()=>{const n=new Date();return [n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-')};
 const fasting=d=>(D.start&&d>=D.start&&(!D.end||d<=D.end))||(D.extra||[]).includes(d);
 const at=t=>{const[h,m]=t.split(':');return new Date().setHours(+h,+m,0,0)};
-let district=localStorage.getItem('ramadan_district'); if(!D.times[district])district=names[0];
+const ALL='ঢাকা গাজীপুর নারায়ণগঞ্জ নরসিংদী মুন্সিগঞ্জ মানিকগঞ্জ টাঙ্গাইল কিশোরগঞ্জ ফরিদপুর গোপালগঞ্জ মাদারীপুর রাজবাড়ী শরীয়তপুর চট্টগ্রাম কক্সবাজার কুমিল্লা ব্রাহ্মণবাড়িয়া চাঁদপুর ফেনী নোয়াখালী লক্ষ্মীপুর খাগড়াছড়ি রাঙ্গামাটি বান্দরবান রাজশাহী নাটোর নওগাঁ চাঁপাইনবাবগঞ্জ পাবনা সিরাজগঞ্জ বগুড়া জয়পুরহাট খুলনা যশোর সাতক্ষীরা বাগেরহাট নড়াইল মাগুরা ঝিনাইদহ চুয়াডাঙ্গা মেহেরপুর কুষ্টিয়া বরিশাল ভোলা পটুয়াখালী পিরোজপুর বরগুনা ঝালকাঠি সিলেট মৌলভীবাজার হবিগঞ্জ সুনামগঞ্জ রংপুর দিনাজপুর গাইবান্ধা কুড়িগ্রাম লালমনিরহাট নীলফামারী পঞ্চগড় ঠাকুরগাঁও ময়মনসিংহ জামালপুর নেত্রকোনা শেরপুর'.split(' ');
+let district=window.cloudDistrict||localStorage.getItem('ramadan_district')||names[0];
 let on=localStorage.getItem('ramadan_sound')!=='0', last=Date.now(), views=null;
 const A={timer:new Audio('/islamic/sehritimer.mp3'),siren:new Audio('/islamic/sehrisiren.mp3'),iftar:new Audio('/islamic/iftar.mp3')};
 // নতুন অ্যাপে সাউন্ড ফোনের অ্যালার্ম বাজায়, পেইজ নয়
@@ -38,28 +39,65 @@ const unlock=()=>Object.values(A).forEach(a=>{if(!a.paused)return;a.muted=true;a
 if(on)document.addEventListener('pointerdown',unlock,{once:true});
 const play=a=>{if(on&&!native){a.currentTime=0;a.play().catch(()=>{})}};
 const el=(t,p,...c)=>{const n=Object.assign(document.createElement(t),p);n.append(...c);return n};
+const css='font:inherit;color:inherit;background:transparent;border:1px solid;border-radius:8px;padding:0 6px;cursor:pointer';
+const line=(...c)=>{const n=el('div',{},...c);n.style.cssText='display:flex;justify-content:center;align-items:center;gap:6px';return n};
+// পুরো রমজান মাসের সময়সূচি
+function month(){
+  const rows=[];let k=1;
+  for(let x=new Date(D.start+'T00:00:00Z');x.toISOString().slice(0,10)<=D.end&&k<=30;x.setUTCDate(x.getUTCDate()+1),k++){
+    const d=x.toISOString().slice(0,10),t=D.times[district]?.[d];
+    const tr=el('tr',{},...[k,d.slice(8)+'/'+d.slice(5,7),t?.[0]||'—',t?.[1]||'—'].map(v=>el('td',{textContent:v})));
+    if(d===current())tr.style.cssText='font-weight:700;background:rgba(217,180,90,.3)';
+    rows.push(tr);
+  }
+  const head=el('tr',{},...['রোজা','তারিখ','সেহরি','ইফতার'].map(v=>el('th',{textContent:v})));
+  const table=el('table',{},head,...rows);table.style.cssText='width:100%;text-align:center;border-collapse:collapse';
+  const panel=el('div',{},line(el('b',{textContent:district+' · রমজানের সময়সূচি'}),el('button',{type:'button',textContent:'✕',ariaLabel:'বন্ধ',style:css,onclick:()=>back.remove()})),table);
+  panel.style.cssText='background:var(--card-bg,#fff);color:var(--text-main,#111);border-radius:12px;padding:12px;width:100%;max-width:380px;max-height:80vh;overflow:auto';
+  const back=el('div',{dir:'ltr',onclick:e=>{if(e.target===back)back.remove()}},panel);
+  back.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.9 sans-serif';
+  document.body.append(back);
+}
+// রোজার দিন শুরু হয় আগের দিনের ইফতার থেকে
+function current(){
+  const d=day(),n=new Date();n.setDate(n.getDate()+1);
+  const next=[n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-');
+  const T=D.times[district]||{},sunset=T[d]?.[1]||T[next]?.[1]||'18:00';
+  return fasting(next)&&Date.now()>=at(sunset)?next:d;
+}
 function build(){
   views=heads.map(h=>{
     [...h.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());
-    const times=el('div'),count=el('div');count.style.fontWeight='700';
-    const pick=el('select',{ariaLabel:'জেলা',onchange:e=>{district=e.target.value;localStorage.setItem('ramadan_district',district);schedule();last=Date.now();A.timer.pause()}},...names.map(n=>new Option(n,n)));
+    const times=el('span'),count=el('b');
+    const cal=el('button',{type:'button',textContent:'📅',ariaLabel:'রমজানের সময়সূচি',style:css,onclick:month});
+    const pick=el('select',{ariaLabel:'জেলা',onchange:e=>{district=e.target.value;localStorage.setItem('ramadan_district',district);window.saveDistrict?.(district);schedule();last=Date.now();A.timer.pause()}},...ALL.map(n=>new Option(n,n)));
     const spk=el('button',{type:'button',ariaLabel:'সাউন্ড',onclick:()=>{on=!on;localStorage.setItem('ramadan_sound',on?'1':'0');if(on)unlock();else Object.values(A).forEach(a=>a.pause());schedule()}});
-    for(const c of [pick,spk])c.style.cssText='font:inherit;color:inherit;background:transparent;border:1px solid;border-radius:8px;padding:2px 8px;margin:0 4px';
-    const box=el('div',{dir:'ltr'},times,count,el('div',{},pick,spk));box.style.cssText='font:13px sans-serif;text-align:center;line-height:1.7';
-    h.prepend(box);return{box,times,count,pick,spk};
+    pick.style.cssText=css+';max-width:8.5em';spk.style.cssText=css;
+    // টিভিতে শুধু সময় ও টাইমার
+    const tv=window.IS_TV;
+    const box=el('div',{dir:'ltr'},line(times,tv?'':cal),line(count,tv?'':pick,tv?'':spk));
+    box.style.cssText='font:13px/1.6 sans-serif;text-align:center;display:flex;flex-direction:column;gap:3px';
+    if(tv)(document.querySelector('.global-sticky-header')||h).append(box);else h.prepend(box);
+    return{times,count,cal,pick,spk};
   });
 }
 function tick(){
-  const now=Date.now(),d=day(),t=D.times[district]?.[d];
-  if(!views){if(!fasting(d)||!names.some(n=>D.times[n][d]))return;build()}
-  const s=t&&at(t[0]),i=t&&at(t[1]);
+  const now=Date.now(),d=day(),c=current();
+  if(!views){if(!fasting(c)||!names.some(n=>D.times[n][c]))return;build()}
+  const t=D.times[district]?.[c];
+  // c আগামীকাল হলে সময়গুলোও আগামীকালের
+  const when=x=>new Date(c+'T'+x+':00').getTime();
   const left=ms=>{const x=Math.ceil(ms/1000);return [x/3600,x/60%60,x%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')};
+  const ramadan=D.start&&D.end&&c>=D.start&&c<=D.end&&Object.keys(D.times[district]||{}).some(x=>x>=D.start&&x<=D.end);
   for(const v of views){
-    v.pick.value=district;v.spk.textContent=on?'🔊':'🔇';
-    v.times.textContent=t?(D.names?.[d]?D.names[d]+' · ':'')+'সেহরি '+t[0]+' · ইফতার '+t[1]:'আজকের সময় দেওয়া নেই';
-    v.count.textContent=!t||!fasting(d)?'':now<s?'সেহরি শেষ হতে '+left(s-now):now<i?'ইফতার হতে '+left(i-now):'ইফতার হয়েছে';
+    v.pick.value=district;v.spk.textContent=on?'🔊':'🔇';v.cal.hidden=!ramadan;
+    v.times.textContent=t?(D.names?.[c]?D.names[c]+' · ':'')+'সেহরি '+t[0]+' · ইফতার '+t[1]:district+': কোনো ডাটা নেই';
+    v.count.textContent=!t||!fasting(c)?'':now<when(t[0])?'সেহরি বাকি '+left(when(t[0])-now):now<when(t[1])?'ইফতার বাকি '+left(when(t[1])-now):'ইফতার হয়েছে';
   }
-  if(t&&fasting(d)){
+  // ব্রাউজারের সাউন্ড আজকের সময় ধরে
+  const today=D.times[district]?.[d];
+  if(today&&fasting(d)){
+    const s=at(today[0]),i=at(today[1]);
     if(now>=s-60000&&now<s-1000){if(on&&!native&&A.timer.paused)play(A.timer)}else A.timer.pause();
     const passed=x=>last<x&&now>=x&&now-x<5000;
     if(passed(s))play(A.siren);
@@ -67,5 +105,6 @@ function tick(){
   }
   last=now;
 }
+addEventListener('ramadan-district',()=>{if(window.cloudDistrict===district)return;district=window.cloudDistrict;localStorage.setItem('ramadan_district',district);schedule();last=Date.now()});
 tick();setInterval(tick,500);
 })();
